@@ -288,6 +288,10 @@ end
 M.FUNCTION_CLASSES = {
     "/Script/Dominion.AiDeathComponent", "/Script/Dominion.HealthComponent",
     "/Script/Dominion.ProgressComponent", "/Script/Dominion.FollowerComponent",
+    -- P3c: where InstantiateGameplayEffect / ApplyGameplayEffect live (classes BP_ConfuseProjectile imports)
+    "/Script/Dominion.DominionGameplayEffectsComponent", "/Script/Dominion.GameplayAttributeEffectInterface",
+    "/Script/Dominion.DominionRuntimeBlueprintLibrary", "/Script/Dominion.ConfuseGameplayEffectData",
+    "/Script/Dominion.DominionStatusEffectData",
 }
 function M.listFunctions()
     for _, path in ipairs(M.FUNCTION_CLASSES) do
@@ -375,43 +379,298 @@ function M.spawnHostile()
     finishAI(actor, "HOSTILE SPAWNED")
 end
 
--- P3a: the game's own follower route, exactly as BP_SMBG_SpawnKalphiteFollower does it:
--- Caster -> GetFollowerComponent -> ToggleFollower(DA_Kalphite_Friend).
--- Called only if ToggleFollower takes exactly one parameter: we don't guess its signature.
-function M.nativeFollower()
+-- The player's follower component, checked against the logged signature (one object parameter).
+local function followerComponent(label)
     local pawn = M.playerPawn()
-    if not pawn then return fail("P3a", "no player pawn") end
+    if not pawn then return fail(label, "no player pawn") end
     local fn = StaticFindObject("/Script/Dominion.FollowerComponent:ToggleFollower")
     local ps = valid(fn) and M.params(fn) or nil
-    log("P3a ToggleFollower signature: " .. (ps and table.concat(ps, ", ") or "unreadable"))
     if not ps or #ps ~= 1 or not ps[1]:find("ObjectProperty", 1, true) then
-        return fail("P3a", "ToggleFollower is not (one object parameter); not calling it. Send me this log")
+        return fail(label, "ToggleFollower is not (one object parameter): " .. (ps and table.concat(ps, ", ") or "unreadable"))
     end
-    local comp = try("P3a GetFollowerComponent", function() return pawn:GetFollowerComponent() end)
-    if not valid(comp) then return fail("P3a", "no follower component on your character") end
-    local da = try("P3a load DA_Kalphite_Friend", function() return loadObject(KALPHITE_FRIEND_DA) end)
-    if not valid(da) then return fail("P3a", "DA_Kalphite_Friend not loadable (Umbral Sands content)") end
-    log(string.format("P3a data asset: FollowerLifetime=%s FollowerCooldown=%s FollowerPowerLevel=%s Effect=%s",
+    local comp = try(label .. " GetFollowerComponent", function() return pawn:GetFollowerComponent() end)
+    if not valid(comp) then return fail(label, "no follower component on your character") end
+    return comp
+end
+
+local function describeAsset(label, da)
+    log(string.format("%s data asset %s: FollowerLifetime=%s FollowerCooldown=%s FollowerPowerLevel=%s Effect=%s",
+        label, shortName(da),
         tostring(safe(function() return da.FollowerLifetime end, "?")),
         tostring(safe(function() return da.FollowerCooldown end, "?")),
         tostring(safe(function() return da.FollowerPowerLevel end, "?")),
         shortName(safe(function() return da.EffectToApplyDuringSummon end, nil))))
-    log("P3a calling ToggleFollower (if the game freezes here, that is the result: note it)")
-    try("P3a ToggleFollower", function() comp:ToggleFollower(da) end)
-    log("P3a ToggleFollower returned")
+end
+
+-- Toggle the follower on, then report it after 1 s and 5 s.
+local function summon(label, comp, da)
+    log(label .. " calling ToggleFollower (if the game freezes here, that is the result: note it)")
+    try(label .. " ToggleFollower", function() comp:ToggleFollower(da) end)
+    log(label .. " ToggleFollower returned")
     for _, ms in ipairs({ 1000, 5000 }) do
         ExecuteWithDelay(ms, function()
             ExecuteInGameThread(function()
                 local f = safe(function() return comp.Follower end, nil)
                 if valid(f) then
-                    log(string.format("P3a after %d ms: FOLLOWER %s timeLeft=%s", ms, M.describeAI(f, M.playerPawn()),
-                        tostring(safe(function() return comp.FollowerRealTimeRemaining end, "?"))))
+                    log(string.format("%s after %d ms: FOLLOWER %s", label, ms, M.describeAI(f, M.playerPawn())))
                 else
-                    log(string.format("P3a after %d ms: no follower on the component", ms))
+                    log(string.format("%s after %d ms: no follower on the component", label, ms))
                 end
             end)
         end)
     end
+end
+
+-- P3a: the game's own follower route, exactly as BP_SMBG_SpawnKalphiteFollower does it:
+-- Caster -> GetFollowerComponent -> ToggleFollower(DA_Kalphite_Friend). Passed 2026-12-16.
+function M.nativeFollower()
+    local comp = followerComponent("P3a")
+    if not comp then return end
+    local da = try("P3a load DA_Kalphite_Friend", function() return loadObject(KALPHITE_FRIEND_DA) end)
+    if not valid(da) then return fail("P3a", "DA_Kalphite_Friend not loadable (Umbral Sands content)") end
+    describeAsset("P3a", da)
+    summon("P3a", comp, da)
+end
+
+-- ------------------------------------------------------------------ P3b: a goblin follower
+-- What a soft pointer currently names, read three ways (UE4SS TSoftObjectPtr userdata: GetObjectID, GetWeakPtr).
+local function describeSoft(v)
+    if v == nil then return "nil" end
+    local parts = { "type=" .. type(v) }
+    local id = safe(function() return v:GetObjectID() end, nil)
+    if id ~= nil then
+        table.insert(parts, "path=" .. tostring(safe(function()
+            return id.AssetPath.PackageName:ToString() .. "." .. id.AssetPath.AssetName:ToString()
+        end, safe(function() return id:ToString() end, "?"))))
+    end
+    local weak = safe(function() return v:GetWeakPtr():Get() end, nil)
+    if valid(weak) then table.insert(parts, "loaded=" .. full(weak)) end
+    if #parts == 1 then table.insert(parts, "tostring=" .. tostring(v)) end
+    return table.concat(parts, " ")
+end
+
+local GOBLIN_PACKAGE = "/Game/Gameplay/AI/GoblinFaction/MeleeGoblin/BP_AI_MeleeGoblin_Character"
+local GOBLIN_ASSET = "BP_AI_MeleeGoblin_Character_C"
+local function namesGoblin(v)
+    return describeSoft(v):find("MeleeGoblin", 1, true) ~= nil
+end
+
+local goblinAsset = nil   -- built once per session
+local function buildGoblinAsset()
+    if valid(goblinAsset) then return goblinAsset end
+    local cls = StaticFindObject("/Script/Dominion.FollowerDataAsset")
+    local template = loadObject(KALPHITE_FRIEND_DA)
+    -- Outer: the current world, so the asset goes away with it. (StaticFindObject on a bare package
+    -- name such as /Engine/Transient throws "Name wasn't long": DCC spike, 2026-12-15.)
+    local pawn = M.playerPawn()
+    local outer = pawn and safe(function() return pawn:GetWorld() end, nil)
+    if not (valid(cls) and valid(template) and valid(outer)) then
+        return fail("P3b", string.format("class=%s template=%s world=%s", tostring(valid(cls)),
+            tostring(valid(template)), tostring(valid(outer))))
+    end
+    -- StaticConstructObject(Class, Outer, Name, Flags, InternalFlags, bCopyTransients, bAssumeArchetype, Template)
+    local da = try("P3b StaticConstructObject", function()
+        return StaticConstructObject(cls, outer, 0, 0, 0, false, false, template)
+    end)
+    if not valid(da) then return fail("P3b", "StaticConstructObject returned nothing") end
+    log("P3b made " .. full(da))
+    log("P3b FollowerClass copied from the template: " .. describeSoft(safe(function() return da.FollowerClass end, nil)))
+    try("P3b set numbers", function()
+        da.FollowerLifetime = 90.0
+        da.FollowerCooldown = 0.0
+        da.FollowerPowerLevel = 2
+    end)
+    local goblin = loadObject(GOBLIN)
+    -- Write attempts, each read back. The first that names the goblin wins.
+    local attempts = {
+        { "class object", function() da.FollowerClass = goblin end },
+        { "path string", function() da.FollowerClass = GOBLIN end },
+        { "soft path table", function()
+            da.FollowerClass = { AssetPath = { PackageName = FName(GOBLIN_PACKAGE), AssetName = FName(GOBLIN_ASSET) }, SubPathString = "" }
+        end },
+    }
+    for _, a in ipairs(attempts) do
+        local ok, err = pcall(a[2])
+        local now = safe(function() return da.FollowerClass end, nil)
+        log(string.format("P3b write FollowerClass by %s: %s -> %s", a[1], ok and "no error" or ("error " .. tostring(err)),
+            describeSoft(now)))
+        if ok and namesGoblin(now) then
+            goblinAsset = da
+            describeAsset("P3b", da)
+            return da
+        end
+    end
+    return fail("P3b", "no write made FollowerClass name the goblin; not summoning. Send me this log")
+end
+
+-- Disabled 2026-12-16: writing FollowerClass (a soft-class field) from Lua crashed the game on
+-- UE4SS 4.0.0 (UE4SS 4.1.0's changelog lists a Lua soft-property fix). Kept for reference only.
+function M.goblinFollower()
+    do return fail("P3b", "disabled: writing a soft-class field crashed the game (2026-12-16)") end
+    local comp = followerComponent("P3b")
+    if not comp then return end
+    if valid(safe(function() return comp.Follower end, nil)) then
+        return fail("P3b", "you already have a follower; say dismiss first")
+    end
+    local da = buildGoblinAsset()
+    if not valid(da) then return end
+    summon("P3b", comp, da)
+end
+
+-- ------------------------------------------------------------------ P3c: confuse a goblin we spawn
+-- Signatures logged 2026-12-16 (reflect, DominionGameplayEffectsComponent):
+--   InstantiateGameplayEffect(DataClass, InstigatingGE, bForceNewInstance) -> FDominionGameplayEffectHandle
+--   ApplyGameplayEffect(Instigator, Source, Handle, bIgnoreChanceToApply) -> bool
+-- Same chain as BP_ConfuseProjectile:ApplyConfuseGEToTarget. Only bool fields are written (no soft fields).
+local GE_CONFUSE_CDO = "/Game/Gameplay/UtilityMagic/PerkSpells/Confuse/GE_Confuse.Default__GE_Confuse_C"
+local confuseSaved = nil   -- original CDO flags while a P3c minion exists
+
+local function signatureIs(path, expected)
+    local fn = StaticFindObject(path)
+    local ps = valid(fn) and M.params(fn) or nil
+    local got = ps and table.concat(ps, ", ") or "unreadable"
+    if got ~= expected then fail("P3c", path .. " changed: " .. got) return false end
+    return true
+end
+
+local function confuseDefaults()
+    loadObject(GE_CONFUSE)
+    local cdo = StaticFindObject(GE_CONFUSE_CDO)
+    if not valid(cdo) then fail("P3c", "GE_Confuse defaults not found") return nil end
+    return cdo
+end
+
+local function describeConfuse(cdo)
+    return string.format("bShouldFollowConfuser=%s bTakingDamageCanRemoveConfuse=%s Duration=%s",
+        tostring(safe(function() return cdo.bShouldFollowConfuser end, "?")),
+        tostring(safe(function() return cdo.bTakingDamageCanRemoveConfuse end, "?")),
+        tostring(safe(function() return cdo.Data.Duration end, "?")))
+end
+
+function M.restoreConfuse()
+    if not confuseSaved then return end
+    local cdo = confuseDefaults()
+    if cdo then
+        try("P3c restore", function()
+            cdo.bShouldFollowConfuser = confuseSaved.follow
+            cdo.bTakingDamageCanRemoveConfuse = confuseSaved.damage
+        end)
+        log("P3c restored GE_Confuse defaults: " .. describeConfuse(cdo))
+    end
+    confuseSaved = nil
+end
+
+local function spawnGoblinDeferred(pawn, metres, powerLevel)
+    local cls = loadObject(GOBLIN)
+    if not valid(cls) then return nil end
+    local where, yaw = ahead(pawn, metres)
+    local half = math.rad(yaw) / 2
+    local transform = { Rotation = { X = 0.0, Y = 0.0, Z = math.sin(half), W = math.cos(half) },
+                        Translation = where, Scale3D = { X = 1.0, Y = 1.0, Z = 1.0 } }
+    local gs = StaticFindObject("/Script/Engine.Default__GameplayStatics")
+    local actor = try("P3c deferred spawn", function() return gs:BeginDeferredActorSpawnFromClass(pawn, cls, transform, 2, nil, 1) end)
+    if not valid(actor) then return nil end
+    try("P3c set before finish", function() actor.PowerLevel = powerLevel; actor.bSkipSpudStore = true end)
+    local done = try("P3c finish spawn", function() return gs:FinishSpawningActor(actor, transform, 1) end)
+    if not valid(done) then return nil end
+    try("P3c controller", function() if not valid(done.Controller) then done:SpawnDefaultController() end end)
+    table.insert(spawned, done)
+    return done
+end
+
+-- The AI's current gameplay tags (FGameplayTagContainer.GameplayTags[].TagName), or "?".
+local function tagsOf(gec)
+    local names = {}
+    local ok = pcall(function()
+        local container = gec:GetGameplayTags()
+        container.GameplayTags:ForEach(function(_, e)
+            table.insert(names, e:get().TagName:ToString())
+        end)
+    end)
+    if not ok then return "?" end
+    return #names > 0 and table.concat(names, ",") or "(none)"
+end
+
+local function hasEffect(gec, handle)
+    return tostring(safe(function() return gec:HasGameplayEffect(handle) end, "?"))
+end
+
+-- P3c, attempt 2 (third try at a friendly goblin): confuse an AI that has been alive a while,
+-- logging whether the effect can apply, whether it is held, and the tags before and after.
+local function confuseTarget(ai)
+    local pawn = M.playerPawn()
+    if not (pawn and valid(ai)) then return fail("P3c", "no player or no target") end
+    local base = "/Script/Dominion.DominionGameplayEffectsComponent:"
+    if not signatureIs(base .. "InstantiateGameplayEffect",
+            "DataClass:ClassProperty, InstigatingGE:ObjectProperty, bForceNewInstance:BoolProperty, ReturnValue:StructProperty")
+        or not signatureIs(base .. "ApplyGameplayEffect",
+            "Instigator:ObjectProperty, Source:ObjectProperty, Handle:StructProperty, bIgnoreChanceToApply:BoolProperty, ReturnValue:BoolProperty") then
+        return
+    end
+    local geClass = loadObject(GE_CONFUSE)
+    local cdo = confuseDefaults()
+    if not (valid(geClass) and cdo) then return fail("P3c", "GE_Confuse class not loadable") end
+    if not confuseSaved then
+        confuseSaved = { follow = safe(function() return cdo.bShouldFollowConfuser end, false),
+                         damage = safe(function() return cdo.bTakingDamageCanRemoveConfuse end, true) }
+    end
+    try("P3c set defaults", function()
+        cdo.bShouldFollowConfuser = true
+        cdo.bTakingDamageCanRemoveConfuse = false
+    end)
+    log("P3c GE_Confuse defaults now: " .. describeConfuse(cdo))
+
+    local gec = safe(function() return ai.GameplayEffectsComponent end, nil)
+    if not valid(gec) then return fail("P3c", "target has no GameplayEffectsComponent") end
+    log("P3c target before: " .. M.describeAI(ai, pawn) .. " tags=" .. tagsOf(gec))
+    local handle = try("P3c InstantiateGameplayEffect", function() return gec:InstantiateGameplayEffect(geClass, nil, false) end)
+    if handle == nil then return fail("P3c", "InstantiateGameplayEffect returned nothing") end
+    log(string.format("P3c instantiated: handleID=%s canApply=%s held=%s",
+        tostring(safe(function() return handle.ID.Value end, safe(function() return handle.ID end, "?"))),
+        tostring(safe(function() return gec:CanApplyGameplayEffect(handle) end, "?")), hasEffect(gec, handle)))
+    local applied = try("P3c ApplyGameplayEffect", function() return gec:ApplyGameplayEffect(pawn, pawn, handle, true) end)
+    log(string.format("P3c ApplyGameplayEffect returned %s held=%s tags=%s", tostring(applied), hasEffect(gec, handle), tagsOf(gec)))
+    for _, ms in ipairs({ 1000, 5000, 15000 }) do
+        ExecuteWithDelay(ms, function()
+            ExecuteInGameThread(function()
+                if valid(ai) then
+                    log(string.format("P3c after %d ms: MINION %s held=%s tags=%s", ms, M.describeAI(ai, M.playerPawn()),
+                        hasEffect(gec, handle), tagsOf(gec)))
+                else
+                    log(string.format("P3c after %d ms: the target is gone", ms))
+                end
+            end)
+        end)
+    end
+end
+
+local SETTLE_MS = 3000   -- let a fresh spawn finish setting up before confusing it
+
+function M.confuseMinion()
+    local pawn = M.playerPawn()
+    if not pawn then return fail("P3c", "no player pawn") end
+    local goblin = spawnGoblinDeferred(pawn, 8, 2)
+    if not goblin then return fail("P3c", "goblin did not spawn") end
+    log(string.format("P3c goblin spawned; confusing it in %d ms: %s", SETTLE_MS, M.describeAI(goblin, pawn)))
+    ExecuteWithDelay(SETTLE_MS, function()
+        ExecuteInGameThread(function() try("P3c confuse", function() confuseTarget(goblin) end) end)
+    end)
+end
+
+-- Confuse the nearest living goblin within 25 m (natural or spawned).
+function M.confuseNearest()
+    local pawn = M.playerPawn()
+    if not pawn then return fail("P3c", "no player pawn") end
+    local here, best, bestM = location(pawn), nil, 1e9
+    for _, ai in ipairs(M.nearbyAI(25)) do
+        local dead = safe(function() return ai.HealthComponent:IsDead() end, true)
+        if not dead and full(ai):find("Goblin", 1, true) then
+            local d = safe(function() return distanceM(location(ai), here) end, 1e9)
+            if d < bestM then best, bestM = ai, d end
+        end
+    end
+    if not best then return fail("P3c", "no living goblin within 25 m (say hostile first)") end
+    confuseTarget(best)
 end
 
 -- Remove everything this probe spawned. The native follower is dismissed by toggling it again.
@@ -422,6 +681,7 @@ function M.dismiss()
     end
     spawned = {}
     log(string.format("dismiss: destroyed %d probe actor(s)", n))
+    M.restoreConfuse()
     local pawn = M.playerPawn()
     local comp = pawn and safe(function() return pawn:GetFollowerComponent() end, nil)
     local da = comp and safe(function() return comp.FollowerDataAsset end, nil)
@@ -435,6 +695,8 @@ function M.forgetWorld()
     spawned = {}
     seenVictims = {}
     aliveSeen, deathLogged = {}, {}
+    goblinAsset = nil
+    M.restoreConfuse()
 end
 
 return M

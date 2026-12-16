@@ -18,6 +18,9 @@ local actions = {
     spawn = game.spawnMarked,       -- P2
     hostile = game.spawnHostile,    -- P3 opponent
     follower = game.nativeFollower, -- P3a
+    goblin = game.goblinFollower,   -- P3b (disabled: crashed)
+    minion = game.confuseMinion,    -- P3c: spawn a goblin, confuse it 3 s later
+    confuse = game.confuseNearest,  -- P3c: confuse the nearest living goblin
     dismiss = game.dismiss,
     leftovers = game.leftovers,     -- P2 after reload
 }

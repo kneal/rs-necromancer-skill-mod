@@ -113,8 +113,24 @@ Kill any goblin (`hostile` gives you one).
 - **If the game freezes** after `P3a calling ToggleFollower`, that is the result. Kill the game and tell me.
 - If `DA_Kalphite_Friend not loadable`, your copy may lack the Umbral Sands content. Tell me.
 
-This proves the native follower route works from Lua. The next round (P3b) points the follower at a
-goblin, or applies the Confuse effect with `bShouldFollowConfuser`, using the signatures from the reflect block.
+This proves the native follower route works from Lua.
+
+### P3b Friendly goblin, through the same follower route
+
+`goblin` builds our own `FollowerDataAsset` (`StaticConstructObject` with `DA_Kalphite_Friend` as
+template, outer = the current world), sets lifetime 90 s, cooldown 0 and power level 2, then tries to
+point the soft-class `FollowerClass` at the melee goblin. Writing a soft field from Lua is
+undocumented, so it tries a class object, a path string, then a soft-path table, reading back after
+each. It summons only if the read-back names the goblin.
+
+1. Have no follower out (`dismiss` first if one is). `goblin`.
+2. **Look for:** `P3b FollowerClass copied from the template: ... KalphiteFriend` (the read-back works),
+   then one `P3b write FollowerClass by ...: no error -> ... MeleeGoblin` line.
+3. Then as P3a: `P3b after 1000 ms: FOLLOWER BP_AI_MeleeGoblin_Character_C ... confused=true followsConfuser=true attitudeToYou=0`.
+   `hostile`: does it fight the other goblin and never hit you? Does it vanish at 90 s?
+- **Pass:** all of that. It proves friendliness comes from the follower system, for any class.
+- **Fail, no write sticks:** send the log. Fallback is the Confuse effect with `bShouldFollowConfuser`.
+- **Fail, it spawns but attacks you** (`attitudeToYou=2`): friendliness comes from the `KalphiteFriend` class, not the component. Fallback is the same.
 
 ## Results
 
@@ -125,3 +141,8 @@ goblin, or applies the Confuse effect with `bShouldFollowConfuser`, using the si
 | 2026-12-16 | same | P2 Spawn | **Pass** | Deferred spawn: `P2 before finish: set=true PL=5 skipSave=true`, then `P2 SPAWNED ... PL=5 skipSave=true` with a controller, twice. Instigator came out as the player (`BP_PlayerCharacter_C`). After save, quit and reload: `P2 leftover check: 0 marked goblin(s)` and none seen. Caveat: Neal reloaded at the church after the goblins attacked, so the exact save moment is unconfirmed; M1 rechecks |
 | 2026-12-16 | same | Notes | Info | Attitude values seen: Kebbit 1, Magpie and hostile goblin 2. A goblin from plain `SpawnActor` gets PL 1, not 2. `SkillComponent:AwardSkillXP` does not exist in this build (P5 must find the real XP call). `GE_Confuse` defaults: `bShouldFollowConfuser=false`. UE4SS keys are awkward for Neal: probes run from the command file |
 | 2026-12-16 | same | P3a Friendly (native follower) | **Pass** | `ToggleFollower(DA_Kalphite_Friend)` from Lua, no freeze. Data asset: `FollowerLifetime=180.0 FollowerCooldown=300.0 FollowerPowerLevel=7 Effect=GE_BlockStaminaRegenPenalty_C`. After 1 s: `FOLLOWER BP_AI_KalphiteFriend_Character_C PL=7 skipSave=true confused=true followsConfuser=true attitudeToYou=0`, 6.6 m away, then 3.0 m (following). Neal: it followed, attacked and killed a hostile goblin (`P1 DEATH ... MeleeGoblin`), **never hit him**, and vanished on its own at 180 s (15:18:29: `Follower=<none> timeLeft=0.0`). The game set `skipSave=true` itself. Notes: `FollowerRealTimeRemaining` read 180.0 the whole time, so it is not a live countdown; the follower's Owner and Instigator are its own controller and itself, not the player |
+| 2026-12-16 | same | P3b Goblin follower (soft write) | **Fail: crash** | `StaticConstructObject(FollowerDataAsset, world, 0, 0, 0, false, false, DA_Kalphite_Friend)` worked (`P3b made FollowerDataAsset /Game/Maps/World/L_World.L_World:FollowerDataAsset_2147462494`). Reading `FollowerClass` gave `type=userdata path=?` (the read-back could not name even the copied Kalphite path). Writing it with a UClass reported no error; the next write (a path string) **crashed the game** with no crash report; engine log ends 21:27:07. UE4SS 4.1.0's changelog lists a Lua soft-property fix, so soft fields are off limits on 4.0.0. `goblin` is disabled. Next: P3c, the Confuse effect with `bShouldFollowConfuser` on a goblin we spawn |
+| 2026-12-16 | same | P3c Confuse a goblin we spawn | **Fail** | Set `Default__GE_Confuse_C` `bShouldFollowConfuser=true bTakingDamageCanRemoveConfuse=false` (bool writes, no crash; real `Data.Duration=45.0`). Deferred-spawned a goblin (PL 2, skipSave, instigator = player), then at once `GameplayEffectsComponent:InstantiateGameplayEffect(GE_Confuse_C, nil, false)` and `ApplyGameplayEffect(player, player, handle, true)` → `true`. At 1 s and 5 s still `confused=false followsConfuser=false attitudeToYou=2`; it attacked Neal. Suspect: applied in the same frame the goblin finished spawning. Second failed attempt at a friendly goblin (P3b, P3c) |
+| 2026-12-16 | same | P3d Goblin through the native follower system (JSON) | **Pass** | `assets/90-probe-goblin-follower.jsonc` patches `DA_Kalphite_Friend`: `FollowerClass` = melee goblin, lifetime 90, cooldown 0, PL 2. RuneSchema summary `assets loaded=2 errors=0`. `follower` → `BP_AI_MeleeGoblin_Character … PL=2 skipSave=true confused=true followsConfuser=true attitudeToYou=0`. Neal: it never attacked him, followed when he ran, attacked the `hostile` goblin as soon as it spawned, then kept running around killing other things. So friendliness comes from the follower system, not the Kalphite class. Not yet checked: whether the 90 s lifetime is honoured. Open: it roams to hunt, so M1 needs a leash or a "stay close" check |
+
+**P3 conclusion (2026-12-16).** A friendly minion of any class comes from `FollowerComponent:ToggleFollower(FollowerDataAsset)`. Runtime Lua can't make the data asset (P3b crashed on the soft-class write), and applying Confuse directly didn't take (P3c). The M1 route is one `FollowerDataAsset` per roster monster: authored in JSON while it can only patch the one existing asset, then cooked in the Unreal editor (or cloned by RuneSchema if it gains non-item clones). `assets/90-probe-goblin-follower.jsonc` is a dev-only probe file and must not ship: it turns the Pharaoh's Sceptre summon into a goblin.
