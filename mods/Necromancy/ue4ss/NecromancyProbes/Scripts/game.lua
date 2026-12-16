@@ -674,6 +674,83 @@ function M.confuseNearest()
 end
 
 -- Remove everything this probe spawned. The native follower is dismissed by toggling it again.
+-- ------------------------------------------------------------------ P4: three minions at once
+-- FollowerComponent has one Follower slot (usmap: Follower: Object, Handle: Struct), so a
+-- second ToggleFollower probably dismisses the first. P4a measures that; P4b tests a workaround.
+local P4_GAP_MS = 2500
+
+-- Living goblins within 60 m that are friendly to you (attitude 0).
+local function friendlyGoblins(pawn)
+    local list = {}
+    for _, ai in ipairs(M.nearbyAI(60)) do
+        local dead = safe(function() return ai.HealthComponent:IsDead() end, true)
+        if not dead and full(ai):find("Goblin", 1, true) and attitude(ai, pawn) == "0" then
+            table.insert(list, shortName(ai))
+        end
+    end
+    return list
+end
+
+local function p4Report(label, comp)
+    local pawn = M.playerPawn()
+    local slot = safe(function() return comp.Follower end, nil)
+    local friends = friendlyGoblins(pawn)
+    log(string.format("%s: slot=%s friendlyGoblins=%d [%s] timeLeft=%s", label,
+        valid(slot) and shortName(slot) or "<empty>", #friends, table.concat(friends, ", "),
+        tostring(safe(function() return comp.FollowerRealTimeRemaining end, "?"))))
+end
+
+-- Run `step(i)` for i = 1..3, P4_GAP_MS apart, then report once more after the last.
+local function threeTimes(label, comp, step)
+    for i = 1, 3 do
+        ExecuteWithDelay((i - 1) * P4_GAP_MS, function()
+            ExecuteInGameThread(function()
+                try(label .. " call " .. i, function() step(i) end)
+                ExecuteWithDelay(1500, function()
+                    ExecuteInGameThread(function() p4Report(string.format("%s after call %d", label, i), comp) end)
+                end)
+            end)
+        end)
+    end
+end
+
+local function followerAsset(label)
+    local comp = followerComponent(label)
+    if not comp then return nil end
+    local da = loadObject(KALPHITE_FRIEND_DA)
+    if not valid(da) then fail(label, "DA_Kalphite_Friend not loadable") return nil end
+    describeAsset(label, da)
+    p4Report(label .. " before", comp)
+    return comp, da
+end
+
+-- P4a: call ToggleFollower three times. Does each call add, replace, or dismiss?
+function M.threeToggles()
+    local comp, da = followerAsset("P4a")
+    if not comp then return end
+    threeTimes("P4a", comp, function() comp:ToggleFollower(da) end)
+end
+
+-- P4b: summon, then empty the component's Follower slot (a hard object field, not a soft one)
+-- so the next call sees no follower. Detached goblins go on the dismiss list: the component
+-- no longer owns them, so its lifetime timer may not remove them.
+function M.threeDetached()
+    local comp, da = followerAsset("P4b")
+    if not comp then return end
+    threeTimes("P4b", comp, function(i)
+        if i > 1 then
+            local prev = safe(function() return comp.Follower end, nil)
+            if valid(prev) then
+                table.insert(spawned, prev)
+                comp.Follower = nil
+                log(string.format("P4b detached %s; slot now %s", shortName(prev),
+                    valid(safe(function() return comp.Follower end, nil)) and "STILL SET" or "<empty>"))
+            end
+        end
+        comp:ToggleFollower(da)
+    end)
+end
+
 function M.dismiss()
     local n = 0
     for _, a in ipairs(spawned) do

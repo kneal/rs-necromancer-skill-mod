@@ -22,6 +22,8 @@ local actions = {
     minion = game.confuseMinion,    -- P3c: spawn a goblin, confuse it 3 s later
     confuse = game.confuseNearest,  -- P3c: confuse the nearest living goblin
     dismiss = game.dismiss,
+    three = game.threeToggles,      -- P4a: ToggleFollower three times
+    detach = game.threeDetached,    -- P4b: empty the follower slot between summons
     leftovers = game.leftovers,     -- P2 after reload
 }
 
