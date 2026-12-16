@@ -1,0 +1,31 @@
+# local config and generated output
+config.ini
+.cache/
+.backups/
+dist/
+.research/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Unreal project build/cook output
+unreal/**/Saved/
+unreal/**/Intermediate/
+unreal/**/DerivedDataCache/
+unreal/**/Binaries/
+unreal/**/.vs/
+
+# Blender autosaves
+*.blend1
+*.blend2
+
+# Never commit game extractions (FModel exports, .usmap mappings)
+*.usmap
+fmodel-exports/
+
+# Built containers: regenerate with `make cook && make pack MOD=<Mod>`
+mods/*/paks/**/*.pak
+mods/*/paks/**/*.utoc
+mods/*/paks/**/*.ucas
+# Editor-generated per-machine config
+unreal/Config/DefaultInput.ini

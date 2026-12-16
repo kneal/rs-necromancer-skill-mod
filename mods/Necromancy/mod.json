@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "id": "Necromancy",
+  "name": "Necromancy",
+  "version": "0.1.0",
+  "author": "Neal",
+  "description": "Fan mod: a Necromancy skill. Raise what you kill, or harvest its soul for a bigger fight. Early feasibility build.",
+  "history": [
+    {
+      "version": "0.1.0",
+      "notes": "Project setup; no gameplay yet."
+    }
+  ]
+}
