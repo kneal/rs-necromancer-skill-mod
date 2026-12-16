@@ -24,6 +24,8 @@ local actions = {
     dismiss = game.dismiss,
     three = game.threeToggles,      -- P4a: ToggleFollower three times
     detach = game.threeDetached,    -- P4b: empty the follower slot between summons
+    skills = game.skills,           -- P5a: list skills and their XP (read-only)
+    xp = game.awardXP,              -- P5b: add 50 XP to Magic
     leftovers = game.leftovers,     -- P2 after reload
 }
 

@@ -293,8 +293,8 @@ M.FUNCTION_CLASSES = {
     "/Script/Dominion.DominionRuntimeBlueprintLibrary", "/Script/Dominion.ConfuseGameplayEffectData",
     "/Script/Dominion.DominionStatusEffectData",
 }
-function M.listFunctions()
-    for _, path in ipairs(M.FUNCTION_CLASSES) do
+function M.listFunctions(paths)
+    for _, path in ipairs(paths or M.FUNCTION_CLASSES) do
         local cls = StaticFindObject(path)
         if not valid(cls) then
             log("functions of " .. path .. ": class NOT FOUND")
@@ -749,6 +749,80 @@ function M.threeDetached()
         end
         comp:ToggleFollower(da)
     end)
+end
+
+-- ------------------------------------------------------------------ P5: award skill XP
+-- This build has no SkillComponent:AwardSkillXP. RuneSchema 1.0.2 (CharacterNativeData.cpp,
+-- AwardSkillXP) instead raises Skills[i].CurrentXP for the record whose SkillData matches, then
+-- calls SkillComponent:OnRep_Skills(PreviousSkills) with a copy of the array from before.
+-- Fields from the usmap: SkillComponent.Skills: Array<Skill>; Skill = { CurrentXP: Int, SkillData: Object }.
+-- The component is the controller's `SkillComponent` member (the same lookup RuneSchema uses).
+local P5_SKILL = "SKILL_Magic"   -- a vanilla skill, until Necromancy exists (M2)
+local P5_AMOUNT = 50             -- probe value only; real XP amounts live in data files
+
+local function skillComponent(label)
+    local pc = FindFirstOf("PlayerController")
+    if not valid(pc) then return fail(label, "no player controller") end
+    local auth = safe(function() return pc:HasAuthority() end, "?")
+    local comp = safe(function() return pc.SkillComponent end, nil)
+    if not valid(comp) then return fail(label, "controller has no SkillComponent") end
+    return comp, pc, auth
+end
+
+-- Every skill record as { index, record, data, name, xp }.
+local function skillRecords(comp)
+    local list = {}
+    comp.Skills:ForEach(function(i, elem)
+        local rec = elem:get()
+        local data = safe(function() return rec.SkillData end, nil)
+        table.insert(list, { index = i, record = rec, data = data,
+            name = valid(data) and shortName(data) or "<none>",
+            xp = safe(function() return rec.CurrentXP end, "?") })
+    end)
+    return list
+end
+
+local function level(comp, data)
+    return tostring(safe(function() return comp:GetSkillLevel(data) end, "?"))
+end
+
+-- P5a (read-only): where the skills live, what the component can do, and every skill's XP.
+function M.skills()
+    local comp, pc, auth = skillComponent("P5a")
+    if not comp then return end
+    log(string.format("P5a SkillComponent %s on %s (authority=%s)", full(comp), shortName(pc), tostring(auth)))
+    M.listFunctions({ "/Script/Dominion.SkillComponent", "/Script/Dominion.SkillData" })
+    local list = try("P5a read Skills", function() return skillRecords(comp) end) or {}
+    log(string.format("P5a %d skill record(s)", #list))
+    for _, s in ipairs(list) do
+        log(string.format("  skill %d %s CurrentXP=%s level=%s", s.index, s.name, tostring(s.xp), level(comp, s.data)))
+    end
+end
+
+-- P5b: add P5_AMOUNT XP to P5_SKILL the way RuneSchema does, then read it back.
+function M.awardXP()
+    local comp, _, auth = skillComponent("P5b")
+    if not comp then return end
+    if auth ~= true then return fail("P5b", "not the authority (host); XP is host-only") end
+    local list = try("P5b read Skills", function() return skillRecords(comp) end)
+    if not list then return end
+    local target, previous = nil, {}
+    for _, s in ipairs(list) do
+        table.insert(previous, { CurrentXP = s.xp, SkillData = s.data })
+        if s.name == P5_SKILL then
+            if target then return fail("P5b", P5_SKILL .. " appears twice") end
+            target = s
+        end
+    end
+    if not target then return fail("P5b", P5_SKILL .. " not in Skills") end
+    if type(target.xp) ~= "number" or target.xp < 0 then return fail("P5b", "bad CurrentXP " .. tostring(target.xp)) end
+    local before, beforeLevel = target.xp, level(comp, target.data)
+    try("P5b write CurrentXP", function() target.record.CurrentXP = before + P5_AMOUNT end)
+    local notified = try("P5b OnRep_Skills(previous)", function() comp:OnRep_Skills(previous); return true end)
+    local after = safe(function() return skillRecords(comp)[target.index].xp end, "?")
+    log(string.format("P5b %s XP %d -> %s (wanted %d), level %s -> %s, OnRep_Skills %s",
+        P5_SKILL, before, tostring(after), before + P5_AMOUNT, beforeLevel, level(comp, target.data),
+        notified and "called" or "FAILED"))
 end
 
 function M.dismiss()
