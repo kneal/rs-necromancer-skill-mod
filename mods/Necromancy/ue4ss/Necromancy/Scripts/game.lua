@@ -121,24 +121,6 @@ function M.scanDeaths(radiusM)
     return out
 end
 
--- UNPROBED: "/Script/Dominion.AiDeathComponent:Despawn" (SPEC 6). M1 run 1 (2026-12-16):
--- GetComponentByClass found no component. The component is the actor's own property
--- DominionAICharacter.AiDeathComponent (usmap; RuneSchema EventRuntime.h:270 reads it the same way).
--- Fallback: K2_DestroyActor (P4; RuneSchema EventRuntime.h:440 treats both as an AI's removal).
-function M.removeCorpse(actor)
-    if not valid(actor) then return false end
-    local comp = safe(function() return actor.AiDeathComponent end, nil)
-    if valid(comp) and try("remove corpse (Despawn)", function() comp:Despawn(); return true end) then
-        log("corpse removed with AiDeathComponent:Despawn")
-        return true
-    end
-    if try("remove corpse (destroy)", function() actor:K2_DestroyActor(); return true end) then
-        log("corpse removed with K2_DestroyActor (no usable AiDeathComponent)")
-        return true
-    end
-    return false
-end
-
 -- ------------------------------------------------------------------ minions (P3, P4)
 -- Summoning is two steps because the follower appears a moment after ToggleFollower:
 --   startSummon(row) -> component;  then each tick takeSummoned(component) -> actor or nil.

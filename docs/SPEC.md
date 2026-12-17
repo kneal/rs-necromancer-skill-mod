@@ -1,98 +1,113 @@
 # Necromancy skill: spec
 
-A new 1–99 **Necromancy** skill for RuneScape: Dragonwilds. You raise what you kill, or harvest its
-soul and save it for a fight that deserves it. The grind is the point: harder monsters take more
-work to store and repay it when you release them.
+A new 1–99 **Necromancy** skill for RuneScape: Dragonwilds. Monsters drop pieces of their souls; you
+craft them into a soul-bound skull and use it to summon that monster to fight for you. The grind is the
+point: harder monsters drop less, cost more to craft and repay it when you summon them.
 
-Inspired by how Princess Donut fights in *Dungeon Crawler Carl*: raise a corpse, then multiply it.
+Inspired by how Princess Donut fights in *Dungeon Crawler Carl*: summon a monster, then multiply it.
 
-Status: design agreed, nothing built. **Start with milestone 0.** Numbers marked *(tune)* are first
-guesses and live in data files, never in code.
+Status: M0 done (2026-12-16); M1 in testing. **Redesigned with Neal 2026-12-17** around items and
+crafting instead of hidden fragment counts and soul slots. Numbers marked *(tune)* are first guesses and
+live in data files, never in code.
 
 ## 1. The loop
 
-Every corpse has **one** use, shared by the whole party:
+1. **Kill.** Monsters drop a **soul fragment** of their kind as normal loot: almost every kill for easy
+   monsters, less often for harder ones. Rarely they also drop a **skull** of their kind.
+2. **Craft.** At an **Ossuary Altar**, combine fragments and one skull of the same monster into a
+   **soul-bound skull** of it. Your Necromancy level decides which monsters you can craft.
+3. **Summon.** A soul-bound skull is a consumable, like food or a potion. Put it on your toolbar and
+   use it: the monster appears beside you as your minion for a limited time, and the skull is used up.
+   The summon should look like it: a use animation on your character and the monster appearing with
+   an effect, not just popping in.
+4. **Multiply.** Cast **Clockwork Triplicate** from the Spellbook on a minion to add two temporary
+   copies.
 
-- **Raise** it now. It fights for you for a short time. No fragments.
-- **Harvest** it. You get one fragment of that monster and nothing else.
+Fragments, skulls and soul-bound skulls are ordinary items. They stack, sit in chests and can be dropped
+or traded like food and potions. The game saves them, so the mod keeps no save data of its own.
 
-Enough fragments of one monster plus a crafted **soul vessel** bind into one **soul**. Releasing a
-soul summons that monster anywhere, no corpse needed, and uses the soul up.
-
-The moment to build toward: farm Abyssal demons, bind one, carry it to a boss, release it, triple
-it, then rupture the copies as they run out.
+The moment to build toward: farm Abyssal demons for fragments and a skull, craft one, carry it to a
+boss, summon it, triple it, then rupture the copies as they run out.
 
 ## 2. Spells
 
 | Spell | Level | What it does |
 | --- | --- | --- |
-| **Second Chance** | 1 | Raises the nearest fresh corpse within 10 m *(tune)* as your minion |
-| **Soul Harvest** | 15 | Takes one fragment from the nearest fresh corpse and consumes the corpse |
-| **Soul Release** | 15 | Summons the monster in the selected soul slot and spends that soul |
+| **Second Chance** | 35 | Raises the nearest fresh corpse within 10 m *(tune)* as your minion, for half the normal time. Each corpse can be raised once, by anyone in the party |
 | **Clockwork Triplicate** | 45 | Adds two temporary copies of one minion, so three fight. 30 s, or 60 s from level 75 |
 | **Soul Rupture** | 60 | Detonates your copies for area damage. Never hurts players, buildings or minions |
 
 - Spells cost runes and have cooldowns *(tune)*. Triplicate has the longest cooldown, 5 minutes to start.
-- Copies have 40% of the original's health and damage *(tune)*. A copy can't be copied, harvested,
-  raised or refunded.
+- Copies have 40% of the original's health and damage *(tune)*. A copy can't be copied or raised.
+- More spells that strengthen what you summon come later. Before designing them, look at how many
+  spells and abilities Melee and Magic have and how they unlock, and match that shape.
 - Display names come from `spells/*.jsonc` only, so any name can be changed in one place. Code and
-  asset IDs use neutral names: `Raise`, `Harvest`, `Release`, `Triplicate`, `Rupture`.
+  asset IDs use neutral names: `Raise`, `Triplicate`, `Rupture`.
 
 ## 3. Progression
 
 | Level | Unlock |
 | --- | --- |
-| 1 | Second Chance on power level 1 monsters |
-| 10 / 20 / 35 / 50 / 65 / 80 | Raise and bind power level 2 / 3 / 4 / 5 / 6 / 7 |
-| 15 | Soul Harvest, Soul Release, 1 soul slot |
-| 30 / 45 / 65 / 80 | 2 / 3 / 4 / 5 soul slots |
+| 1 | Craft and summon power level 1 monsters |
+| 10 / 20 / 35 / 50 / 65 / 80 | Craft and summon power level 2 / 3 / 4 / 5 / 6 / 7 |
+| 35 | Second Chance |
 | 40 / 65 / 90 | 2 / 3 / 4 minions at once (1 before that) |
 | 45 | Clockwork Triplicate |
 | 60 | Soul Rupture |
 | 75 | Triplicate lasts 60 s |
-| 99 | Boss souls |
+| 99 | Boss skulls |
 
 Copies don't count against the minion cap, so the most one player can have is 4 minions + 2 copies.
 
-**XP** *(tune)*, where PL is the monster's power level: raise `10 × PL`, harvest `10 × PL`,
-bind `25 × PL²`, release `25 × PL²`. High-level souls must always beat farming rats. Kills made by
-minions credit the player as normal.
+**XP** *(tune)*, where PL is the monster's power level. Like other skills, there's more than one way
+to earn it, and fighting pays best:
 
-## 4. Soul economy
+| Action | XP |
+| --- | --- |
+| Craft a soul-bound skull | `5 × PL` (small) |
+| Summon from a skull | `15 × PL` (a bit more) |
+| Raise a corpse (Second Chance) | `10 × PL` |
+| Your minion or copy kills a monster | bonus `10 × the victim's PL` |
 
-| Power level | Example | Fragments | After mastery | Vessel | Slots | Lasts |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | Giant rat | 3 | 2 | Basic | 1 | 2 min |
-| 2 | Goblin warrior | 4 | 3 | Basic | 1 | 2 min |
-| 3 | Dire wolf | 5 | 4 | Mid | 1 | 3 min |
-| 4 | Abyssal demon | 6 | 4 | Mid | 1 | 4 min |
-| 5 | Zogre | 8 | 6 | High | 1 | 5 min |
-| 6–7 | Hellhound, Kalphite guardian | 10 | 7 | Top | 2 | 5 min |
-| Boss | Velgar, Imaru, Kalphite queen | Decide in M5 | – | Top | 3 | 1 min |
+High-level summons must always beat farming rats. Kills made by minions also credit the player in
+the normal combat way.
 
-- **Raised corpses** last half as long as the same monster released from a soul.
-- **Fragments** are unlimited and per monster type. Only whole souls use slots.
-- **Mastery:** after releasing 5 souls of a monster, its cost drops by a third (rounded up).
-- **Survivor refund:** if a released minion is alive when its time ends, refund a third of the
-  fragments that were spent (rounded down, minimum 1). Dismissing early counts as surviving only in
-  the last 10 s. Copies never refund.
-- **Feeding:** sacrifice a stored soul to add `20 s × its PL` to a living minion, up to double its
-  normal time. This keeps low-level souls useful.
-- **Vessels** are crafted items. Basic uses early materials; each tier uses that stage's resources.
-- **It has to feel strong.** A released monster keeps its real attacks, health and power level.
+## 4. Drops and recipes
+
+| Power level | Example | Fragment drop | Skull drop | Fragments per skull | Lasts |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Giant rat | 90% | 10% | 3 | 2 min |
+| 2 | Goblin warrior | 85% | 8% | 4 | 2 min |
+| 3 | Dire wolf | 70% | 6% | 5 | 3 min |
+| 4 | Abyssal demon | 60% | 5% | 6 | 4 min |
+| 5 | Zogre | 50% | 4% | 8 | 5 min |
+| 6–7 | Hellhound, Kalphite guardian | 40% | 3% | 10 | 5 min |
+| Boss | Velgar, Imaru, Kalphite queen | Decide in M5 | | | 1 min |
+
+All of it *(tune)*.
+
+- **Raised corpses** last half as long as the same monster summoned from a skull.
+- The **Ossuary Altar** is a crafting bench. If a new bench proves too hard, the recipes go on an
+  existing bench first and the altar comes later.
+- **It has to feel strong.** A summoned monster keeps its real attacks, health and power level.
   Nobody farms a weak copy twice.
+- **Ideas parked from the first design**, to decide after M3: mastery (cheaper skulls after many
+  summons), a refund of fragments when a minion survives its time, and feeding a spare skull to a
+  living minion for more time.
 
-**No farming loops:** minions and copies never leave a usable corpse. Feeding and refunds must never
-return more than was spent.
+**No farming loops:** minions and copies never drop fragments or skulls and never leave a usable
+corpse. Nothing may return more than it cost.
 
 ## 5. Rules that must never break
 
 1. Minions never target or damage players, other minions, tamed creatures or buildings. This
    includes area attacks.
 2. Minions are never saved into the world. No orphans after quit, crash, death or reload.
-3. Removing the mod never stops a character or world from loading.
-4. The host decides everything: kills, corpse claims, spawns, XP and souls. Clients only ask.
-5. A soul is spent only after its monster has spawned. If spawning fails, the player keeps it.
+3. Removing the mod never stops a character or world from loading, even with our items in
+   inventories and chests.
+4. The host decides everything: kills, corpse claims, spawns and XP. Clients only ask.
+5. A soul-bound skull is used up only after its monster has spawned. If spawning fails, the player
+   keeps it.
 6. Minions are dismissed on owner death, disconnect, world exit, or when more than 80 m away and
    unable to catch up *(tune)*.
 
@@ -100,6 +115,11 @@ return more than was spent.
 
 Checked 2026-12-16 against RuneSchema source commit `b225c34` (2026-12-11) and the
 `dungeon-crawler-carl` spike notes. **Re-check after every game or RuneSchema update.**
+
+**M0 results replace the leads below** where they differ: see `docs/probes/01-minions.md` (kills by
+polling, friendly minions through `ToggleFollower` and a follower data asset, XP through
+`OnRep_Skills`, casts through `Multicast_SendPayloadForAbility`, saves through RSSaves). Bodies are
+left alone since the 2026-12-17 redesign, so `AiDeathComponent:Despawn` is no longer needed.
 
 ### Proven in game (Neal's DCC spike, 2026-12-09)
 
@@ -148,17 +168,17 @@ Known monster classes (confirm with `make find-asset`):
 mods/Necromancy/
   mod.json
   skills/10-necromancy.jsonc      the skill, its perks and unlock levels
-  spells/10-spells.jsonc          the five spells: names, icons, costs, cooldowns
-  assets/, recipes/               soul vessels
+  spells/10-spells.jsonc          the spells: names, icons, costs, cooldowns
+  items/, recipes/, raw/          fragments, skulls, soul-bound skulls, the altar, loot drops
   quests/, npc/, dialogue/        the intro quest (M6)
   ue4ss/Necromancy/Scripts/
     main.lua                      startup and wiring only
     config.lua                    every number marked (tune)
     roster.lua                    one row per monster, data only
-    rules.lua                     costs, slots, XP, refunds, mastery. Pure Lua, no game calls
-    corpses.lua                   kill tracking and one-use claims
+    rules.lua                     level gates, minion cap, durations, XP. Pure Lua, no game calls
+    corpses.lua                   kill tracking and one-use claims (Second Chance)
     minions.lua                   spawn, friendliness, timers, dismissal
-    souls.lua                     fragments, slots, saving
+    souls.lua                     M1 only: a stand-in soul store until skulls are items (M3)
     game.lua                      the ONLY file that touches Unreal objects or function paths
 ```
 
@@ -177,12 +197,12 @@ A roster row:
   powerLevel = 2,
   role = "melee",                  -- melee | ranged | support | distract
   enabled = true,                  -- false until it passes the M5 checklist
-  -- optional overrides: fragments, slots, seconds, boss
+  -- optional overrides: fragments, dropChance, skullChance, seconds, boss
 }
 ```
 
-Saved per character: fragments by monster id, filled slots, releases per monster (for mastery) and a
-schema version. Unknown ids are kept, not deleted, so a removed monster can come back.
+From M3 the mod saves nothing of its own: the items are the save. Until then, M1's stand-in soul
+store saves per character through RSSaves.
 
 ## 8. Milestones
 
@@ -222,16 +242,31 @@ once, with no fragment count and no vessel. With no skill yet, M1 plays as if th
 know how to scale a monster's health and damage. The `assets/90-probe-goblin-follower.jsonc` patch
 supplies the goblin follower asset until per-monster assets exist.
 
+**After the 2026-12-17 redesign** M1 stays as it is: its `harvest` and `release` commands stand in
+for "get a soul-bound skull" and "use it", and everything else (summon, triple, timers, leash,
+cleanup) carries over. Harvest no longer removes the body.
+
 ### M2: a real skill
 
-Necromancy in the Skills panel, gaining saved XP. Second Chance, Soul Harvest and Soul Release cast
-from the Spellbook. **Done when** the debug keys are gone and levels gate what you can raise.
+Necromancy in the Skills panel, gaining saved XP. Clockwork Triplicate and Second Chance cast from the
+Spellbook. **Done when** the Triplicate debug command is gone and levels gate what you can raise.
 
-### M3: the soul economy
+### M3: soul-bound skulls
 
-Fragments, vessels, slots, mastery, refunds, feeding and saving, plus a way to see and select souls.
-Start with an on-screen message and a key to cycle slots. **Done when** every rule in section 4 has a
-passing test and a full farm, bind and release cycle works after a restart.
+Probe first, then build. Record results in `docs/probes/03-items.md`:
+
+| Probe | Pass when |
+| --- | --- |
+| P8 Items | A fragment, a skull and a soul-bound skull for the goblin exist as items, with icons and names |
+| P9 Drops | Goblins drop fragments and skulls through a `raw/` loot table append, and the rest of their loot is unchanged |
+| P10 Altar | A recipe turns fragments and a skull into a soul-bound skull at a bench; then at a new Ossuary Altar |
+| P11 Use | Using a soul-bound skull from the toolbar is detected, plays a use animation and uses up exactly one |
+| P12 Appear | The summoned monster appears with an effect |
+| P13 Kill credit | We can tell a monster was killed by our minion or copy, for the bonus XP |
+| P14 Removal | With our items in a bag and a chest, the mod removed, the character and world still load |
+
+**Done when** a full cycle works after a restart: farm goblins, craft at the altar, summon from the
+toolbar, and XP arrives for the craft, the summon and the minion's kills.
 
 ### M4: the big fight
 
@@ -272,6 +307,8 @@ Not legal advice.
 
 ## 10. Open questions for Neal
 
-1. Can other players in your party see your fragments or trade souls? Assumed no.
+1. ~~Can other players trade souls?~~ **Decided 2026-12-17: yes.** They're items, like food and potions.
 2. Should a raised monster look undead (ghostly tint)? Assumed yes, if it's cheap to do.
-3. Which fragments and slots do bosses cost? Decide in M5 after trying one.
+3. What do boss skulls cost and how do they drop? Decide in M5 after trying one.
+4. Mastery, survivor refunds and feeding (section 4): keep any of them? Decide after M3.
+5. Which spells come next, after looking at Melee's and Magic's? Decide after M4.

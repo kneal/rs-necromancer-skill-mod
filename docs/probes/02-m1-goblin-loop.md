@@ -17,16 +17,15 @@ Throwaway character `FFC0A5AF45E17D86EDEB908CF1BB0137`.
 | 8a | Despawn | **Pass** (Neal: two vanished, then "its gone") | Copies `time is up` at 60.9 s and 61.0 s; released `time is up` at 122 s |
 | 8b | Reload | **Pass for saves**; leftovers not yet confirmed by Neal | `souls loaded … 0 soul(s), revision 2` (harvest and release both written and survived reload); `status`: 0 minions |
 
-**Fix after run 1 (3b98a5f).** `removeCorpse` now reads the actor's own `AiDeathComponent` property
-(`DominionAICharacter.AiDeathComponent: Object` in the game's usmap; RuneSchema `EventRuntime.h:270` reads
-it the same way) and calls `Despawn`. If that fails it falls back to `K2_DestroyActor` (P4; RuneSchema
-`EventRuntime.h:440` treats both as an AI's removal). Still unprobed.
+**After run 1.** 3b98a5f tried a corpse-removal fix. Then the 2026-12-17 redesign (SPEC sections 1–4)
+dropped corpse removal altogether: bodies keep their loot and the game cleans them up. Harvest and raise
+only claim the body so it can't be used twice.
 
 ## Run 2: to do
 
-1. `enemy`, kill it, `harvest` within 10 m. **The body vanishes.** Log: `corpse removed with AiDeathComponent:Despawn`
-   (or `…with K2_DestroyActor`). Note which.
-2. `harvest` again on the same spot: expect `harvest: no fresh corpse in range` (one use per corpse).
-3. `enemy`, kill it, `raise`: a friendly goblin for 60 s (raised = half of 120 s). Body gone after the raise.
-4. Full loop again (release, triple, fight, despawn), then reload: **no goblins or bodies left behind.**
+1. `enemy`, kill it, `harvest` within 10 m. Log: `harvested goblin_warrior: bound into soul slot 1`.
+   **The body stays** and can be looted normally.
+2. `harvest` again on the same body: expect `harvest: no fresh corpse in range` (one use per body).
+3. `enemy`, kill it, `raise`: a friendly goblin for 60 s (half of 120 s).
+4. Full loop again (release, triple, fight, despawn), then reload: **no living goblins left behind.**
 5. Leash: `release`, then run more than 80 m from the minion: expect `dismissed … too far from you`.

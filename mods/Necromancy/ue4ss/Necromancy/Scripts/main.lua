@@ -21,7 +21,6 @@ local worldKey = nil
 local guid = nil             -- character whose souls are loaded
 local soulState, revision = nil, 0
 local corpseState = corpses.new()
-local corpseActors = {}      -- corpse key -> actor, for removal
 local registry = minions.new()
 local actors = {}            -- minion handle -> actor
 local queue = {}             -- summons waiting to run, one at a time (one follower slot)
@@ -76,7 +75,7 @@ local function dismissAll(reason)
 end
 
 local function resetWorld()
-    corpseState, corpseActors = corpses.new(), {}
+    corpseState = corpses.new()
     registry, actors, queue, active = minions.new(), {}, {}, nil
     guid, soulState, revision = nil, nil, 0
     game.forgetDeaths()
@@ -147,11 +146,9 @@ function commands.harvest()
     local ok, err = corpses.claim(corpseState, c.key, "harvest")
     if not ok then return say("harvest: " .. err) end
     local bound, reason = souls.harvest(soulState, c.monsterId, rules.soulSlots(level))
-    local removed = game.removeCorpse(corpseActors[c.key])
-    corpseActors[c.key] = nil
-    save()
-    say(string.format("harvested %s: %s, corpse removed=%s", c.monsterId,
-        bound and ("bound into soul slot " .. souls.count(soulState)) or reason, tostring(removed)))
+    save()   -- the body is left alone (SPEC 2026-12-17): its loot and the game's own cleanup stay intact
+    say(string.format("harvested %s: %s", c.monsterId,
+        bound and ("bound into soul slot " .. souls.count(soulState)) or reason))
 end
 
 function commands.raise()
@@ -162,7 +159,6 @@ function commands.raise()
     local row = roster.byId(c.monsterId)
     corpses.claim(corpseState, c.key, "raise")   -- claimed now so it can't be used twice while summoning
     enqueue({ row = row, kind = "raised", seconds = rules.raiseSeconds(row),
-        onDone = function() game.removeCorpse(corpseActors[c.key]); corpseActors[c.key] = nil end,
         onFail = function(reason) c.used = nil; say("raise failed, the corpse is still usable: " .. reason) end })
 end
 
@@ -240,7 +236,6 @@ local function onDeaths()
         local added = corpses.add(corpseState, { key = d.key, monsterId = row and row.enabled and row.id or nil,
             powerLevel = d.powerLevel, x = d.x, y = d.y, z = d.z, time = now, fromMinion = mine ~= nil })
         if added then
-            corpseActors[d.key] = d.actor
             say("a " .. row.id .. " died nearby: its corpse can be raised or harvested")
         end
     end
