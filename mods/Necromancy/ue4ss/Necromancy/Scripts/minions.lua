@@ -36,12 +36,13 @@ function M.canSummon(reg, cap)
     return true, nil
 end
 
--- The minion Triplicate copies: the first real minion. One set of copies at a time (SPEC 3: 4 + 2).
+-- The minion Triplicate copies: your newest real minion (Neal, 2026-12-17). One set of copies at a
+-- time (SPEC 3: 4 + 2).
 function M.tripleTarget(reg)
     local target = nil
     for _, m in ipairs(reg.list) do
         if m.kind == "copy" then return nil, "already tripled" end
-        if not target then target = m end
+        target = m
     end
     if not target then return nil, "no minion to copy" end
     return target, nil

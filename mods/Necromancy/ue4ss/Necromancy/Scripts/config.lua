@@ -16,6 +16,16 @@ return {
     triplicateLongFromLevel = 75,
     copies = 2,
 
+    -- SPEC 2 (decided 2026-12-17): Second Chance works 15% of the time at level 1, rising evenly to 60% at 99.
+    raiseChanceAt1 = 0.15,
+    raiseChanceAt99 = 0.60,
+
+    -- SPEC 3: the level that lets you raise and summon each power level (1st entry: PL 1, 2nd: PL 2, ...).
+    powerLevelLevels = { 1, 10, 20, 35, 50, 65, 80 },
+
+    -- SPEC 3: XP per action, times the monster's power level.
+    xpPerPowerLevel = { raise = 10, raiseMiss = 3, summon = 15, craft = 5, kill = 10 },
+
     -- SPEC 3: soul slots and minion cap by level.
     soulSlotLevels = { 15, 30, 45, 65, 80 },          -- 1st, 2nd, ... slot
     minionCapLevels = { 1, 40, 65, 90 },               -- 1, 2, 3, 4 minions at once
