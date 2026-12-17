@@ -10,6 +10,12 @@ local rows = {
         -- M1: summoned through the game's follower data asset, re-pointed at this class by
         -- assets/90-probe-goblin-follower.jsonc (probe P3d).
         follower = "/UmbralSands/Gameplay/AI/Kalphite_Faction/Kalphite_Friend/DA_Kalphite_Friend.DA_Kalphite_Friend",
+        -- M3: its items, cloned in assets/20-items.jsonc (path = /Game/RuneSchema/Necromancy/Items/<InternalName>).
+        items = {
+            ember = "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_ember.necromancy_goblin_ember",
+            skull = "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_skull.necromancy_goblin_skull",
+            soulbound = "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_soulbound.necromancy_goblin_soulbound",
+        },
     },
 }
 

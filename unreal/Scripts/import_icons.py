@@ -1,4 +1,4 @@
-"""Import the Necromancy skill icons from art/icons/ as UI textures under /Game/Mods/Necromancy/UI/Icons.
+"""Import the Necromancy skill icons (art/icons/) and item icons (art/items/) as UI textures under /Game/Mods/Necromancy/UI/Icons.
 
 Run headless:  UnrealEditor-Cmd.exe unreal/RSDragonwilds.uproject -run=pythonscript -script=<this file>
 (or `python tools/dw.py level import_icons.py` in the full editor).
@@ -8,17 +8,20 @@ import os
 import unreal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ART = os.path.normpath(os.path.join(HERE, "..", "..", "art", "icons"))
+ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 DEST = "/Game/Mods/Necromancy/UI/Icons"
-# source file -> asset name (Neal chose the mismatched-eyes variant, 2026-12-17)
+# source file (from the repo root) -> asset name. Neal chose the mismatched-eyes skill icon (2026-12-17).
 ICONS = {
-    "T_Skill_Necromancy_eyes.png": "T_Skill_Necromancy",
-    "T_Icon_Tag_Skill_Necromancy_eyes.png": "T_Icon_Tag_Skill_Necromancy",
+    "art/icons/T_Skill_Necromancy_eyes.png": "T_Skill_Necromancy",
+    "art/icons/T_Icon_Tag_Skill_Necromancy_eyes.png": "T_Icon_Tag_Skill_Necromancy",
+    "art/items/T_Icon_Wraith_Ember.png": "T_Icon_Wraith_Ember",
+    "art/items/T_Icon_Skull.png": "T_Icon_Skull",
+    "art/items/T_Icon_Soulbound_Skull.png": "T_Icon_Soulbound_Skull",
 }
 
 tasks = []
 for src, name in ICONS.items():
-    path = os.path.join(ART, src)
+    path = os.path.join(ROOT, src)
     if not os.path.isfile(path):
         raise RuntimeError(f"[Necromancy] missing {path}")
     t = unreal.AssetImportTask()

@@ -1,0 +1,39 @@
+// Necromancy's items (SPEC sections 1 and 4; M3 probe P8). Display names and text live here only.
+// Format: RuneSchema docs/reference/loaders/assets.md and modders/item-clones.md ($Clone).
+// Each clone keeps its donor's mesh, behaviour and category; we change the name, text and icon.
+// Icons are ours, drawn in code (art/items/) and cooked into paks/Necromancy (unreal/Scripts/import_icons.py).
+// Fields are ItemData's and ConsumableItemData's, from the game's .usmap (CL-271820).
+// PersistenceIDs come from `make new-id` and must never change after release.
+// One skull and one soul-bound skull icon serve every monster; the name says which.
+{
+  // Wraith ember: the common drop. Donor: Ectoplasm, a ghostly resource.
+  "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_ember.necromancy_goblin_ember": {
+    "$Clone": "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Ectoplasm.ITEM_Resources_Ectoplasm",
+    "PersistenceID": "wJwv5YSiDO_cvkqZBEzB3Q",
+    "InternalName": "necromancy_goblin_ember",
+    "Name": "Goblin Wraith Ember",
+    "FlavourText": "A smouldering scrap of a goblin's soul. Bind several to a goblin skull at a Rune Altar.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Wraith_Ember.T_Icon_Wraith_Ember"
+  },
+  // Skull: the rare drop. Donor: an undead bone resource.
+  "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_skull.necromancy_goblin_skull": {
+    "$Clone": "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Bone_Undead.ITEM_Resources_Bone_Undead",
+    "PersistenceID": "xZ-GWT2FZWsYP38U8wY5lg",
+    "InternalName": "necromancy_goblin_skull",
+    "Name": "Goblin Skull",
+    "FlavourText": "Cracked and empty. With enough wraith embers it could hold a goblin's soul again.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Skull.T_Icon_Skull"
+  },
+  // Soul-bound skull: the crafted consumable that summons. Donor: a weak potion, for its use animation.
+  // Its own effects are cleared; the mod's Lua does the summon (P11, unprobed).
+  "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_soulbound.necromancy_goblin_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "XeV1tmWQ3mFLQ79-f57xig",
+    "InternalName": "necromancy_goblin_soulbound",
+    "Name": "Soul-bound Goblin Skull",
+    "FlavourText": "A goblin's soul, bound and burning. Use it to call the goblin back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": []
+  }
+}
