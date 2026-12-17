@@ -84,7 +84,8 @@ the normal combat way.
 | 6–7 | Hellhound, Kalphite guardian | 40% | 10% | 10 | 5 min |
 | Boss | Velgar, Imaru, Kalphite queen | Decide in M5 | | | 1 min |
 
-All of it *(tune)*.
+All of it *(tune)*. A first goblin skull takes about 5 kills on average; fragments are the
+slower part, so spare skulls pile up. **Neal, 2026-12-17: spare skulls are fine for now.**
 
 - **Raised corpses** last half as long as the same monster summoned from a skull.
 - The **Ossuary Altar** is a crafting bench. If a new bench proves too hard, the recipes go on an
