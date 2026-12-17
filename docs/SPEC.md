@@ -264,7 +264,7 @@ Probe first, recording results in `docs/probes/04-skill.md`:
 | --- | --- |
 | P15 Skill | A `NewSkills` entry puts Necromancy in the Skills panel with its name, how-to-level line and a stand-in icon (the game's `T_Icon_Spectral_Chinchompa_Skull`), at the path the docs give: `/Game/RuneSchema/Necromancy/Skills/SKILL_Necromancy`. Its XP survives a restart. Turning the mod off still loads the character (RuneSchema's `[PERSISTENCE-PRUNER]`) |
 | P16 XP | The P5 method (raise `CurrentXP` on the skill's record, then `OnRep_Skills`) levels Necromancy. Note whether the game's XP pop-up and level-up effect play: the docs warn they may not |
-| P17 Spell | A `NewSpells` entry with `ReplaceModules: true` and no modules (so the game does nothing but take runes and start the cooldown), `Unlock` on Necromancy at level 1, shows in the Spellbook under Necromancy and can be cast. The P6 hook sees the cast with our spell's path |
+| P17 Spell | A `NewSpells` entry, `Unlock` on Necromancy at level 1, shows in the Spellbook under Necromancy and can be cast, taking runes and starting its cooldown. The P6 hook sees the cast with our spell's path. **Passed 2026-12-17 (docs/probes/04-skill.md), but not as first planned:** a stripped spell (`ReplaceModules`) takes no runes, because every game spell has `Activate + CostItems + PlayMontage`. Ours are whole clones of `USD_Surge`, and `game.quietSpells` swaps only our copies' dash for the empty `AbilityModuleBlueprintGraph` |
 | P18 Icon | A texture we cooked into `paks/Necromancy/` (UE 5.6.1, content root `/Necromancy/`) shows as the skill icon. A side track: M2 doesn't wait for it |
 
 Then build, test-first for everything outside `game.lua`:

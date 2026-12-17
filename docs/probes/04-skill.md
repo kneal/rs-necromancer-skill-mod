@@ -1,0 +1,49 @@
+# M2: a real skill, in-game runs
+
+Game: RuneScape: Dragonwilds CL-269512 hotfix (run 1), then Steam build 27443598 (the 2026-12-17 10:06
+update; new exe and main pak, global.utoc unchanged). UE4SS 4.0.0 (engine 5.6), RuneSchema 1.0.2,
+RSSaves 1.4.0. Commands go through `command.txt`; log tag `[Necromancy]` in `UE4SS.log`.
+Throwaway character `FFC0A5AF45E17D86EDEB908CF1BB0137`. Neal confirmed every in-game result below.
+
+## Run 1: 2026-12-17 09:26 (install 5da11aa / aff3fff)
+
+| Probe | Result | Evidence |
+|---|---|---|
+| P15 Skill | **Pass** | Neal: "I see the new skill under magic", stand-in skull icon. `skill`: `Necromancy found: level 1, 0 XP (SkillData /Game/RuneSchema/Necromancy/Skills/SKILL_Necromancy…)`, 14th record. RuneSchema `skills loaded=1 created=1 errors=0` |
+| P16 XP | **Pass** | `xp 1000` gave level 15 (the game's curve is faster than our guess). Neal: "the level up worked and pops up and the lvl in the skill menu shows the XP and new levels" |
+| P17 Spell, unlock and hook | **Pass** | Second Chance shows in the Spellbook and can be equipped. The P6 hook sees our path: `Second Chance: no fresh corpse in range`; other spells log `cast seen: …USD_Windstep` |
+| P17 Spell, cost | **Fail** | With `ReplaceModules: true` + `RuneCost` only: no animation, **no runes taken, no cooldown** (Neal) |
+| Second Chance miss | **Pass** | `Second Chance failed on the goblin_warrior (21% chance); the corpse is spent`, `+6 Necromancy XP (raiseMiss)`; later casts `no fresh corpse in range` (one try per body) |
+
+The game reports `AiDeathComponent.DespawnTime` 3.0 s, yet bodies were raisable 4–8 s after death: it is
+likely the fade start, not the removal. Our `exists` check covers it.
+
+## Run 2: 2026-12-17 09:48 (install 3970dea: `CastXPEvent` added, so an Activate module)
+
+| Probe | Result | Evidence |
+|---|---|---|
+| P17 cost | **Fail** | Still no runes taken (Neal). RuneSchema `spells … errors=0` |
+
+**Why.** All 46 of the game's `USD_*` spells (read from the cooked assets) carry
+`Activate + CostItems + PlayMontage`; ours lacked a montage. RuneSchema can't add one.
+
+## Run 3: 2026-12-17 10:10 (install 3441b22, after the game update)
+
+Spells are now whole clones of `USD_Surge` (no `ReplaceModules`), and `game.quietSpells` points our
+copies' `AbilityModule_Blueprint.BlueprintGraphClass` at `/Script/Dominion.AbilityModuleBlueprintGraph`
+instead of `BP_SMBG_Surge_C` (which enables the dash).
+
+| Probe | Result | Evidence |
+|---|---|---|
+| Game update | **Pass** | UE4SS, RuneSchema (`skills … created=1`, `spells … created=2`, 0 errors) and the mod load on build 27443598 |
+| P17b quiet | **Pass** | `quiet raise: effect BP_SMBG_Surge_C -> AbilityModuleBlueprintGraph` (same for triplicate), no crash. `GetClassFlags` isn't in UE4SS (`class flags nil`). Neal: hand raises and a cast effect shows, no dash |
+| P17 cost | **Pass** | Neal: "runes are being used. I see the animation and the timer shows on the spell" |
+| Second Chance hit | **Pass** | `luck`, then `summoned raised goblin_warrior for 60 s (friendly=true)`, `+20 Necromancy XP (raise)` (PL 2 × 10). Neal saw the goblin |
+| Clockwork Triplicate | **Pass** | Level 54 via `xp 60000`. Two `summoned copy goblin_warrior for 30 s (friendly=true)`; Neal: took 2 Law + 2 Astral and shows the 5-minute timer |
+| Level persists | **Pass** | After quit to menu and reload, `status`: `Necromancy 54, raise chance 43%, up to power level 5` |
+
+**Notes for polish.** The minion appears when the cast *starts* (the hook fires then); spawn it after
+the cast animation instead (Neal). Misses and "no body" give no on-screen message yet. Runes are spent
+even when there's no body or minion.
+
+**Still open:** P18 (our own icon).
