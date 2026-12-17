@@ -423,6 +423,56 @@ function M.takeConsumes()
     return out
 end
 
+-- M3 attempt 3: InventoryController:Server_UseItemFromInventory(Inventory, SlotIndex), a server RPC like
+-- our cast hook. RuneSchema's event feed watches it as "item-used" for every player
+-- (source/raw/include/Core/GameplayEventFeed.h), and its quest scrolls read the slot with
+-- InventoryComponent:GetItemFromSlot(SlotIndex) -> Item, then Item.ItemData and Item.Count
+-- (source/raw/src/Loader/NpcQuestScroll.inl). The InventoryController's outer is the player controller.
+-- The hook only notes what is in the slot; main.lua waits for the count to drop before summoning.
+local USE_FN = "/Script/Dominion.InventoryController:Server_UseItemFromInventory"
+local pendingUses = {}
+
+local function slotContents(inventory, slot)
+    local item = safe(function() return inventory:GetItemFromSlot(slot) end, nil)
+    if not valid(item) then return nil, 0 end
+    local data = safe(function() return item.ItemData end, nil)
+    local name = full(data) or ""
+    return name:match("%s(/.+)$") or name, tonumber(safe(function() return item.Count end, 0)) or 0
+end
+
+function M.hookItemUse()
+    local ok, err = pcall(RegisterHook, USE_FN, function(self, inventory, slotIndex)
+        local controller = safe(function() return self:get() end, nil)
+        local inv = safe(function() return inventory:get() end, nil)
+        local slot = safe(function() return slotIndex:get() end, nil)
+        if valid(inv) and slot then
+            local path, count = slotContents(inv, slot)
+            table.insert(pendingUses, { controller = controller, inventory = inv, slot = slot, item = path, count = count })
+        end
+    end)
+    log("item-use hook " .. USE_FN .. ": " .. (ok and "registered" or ("failed: " .. tostring(err))))
+    return ok
+end
+
+-- Uses since the last call, as { inventory, slot, item = path, count = before the use, mine }.
+function M.takeItemUses()
+    local out = {}
+    local pc = M.playerController()
+    for _, u in ipairs(pendingUses) do
+        local owner = safe(function() return u.controller:GetOuter() end, nil)
+        u.mine = pc ~= nil and valid(owner) and full(owner) == full(pc)
+        table.insert(out, u)
+    end
+    pendingUses = {}
+    return out
+end
+
+-- What a slot holds now: item path (or nil) and count.
+function M.slotNow(inventory, slot)
+    if not valid(inventory) then return nil, 0 end
+    return slotContents(inventory, slot)
+end
+
 -- Read-only probe (no hooks): every function on a /Script/Dominion class whose name matches one of
 -- `words`, with its parameters, so we can pick a non-interface function to hook. Returns lines.
 function M.probeFunctions(words)

@@ -226,6 +226,7 @@ end
 -- Using one summons its monster. The game has already taken the skull, so if the summon can't happen
 -- the player gets it back (SPEC 5 rule 5).
 local skullRows = {}             -- soulbearer item path -> roster row
+local skullUses = {}             -- uses seen, waiting for the skull to leave its slot
 for _, row in ipairs(roster.rows) do
     if row.items and row.items.soulbound then skullRows[row.items.soulbound] = row end
 end
@@ -398,11 +399,24 @@ local function tick()
     for _, r in ipairs(game.takeRemovals()) do                -- probe log only (P11)
         say(string.format("removed: %s x%d (%s)", (r.item:match("([^/.]+)$")) or "?", r.count, r.mine and "yours" or "not yours"))
     end
-    for _, c in ipairs(game.takeConsumes()) do
-        local row = skullRows[c.item]
-        say(string.format("consumed: %s (%s, via %s)%s", (c.item:match("([^/.]+)$")) or "?",
-            c.mine and "yours" or "not yours", (c.fn:match("%.([%w_]+):")) or "?", row and " <- soulbearer skull" or ""))
-        if row and c.mine then try("soulbearer skull", function() useSkull(row) end) end
+    -- Soulbearer skulls: a use is seen when it starts; summon only once the skull is really gone
+    -- from its slot (the game may wait for the use animation first). SPEC 5 rule 5.
+    for _, u in ipairs(game.takeItemUses()) do
+        local row = skullRows[u.item or ""]
+        say(string.format("item use: slot %d %s x%d (%s)%s", u.slot, ((u.item or "empty"):match("([^/.]+)$")) or "?",
+            u.count, u.mine and "yours" or "not yours", row and " <- soulbearer skull" or ""))       -- probe log (P11)
+        if row and u.mine then u.row, u.started = row, now; table.insert(skullUses, u) end
+    end
+    for i = #skullUses, 1, -1 do
+        local u = skullUses[i]
+        local path, count = game.slotNow(u.inventory, u.slot)
+        if path ~= u.item or count < u.count then
+            table.remove(skullUses, i)
+            try("soulbearer skull", function() useSkull(u.row) end)
+        elseif now - u.started > config.skullUseWaitSeconds then
+            table.remove(skullUses, i)
+            say("soulbearer " .. u.row.id .. ": the skull was not used up, so nothing was summoned")
+        end
     end
 
     ticks = ticks + 1
@@ -426,6 +440,7 @@ end
 
 game.hookCasts()
 game.hookRemovals()
+game.hookItemUse()
 say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, runes, luck, items, probeuse)")
 LoopAsync(config.tickMs, function()
     ExecuteInGameThread(function()

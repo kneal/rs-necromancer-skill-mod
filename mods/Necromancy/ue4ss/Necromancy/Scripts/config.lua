@@ -39,4 +39,7 @@ return {
     -- How often main.lua runs its upkeep, and how long a summon may take to appear (P4: under 1.5 s).
     tickMs = 250,
     summonTimeoutSeconds = 5,
+    -- M3: how long after a Soulbearer skull's use starts to wait for it to leave the slot (the use
+    -- animation plays first), before deciding the use was blocked.
+    skullUseWaitSeconds = 5,
 }
