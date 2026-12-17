@@ -1,8 +1,9 @@
 """Skull item icons, drawn in code (original art; Neal 2026-12-17).
 
-One generic skull serves every monster: the item's name says which ("Goblin skull", "Rat skull"), so a
+A cracked skull over crossbones, old and broken (Neal: "like pirates use, but much creepier and
+broken looking"). One generic skull serves every monster: the item's name says which ("Goblin skull", "Rat skull"), so a
 new monster needs no new art. The soul-bound skull is the same skull lit by a Wraith Ember: red glowing
-sockets and the ember's golden halo, so the crafted item shows what went into it.
+sockets, ember light through its cracks and the ember's golden halo: the ember gives it life.
 
 Painted item style, 256x256, like the game's resource icons (soft shading, dark outline, warm light from
 the top left).
@@ -21,9 +22,12 @@ W = 256 * S
 C = W // 2
 
 
+FIT, OFF = 0.80, 20     # the design grid is 0..256; shrink it so bones and glow stay inside the icon
+
+
 def P(x, y):
     """Design coordinates (256 grid) to the 4x canvas."""
-    return (x * S, y * S)
+    return ((x * FIT + OFF) * S, (y * FIT + OFF) * S)
 
 
 def poly(d, pts, fill):
@@ -32,7 +36,7 @@ def poly(d, pts, fill):
 
 def ell(d, box, fill):
     x0, y0, x1, y1 = box
-    d.ellipse([x0 * S, y0 * S, x1 * S, y1 * S], fill=fill)
+    d.ellipse([*P(x0, y0), *P(x1, y1)], fill=fill)
 
 
 def silhouette():
@@ -42,7 +46,10 @@ def silhouette():
     ell(d, (58, 34, 198, 168), 255)                                   # cranium
     poly(d, [(66, 120), (190, 120), (184, 160), (170, 178), (86, 178), (72, 160)], 255)   # cheeks
     poly(d, [(92, 170), (164, 170), (162, 202), (94, 202)], 255)      # maxilla and teeth
-    return m.filter(ImageFilter.GaussianBlur(1.2 * S)).point(lambda v: 255 if v > 128 else 0)
+    poly(d, [(150, 30), (204, 30), (204, 92), (192, 84), (184, 66), (172, 62), (166, 48), (156, 46)], 0)  # broken-off chunk
+    poly(d, [(56, 150), (66, 146), (70, 160), (62, 170), (52, 170)], 0)                                   # chipped cheek
+    m = m.filter(ImageFilter.GaussianBlur(1.2 * S)).point(lambda v: 255 if v > 128 else 0)
+    return erode(m, seed=8)
 
 
 def holes():
@@ -70,25 +77,94 @@ def shade(mask):
     for y in range(small):
         for x in range(small):
             t = min(1.0, math.hypot(x / small - lx, y / small - ly) / 0.75)
-            a = (248, 238, 214)
-            b = (120, 96, 70)
+            a = (222, 206, 166)
+            b = (78, 58, 38)
             px[x, y] = tuple(int(a[i] + (b[i] - a[i]) * t ** 1.25) for i in range(3))
     g = g.resize((W, W), Image.BICUBIC).convert("RGBA")
     g.putalpha(mask)
     return g
 
 
+CRACKS = [
+    [(164, 50), (158, 62), (160, 74), (152, 86), (150, 98)],           # from the broken chunk to the socket
+    [(158, 62), (146, 66), (138, 62)],                                  # a branch
+    [(92, 44), (98, 58), (94, 70), (100, 84)],                          # down the left of the brow
+    [(62, 128), (68, 140), (64, 152)],                                  # by the chipped cheek
+]
+
+
+def erode(mask, seed, threshold=150):
+    """Eat into a mask's edge with coarse noise, so the bone looks worn and pitted."""
+    import random
+    rng = random.Random(seed)
+    n = Image.new("L", (64, 64))
+    n.putdata([rng.randint(0, 255) for _ in range(64 * 64)])
+    n = n.resize((W, W), Image.BICUBIC).filter(ImageFilter.GaussianBlur(3 * S))
+    soft = mask.filter(ImageFilter.GaussianBlur(3 * S))
+    # near the edge the soft coverage is low, so noise bites in there; the middle stays whole
+    keep = ImageChops.subtract(soft, ImageChops.invert(n).point(lambda v: v // 3)).point(lambda v: 255 if v > threshold else 0)
+    return Image.composite(mask, Image.new("L", (W, W), 0), keep)
+
+
+def crossbones():
+    """Two crossed bones behind the skull; the right-hand one is snapped off at its top end."""
+    m = Image.new("L", (W, W), 0)
+    d = ImageDraw.Draw(m)
+    for (x0, y0, x1, y1, broken) in ((34, 104, 222, 232, False), (222, 104, 34, 232, True)):
+        if broken:      # stop short and end in splinters
+            bx, by = x0 + (x1 - x0) * 0.08, y0 + (y1 - y0) * 0.08
+            d.line([P(bx, by), P(x1, y1)], fill=255, width=int(17 * S))
+            poly(d, [(bx - 9, by - 2), (bx - 2, by - 14), (bx + 3, by - 6), (bx + 9, by - 13), (bx + 10, by + 6)], 255)
+        else:
+            d.line([P(x0, y0), P(x1, y1)], fill=255, width=int(17 * S))
+        ends = ((x1, y1),) if broken else ((x0, y0), (x1, y1))
+        for (ex, ey) in ends:   # knobbly bone ends
+            nx, ny = (x1 - x0), (y1 - y0)
+            ln = math.hypot(nx, ny)
+            px_, py_ = -ny / ln, nx / ln
+            for side in (-1, 1):
+                cx, cy = ex + px_ * side * 9, ey + py_ * side * 9
+                ell(d, (cx - 13, cy - 13, cx + 13, cy + 13), 255)
+    m = m.filter(ImageFilter.GaussianBlur(1.0 * S)).point(lambda v: 255 if v > 128 else 0)
+    return erode(m, seed=3)
+
+
+def stains(mask, seed=11):
+    import random
+    rng = random.Random(seed)
+    m = Image.new("L", (W, W), 0)
+    d = ImageDraw.Draw(m)
+    for _ in range(30):
+        x, y, r = rng.uniform(50, 206), rng.uniform(30, 240), rng.uniform(4, 13)
+        ell(d, (x - r, y - r * 0.7, x + r, y + r * 0.7), rng.randint(60, 140))
+    return ImageChops.multiply(m.filter(ImageFilter.GaussianBlur(4 * S)), mask)
+
+
 def build(soulbound):
+    bones = crossbones()
     sil = silhouette()
     hol = holes()
     bone_mask = ImageChops.subtract(sil, hol)
     img = Image.new("RGBA", (W, W), (0, 0, 0, 0))
 
     if soulbound:   # the ember's golden halo behind the skull, as on the Wraith Ember
-        glow = sil.filter(ImageFilter.MaxFilter(31)).filter(ImageFilter.GaussianBlur(16 * S))
+        glow = ImageChops.lighter(sil, bones).filter(ImageFilter.MaxFilter(31)).filter(ImageFilter.GaussianBlur(16 * S))
         layer = Image.new("RGBA", (W, W), (255, 226, 160, 0))
         layer.putalpha(glow.point(lambda v: int(v * 0.85)))
         img = Image.alpha_composite(img, layer)
+
+    # crossbones: outline, bone, grime
+    out = Image.new("RGBA", (W, W), (30, 20, 14, 255))
+    out.putalpha(bones.filter(ImageFilter.MaxFilter(11)))
+    img = Image.alpha_composite(img, out)
+    img = Image.alpha_composite(img, shade(bones))
+    layer = Image.new("RGBA", (W, W), (80, 56, 34, 0))
+    layer.putalpha(stains(bones, seed=5))
+    img = Image.alpha_composite(img, layer)
+    # the skull's shadow on the bones
+    sh = Image.new("RGBA", (W, W), (20, 12, 8, 0))
+    sh.putalpha(ImageChops.multiply(ImageChops.offset(sil, 3 * S, 6 * S).filter(ImageFilter.GaussianBlur(5 * S)), bones).point(lambda v: int(v * 0.7)))
+    img = Image.alpha_composite(img, sh)
 
     # dark outline
     out = Image.new("RGBA", (W, W), (30, 20, 14, 255))
@@ -120,10 +196,34 @@ def build(soulbound):
     layer = Image.new("RGBA", (W, W), (90, 62, 40, 0))
     layer.putalpha(ao.point(lambda v: int(v * 0.55)))
     img = Image.alpha_composite(img, layer)
+    layer = Image.new("RGBA", (W, W), (84, 60, 36, 0))
+    layer.putalpha(stains(bone_mask))
+    img = Image.alpha_composite(img, layer)
     crack = Image.new("L", (W, W), 0)
-    ImageDraw.Draw(crack).line([P(150, 44), P(144, 60), P(152, 72), P(146, 88)], fill=255, width=int(2.4 * S), joint="curve")
-    layer = Image.new("RGBA", (W, W), (70, 48, 32, 0))
-    layer.putalpha(ImageChops.multiply(crack.filter(ImageFilter.GaussianBlur(0.7 * S)), bone_mask))
+    dc = ImageDraw.Draw(crack)
+    for line in CRACKS:
+        dc.line([P(x, y) for x, y in line], fill=255, width=int(1.8 * S), joint="curve")
+    crack = ImageChops.multiply(crack.filter(ImageFilter.GaussianBlur(0.6 * S)), bone_mask)
+    layer = Image.new("RGBA", (W, W), (40, 24, 14, 0))
+    layer.putalpha(crack)
+    img = Image.alpha_composite(img, layer)
+    if soulbound:   # ember light leaking through the cracks
+        glow = Image.new("RGBA", (W, W), (255, 90, 30, 0))
+        glow.putalpha(ImageChops.multiply(crack.filter(ImageFilter.GaussianBlur(3 * S)).point(lambda v: min(255, v * 3)), bone_mask))
+        img = Image.alpha_composite(img, glow)
+        hot = Image.new("RGBA", (W, W), (255, 210, 130, 0))
+        hot.putalpha(crack.point(lambda v: int(v * 0.9)))
+        img = Image.alpha_composite(img, hot)
+
+    # streaks running from the sockets down the cheeks
+    streak = Image.new("L", (W, W), 0)
+    dst = ImageDraw.Draw(streak)
+    for (x, y0, y1, w) in ((92, 132, 168, 3.0), (104, 138, 158, 2.2), (150, 136, 172, 3.2), (164, 132, 150, 2.0)):
+        dst.line([P(x, y0), P(x + 1, y1)], fill=255, width=int(w * S))
+        ell(dst, (x - w * 0.8, y1 - w * 0.8, x + w * 0.8, y1 + w * 0.8), 255)
+    streak = ImageChops.multiply(streak.filter(ImageFilter.GaussianBlur(1.2 * S)), bone_mask)
+    layer = Image.new("RGBA", (W, W), (120, 14, 10, 0) if soulbound else (52, 34, 22, 0))
+    layer.putalpha(streak.point(lambda v: int(v * 0.85)))
     img = Image.alpha_composite(img, layer)
 
     # temples and cheek hollows
@@ -158,7 +258,7 @@ def build(soulbound):
 
     # drop shadow under everything
     shadow = Image.new("RGBA", (W, W), (8, 6, 6, 0))
-    shadow.putalpha(sil.filter(ImageFilter.GaussianBlur(5 * S)).point(lambda v: int(v * 0.5)))
+    shadow.putalpha(ImageChops.lighter(sil, bones).filter(ImageFilter.GaussianBlur(5 * S)).point(lambda v: int(v * 0.5)))
     shadow = ImageChops.offset(shadow, 3 * S, 5 * S)
     img = Image.alpha_composite(shadow, img)
     return img.resize((256, 256), Image.LANCZOS)
