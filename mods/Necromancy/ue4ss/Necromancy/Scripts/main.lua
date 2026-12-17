@@ -310,6 +310,12 @@ function commands.items()
     end
 end
 function commands.runes() giveTestItems("runes", 50) end
+-- M3 probe (P11): list item-use functions to hook. Read-only.
+function commands.probeuse()
+    local lines = game.probeFunctions({ "UseItem", "ItemUse", "OnItemUsed", "StartItemUseAnimation", "ConsumeSuccess" })
+    say(string.format("probeuse: %d function(s)", #lines))
+    for _, l in ipairs(lines) do say("  " .. l) end
+end
 
 local function run(name, arg)
     local cmd = commands[name]
@@ -420,8 +426,7 @@ end
 
 game.hookCasts()
 game.hookRemovals()
-game.hookConsumes()
-say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, runes, luck, items)")
+say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, runes, luck, items, probeuse)")
 LoopAsync(config.tickMs, function()
     ExecuteInGameThread(function()
         local ok, err = pcall(tick)

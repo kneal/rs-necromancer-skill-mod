@@ -383,6 +383,8 @@ end
 -- is an instance of BP_Consumables_Potion_C, a PotionItemData Blueprint (read from the cooked asset).
 -- The exe has OnConsumeSuccess_Implementation, so it's a native event; which class declares it isn't
 -- known, so look each candidate up at load and hook the one that exists (logged).
+-- M3 run 2: the lookup found it on ConsumableItemInterface, and hooking that interface function
+-- CRASHED the game on use. hookConsumes is no longer called; see probeUse.
 local CONSUME_FNS = {
     "/Script/Dominion.ConsumableItemData:OnConsumeSuccess",
     "/Script/Dominion.PotionItemData:OnConsumeSuccess",
@@ -418,6 +420,39 @@ function M.takeConsumes()
             mine = pc ~= nil and valid(c.pc) and full(c.pc) == full(pc) })
     end
     pendingConsumes = {}
+    return out
+end
+
+-- Read-only probe (no hooks): every function on a /Script/Dominion class whose name matches one of
+-- `words`, with its parameters, so we can pick a non-interface function to hook. Returns lines.
+function M.probeFunctions(words)
+    local out = {}
+    local classes = FindAllOf("Class") or {}
+    for _, cls in ipairs(classes) do
+        local cname = full(cls) or ""
+        local path = cname:match("%s(/Script/Dominion%.[%w_]+)$")
+        if path then
+            safe(function()
+                cls:ForEachFunction(function(fn)
+                    local fname = safe(function() return fn:GetFName():ToString() end, "?")
+                    for _, w in ipairs(words) do
+                        if fname:find(w, 1, true) then
+                            local params = {}
+                            safe(function()
+                                fn:ForEachProperty(function(prop)
+                                    table.insert(params, safe(function() return prop:GetFName():ToString() end, "?"))
+                                end)
+                            end)
+                            table.insert(out, string.format("%s:%s(%s)%s", path, fname, table.concat(params, ", "),
+                                path:find("Interface", 1, true) and "  [interface]" or ""))
+                            break
+                        end
+                    end
+                end)
+            end)
+        end
+    end
+    table.sort(out)
     return out
 end
 
