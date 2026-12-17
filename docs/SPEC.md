@@ -255,6 +255,40 @@ cleanup) carries over. Harvest no longer removes the body.
 Necromancy in the Skills panel, gaining saved XP. Clockwork Triplicate and Second Chance cast from the
 Spellbook. **Done when** the Triplicate debug command is gone and levels gate what you can raise.
 
+**Plan (2026-12-17).** Sources: RuneSchema `docs/reference/loaders/skills.md` and `spells.md`
+(commit `b225c34`), and M0's probes.
+
+Probe first, recording results in `docs/probes/04-skill.md`:
+
+| Probe | Pass when |
+| --- | --- |
+| P15 Skill | A `NewSkills` entry puts Necromancy in the Skills panel with its name, how-to-level line and a stand-in icon (the game's `T_Icon_Spectral_Chinchompa_Skull`), at the path the docs give: `/Game/RuneSchema/Necromancy/Skills/SKILL_Necromancy`. Its XP survives a restart. Turning the mod off still loads the character (RuneSchema's `[PERSISTENCE-PRUNER]`) |
+| P16 XP | The P5 method (raise `CurrentXP` on the skill's record, then `OnRep_Skills`) levels Necromancy. Note whether the game's XP pop-up and level-up effect play: the docs warn they may not |
+| P17 Spell | A `NewSpells` entry with `ReplaceModules: true` and no modules (so the game does nothing but take runes and start the cooldown), `Unlock` on Necromancy at level 1, shows in the Spellbook under Necromancy and can be cast. The P6 hook sees the cast with our spell's path |
+| P18 Icon | A texture we cooked into `paks/Necromancy/` (UE 5.6.1, content root `/Necromancy/`) shows as the skill icon. A side track: M2 doesn't wait for it |
+
+Then build, test-first for everything outside `game.lua`:
+
+1. `skills/10-necromancy.jsonc`: name, description, how-to-level line, icons, a `make new-id`
+   PersistenceID, `MenuAfter` Magic. `spells/10-spells.jsonc`: Second Chance (level 1) and Clockwork
+   Triplicate (level 45), with rune costs and cooldowns. Display names live only here.
+2. `rules.lua`: the raise chance by level (15% at 1 to 60% at 99), the highest power level you can
+   raise or summon at your level, and the XP formulas from section 3.
+3. `game.lua`: read the player's Necromancy level, award Necromancy XP, and read a corpse's
+   `AiDeathComponent.DespawnTime` so Second Chance's window ends when the body does.
+4. `main.lua`: a cast of Second Chance rolls the chance on the nearest fresh corpse your level
+   allows. Either way the corpse is used up and XP is awarded (`10 × PL` on success, `3 × PL` on a
+   miss). A cast of Triplicate copies your newest non-copy minion. Durations and the minion cap come
+   from your real level, not M1's level 99. The `triple` and `raise` commands go; `harvest` and
+   `release` stay as stand-ins until M3, and `enemy` stays as a test tool.
+5. A dev-only `xp <amount>` command so Neal can reach level 45 to test Triplicate.
+
+**Rune costs** *(tune)*, from the game's runes (Air, Water, Earth, Fire, Nature, Law, Astral):
+Second Chance 2 Earth + 1 Nature, Clockwork Triplicate 2 Law + 2 Astral.
+
+**Skill icon (chosen by Neal 2026-12-17):** `art/icons/T_Skill_Necromancy_eyes.png` and its tag
+`T_Icon_Tag_Skill_Necromancy_eyes.png`, drawn in the game's flat icon style. It ships once P18 passes.
+
 ### M3: soul-bound skulls
 
 Probe first, then build. Record results in `docs/probes/03-items.md`:
