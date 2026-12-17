@@ -1,0 +1,39 @@
+// The Necromancy skill (SPEC sections 2 and 3; M2 probe P15).
+// Format: RuneSchema docs/reference/loaders/skills.md, "New skills from JSON" (commit b225c34).
+// Built at startup as /Game/RuneSchema/Necromancy/Skills/SKILL_Necromancy (path pattern from that doc).
+// PersistenceIDs come from `make new-id` and must never change after release.
+{
+  "NewSkills": {
+    "Necromancy": {
+      "Name": "Necromancy",
+      "Description": "Command the dead. Raise what falls before you, and bind the souls of monsters to fight at your side.",
+      "HowToLevel": "Raise and summon the dead, and let them fight for you, to level this skill",
+      "MaxLevel": 99,
+      "PersistenceID": "Vmgl58sYK4fV3PjwlyzdIQ",
+      "MenuAfter": "/Game/Gameplay/Character/Player/Skills/SKILL_Magic.SKILL_Magic",
+      "$Comment": "Stand-in icons from the game itself until our cooked skull (art/icons) passes probe P18.",
+      "Icons": {
+        "Icon": "/Game/Art/UI/Icons/Chinchompa_undeadShovel_ZombieAxe/T_Icon_Spectral_Chinchompa_Skull.T_Icon_Spectral_Chinchompa_Skull",
+        "Tag": "/Game/Art/UI/Icons/Chinchompa_undeadShovel_ZombieAxe/T_Icon_Spectral_Chinchompa_Skull.T_Icon_Spectral_Chinchompa_Skull"
+      },
+      "Perks": [
+        {
+          "Id": "SecondChance",
+          "Level": 1,
+          "Name": "Second Chance",
+          "Description": "Unlocks Second Chance: try to raise a fresh corpse as your minion. The higher your level, the more often it works.",
+          "Spell": "/Game/RuneSchema/Necromancy/Spells/USD_Raise.USD_Raise",
+          "PersistenceID": "WxIpOjRWlZwFaKqt97jahw"
+        },
+        {
+          "Id": "Triplicate",
+          "Level": 45,
+          "Name": "Clockwork Triplicate",
+          "Description": "Unlocks Clockwork Triplicate: add two temporary copies of your newest minion.",
+          "Spell": "/Game/RuneSchema/Necromancy/Spells/USD_Triplicate.USD_Triplicate",
+          "PersistenceID": "w-wn1zBGjmkVlni3o3_dYg"
+        }
+      ]
+    }
+  }
+}

@@ -262,3 +262,49 @@ def test_remove_and_list(lua, mods):
     assert m.count(r) == 2
     m.remove(r, "a")
     assert m.count(r) == 1 and m.get(r, "b").kind == "raised" and m.get(r, "a") is None
+
+
+# ---------------------------------------------------------------- M2: the real skill (SPEC 2 and 3, decided 2026-12-17)
+
+@pytest.mark.parametrize("level,chance", [(1, 0.15), (99, 0.60)])
+def test_raise_chance_ends(mods, level, chance):
+    assert mods["rules"].raiseChance(level) == pytest.approx(chance)
+
+
+def test_raise_chance_grows_with_level(mods):
+    chances = [mods["rules"].raiseChance(lv) for lv in range(1, 100)]
+    assert all(a < b for a, b in zip(chances, chances[1:]))
+
+
+def test_raise_succeeds_below_the_chance(mods):
+    rules = mods["rules"]
+    assert rules.raiseSucceeds(1, 0.0) is True
+    assert rules.raiseSucceeds(1, 0.149) is True
+    assert rules.raiseSucceeds(1, 0.15) is False
+    assert rules.raiseSucceeds(99, 0.59) is True
+    assert rules.raiseSucceeds(99, 0.99) is False
+
+
+@pytest.mark.parametrize("level,pl", [(1, 1), (9, 1), (10, 2), (19, 2), (20, 3), (34, 3), (35, 4),
+                                      (50, 5), (65, 6), (79, 6), (80, 7), (99, 7)])
+def test_level_gates_the_highest_power_level(mods, level, pl):
+    assert mods["rules"].maxPowerLevel(level) == pl
+
+
+@pytest.mark.parametrize("action,pl,xp", [("raise", 2, 20), ("raiseMiss", 2, 6), ("summon", 2, 30),
+                                          ("craft", 3, 15), ("kill", 4, 40)])
+def test_xp_by_action_and_power_level(mods, action, pl, xp):
+    assert mods["rules"].xp(action, pl) == xp
+
+
+def test_unknown_xp_action_gives_nothing(mods):
+    assert mods["rules"].xp("dance", 3) == 0
+
+
+def test_triplicate_copies_the_newest_minion(lua, mods):
+    m = mods["minions"]
+    r = m.new()
+    m.add(r, minion(lua, "old"))
+    m.add(r, minion(lua, "new", kind="raised"))
+    target, why = m.tripleTarget(r)
+    assert target.handle == "new" and why is None

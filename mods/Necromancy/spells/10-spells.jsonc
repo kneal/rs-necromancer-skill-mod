@@ -1,0 +1,38 @@
+// Necromancy's spells (SPEC section 2; M2 probe P17). Display names, costs and cooldowns live here only.
+// Format: RuneSchema docs/reference/loaders/spells.md, "New spells from JSON" (commit b225c34).
+// Built at /Game/RuneSchema/Necromancy/Spells/USD_<Id>. Each is cloned from Surge, the spell P6 detected,
+// with ReplaceModules so it does nothing by itself beyond the rune cost: the mod's Lua sees the cast
+// (P6 hook) and does the work. The skill's perks (skills/10-necromancy.jsonc) unlock them.
+// Runes: /Game/Gameplay/Items/Resources/Magic/ITEM_Rune_* (make find-asset Q=ITEM_Rune).
+{
+  "NewSpells": {
+    "Raise": {
+      "Name": "Second Chance",
+      "Template": "/Game/Gameplay/UtilityMagic/PerkSpells/Surge/USD_Surge.USD_Surge",
+      "PersistenceID": "cIVO1QVFJdYdMu2BLzObWg",
+      "NeedsUnlocking": true,
+      "CastType": "Instant",
+      "Cooldown": 5.0,
+      "ReplaceModules": true,
+      "RuneCost": [
+        { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Earth.ITEM_Rune_Earth", "Count": 2 },
+        { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Nature.ITEM_Rune_Nature", "Count": 1 }
+      ],
+      "Icon": "/Game/Art/UI/Icons/Chinchompa_undeadShovel_ZombieAxe/T_Icon_Spectral_Chinchompa_Skull.T_Icon_Spectral_Chinchompa_Skull"
+    },
+    "Triplicate": {
+      "Name": "Clockwork Triplicate",
+      "Template": "/Game/Gameplay/UtilityMagic/PerkSpells/Surge/USD_Surge.USD_Surge",
+      "PersistenceID": "T5IIKzSkwZcg6jicUlN6rw",
+      "NeedsUnlocking": true,
+      "CastType": "Instant",
+      "Cooldown": 300.0,
+      "ReplaceModules": true,
+      "RuneCost": [
+        { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Law.ITEM_Rune_Law", "Count": 2 },
+        { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Astral.ITEM_Rune_Astral", "Count": 2 }
+      ],
+      "Icon": "/Game/Art/UI/Icons/Chinchompa_undeadShovel_ZombieAxe/T_Icon_Spectral_Chinchompa_Skull.T_Icon_Spectral_Chinchompa_Skull"
+    }
+  }
+}
