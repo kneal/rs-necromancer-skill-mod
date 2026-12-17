@@ -46,7 +46,7 @@ def silhouette():
     ell(d, (58, 34, 198, 168), 255)                                   # cranium
     poly(d, [(66, 120), (190, 120), (184, 160), (170, 178), (86, 178), (72, 160)], 255)   # cheeks
     poly(d, [(92, 170), (164, 170), (162, 202), (94, 202)], 255)      # maxilla and teeth
-    poly(d, [(150, 30), (204, 30), (204, 92), (192, 84), (184, 66), (172, 62), (166, 48), (156, 46)], 0)  # broken-off chunk
+    poly(d, [(140, 28), (206, 28), (206, 104), (194, 96), (190, 80), (178, 74), (174, 60), (160, 56), (152, 42)], 0)  # broken-off chunk
     poly(d, [(56, 150), (66, 146), (70, 160), (62, 170), (52, 170)], 0)                                   # chipped cheek
     m = m.filter(ImageFilter.GaussianBlur(1.2 * S)).point(lambda v: 255 if v > 128 else 0)
     return erode(m, seed=8)
@@ -58,13 +58,15 @@ def holes():
     d = ImageDraw.Draw(m)
     d.chord([*P(78, 94), *P(124, 142)], 200, 520, fill=255)            # sockets: round with a heavy brow
     d.chord([*P(132, 94), *P(178, 142)], 20, 340, fill=255)
+    poly(d, [(84, 58), (98, 52), (106, 62), (100, 74), (88, 72)], 255)     # a hole punched through the cranium
     poly(d, [(128, 142), (139, 162), (132, 168), (128, 164), (124, 168), (117, 162)], 255)   # nose
     # the band below the cheeks, cut away between the teeth
     d.rectangle([*P(96, 182), *P(160, 202)], fill=255)
     for i, x in enumerate((98, 111, 124, 137, 148)):
-        if i == 3:      # a missing tooth, as on the skill icon
+        if i in (1, 3):  # missing teeth
             continue
-        d.rounded_rectangle([*P(x + 1, 180), *P(x + 11, 200)], radius=4 * S, fill=0)
+        bottom = 192 if i == 4 else 200      # one snapped short
+        d.rounded_rectangle([*P(x + 1, 180), *P(x + 11, bottom)], radius=4 * S, fill=0)
     return m.filter(ImageFilter.GaussianBlur(0.8 * S))
 
 
@@ -77,8 +79,8 @@ def shade(mask):
     for y in range(small):
         for x in range(small):
             t = min(1.0, math.hypot(x / small - lx, y / small - ly) / 0.75)
-            a = (222, 206, 166)
-            b = (78, 58, 38)
+            a = (196, 178, 140)
+            b = (58, 42, 28)
             px[x, y] = tuple(int(a[i] + (b[i] - a[i]) * t ** 1.25) for i in range(3))
     g = g.resize((W, W), Image.BICUBIC).convert("RGBA")
     g.putalpha(mask)
@@ -90,6 +92,9 @@ CRACKS = [
     [(158, 62), (146, 66), (138, 62)],                                  # a branch
     [(92, 44), (98, 58), (94, 70), (100, 84)],                          # down the left of the brow
     [(62, 128), (68, 140), (64, 152)],                                  # by the chipped cheek
+    [(106, 64), (116, 70), (114, 82), (122, 90)],                      # from the hole
+    [(86, 74), (78, 88), (80, 100)],
+    [(98, 52), (104, 40)],
 ]
 
 
@@ -110,7 +115,7 @@ def crossbones():
     """Two crossed bones behind the skull; the right-hand one is snapped off at its top end."""
     m = Image.new("L", (W, W), 0)
     d = ImageDraw.Draw(m)
-    for (x0, y0, x1, y1, broken) in ((34, 104, 222, 232, False), (222, 104, 34, 232, True)):
+    for (x0, y0, x1, y1, broken) in ((52, 118, 204, 222, False), (204, 118, 52, 222, True)):
         if broken:      # stop short and end in splinters
             bx, by = x0 + (x1 - x0) * 0.08, y0 + (y1 - y0) * 0.08
             d.line([P(bx, by), P(x1, y1)], fill=255, width=int(17 * S))
@@ -136,7 +141,7 @@ def stains(mask, seed=11):
     d = ImageDraw.Draw(m)
     for _ in range(30):
         x, y, r = rng.uniform(50, 206), rng.uniform(30, 240), rng.uniform(4, 13)
-        ell(d, (x - r, y - r * 0.7, x + r, y + r * 0.7), rng.randint(60, 140))
+        ell(d, (x - r, y - r * 0.7, x + r, y + r * 0.7), rng.randint(90, 180))
     return ImageChops.multiply(m.filter(ImageFilter.GaussianBlur(4 * S)), mask)
 
 
