@@ -4,7 +4,7 @@
 // Icons are ours, drawn in code (art/items/) and cooked into paks/Necromancy (unreal/Scripts/import_icons.py).
 // Fields are ItemData's and ConsumableItemData's, from the game's .usmap (CL-271820).
 // PersistenceIDs come from `make new-id` and must never change after release.
-// One skull and one soul-bound skull icon serve every monster; the name says which.
+// One skull and one soulbearer skull icon serve every monster; the name says which.
 {
   // Wraith ember: the common drop. Donor: Ectoplasm, a ghostly resource.
   "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_ember.necromancy_goblin_ember": {
@@ -24,13 +24,13 @@
     "FlavourText": "Cracked and empty. With enough wraith embers it could hold a goblin's soul again.",
     "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Skull.T_Icon_Skull"
   },
-  // Soul-bound skull: the crafted consumable that summons. Donor: a weak potion, for its use animation.
+  // Soulbearer skull (Neal renamed it from soul-bound, 2026-12-17): the crafted consumable that summons. Donor: a weak potion, for its use animation.
   // Its own effects are cleared; the mod's Lua does the summon (P11, unprobed).
   "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_soulbound.necromancy_goblin_soulbound": {
     "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
     "PersistenceID": "XeV1tmWQ3mFLQ79-f57xig",
     "InternalName": "necromancy_goblin_soulbound",
-    "Name": "Soul-bound Goblin Skull",
+    "Name": "Soulbearer Goblin Skull",
     "FlavourText": "A goblin's soul, bound and burning. Use it to call the goblin back to fight for you.",
     "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
     "GameplayEffectsToApply": [],

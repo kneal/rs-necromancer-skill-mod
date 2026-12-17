@@ -1,7 +1,7 @@
 # Necromancy skill: spec
 
 A new 1–99 **Necromancy** skill for RuneScape: Dragonwilds. Monsters drop pieces of their souls; you
-craft them into a soul-bound skull and use it to summon that monster to fight for you. The grind is the
+craft them into a soulbearer skull and use it to summon that monster to fight for you. The grind is the
 point: harder monsters drop less, cost more to craft and repay it when you summon them.
 
 Inspired by how Princess Donut fights in *Dungeon Crawler Carl*: summon a monster, then multiply it.
@@ -15,15 +15,15 @@ live in data files, never in code.
 1. **Kill.** Monsters drop a **soul fragment** of their kind as normal loot: almost every kill for easy
    monsters, less often for harder ones. Rarely they also drop a **skull** of their kind.
 2. **Craft.** At an **Ossuary Altar**, combine fragments and one skull of the same monster into a
-   **soul-bound skull** of it. Your Necromancy level decides which monsters you can craft.
-3. **Summon.** A soul-bound skull is a consumable, like food or a potion. Put it on your toolbar and
+   **soulbearer skull** of it. Your Necromancy level decides which monsters you can craft.
+3. **Summon.** A soulbearer skull is a consumable, like food or a potion. Put it on your toolbar and
    use it: the monster appears beside you as your minion for a limited time, and the skull is used up.
    The summon should look like it: a use animation on your character and the monster appearing with
    an effect, not just popping in.
 4. **Multiply.** Cast **Clockwork Triplicate** from the Spellbook on a minion to add two temporary
    copies.
 
-Fragments, skulls and soul-bound skulls are ordinary items. They stack, sit in chests and can be dropped
+Fragments, skulls and soulbearer skulls are ordinary items. They stack, sit in chests and can be dropped
 or traded like food and potions. The game saves them, so the mod keeps no save data of its own.
 
 The moment to build toward: farm Abyssal demons for fragments and a skull, craft one, carry it to a
@@ -67,7 +67,7 @@ to earn it, and fighting pays best:
 
 | Action | XP |
 | --- | --- |
-| Craft a soul-bound skull | `5 × PL` (small) |
+| Craft a soulbearer skull | `5 × PL` (small) |
 | Summon from a skull | `15 × PL` (a bit more) |
 | Raise a corpse (Second Chance) | `10 × PL` if it works, `3 × PL` if it fails |
 | Your minion or copy kills a monster | bonus `10 × the victim's PL` |
@@ -110,7 +110,7 @@ corpse. Nothing may return more than it cost.
 3. Removing the mod never stops a character or world from loading, even with our items in
    inventories and chests.
 4. The host decides everything: kills, corpse claims, spawns and XP. Clients only ask.
-5. A soul-bound skull is used up only after its monster has spawned. If spawning fails, the player
+5. A soulbearer skull is used up only after its monster has spawned. If spawning fails, the player
    keeps it.
 6. Minions are dismissed on owner death, disconnect, world exit, or when more than 80 m away and
    unable to catch up *(tune)*.
@@ -173,7 +173,7 @@ mods/Necromancy/
   mod.json
   skills/10-necromancy.jsonc      the skill, its perks and unlock levels
   spells/10-spells.jsonc          the spells: names, icons, costs, cooldowns
-  items/, recipes/, raw/          fragments, skulls, soul-bound skulls, the altar, loot drops
+  items/, recipes/, raw/          fragments, skulls, soulbearer skulls, the altar, loot drops
   quests/, npc/, dialogue/        the intro quest (M6)
   ue4ss/Necromancy/Scripts/
     main.lua                      startup and wiring only
@@ -247,7 +247,7 @@ know how to scale a monster's health and damage. The `assets/90-probe-goblin-fol
 supplies the goblin follower asset until per-monster assets exist.
 
 **After the 2026-12-17 redesign** M1 stays as it is: its `harvest` and `release` commands stand in
-for "get a soul-bound skull" and "use it", and everything else (summon, triple, timers, leash,
+for "get a soulbearer skull" and "use it", and everything else (summon, triple, timers, leash,
 cleanup) carries over. Harvest no longer removes the body.
 
 ### M2: a real skill
@@ -289,16 +289,16 @@ Second Chance 2 Earth + 1 Nature, Clockwork Triplicate 2 Law + 2 Astral.
 **Skill icon (chosen by Neal 2026-12-17):** `art/icons/T_Skill_Necromancy_eyes.png` and its tag
 `T_Icon_Tag_Skill_Necromancy_eyes.png`, drawn in the game's flat icon style. It ships once P18 passes.
 
-### M3: soul-bound skulls
+### M3: soulbearer skulls
 
 Probe first, then build. Record results in `docs/probes/03-items.md`:
 
 | Probe | Pass when |
 | --- | --- |
-| P8 Items | A fragment, a skull and a soul-bound skull for the goblin exist as items, with icons and names |
+| P8 Items | A fragment, a skull and a soulbearer skull for the goblin exist as items, with icons and names |
 | P9 Drops | Goblins drop fragments and skulls through a `raw/` loot table append, and the rest of their loot is unchanged |
-| P10 Altar | A recipe turns fragments and a skull into a soul-bound skull at a bench; then at a new Ossuary Altar |
-| P11 Use | Using a soul-bound skull from the toolbar is detected, plays a use animation and uses up exactly one |
+| P10 Altar | A recipe turns fragments and a skull into a soulbearer skull at a bench; then at a new Ossuary Altar |
+| P11 Use | Using a soulbearer skull from the toolbar is detected, plays a use animation and uses up exactly one |
 | P12 Appear | The summoned monster appears with an effect |
 | P13 Kill credit | We can tell a monster was killed by our minion or copy, for the bonus XP |
 | P14 Removal | With our items in a bag and a chest, the mod removed, the character and world still load |
@@ -311,7 +311,7 @@ toolbar, and XP arrives for the craft, the summon and the minion's kills.
 - **Items (P8).** `assets/` with `$Clone` makes a new ItemData with its own PersistenceID at
   `/Game/RuneSchema/Necromancy/Items/<InternalName>` (RuneSchema `modders/item-clones.md`). A clone
   keeps its donor's mesh, icon and behaviour, so pick donors that act right. Fragment and skull clone a
-  resource; the soul-bound skull clones a consumable. Our own icons come later, cooked like the skill's.
+  resource; the soulbearer skull clones a consumable. Our own icons come later, cooked like the skill's.
 - **Drops (P9).** A `raw/` `$Append` to `DT_LootDropTable:MeleeGoblin`'s `Resources` array keeps the
   goblin's other loot (`modders/creature-drops.md`). The game's own goblin row already drops
   `ITEM_Resources_Ensouled_Bones_Goblin` (a Prayer item; we don't reuse it). `DropChance`'s unit is
