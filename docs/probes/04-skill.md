@@ -46,4 +46,10 @@ instead of `BP_SMBG_Surge_C` (which enables the dash).
 the cast animation instead (Neal). Misses and "no body" give no on-screen message yet. Runes are spent
 even when there's no body or minion.
 
-**Still open:** P18 (our own icon).
+## Run 4: 2026-12-17 10:27 and 10:31 (installs bf1afdf, 23e2850)
+
+| Probe | Result | Evidence |
+|---|---|---|
+| P18 Icon | **Pass** | Our cooked `/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy` and `T_Icon_Tag_Skill_Necromancy` (the `unreal/` project, then `dw.py cook` and `pack`). Neal sees the skull on the Skills page, in the Spellbook, and on the main menu's character select. The first tag filled 91% x 97% of its square and looked too big in the Spellbook; with the game's margins (74% x 78%) Neal: "skills and spell book look good now" |
+
+All M2 probes (P15 to P18) pass.
