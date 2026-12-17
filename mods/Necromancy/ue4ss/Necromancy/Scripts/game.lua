@@ -474,8 +474,10 @@ end
 -- delegate, and delegate listeners run through ProcessEvent, so they can be hooked.
 -- LocalPlayerInventoryAudioManager:HandleOnItemUse, module Dominion (the exe's source path
 -- Dominion/Source/Dominion/Private/Audio/Inventory/LocalPlayerInventoryAudioManager.cpp).
--- Its parameters are unknown: the hook records every argument and the tick logs them. Any argument
--- that is an ItemData, or an Item holding one, counts as the item used.
+-- Run 1 (attempt 4): it fired on use with one argument, a DelayedItemAction struct. Its fields, from the
+-- game's usmap: SourceInventory, TargetInventory (weak objects), SourceSlotIndex, TargetSlotIndex,
+-- ActionType (EItemActionType), Delay. The slot is read like attempt 3 (GetItemFromSlot).
+-- Local player only by construction (it is the local player's audio manager): see SPEC M7.
 local AUDIO_USE_FN = "/Script/Dominion.LocalPlayerInventoryAudioManager:HandleOnItemUse"
 local pendingAudioUses = {}
 
@@ -498,7 +500,16 @@ function M.hookAudioItemUse()
             local v = safe(function() return p:get() end, nil)
             local desc
             if type(v) == "userdata" then desc = itemPathOf(v) or "?" else desc = tostring(v) end
-            args[i] = { value = v, desc = desc }
+            local a = { desc = desc }
+            -- A DelayedItemAction: read the used slot now, before the game empties it.
+            local inv = type(v) == "userdata" and safe(function() return v.SourceInventory:Get() end, nil) or nil
+            local slot = inv and safe(function() return v.SourceSlotIndex end, nil) or nil
+            if valid(inv) and type(slot) == "number" then
+                a.inventory, a.slot = inv, slot
+                a.item, a.count = slotContents(inv, slot)
+                a.action = tostring(safe(function() return v.ActionType end, "?"))
+            end
+            args[i] = a
         end
         table.insert(pendingAudioUses, args)
     end)

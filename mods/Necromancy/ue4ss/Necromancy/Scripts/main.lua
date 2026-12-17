@@ -408,13 +408,18 @@ local function tick()
         if row and u.mine then u.row, u.started = row, now; table.insert(skullUses, u) end
     end
     for _, args in ipairs(game.takeAudioItemUses()) do
-        local descs, row = {}, nil
-        for i, a in ipairs(args) do
-            descs[i] = a.desc
-            row = row or skullRows[a.desc or ""]
+        for _, a in ipairs(args) do
+            local row = a.item and skullRows[a.item] or nil
+            say(string.format("item used (audio): %s%s%s", a.desc,
+                a.slot and string.format(" slot %d %s x%d action %s", a.slot,
+                    ((a.item or "empty"):match("([^/.]+)$")) or "?", a.count or 0, a.action or "?") or "",
+                row and " <- soulbearer skull" or ""))                                            -- probe log (P11)
+            -- Same as attempt 3: summon once the skull really leaves the slot. Local player only (SPEC M7).
+            if row then
+                table.insert(skullUses, { inventory = a.inventory, slot = a.slot, item = a.item, count = a.count,
+                    row = row, started = now })
+            end
         end
-        say("item used (audio): " .. table.concat(descs, ", ") .. (row and " <- soulbearer skull" or ""))  -- probe log (P11)
-        if row then try("soulbearer skull", function() useSkull(row) end) end   -- single player only: see SPEC M7
     end
     for i = #skullUses, 1, -1 do
         local u = skullUses[i]
