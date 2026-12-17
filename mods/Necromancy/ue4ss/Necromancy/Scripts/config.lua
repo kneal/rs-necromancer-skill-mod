@@ -1,0 +1,32 @@
+-- Every number marked (tune) in SPEC.md lives here. No game calls.
+return {
+    -- SPEC 2: Second Chance raises the nearest fresh corpse within 10 m (tune). Harvest uses the same reach.
+    claimRadiusM = 10,
+    -- How long a corpse stays usable after its death is noticed (tune; not in the spec yet).
+    corpseFreshSeconds = 60,
+
+    -- SPEC 4: how long a released monster lasts, by power level (Lasts column).
+    releaseSeconds = { [1] = 120, [2] = 120, [3] = 180, [4] = 240, [5] = 300, [6] = 300, [7] = 300 },
+    -- SPEC 4: raised corpses last half as long as the same monster released from a soul.
+    raiseFactor = 0.5,
+
+    -- SPEC 2 and 3: Triplicate lasts 30 s, or 60 s from level 75. Two copies, so three fight.
+    triplicateSeconds = 30,
+    triplicateSecondsLong = 60,
+    triplicateLongFromLevel = 75,
+    copies = 2,
+
+    -- SPEC 3: soul slots and minion cap by level.
+    soulSlotLevels = { 15, 30, 45, 65, 80 },          -- 1st, 2nd, ... slot
+    minionCapLevels = { 1, 40, 65, 90 },               -- 1, 2, 3, 4 minions at once
+
+    -- SPEC 5 rule 6: dismissed when more than 80 m away (tune).
+    leashM = 80,
+
+    -- M1 scope (SPEC 8, decided 2026-12-16): no skill yet, so play as level 99; one harvest binds one soul.
+    m1 = { level = 99, autoBind = true },
+
+    -- How often main.lua runs its upkeep, and how long a summon may take to appear (P4: under 1.5 s).
+    tickMs = 250,
+    summonTimeoutSeconds = 5,
+}

@@ -1,0 +1,26 @@
+-- One row per monster. Data only. `id` is permanent: saves use it.
+local rows = {
+    {
+        id = "goblin_warrior",
+        name = "Goblin Warrior",
+        class = "/Game/Gameplay/AI/GoblinFaction/MeleeGoblin/BP_AI_MeleeGoblin_Character.BP_AI_MeleeGoblin_Character_C",
+        powerLevel = 2,
+        role = "melee",
+        enabled = true,
+        -- M1: summoned through the game's follower data asset, re-pointed at this class by
+        -- assets/90-probe-goblin-follower.jsonc (probe P3d).
+        follower = "/UmbralSands/Gameplay/AI/Kalphite_Faction/Kalphite_Friend/DA_Kalphite_Friend.DA_Kalphite_Friend",
+    },
+}
+
+local M = { rows = rows }
+local byId, byClass = {}, {}
+for _, row in ipairs(rows) do
+    byId[row.id] = row
+    byClass[row.class] = row
+end
+
+function M.byId(id) return byId[id] end
+function M.byClass(class) return byClass[class] end
+
+return M

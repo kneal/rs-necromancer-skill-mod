@@ -20,7 +20,7 @@ def lua():
 
 @pytest.fixture
 def mods(lua):
-    req = lua.eval("require")
+    req = lua.eval("function(name) return (require(name)) end")   # Lua 5.4 require returns 2 values
     return {name: req(name) for name in ("config", "roster", "rules", "corpses", "souls", "minions")}
 
 
