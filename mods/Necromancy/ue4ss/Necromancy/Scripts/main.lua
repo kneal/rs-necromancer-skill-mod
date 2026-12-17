@@ -2,7 +2,7 @@
 -- Second Chance and Clockwork Triplicate are cast from the Spellbook; this file sees the cast and acts.
 -- Debug commands come from command.txt in this package's folder: "<number> <command> [argument]".
 -- A new number runs the command once. Commands: status, skill, harvest, release [slot], dismiss,
--- and the test tools enemy, xp <amount>, weapon and runes. harvest and release stand in for skulls until M3.
+-- and the test tools enemy, xp <amount>, weapon, runes and luck. harvest and release stand in for skulls until M3.
 
 local config = require("config")
 local roster = require("roster")
@@ -177,6 +177,8 @@ function commands.harvest()
 end
 
 -- Second Chance (SPEC 2): one try per corpse. Hit or miss, the corpse is used up.
+local nextRaiseSure = false   -- test tool: the "luck" command
+
 local function castRaise()
     local level = levelNow()
     if not level then return say("Second Chance: the Necromancy skill isn't registered") end
@@ -190,6 +192,7 @@ local function castRaise()
     if not can then return say("Second Chance: " .. capWhy) end
     corpses.claim(corpseState, c.key, "raise")
     local roll = math.random()
+    if nextRaiseSure then roll, nextRaiseSure = 0, false; say("luck: this Second Chance always works") end
     if not rules.raiseSucceeds(level, roll) then
         say(string.format("Second Chance failed on the %s (%d%% chance); the corpse is spent", c.monsterId,
             math.floor(rules.raiseChance(level) * 100)))
@@ -266,6 +269,7 @@ local function giveTestItems(kind, count)
         say(string.format("%s: %s x%d %s", kind, (path:match("([^.]+)$")), count, ok and "given" or ("failed: " .. err)))
     end
 end
+function commands.luck() nextRaiseSure = true; say("luck: your next Second Chance on a body will work") end
 function commands.weapon() giveTestItems("weapon", 1) end
 function commands.runes() giveTestItems("runes", 50) end
 
@@ -334,7 +338,7 @@ local function tick()
         if worldKey then dismissAll("you left the world") end   -- SPEC 5 rule 6
         resetWorld()
         worldKey = key
-        if key then say("entered a world") end
+        if key then say("entered a world"); game.quietSpells() end
     end
     if not worldKey then return end
     if not guid and game.isHost() then loadSouls() end
@@ -367,7 +371,7 @@ local function tick()
 end
 
 game.hookCasts()
-say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, runes)")
+say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, runes, luck)")
 LoopAsync(config.tickMs, function()
     ExecuteInGameThread(function()
         local ok, err = pcall(tick)

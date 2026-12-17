@@ -33,7 +33,7 @@ boss, summon it, triple it, then rupture the copies as they run out.
 
 | Spell | Level | What it does |
 | --- | --- | --- |
-| **Second Chance** | 1 | Tries to raise the nearest fresh corpse within 10 m *(tune)* as your minion, for half the normal time. Works 15% of the time at level 1, rising to 60% at 99 *(tune)*. One try per corpse, by anyone in the party: it's used up whether the raise works or not |
+| **Second Chance** | 1 | Tries to raise the nearest fresh corpse within 10 m *(tune)* as your minion, for half the normal time. Works 25% of the time at level 1, rising to 60% at 99 *(tune; Neal raised it from 15% after M2 testing)*. One try per corpse, by anyone in the party: it's used up whether the raise works or not |
 | **Clockwork Triplicate** | 45 | Adds two temporary copies of one minion, so three fight. 30 s, or 60 s from level 75 |
 | **Soul Rupture** | 60 | Detonates your copies for area damage. Never hurts players, buildings or minions |
 
@@ -272,7 +272,7 @@ Then build, test-first for everything outside `game.lua`:
 1. `skills/10-necromancy.jsonc`: name, description, how-to-level line, icons, a `make new-id`
    PersistenceID, `MenuAfter` Magic. `spells/10-spells.jsonc`: Second Chance (level 1) and Clockwork
    Triplicate (level 45), with rune costs and cooldowns. Display names live only here.
-2. `rules.lua`: the raise chance by level (15% at 1 to 60% at 99), the highest power level you can
+2. `rules.lua`: the raise chance by level (25% at 1 to 60% at 99), the highest power level you can
    raise or summon at your level, and the XP formulas from section 3.
 3. `game.lua`: read the player's Necromancy level, award Necromancy XP, and read a corpse's
    `AiDeathComponent.DespawnTime` so Second Chance's window ends when the body does.

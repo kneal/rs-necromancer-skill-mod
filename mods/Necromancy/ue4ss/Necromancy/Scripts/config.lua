@@ -16,8 +16,8 @@ return {
     triplicateLongFromLevel = 75,
     copies = 2,
 
-    -- SPEC 2 (decided 2026-12-17): Second Chance works 15% of the time at level 1, rising evenly to 60% at 99.
-    raiseChanceAt1 = 0.15,
+    -- SPEC 2 (decided 2026-12-17): Second Chance works 25% of the time at level 1, rising evenly to 60% at 99.
+    raiseChanceAt1 = 0.25,
     raiseChanceAt99 = 0.60,
 
     -- SPEC 3: the level that lets you raise and summon each power level (1st entry: PL 1, 2nd: PL 2, ...).

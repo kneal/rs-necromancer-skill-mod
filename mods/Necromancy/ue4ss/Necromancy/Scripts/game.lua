@@ -267,6 +267,58 @@ M.SPELLS = {
     triplicate = "/Game/RuneSchema/Necromancy/Spells/USD_Triplicate.USD_Triplicate",
 }
 
+-- M2 run 2: our spells are whole clones of USD_Surge so they keep its cast animation, rune cost and
+-- cooldown (a stripped spell took no runes). Surge's effect is its AbilityModule_Blueprint, whose
+-- BlueprintGraphClass BP_SMBG_Surge_C (parent AbilityModuleBlueprintGraph; its Init calls
+-- PlayerEvadeComponent EnableSurge, read from the cooked asset 2026-12-17) turns on the dash. On OUR
+-- copies only, point it at the empty native base class instead. RuneSchema duplicates every module into
+-- the clone when it patches RuneCost (UtilitySpellRuntime.h PatchSpellModules), so the real Surge is
+-- untouched; we still refuse any module whose outer isn't our spell. Field names from the 269512 usmap:
+-- ModularAbilityData.Modules (AbilityModulesContainer).Modules[] (AbilityModuleWrapper).Module.
+-- UNPROBED (P17b): if the empty base class can't be created, the game may log an error or crash on cast.
+local GRAPH_BASE = "/Script/Dominion.AbilityModuleBlueprintGraph"
+local quieted = {}
+
+-- Returns the number of spells changed, plus one log line per spell.
+function M.quietSpells()
+    local base = StaticFindObject(GRAPH_BASE)
+    if not valid(base) then fail("quiet spells", "class not found: " .. GRAPH_BASE) return 0 end
+    local flags = safe(function() return base:GetClassFlags() end, nil)   -- probe; may not exist in UE4SS
+    log("quiet spells: " .. GRAPH_BASE .. " class flags " .. tostring(flags))
+    if type(flags) == "number" and flags % 2 == 1 then                 -- CLASS_Abstract = 0x1
+        fail("quiet spells", "the base graph class is abstract; our spells will still dash")
+        return 0
+    end
+    local changed = 0
+    for id, path in pairs(M.SPELLS) do
+        local spell = StaticFindObject(path)
+        if quieted[id] then
+        elseif not valid(spell) then
+            fail("quiet spells", id .. ": spell not built yet: " .. path)
+        else
+            local spellName = full(spell) or ""
+            try("quiet " .. id, function()
+                spell.Modules.Modules:ForEach(function(_, elem)
+                    local mod = elem:get().Module
+                    if not valid(mod) or M.shortName(mod:GetClass()) ~= "AbilityModule_Blueprint" then return end
+                    local outer = full(safe(function() return mod:GetOuter() end, nil)) or ""
+                    if outer ~= spellName then
+                        fail("quiet " .. id, "Blueprint module belongs to " .. outer .. ", not our spell; left alone")
+                        return
+                    end
+                    local before = M.shortName(mod.BlueprintGraphClass)
+                    mod.BlueprintGraphClass = base
+                    log(string.format("quiet %s: effect %s -> %s", id, before, M.shortName(mod.BlueprintGraphClass)))
+                    quieted[id] = true
+                    changed = changed + 1
+                end)
+            end)
+            if not quieted[id] then fail("quiet spells", id .. ": no Blueprint module found") end
+        end
+    end
+    return changed
+end
+
 -- P6b: the hook fires on every cast but CurrentAbilityActor isn't set yet, so it only notes the
 -- component; the next tick reads CurrentAbilityActor.Data (set 50-110 ms later).
 local CAST_FN = "/Script/Dominion.PlayerModularAbilityComponent:Multicast_SendPayloadForAbility"

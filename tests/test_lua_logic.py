@@ -266,7 +266,7 @@ def test_remove_and_list(lua, mods):
 
 # ---------------------------------------------------------------- M2: the real skill (SPEC 2 and 3, decided 2026-12-17)
 
-@pytest.mark.parametrize("level,chance", [(1, 0.15), (99, 0.60)])
+@pytest.mark.parametrize("level,chance", [(1, 0.25), (99, 0.60)])   # Neal 2026-12-17: 25% at level 1
 def test_raise_chance_ends(mods, level, chance):
     assert mods["rules"].raiseChance(level) == pytest.approx(chance)
 
@@ -279,8 +279,8 @@ def test_raise_chance_grows_with_level(mods):
 def test_raise_succeeds_below_the_chance(mods):
     rules = mods["rules"]
     assert rules.raiseSucceeds(1, 0.0) is True
-    assert rules.raiseSucceeds(1, 0.149) is True
-    assert rules.raiseSucceeds(1, 0.15) is False
+    assert rules.raiseSucceeds(1, 0.249) is True
+    assert rules.raiseSucceeds(1, 0.25) is False
     assert rules.raiseSucceeds(99, 0.59) is True
     assert rules.raiseSucceeds(99, 0.99) is False
 
