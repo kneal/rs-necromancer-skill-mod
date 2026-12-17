@@ -227,6 +227,7 @@ end
 -- the player gets it back (SPEC 5 rule 5).
 local skullRows = {}             -- soulbearer item path -> roster row
 local skullUses = {}             -- uses seen, waiting for the skull to leave its slot
+local summonDelay = nil          -- summondelay command override; nil = config.skullSummonDelaySeconds
 local startedInSlot = {}         -- slot -> { item, count, at } from the start of its use animation
 for _, row in ipairs(roster.rows) do
     if row.items and row.items.soulbound then skullRows[row.items.soulbound] = row end
@@ -284,6 +285,14 @@ function commands.xp(arg)
 end
 
 function commands.dismiss() dismissAll("dismissed") end
+
+-- Test command: try a crush delay live (seconds), until the game restarts. Tune config.lua from it.
+function commands.summondelay(arg)
+    local s = tonumber(arg)
+    if not s or s < 0 or s > 4 then return say("summondelay: give seconds 0-4, e.g. summondelay 1.2") end
+    summonDelay = s
+    say(string.format("summondelay: skulls now summon %.2f s after the use starts", s))
+end
 
 -- M1 test helper: a hostile goblin 12 m ahead, to kill or to fight.
 function commands.enemy()
@@ -437,10 +446,11 @@ local function tick()
     for i = #skullUses, 1, -1 do
         local u = skullUses[i]
         local path, count = game.slotNow(u.inventory, u.slot)
-        if path ~= u.item or count < u.count then
+        local delay = summonDelay or config.skullSummonDelaySeconds
+        if (path ~= u.item or count < u.count) and now - u.started >= delay then
             table.remove(skullUses, i)
             try("soulbearer skull", function() useSkull(u.row) end)
-        elseif now - u.started > config.skullUseWaitSeconds then
+        elseif now - u.started > math.max(config.skullUseWaitSeconds, delay + 1) then
             table.remove(skullUses, i)
             say("soulbearer " .. u.row.id .. ": the skull was not used up, so nothing was summoned")
         end
@@ -469,7 +479,7 @@ game.hookCasts()
 game.hookRemovals()
 game.hookItemUse()
 game.hookAudioItemUse()
-say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, runes, luck, items, probeuse)")
+say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, runes, luck, items, probeuse, summondelay <s>)")
 LoopAsync(config.tickMs, function()
     ExecuteInGameThread(function()
         local ok, err = pcall(tick)

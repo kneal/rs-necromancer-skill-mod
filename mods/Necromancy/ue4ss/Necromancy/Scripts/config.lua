@@ -42,4 +42,7 @@ return {
     -- M3: how long after a Soulbearer skull's use starts to wait for it to leave the slot (the use
     -- animation plays first), before deciding the use was blocked.
     skullUseWaitSeconds = 5,
+    -- Seconds from the start of the use animation (Wardstone touch) to the crush, when the monster
+    -- appears. A first guess: tune with the summondelay command.
+    skullSummonDelaySeconds = 1.0,
 }
