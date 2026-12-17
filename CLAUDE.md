@@ -3,7 +3,7 @@
 Adds a 1–99 Necromancy skill: raise what you kill, or harvest and store its soul for a bigger fight.
 **Read `docs/SPEC.md` before any work.** It holds the design, known game functions and milestones.
 
-**Current phase: M2 (a real skill). M1 confirmed by Neal 2026-12-17; M0 on 2026-12-16.** Update this line when Neal confirms a milestone.
+**Current phase: M3 (the item loop). M2 confirmed by Neal 2026-12-17; M1 the same day; M0 on 2026-12-16.** Update this line when Neal confirms a milestone.
 
 ## Layout
 - `mods/Necromancy/` the mod; its id and folder name are `Necromancy` forever
