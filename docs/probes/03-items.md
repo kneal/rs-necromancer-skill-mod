@@ -21,7 +21,13 @@ The skull is consumed on use (Neal: "It did disappear once used"). Detecting the
 | 4 | `LocalPlayerInventoryAudioManager:HandleOnItemUse` (exe strings, Dominion Audio/Inventory) | **fires on use** with one argument, a `DelayedItemAction` struct |
 
 `DelayedItemAction` fields (usmap): SourceInventory, TargetInventory (weak objects), SourceSlotIndex,
-TargetSlotIndex, ActionType (EItemActionType), Delay. Next run reads the slot from it (commit f9778a3).
+TargetSlotIndex, ActionType (EItemActionType), Delay.
+
+Run 2 (commit f9778a3) read the slot when HandleOnItemUse fired. It works for other items:
+`ITEM_Consumable_GoblinPack x3`, then `x2`; `ITEM_Resources_AnimalBone x3` (bury bones). But for the
+single Soulbearer skull the slot was already **empty**: the last of a stack is gone by then. Next:
+also hook `HandleOnStartItemUseDelay` on the same manager (fires as the animation starts), remember
+the slot there, and summon on HandleOnItemUse.
 This hook belongs to the local player, so it can't see other players' uses: multiplayer (M7) needs
 another route, probably RuneSchema's consumable bridge.
 
@@ -30,4 +36,6 @@ another route, probably RuneSchema's consumable bridge.
   hand glow showed and the arm stayed still.
 - Run 2, the Wardstone touch (`AM_PlayerM_Interact_Wardstone` / `_Crouch`): the arm raises and the hands
   crush the item. Neal: "all the animations to raise the hand and item were perfect".
+- Neal: potions and better food show a buff icon with a countdown near the toolbar. Worth copying
+  later, e.g. for a summon's remaining time.
 - Neal's idea: show the skull, not the crystal, being crushed. Needs a cloned montage with our prop. Later.

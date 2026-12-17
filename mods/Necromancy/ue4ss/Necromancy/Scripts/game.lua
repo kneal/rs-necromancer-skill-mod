@@ -489,12 +489,18 @@ local function itemPathOf(obj)
     return name:match("%s(/.+)$") or name
 end
 
-function M.hookAudioItemUse()
-    if not valid(StaticFindObject(AUDIO_USE_FN)) then
-        fail("hook item use (audio)", "not found: " .. AUDIO_USE_FN)
+-- Run 2: by HandleOnItemUse the last item of a stack is already gone (slot empty). The same manager's
+-- HandleOnStartItemUseDelay fires when the use animation starts, while the item is still there
+-- (exe strings: ULocalPlayerInventoryAudioManager / HandleOnStartItemUseDelay). Each event is tagged
+-- with `phase` = "start" or "use".
+local AUDIO_START_FN = "/Script/Dominion.LocalPlayerInventoryAudioManager:HandleOnStartItemUseDelay"
+
+local function hookAudio(fnPath, phase)
+    if not valid(StaticFindObject(fnPath)) then
+        fail("hook item use (audio)", "not found: " .. fnPath)
         return false
     end
-    local ok, err = pcall(RegisterHook, AUDIO_USE_FN, function(self, ...)
+    local ok, err = pcall(RegisterHook, fnPath, function(self, ...)
         local args = {}
         for i, p in ipairs({ ... }) do
             local v = safe(function() return p:get() end, nil)
@@ -509,12 +515,18 @@ function M.hookAudioItemUse()
                 a.item, a.count = slotContents(inv, slot)
                 a.action = tostring(safe(function() return v.ActionType end, "?"))
             end
+            a.phase = phase
             args[i] = a
         end
         table.insert(pendingAudioUses, args)
     end)
-    log("item-use hook " .. AUDIO_USE_FN .. ": " .. (ok and "registered" or ("failed: " .. tostring(err))))
+    log("item-use hook " .. fnPath .. ": " .. (ok and "registered" or ("failed: " .. tostring(err))))
     return ok
+end
+
+function M.hookAudioItemUse()
+    local started = hookAudio(AUDIO_START_FN, "start")
+    return hookAudio(AUDIO_USE_FN, "use") and started
 end
 
 -- Uses since the last call: a list of argument lists, each { desc = text or item path }.

@@ -227,6 +227,7 @@ end
 -- the player gets it back (SPEC 5 rule 5).
 local skullRows = {}             -- soulbearer item path -> roster row
 local skullUses = {}             -- uses seen, waiting for the skull to leave its slot
+local startedInSlot = {}         -- slot -> { item, count, at } from the start of its use animation
 for _, row in ipairs(roster.rows) do
     if row.items and row.items.soulbound then skullRows[row.items.soulbound] = row end
 end
@@ -409,8 +410,20 @@ local function tick()
     end
     for _, args in ipairs(game.takeAudioItemUses()) do
         for _, a in ipairs(args) do
-            local row = a.item and skullRows[a.item] or nil
-            say(string.format("item used (audio): %s%s%s", a.desc,
+            -- "start": remember what the slot holds while the animation plays.
+            -- "use": the slot may already be empty (last of a stack), so fall back to what start saw.
+            if a.phase == "start" and a.slot then
+                startedInSlot[a.slot] = { item = a.item, count = a.count, at = now }
+            elseif a.phase == "use" and a.slot then
+                -- Compare against the count before the use, so a stack of 2 dropping to 1 counts too.
+                local seen = startedInSlot[a.slot]
+                if seen and now - seen.at <= config.skullUseWaitSeconds and (not a.item or a.item == seen.item) then
+                    a.item, a.count = seen.item, seen.count
+                end
+            end
+            if a.phase == "use" and a.slot then startedInSlot[a.slot] = nil end
+            local row = a.phase == "use" and a.item and skullRows[a.item] or nil
+            say(string.format("item %s (audio): %s%s%s", a.phase == "start" and "use starts" or "used", a.desc,
                 a.slot and string.format(" slot %d %s x%d action %s", a.slot,
                     ((a.item or "empty"):match("([^/.]+)$")) or "?", a.count or 0, a.action or "?") or "",
                 row and " <- soulbearer skull" or ""))                                            -- probe log (P11)
