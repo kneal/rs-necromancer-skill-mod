@@ -33,10 +33,14 @@ boss, summon it, triple it, then rupture the copies as they run out.
 
 | Spell | Level | What it does |
 | --- | --- | --- |
-| **Second Chance** | 35 | Raises the nearest fresh corpse within 10 m *(tune)* as your minion, for half the normal time. Each corpse can be raised once, by anyone in the party |
+| **Second Chance** | 1 | Tries to raise the nearest fresh corpse within 10 m *(tune)* as your minion, for half the normal time. Works 15% of the time at level 1, rising to 60% at 99 *(tune)*. One try per corpse, by anyone in the party: it's used up whether the raise works or not |
 | **Clockwork Triplicate** | 45 | Adds two temporary copies of one minion, so three fight. 30 s, or 60 s from level 75 |
 | **Soul Rupture** | 60 | Detonates your copies for area damage. Never hurts players, buildings or minions |
 
+- **Second Chance** (decided with Neal 2026-12-17) gives a new player something from the first kill:
+  luck and speed, where skulls are planning and reliability. Bodies vanish soon after death, so it's
+  cast in the moment. The fresh window must not outlast the body: tie it to the game's own
+  `AiDeathComponent.DespawnTime` (usmap), not a fixed 60 s.
 - Spells cost runes and have cooldowns *(tune)*. Triplicate has the longest cooldown, 5 minutes to start.
 - Copies have 40% of the original's health and damage *(tune)*. A copy can't be copied or raised.
 - More spells that strengthen what you summon come later. Before designing them, look at how many
@@ -48,9 +52,8 @@ boss, summon it, triple it, then rupture the copies as they run out.
 
 | Level | Unlock |
 | --- | --- |
-| 1 | Craft and summon power level 1 monsters |
+| 1 | Second Chance; craft and summon power level 1 monsters |
 | 10 / 20 / 35 / 50 / 65 / 80 | Craft and summon power level 2 / 3 / 4 / 5 / 6 / 7 |
-| 35 | Second Chance |
 | 40 / 65 / 90 | 2 / 3 / 4 minions at once (1 before that) |
 | 45 | Clockwork Triplicate |
 | 60 | Soul Rupture |
@@ -66,7 +69,7 @@ to earn it, and fighting pays best:
 | --- | --- |
 | Craft a soul-bound skull | `5 × PL` (small) |
 | Summon from a skull | `15 × PL` (a bit more) |
-| Raise a corpse (Second Chance) | `10 × PL` |
+| Raise a corpse (Second Chance) | `10 × PL` if it works, `3 × PL` if it fails |
 | Your minion or copy kills a monster | bonus `10 × the victim's PL` |
 
 High-level summons must always beat farming rats. Kills made by minions also credit the player in

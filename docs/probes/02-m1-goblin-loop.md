@@ -21,11 +21,18 @@ Throwaway character `FFC0A5AF45E17D86EDEB908CF1BB0137`.
 dropped corpse removal altogether: bodies keep their loot and the game cleans them up. Harvest and raise
 only claim the body so it can't be used twice.
 
-## Run 2: to do
+## Run 2: 2026-12-17 (install 57a9f90, bodies left alone)
 
-1. `enemy`, kill it, `harvest` within 10 m. Log: `harvested goblin_warrior: bound into soul slot 1`.
-   **The body stays** and can be looted normally.
-2. `harvest` again on the same body: expect `harvest: no fresh corpse in range` (one use per body).
-3. `enemy`, kill it, `raise`: a friendly goblin for 60 s (half of 120 s).
-4. Full loop again (release, triple, fight, despawn), then reload: **no living goblins left behind.**
-5. Leash: `release`, then run more than 80 m from the minion: expect `dismissed … too far from you`.
+| Check | Result | Evidence |
+|---|---|---|
+| Load in | **Pass** | `souls loaded … 0 soul(s), revision 2` |
+| Harvest | **Pass** | `harvested goblin_warrior: bound into soul slot 1`, no errors. Neal: the body disappears on its own, like normal |
+| One use per body | **Pass** | `raise` then `harvest` 13 s after the death (inside the 60 s window): `harvest: no fresh corpse in range` |
+| Raise | **Pass** (Neal: "it vanished" on time) | `summoned raised goblin_warrior for 60 s (friendly=true)`; `dismissed raised … time is up` at 61 s |
+| Release, triple, fight | **Pass** | Released 120 s, two copies 60 s, all friendly; the hostile goblin died 20 s after it spawned |
+| Despawn | **Pass** | Copies `time is up` at 08:54:18, released at 08:55:11 |
+| Leash | **Not tested** | Neal ran away but the minions kept up, so they never got 80 m behind. Kept in the code, untested; Neal: fine for now |
+| Reload | **Pass** (Neal: "everything is gone") | `souls loaded … 0 soul(s), revision 4`; `status`: 0 minions |
+
+**Learned:** the game removes bodies itself soon after death, which supports the 2026-12-17 move to item
+drops. The corpse window must follow the game's despawn time (SPEC section 2).
