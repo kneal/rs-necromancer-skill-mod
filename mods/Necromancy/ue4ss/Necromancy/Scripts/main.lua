@@ -389,11 +389,14 @@ local function tick()
         end
     end
 
-    for _, r in ipairs(game.takeRemovals()) do
-        local row = skullRows[r.item]
-        say(string.format("removed: %s x%d (%s)%s", (r.item:match("([^/.]+)$")) or "?", r.count,
-            r.mine and "yours" or "not yours", row and " <- soulbearer skull" or ""))   -- probe log (P11)
-        if row and r.mine and r.count == 1 then try("soulbearer skull", function() useSkull(row) end) end
+    for _, r in ipairs(game.takeRemovals()) do                -- probe log only (P11)
+        say(string.format("removed: %s x%d (%s)", (r.item:match("([^/.]+)$")) or "?", r.count, r.mine and "yours" or "not yours"))
+    end
+    for _, c in ipairs(game.takeConsumes()) do
+        local row = skullRows[c.item]
+        say(string.format("consumed: %s (%s, via %s)%s", (c.item:match("([^/.]+)$")) or "?",
+            c.mine and "yours" or "not yours", (c.fn:match("%.([%w_]+):")) or "?", row and " <- soulbearer skull" or ""))
+        if row and c.mine then try("soulbearer skull", function() useSkull(row) end) end
     end
 
     ticks = ticks + 1
@@ -417,6 +420,7 @@ end
 
 game.hookCasts()
 game.hookRemovals()
+game.hookConsumes()
 say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, runes, luck, items)")
 LoopAsync(config.tickMs, function()
     ExecuteInGameThread(function()

@@ -378,6 +378,49 @@ function M.hookRemovals()
     return ok
 end
 
+-- M3 run 1: using a consumable in single player did NOT reach the RemoveItemByData hook. The other
+-- signal RuneSchema uses is OnConsumeSuccess(PlayerController), fired on the ItemData itself: our skull
+-- is an instance of BP_Consumables_Potion_C, a PotionItemData Blueprint (read from the cooked asset).
+-- The exe has OnConsumeSuccess_Implementation, so it's a native event; which class declares it isn't
+-- known, so look each candidate up at load and hook the one that exists (logged).
+local CONSUME_FNS = {
+    "/Script/Dominion.ConsumableItemData:OnConsumeSuccess",
+    "/Script/Dominion.PotionItemData:OnConsumeSuccess",
+    "/Script/Dominion.ItemData:OnConsumeSuccess",
+    "/Script/Dominion.ConsumableItemInterface:OnConsumeSuccess",
+}
+local pendingConsumes = {}
+
+function M.hookConsumes()
+    local hooked = 0
+    for _, path in ipairs(CONSUME_FNS) do
+        if valid(StaticFindObject(path)) then
+            local ok, err = pcall(RegisterHook, path, function(self, controller)
+                local item = safe(function() return self:get() end, nil)
+                local pc = safe(function() return controller:get() end, nil)
+                table.insert(pendingConsumes, { item = item, pc = pc, fn = path })
+            end)
+            log(string.format("consume hook %s: %s", path, ok and "registered" or ("failed: " .. tostring(err))))
+            if ok then hooked = hooked + 1 end
+        end
+    end
+    if hooked == 0 then fail("hook consumes", "no OnConsumeSuccess function found") end
+    return hooked > 0
+end
+
+-- Consumes since the last call, as { item = full path, mine = by this player, fn = hooked function }.
+function M.takeConsumes()
+    local out = {}
+    local pc = M.playerController()
+    for _, c in ipairs(pendingConsumes) do
+        local name = full(c.item) or ""
+        table.insert(out, { item = name:match("%s(/.+)$") or name, fn = c.fn,
+            mine = pc ~= nil and valid(c.pc) and full(c.pc) == full(pc) })
+    end
+    pendingConsumes = {}
+    return out
+end
+
 -- Removals since the last call, as { item = full path, count = n, mine = this player's inventory }.
 function M.takeRemovals()
     local out = {}
