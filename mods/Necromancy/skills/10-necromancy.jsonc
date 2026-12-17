@@ -13,8 +13,8 @@
       "MenuAfter": "/Game/Gameplay/Character/Player/Skills/SKILL_Magic.SKILL_Magic",
       "$Comment": "Stand-in icons from the game itself until our cooked skull (art/icons) passes probe P18.",
       "Icons": {
-        "Icon": "/Game/Art/UI/Icons/Chinchompa_undeadShovel_ZombieAxe/T_Icon_Spectral_Chinchompa_Skull.T_Icon_Spectral_Chinchompa_Skull",
-        "Tag": "/Game/Art/UI/Icons/Chinchompa_undeadShovel_ZombieAxe/T_Icon_Spectral_Chinchompa_Skull.T_Icon_Spectral_Chinchompa_Skull"
+        "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy.T_Skill_Necromancy",
+        "Tag": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Tag_Skill_Necromancy.T_Icon_Tag_Skill_Necromancy"
       },
       "Perks": [
         {
