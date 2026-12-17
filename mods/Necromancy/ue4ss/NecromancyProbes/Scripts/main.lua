@@ -26,6 +26,7 @@ local actions = {
     detach = game.threeDetached,    -- P4b: empty the follower slot between summons
     skills = game.skills,           -- P5a: list skills and their XP (read-only)
     xp = game.awardXP,              -- P5b: add 50 XP to Magic
+    runes = game.giveRunes,         -- test helper: 100 of each combat rune
     leftovers = game.leftovers,     -- P2 after reload
 }
 
@@ -99,9 +100,11 @@ local function tick()
 
     ticks = ticks + 1
     if worldKey and ticks % 2 == 0 then game.deathWatch() end   -- P1, twice a second
+    if worldKey then game.castWatch() end                         -- P6, every tick
 end
 
 game.hookKills()   -- P1
+game.hookCasts()   -- P6
 
 LoopAsync(TICK_MS, function()
     ExecuteInGameThread(function()

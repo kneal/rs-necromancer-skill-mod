@@ -825,6 +825,68 @@ function M.awardXP()
         notified and "called" or "FAILED"))
 end
 
+-- ------------------------------------------------------------------ P6: which spell was cast, by whom
+-- P6a (RuneSchema skillFunctionWatch, 2026-12-16): each cast calls
+-- PlayerModularAbilityComponent:Multicast_SendPayloadForAbility(AbilityNetId, ActivationId) once.
+-- usmap: PlayerModularAbilityComponent { PlayerCharacter, CurrentAbilityActor },
+-- ModularAbilityActor { Data (the spell's ModularAbilityData), AbilityDataNetId }.
+local CAST_FN = "/Script/Dominion.PlayerModularAbilityComponent:Multicast_SendPayloadForAbility"
+local lastAbility = {}   -- component name -> ability actor name last seen
+
+local function describeCast(comp)
+    local actor = safe(function() return comp.CurrentAbilityActor end, nil)
+    local data = valid(actor) and safe(function() return actor.Data end, nil) or nil
+    return string.format("spell=%s caster=%s component=%s",
+        valid(data) and full(data) or "<no current ability>",
+        shortName(safe(function() return comp.PlayerCharacter end, nil)), shortName(comp))
+end
+
+-- Polled every tick: logs each new ability actor on any player's ability components.
+function M.castWatch()
+    for _, comp in ipairs(FindAllOf("PlayerModularAbilityComponent") or {}) do
+        local key = full(comp)
+        local actor = safe(function() return comp.CurrentAbilityActor end, nil)
+        local now = valid(actor) and full(actor) or nil
+        if now and now ~= lastAbility[key] then log("P6 CAST (poll) " .. describeCast(comp)) end
+        lastAbility[key] = now
+    end
+end
+
+function M.onCast(self, netId, activationId)
+    local comp = safe(function() return self:get() end, nil)
+    if not valid(comp) then return end
+    log(string.format("P6 CAST (hook) activation=%s %s", tostring(safe(function() return activationId:get() end, "?")),
+        describeCast(comp)))
+end
+
+function M.hookCasts()
+    local ok, err = pcall(RegisterHook, CAST_FN, M.onCast)
+    if ok then log("P6: hooked " .. CAST_FN) else fail("P6 hook", err) end
+end
+
+-- ------------------------------------------------------------------ test helper: runes for P6
+-- DominionRuntimeBlueprintLibrary:TryGiveItemToPlayer(PlayerController, ItemData, Count) -> bool
+-- (signature logged 2026-12-16). Rune paths from `make find-asset Q=ITEM_Rune_`.
+local RUNE_DIR = "/Game/Gameplay/Items/Resources/Magic/"
+local RUNES = { "Air", "Water", "Earth", "Fire", "Astral", "Law", "Nature" }
+local RUNE_COUNT = 100   -- test helper only
+
+function M.giveRunes()
+    local pc = FindFirstOf("PlayerController")
+    if not valid(pc) then return fail("runes", "no player controller") end
+    local lib = StaticFindObject("/Script/Dominion.Default__DominionRuntimeBlueprintLibrary")
+    if not valid(lib) then return fail("runes", "DominionRuntimeBlueprintLibrary not found") end
+    for _, name in ipairs(RUNES) do
+        local item = loadObject(RUNE_DIR .. "ITEM_Rune_" .. name .. ".ITEM_Rune_" .. name)
+        if valid(item) then
+            local ok = try("runes give " .. name, function() return lib:TryGiveItemToPlayer(pc, item, RUNE_COUNT) end)
+            log(string.format("runes: %d %s rune(s) -> %s", RUNE_COUNT, name, tostring(ok)))
+        else
+            fail("runes", name .. " rune not loadable")
+        end
+    end
+end
+
 function M.dismiss()
     local n = 0
     for _, a in ipairs(spawned) do
