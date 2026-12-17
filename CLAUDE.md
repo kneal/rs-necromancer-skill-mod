@@ -3,7 +3,7 @@
 Adds a 1–99 Necromancy skill: raise what you kill, or harvest and store its soul for a bigger fight.
 **Read `docs/SPEC.md` before any work.** It holds the design, known game functions and milestones.
 
-**Current phase: M0 (setup and probes).** Update this line when Neal confirms a milestone.
+**Current phase: M1 (the goblin loop). M0 confirmed by Neal 2026-12-16.** Update this line when Neal confirms a milestone.
 
 ## Layout
 - `mods/Necromancy/` the mod; its id and folder name are `Necromancy` forever
