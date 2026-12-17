@@ -1,6 +1,6 @@
 -- Necromancy M1: the goblin loop (SPEC 8). Wiring only: game.lua touches Unreal, the other modules decide.
 -- Debug commands come from command.txt in this package's folder: "<number> <command> [argument]".
--- A new number runs the command once. Commands: status, raise, harvest, release [slot], triple, dismiss.
+-- A new number runs the command once. Commands: status, raise, harvest, release [slot], triple, dismiss, enemy (test helper).
 
 local config = require("config")
 local roster = require("roster")
@@ -195,6 +195,12 @@ end
 
 function commands.dismiss() dismissAll("dismissed") end
 
+-- M1 test helper: a hostile goblin 12 m ahead, to kill or to fight.
+function commands.enemy()
+    local actor, err = game.spawnHostile(roster.byId("goblin_warrior"), 12)
+    say(actor and "a hostile goblin_warrior appeared 12 m ahead" or ("enemy: " .. err))
+end
+
 local function run(name, arg)
     local cmd = commands[name]
     if not cmd then return say("unknown command '" .. tostring(name) .. "'") end
@@ -280,7 +286,7 @@ local function tick()
     if ticks % 240 == 0 then corpses.prune(corpseState, now) end
 end
 
-say("loaded (M1 goblin loop; commands: status, raise, harvest, release [slot], triple, dismiss)")
+say("loaded (M1 goblin loop; commands: status, raise, harvest, release [slot], triple, dismiss, enemy)")
 LoopAsync(config.tickMs, function()
     ExecuteInGameThread(function()
         local ok, err = pcall(tick)

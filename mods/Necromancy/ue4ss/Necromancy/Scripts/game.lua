@@ -187,6 +187,27 @@ end
 
 function M.keyOf(actor) return full(actor) end
 
+-- ------------------------------------------------------------------ test helper: a hostile monster (P2)
+-- Deferred spawn with bSkipSpudStore and PowerLevel set before it finishes, so it is never saved.
+function M.spawnHostile(row, metres)
+    local pawn, pc = M.playerPawn(), M.playerController()
+    local cls = loadObject(row.class)
+    if not (pawn and pc and valid(cls)) then return nil, "no player or monster class" end
+    local yaw = math.rad(safe(function() return pc:GetControlRotation().Yaw end, 0))
+    local p = location(pawn)
+    local where = { X = p.X + math.cos(yaw) * metres * 100, Y = p.Y + math.sin(yaw) * metres * 100, Z = p.Z }
+    local transform = { Rotation = { X = 0.0, Y = 0.0, Z = math.sin(yaw / 2), W = math.cos(yaw / 2) },
+                        Translation = where, Scale3D = { X = 1.0, Y = 1.0, Z = 1.0 } }
+    local gs = StaticFindObject("/Script/Engine.Default__GameplayStatics")
+    local actor = try("spawn", function() return gs:BeginDeferredActorSpawnFromClass(pawn, cls, transform, 2, nil, 1) end)
+    if not valid(actor) then return nil, "spawn failed" end
+    try("spawn settings", function() actor.PowerLevel = row.powerLevel; actor.bSkipSpudStore = true end)
+    local done = try("finish spawn", function() return gs:FinishSpawningActor(actor, transform, 1) end)
+    if not valid(done) then return nil, "finish spawn failed" end
+    try("controller", function() if not valid(done.Controller) then done:SpawnDefaultController() end end)
+    return done, nil
+end
+
 -- ------------------------------------------------------------------ saves (P7: RSSaves 1.4.0)
 function M.characterGuid()
     local pc = M.playerController()
