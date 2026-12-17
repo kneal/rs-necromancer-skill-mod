@@ -1,28 +1,35 @@
 """Draws the Necromancy skill icon in code (original art, our own; see SPEC section 9).
 
+A jawless skull, front on, with mismatched glowing eyes: the left violet, the right teal, with
+teal smoke curling up out of the right socket. One upper tooth is missing.
+
 Usage: python art/icons/necromancy_skill_icon.py [out_dir]
-Writes T_Skill_Necromancy.png (256 px, transparent) plus a 64 px preview and a preview on dark and light
-backgrounds. Drawn at 4x and scaled down for smooth edges.
+Writes T_Skill_Necromancy.png (256 px, transparent) and preview.png (256 and 64 px on dark and light).
+Drawn at 4x and scaled down for smooth edges.
 """
+import math
 import os
+import random
 import sys
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 SIZE = 256
-SS = 4                      # supersampling factor
+SS = 4
 W = SIZE * SS
 
-BONE_LIGHT = (241, 232, 208)
-BONE_DARK = (150, 132, 104)
-OUTLINE = (34, 26, 22)
-HOLLOW = (18, 14, 16)
-GLOW = (90, 255, 200)       # ghostly teal-green
-AURA = (60, 200, 170)
+BONE_LIGHT = (236, 226, 200)
+BONE_MID = (196, 180, 148)
+BONE_DARK = (112, 96, 74)
+OUTLINE = (28, 22, 20)
+HOLLOW = (14, 10, 14)
+EYE_LEFT = (178, 92, 255)      # violet
+EYE_RIGHT = (70, 240, 200)     # teal
+SMOKE = (90, 235, 200)
+MISSING_TOOTH = 2              # index from the left, of 6
 
 
 def s(v):
-    """Design units (0..256) to supersampled pixels."""
     return int(round(v * SS))
 
 
@@ -30,140 +37,162 @@ def pts(points):
     return [(s(x), s(y)) for x, y in points]
 
 
-def mask():
-    return Image.new("L", (W, W), 0)
+def mask(fill=0):
+    return Image.new("L", (W, W), fill)
 
 
-def vertical_gradient(top, bottom, top_y, bottom_y):
+def blur(m, r):
+    return m.filter(ImageFilter.GaussianBlur(s(r)))
+
+
+def scale(m, k):
+    return m.point(lambda v: min(255, int(v * k)))
+
+
+def paint(canvas, colour, alpha):
+    layer = Image.new("RGBA", (W, W), colour + (0,))
+    layer.putalpha(alpha)
+    return Image.alpha_composite(canvas, layer)
+
+
+def gradient(top, mid, bottom, y0, y1):
     img = Image.new("RGB", (W, W))
     d = ImageDraw.Draw(img)
     for y in range(W):
-        t = min(1.0, max(0.0, (y / SS - top_y) / (bottom_y - top_y)))
-        c = tuple(int(a + (b - a) * t) for a, b in zip(top, bottom))
-        d.line([(0, y), (W, y)], fill=c)
+        t = min(1.0, max(0.0, (y / SS - y0) / (y1 - y0)))
+        a, b, u = (top, mid, t * 2) if t < 0.5 else (mid, bottom, (t - 0.5) * 2)
+        d.line([(0, y), (W, y)], fill=tuple(int(p + (q - p) * u) for p, q in zip(a, b)))
     return img
 
 
-def skull_mask():
+# ---------------------------------------------------------------- shapes (design units, 0..256)
+def skull_shape():
     m = mask()
     d = ImageDraw.Draw(m)
-    # cranium: a little taller than wide
-    d.ellipse([s(54), s(22), s(202), s(160)], fill=255)
-    # face: cheekbones flare beside the eyes, then narrow to the upper jaw
-    d.polygon(pts([(60, 104), (196, 104), (198, 128), (186, 150), (170, 164), (166, 182),
-                   (90, 182), (86, 164), (70, 150), (58, 128)]), fill=255)
-    # lower jaw: narrower, square chin
-    d.polygon(pts([(94, 186), (162, 186), (164, 206), (152, 222), (104, 222), (92, 206)]), fill=255)
-    # temples pinch in a little above the cheekbones
-    for box in ([s(44), s(100), s(62), s(126)], [s(194), s(100), s(212), s(126)]):
-        d.ellipse(box, fill=0)
+    d.ellipse([s(50), s(26), s(206), s(170)], fill=255)                       # cranium
+    d.polygon(pts([(56, 110), (200, 110), (204, 134), (192, 156), (174, 170),  # cheekbones
+                   (168, 186), (88, 186), (82, 170), (64, 156), (52, 134)]), fill=255)
     return m
 
 
-def hollows_mask():
+def sockets():
     m = mask()
     d = ImageDraw.Draw(m)
-    # eye sockets: inner corners lower, so the brow reads as a frown
-    d.polygon(pts([(72, 100), (84, 92), (106, 94), (122, 108), (120, 128), (104, 140), (84, 138), (74, 124)]), fill=255)
-    d.polygon(pts([(184, 100), (172, 92), (150, 94), (134, 108), (136, 128), (152, 140), (172, 138), (182, 124)]), fill=255)
-    # nasal cavity: an inverted heart
-    d.polygon(pts([(128, 140), (117, 162), (123, 170), (128, 165), (133, 170), (139, 162)]), fill=255)
-    # mouth: dark behind the teeth, and the gap between the jaws
-    d.rounded_rectangle([s(96), s(174), s(160), s(208)], radius=s(4), fill=255)
+    d.polygon(pts([(70, 106), (82, 96), (106, 96), (122, 110), (120, 132), (104, 144), (84, 142), (72, 128)]), fill=255)
+    d.polygon(pts([(186, 106), (174, 96), (150, 96), (134, 110), (136, 132), (152, 144), (172, 142), (184, 128)]), fill=255)
     return m
 
 
-def teeth_mask():
+def nose():
     m = mask()
-    d = ImageDraw.Draw(m)
-    for row_top, row_bottom in ((176, 188), (192, 204)):
-        x = 97.5
-        while x < 158:
-            d.rounded_rectangle([s(x), s(row_top), s(x + 7.2), s(row_bottom)], radius=s(2.4), fill=255)
-            x += 8.4  # tooth width + gap
+    ImageDraw.Draw(m).polygon(pts([(128, 146), (116, 168), (122, 176), (128, 171), (134, 176), (140, 168)]), fill=255)
     return m
 
 
-def eye_glow():
+def teeth():
+    """Upper teeth only, hanging from the upper jaw; the lower jaw is gone, and one tooth too."""
     m = mask()
     d = ImageDraw.Draw(m)
-    d.ellipse([s(90), s(108), s(108), s(124)], fill=255)
-    d.ellipse([s(148), s(108), s(166), s(124)], fill=255)
+    widths = [10, 11, 12, 12, 11, 10]
+    x = 128 - (sum(widths) + 1.5 * (len(widths) - 1)) / 2
+    for i, w in enumerate(widths):
+        drop = 22 if i in (2, 3) else 19 if i in (1, 4) else 15
+        if i != MISSING_TOOTH:
+            d.rounded_rectangle([s(x), s(180), s(x + w), s(180 + drop)], radius=s(3.5), fill=255)
+        x += w + 1.5
     return m
 
 
+def crack():
+    m = mask()
+    d = ImageDraw.Draw(m)
+    d.line(pts([(150, 34), (146, 48), (152, 58), (147, 70), (151, 80)]), fill=255, width=s(2.2), joint="curve")
+    d.line(pts([(152, 58), (162, 64)]), fill=255, width=s(1.6))
+    return m
+
+
+def smoke_wisp(seed=7):
+    """Rises from the outer top corner of the right socket and curls up and out past the skull's edge,
+    thinning and fading as it goes. Two strands, made of overlapping soft blobs."""
+    rnd = random.Random(seed)
+    m = mask()
+    d = ImageDraw.Draw(m)
+    strands = [  # (start x, start y, drift right, rise, sway, phase, start radius, end radius, opacity)
+        (168, 104, 62, 104, 15, 0.0, 6.5, 1.8, 255),
+        (164, 100, 30, 80, 12, 2.6, 3.8, 1.0, 170),
+    ]
+    for x0, y0, dx, dy, sway, phase, r0, r1, alpha in strands:
+        n = 90
+        for i in range(n):
+            u = i / (n - 1)
+            x = x0 + dx * u ** 1.25 + sway * math.sin(u * 8 + phase) * u - 26 * u ** 4   # curls back at the tip
+            y = y0 - dy * u
+            r = r0 + (r1 - r0) * u + rnd.uniform(-0.6, 0.6)
+            a = int(alpha * (1 - u) ** 1.1)
+            d.ellipse([s(x - r), s(y - r), s(x + r), s(y + r)], fill=a)
+    return m
+
+
+# ---------------------------------------------------------------- assembly
 def build():
     canvas = Image.new("RGBA", (W, W), (0, 0, 0, 0))
-    skull = skull_mask()
+    skull = skull_shape()
+    tooth = teeth()
+    body = ImageChops.lighter(skull, tooth)
 
-    # soft aura behind the skull
-    aura = skull.filter(ImageFilter.GaussianBlur(s(14)))
-    aura_layer = Image.new("RGBA", (W, W), AURA + (0,))
-    aura_layer.putalpha(aura.point(lambda v: int(v * 0.55)))
-    canvas = Image.alpha_composite(canvas, aura_layer)
+    canvas = paint(canvas, OUTLINE, body.filter(ImageFilter.MaxFilter(s(3) * 2 + 1)))
 
-    # outline: the skull grown by a few pixels
-    outline = skull.filter(ImageFilter.MaxFilter(s(3) * 2 + 1))
-    layer = Image.new("RGBA", (W, W), OUTLINE + (255,))
-    layer.putalpha(outline)
-    canvas = Image.alpha_composite(canvas, layer)
-
-    # bone, shaded top to bottom, darker towards the edges
-    bone = vertical_gradient(BONE_LIGHT, BONE_DARK, 40, 220).convert("RGBA")
-    edge = ImageChops.subtract(skull, skull.filter(ImageFilter.GaussianBlur(s(10))).point(lambda v: v))
-    shade = Image.new("RGBA", (W, W), (90, 72, 52, 0))
-    shade.putalpha(skull.filter(ImageFilter.GaussianBlur(s(9))).point(lambda v: int((255 - v) * 0.9)))
-    bone.putalpha(skull)
+    bone = gradient(BONE_LIGHT, BONE_MID, BONE_DARK, 30, 205).convert("RGBA")
+    bone.putalpha(body)
     canvas = Image.alpha_composite(canvas, bone)
-    shade_clip = ImageChops.multiply(shade.getchannel("A"), skull)
-    shade.putalpha(shade_clip)
-    canvas = Image.alpha_composite(canvas, shade)
 
-    # highlight on the brow
-    hi = mask()
-    ImageDraw.Draw(hi).ellipse([s(92), s(44), s(150), s(80)], fill=140)
-    hi = ImageChops.multiply(hi.filter(ImageFilter.GaussianBlur(s(10))), skull)
-    hl = Image.new("RGBA", (W, W), (255, 250, 235, 0))
-    hl.putalpha(hi)
-    canvas = Image.alpha_composite(canvas, hl)
+    # inner shadow along every edge rounds the form
+    edge_shadow = ImageChops.multiply(scale(ImageChops.invert(blur(body, 10)), 1.1), body)
+    canvas = paint(canvas, (70, 54, 40), edge_shadow)
 
-    # hollows, with a dark rim
-    hollows = hollows_mask()
-    rim = hollows.filter(ImageFilter.MaxFilter(s(2) * 2 + 1))
-    layer = Image.new("RGBA", (W, W), OUTLINE + (255,))
-    layer.putalpha(ImageChops.multiply(rim, skull))
-    canvas = Image.alpha_composite(canvas, layer)
-    layer = Image.new("RGBA", (W, W), HOLLOW + (255,))
-    layer.putalpha(hollows)
-    canvas = Image.alpha_composite(canvas, layer)
+    # hollows under the cheekbones and the brow
+    shadows = mask()
+    d = ImageDraw.Draw(shadows)
+    d.ellipse([s(64), s(146), s(104), s(178)], fill=200)
+    d.ellipse([s(152), s(146), s(192), s(178)], fill=200)
+    d.rectangle([s(70), s(88), s(186), s(102)], fill=150)
+    canvas = paint(canvas, (64, 48, 36), ImageChops.multiply(blur(shadows, 7), skull))
 
-    # teeth: bone, shaded, each with a thin dark edge
-    teeth = teeth_mask()
-    tooth = vertical_gradient((212, 200, 172), (150, 132, 104), 174, 208).convert("RGBA")
-    tooth.putalpha(teeth)
-    canvas = Image.alpha_composite(canvas, tooth)
+    # light from the upper left
+    light = mask()
+    d = ImageDraw.Draw(light)
+    d.ellipse([s(78), s(38), s(150), s(86)], fill=170)
+    d.ellipse([s(70), s(132), s(96), s(146)], fill=90)
+    d.ellipse([s(164), s(132), s(186), s(144)], fill=60)
+    canvas = paint(canvas, (255, 250, 232), ImageChops.multiply(blur(light, 9), skull))
 
-    # brow shadow over the sockets
-    brow = mask()
-    ImageDraw.Draw(brow).rectangle([s(70), s(84), s(186), s(100)], fill=120)
-    brow = ImageChops.multiply(brow.filter(ImageFilter.GaussianBlur(s(6))), skull)
-    layer = Image.new("RGBA", (W, W), (70, 54, 40, 0))
-    layer.putalpha(brow)
-    canvas = Image.alpha_composite(canvas, layer)
+    canvas = paint(canvas, OUTLINE, ImageChops.multiply(crack(), skull))
 
-    # glowing eyes: wide soft glow, then a bright core
-    eyes = eye_glow()
-    for radius, strength, colour in ((s(16), 0.9, AURA), (s(7), 1.0, GLOW), (s(2), 1.0, (225, 255, 245))):
-        g = eyes.filter(ImageFilter.GaussianBlur(radius)) if radius > s(2) else eyes.filter(ImageFilter.GaussianBlur(s(1)))
-        if colour == (225, 255, 245):
-            g = g.resize((W, W)).point(lambda v: int(v * 0.85))
-            shrunk = mask()
-            ImageDraw.Draw(shrunk).ellipse([s(95), s(112), s(103), s(120)], fill=255)
-            ImageDraw.Draw(shrunk).ellipse([s(153), s(112), s(161), s(120)], fill=255)
-            g = shrunk.filter(ImageFilter.GaussianBlur(s(1.5)))
-        layer = Image.new("RGBA", (W, W), colour + (0,))
-        layer.putalpha(g.point(lambda v, k=strength: min(255, int(v * k * 1.6))))
-        canvas = Image.alpha_composite(canvas, layer)
+    holes = ImageChops.lighter(sockets(), nose())
+    canvas = paint(canvas, OUTLINE, holes.filter(ImageFilter.MaxFilter(s(2) * 2 + 1)))
+    canvas = paint(canvas, HOLLOW, holes)
+
+    # seam where the teeth meet the jaw, and the gaps between teeth
+    seam = mask()
+    ImageDraw.Draw(seam).line([(s(90), s(183)), (s(166), s(183))], fill=255, width=s(2.5))
+    gaps = ImageChops.subtract(tooth.filter(ImageFilter.MaxFilter(s(1) * 2 + 1)), tooth)
+    canvas = paint(canvas, OUTLINE, ImageChops.lighter(ImageChops.multiply(seam, body), gaps))
+
+    # eyes: colour fills the socket, a glow spills out, then a bright core
+    for colour, (cx, cy) in ((EYE_LEFT, (98, 120)), (EYE_RIGHT, (158, 120))):
+        spot = mask()
+        ImageDraw.Draw(spot).ellipse([s(cx - 11), s(cy - 9), s(cx + 11), s(cy + 9)], fill=255)
+        canvas = paint(canvas, colour, ImageChops.multiply(scale(blur(spot, 9), 1.3), sockets()))
+        canvas = paint(canvas, colour, scale(blur(spot, 14), 0.55))
+        core = mask()
+        ImageDraw.Draw(core).ellipse([s(cx - 5), s(cy - 4), s(cx + 5), s(cy + 4)], fill=255)
+        canvas = paint(canvas, colour, blur(core, 2.5))
+        canvas = paint(canvas, (240, 255, 250), scale(blur(core, 1.2), 0.8))
+
+    wisp = smoke_wisp()
+    canvas = paint(canvas, SMOKE, scale(blur(wisp, 7), 0.6))
+    canvas = paint(canvas, SMOKE, scale(blur(wisp, 2), 0.85))
+    canvas = paint(canvas, (215, 255, 245), scale(blur(wisp, 0.8), 0.45))
 
     return canvas.resize((SIZE, SIZE), Image.LANCZOS)
 
@@ -174,14 +203,12 @@ def main():
     icon = build()
     icon.save(os.path.join(out, "T_Skill_Necromancy.png"))
 
-    # preview sheet: 256 and 64 px on dark and light backgrounds
     sheet = Image.new("RGBA", (SIZE * 2 + 64 * 2 + 50, SIZE), (0, 0, 0, 255))
     for i, bg in enumerate(((28, 26, 30, 255), (200, 192, 176, 255))):
         tile = Image.new("RGBA", (SIZE, SIZE), bg)
         sheet.paste(Image.alpha_composite(tile, icon), (i * SIZE, 0))
-        small = icon.resize((64, 64), Image.LANCZOS)
         tile = Image.new("RGBA", (64, 64), bg)
-        sheet.paste(Image.alpha_composite(tile, small), (SIZE * 2 + 10 + i * 74, 96))
+        sheet.paste(Image.alpha_composite(tile, icon.resize((64, 64), Image.LANCZOS)), (SIZE * 2 + 10 + i * 74, 96))
     sheet.save(os.path.join(out, "preview.png"))
     print("wrote", out)
 
