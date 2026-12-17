@@ -1,0 +1,264 @@
+"""Game-independent Necromancy logic (SPEC sections 2-5), run in Lua 5.4 through lupa.
+
+These modules must never touch Unreal; only game.lua does. Numbers come from SPEC section 3 and 4.
+"""
+from pathlib import Path
+
+import pytest
+
+lupa = pytest.importorskip("lupa.lua54")
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "mods" / "Necromancy" / "ue4ss" / "Necromancy" / "Scripts"
+
+
+@pytest.fixture
+def lua():
+    rt = lupa.LuaRuntime(unpack_returned_tuples=True)
+    rt.execute(f'package.path = [[{SCRIPTS.as_posix()}/?.lua;]] .. package.path')
+    return rt
+
+
+@pytest.fixture
+def mods(lua):
+    req = lua.eval("require")
+    return {name: req(name) for name in ("config", "roster", "rules", "corpses", "souls", "minions")}
+
+
+def table(lua, **kv):
+    t = lua.table()
+    for k, v in kv.items():
+        t[k] = v
+    return t
+
+
+# ---------------------------------------------------------------- roster
+
+def test_roster_has_the_goblin_warrior(mods):
+    row = mods["roster"].byId("goblin_warrior")
+    assert row.powerLevel == 2
+    assert row["class"].endswith("BP_AI_MeleeGoblin_Character_C")
+    assert mods["roster"].byClass(row["class"]).id == "goblin_warrior"
+
+
+def test_roster_unknown_class_is_nil(mods):
+    assert mods["roster"].byClass("/Game/Nope.Nope_C") is None
+
+
+# ---------------------------------------------------------------- rules (SPEC 3 and 4)
+
+@pytest.mark.parametrize("pl,seconds", [(1, 120), (2, 120), (3, 180), (4, 240), (5, 300), (6, 300), (7, 300)])
+def test_release_seconds_follow_power_level(lua, mods, pl, seconds):
+    assert mods["rules"].releaseSeconds(table(lua, powerLevel=pl)) == seconds
+
+
+def test_release_seconds_row_override(lua, mods):
+    assert mods["rules"].releaseSeconds(table(lua, powerLevel=2, seconds=45)) == 45
+
+
+def test_raised_corpses_last_half_as_long(lua, mods):
+    assert mods["rules"].raiseSeconds(table(lua, powerLevel=2)) == 60
+    assert mods["rules"].raiseSeconds(table(lua, powerLevel=4)) == 120
+
+
+@pytest.mark.parametrize("level,seconds", [(45, 30), (74, 30), (75, 60), (99, 60)])
+def test_triplicate_seconds(mods, level, seconds):
+    assert mods["rules"].triplicateSeconds(level) == seconds
+
+
+@pytest.mark.parametrize("level,slots", [(1, 0), (14, 0), (15, 1), (29, 1), (30, 2), (45, 3), (65, 4), (80, 5), (99, 5)])
+def test_soul_slots(mods, level, slots):
+    assert mods["rules"].soulSlots(level) == slots
+
+
+@pytest.mark.parametrize("level,cap", [(1, 1), (39, 1), (40, 2), (65, 3), (89, 3), (90, 4), (99, 4)])
+def test_minion_cap(mods, level, cap):
+    assert mods["rules"].minionCap(level) == cap
+
+
+# ---------------------------------------------------------------- corpses: one use each
+
+def corpse(lua, key, x=0.0, time=0.0, **extra):
+    return table(lua, key=key, monsterId="goblin_warrior", powerLevel=2, x=x, y=0.0, z=0.0, time=time, **extra)
+
+
+def test_fresh_corpse_in_range_is_found(lua, mods):
+    c = mods["corpses"]
+    s = c.new()
+    c.add(s, corpse(lua, "g1", x=500.0))
+    found, why = c.nearestFresh(s, 0.0, 0.0, 0.0, 10.0)
+    assert found.key == "g1" and why is None
+
+
+def test_corpse_out_of_range_or_stale_is_not_found(lua, mods, ):
+    c, cfg = mods["corpses"], mods["config"]
+    s = c.new()
+    c.add(s, corpse(lua, "far", x=cfg.claimRadiusM * 100.0 + 1.0))
+    assert c.nearestFresh(s, 0.0, 0.0, 0.0, 1.0)[0] is None
+    s = c.new()
+    c.add(s, corpse(lua, "old", time=0.0))
+    found, why = c.nearestFresh(s, 0.0, 0.0, 0.0, cfg.corpseFreshSeconds + 1.0)
+    assert found is None and why == "no fresh corpse in range"
+
+
+def test_nearest_corpse_wins(lua, mods):
+    c = mods["corpses"]
+    s = c.new()
+    c.add(s, corpse(lua, "far", x=800.0))
+    c.add(s, corpse(lua, "near", x=-300.0))
+    assert c.nearestFresh(s, 0.0, 0.0, 0.0, 1.0)[0].key == "near"
+
+
+def test_a_corpse_has_one_use(lua, mods):
+    c = mods["corpses"]
+    s = c.new()
+    c.add(s, corpse(lua, "g1"))
+    assert c.claim(s, "g1", "harvest") == (True, None)
+    assert c.claim(s, "g1", "raise") == (False, "already used")
+    assert c.nearestFresh(s, 0.0, 0.0, 0.0, 1.0)[0] is None
+
+
+def test_minions_never_leave_a_usable_corpse(lua, mods):
+    c = mods["corpses"]
+    s = c.new()
+    assert c.add(s, corpse(lua, "m1", fromMinion=True)) is False
+    assert c.nearestFresh(s, 0.0, 0.0, 0.0, 1.0)[0] is None
+
+
+def test_a_death_is_recorded_once(lua, mods):
+    c = mods["corpses"]
+    s = c.new()
+    assert c.add(s, corpse(lua, "g1")) is True
+    c.claim(s, "g1", "harvest")
+    assert c.add(s, corpse(lua, "g1")) is False   # same victim seen again: still used
+
+
+def test_unknown_monster_corpse_is_not_usable(lua, mods):
+    c = mods["corpses"]
+    s = c.new()
+    assert c.add(s, table(lua, key="r1", x=0.0, y=0.0, z=0.0, time=0.0)) is False
+
+
+# ---------------------------------------------------------------- souls: harvest, release, save
+
+def test_harvest_binds_a_soul_in_m1(mods):
+    so = mods["souls"]
+    s = so.new()
+    ok, why = so.harvest(s, "goblin_warrior", 5)
+    assert ok and why is None
+    assert so.count(s) == 1 and s.souls[1] == "goblin_warrior"
+    assert s.fragments["goblin_warrior"] == 1
+
+
+def test_harvest_with_full_slots_keeps_the_fragment(mods):
+    so = mods["souls"]
+    s = so.new()
+    so.harvest(s, "goblin_warrior", 1)
+    ok, why = so.harvest(s, "goblin_warrior", 1)
+    assert not ok and why == "soul slots full"
+    assert so.count(s) == 1 and s.fragments["goblin_warrior"] == 2
+
+
+def test_a_soul_is_spent_only_after_its_monster_spawns(mods):
+    so = mods["souls"]
+    s = so.new()
+    so.harvest(s, "goblin_warrior", 5)
+    token, monster = so.reserve(s, 1)
+    assert monster == "goblin_warrior"
+    assert so.reserve(s, 1) == (None, "soul is already being released")
+    so.cancel(s, token)                       # spawning failed: the player keeps it
+    assert so.count(s) == 1
+    token, _ = so.reserve(s, 1)
+    so.commit(s, token)                       # spawned: now it is spent
+    assert so.count(s) == 0 and s.releases["goblin_warrior"] == 1
+
+
+def test_reserve_an_empty_slot(mods):
+    so = mods["souls"]
+    assert so.reserve(so.new(), 1) == (None, "no soul in that slot")
+
+
+def test_save_round_trip_keeps_unknown_monsters(lua, mods):
+    so = mods["souls"]
+    s = so.new()
+    so.harvest(s, "goblin_warrior", 5)
+    so.harvest(s, "removed_monster", 5)
+    token, _ = so.reserve(s, 1)
+    so.commit(s, token)
+    back, err = so.decode(so.encode(s))
+    assert err is None
+    assert so.count(back) == 1 and back.souls[1] == "removed_monster"
+    assert back.fragments["goblin_warrior"] == 1 and back.fragments["removed_monster"] == 1
+    assert back.releases["goblin_warrior"] == 1
+
+
+def test_decode_refuses_newer_schema_and_garbage(mods):
+    so = mods["souls"]
+    assert so.decode("schema=99\n")[1] == "incompatible schema 99"
+    assert so.decode("hello")[1] == "unreadable save line: hello"
+    assert so.decode("")[0] is not None        # nothing saved yet: a fresh state
+
+
+def test_pending_reservations_are_not_saved(mods):
+    so = mods["souls"]
+    s = so.new()
+    so.harvest(s, "goblin_warrior", 5)
+    so.reserve(s, 1)
+    back, _ = so.decode(so.encode(s))
+    assert so.count(back) == 1                 # a crash mid-release must not lose the soul
+
+
+# ---------------------------------------------------------------- minions: timers, leash, cap, copies
+
+def minion(lua, handle, kind="released", expires=120.0, **extra):
+    return table(lua, handle=handle, kind=kind, monsterId="goblin_warrior", expiresAt=expires, **extra)
+
+
+def test_minion_expires(lua, mods):
+    m = mods["minions"]
+    r = m.new()
+    m.add(r, minion(lua, "a", expires=120.0))
+    assert len(list(m.due(r, 119.0, lua.eval("function() return 0 end")).values())) == 0
+    due = list(m.due(r, 120.0, lua.eval("function() return 0 end")).values())
+    assert [(d.handle, d.reason) for d in due] == [("a", "time is up")]
+
+
+def test_minion_too_far_from_owner_is_dismissed(lua, mods):
+    m, cfg = mods["minions"], mods["config"]
+    r = m.new()
+    m.add(r, minion(lua, "a"))
+    far = lua.eval(f"function() return {cfg.leashM + 1} end")
+    due = list(m.due(r, 1.0, far).values())
+    assert [(d.handle, d.reason) for d in due] == [("a", "too far from you")]
+
+
+def test_minion_cap_ignores_copies(lua, mods):
+    m = mods["minions"]
+    r = m.new()
+    m.add(r, minion(lua, "a"))
+    assert m.canSummon(r, 1) == (False, "minion limit reached (1)")
+    assert m.canSummon(r, 2) == (True, None)
+    m.add(r, minion(lua, "c1", kind="copy", parent="a"))
+    m.add(r, minion(lua, "c2", kind="copy", parent="a"))
+    assert m.canSummon(r, 2) == (True, None)
+
+
+def test_only_a_real_minion_can_be_tripled(lua, mods):
+    m = mods["minions"]
+    r = m.new()
+    assert m.tripleTarget(r) == (None, "no minion to copy")
+    m.add(r, minion(lua, "a"))
+    target, why = m.tripleTarget(r)
+    assert target.handle == "a" and why is None
+    m.add(r, minion(lua, "c1", kind="copy", parent="a"))
+    m.add(r, minion(lua, "c2", kind="copy", parent="a"))
+    assert m.tripleTarget(r) == (None, "already tripled")
+
+
+def test_remove_and_list(lua, mods):
+    m = mods["minions"]
+    r = m.new()
+    m.add(r, minion(lua, "a"))
+    m.add(r, minion(lua, "b", kind="raised"))
+    assert m.count(r) == 2
+    m.remove(r, "a")
+    assert m.count(r) == 1 and m.get(r, "b").kind == "raised" and m.get(r, "a") is None

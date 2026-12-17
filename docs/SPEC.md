@@ -216,6 +216,12 @@ Debug keys only, no skill or spells. **Done when** Neal can kill a goblin, harve
 release it, triple it, and watch all three fight another goblin for 60 seconds. Then everything
 despawns and a reload shows nothing left behind.
 
+**Scope decided with Neal, 2026-12-16:** M1 skips the soul economy. One harvest binds one soul at
+once, with no fragment count and no vessel. With no skill yet, M1 plays as if the player were level
+99 (all slots, minion cap and the 60 s Triplicate). Copies at 40% strength wait until M3, when we
+know how to scale a monster's health and damage. The `assets/90-probe-goblin-follower.jsonc` patch
+supplies the goblin follower asset until per-monster assets exist.
+
 ### M2: a real skill
 
 Necromancy in the Skills panel, gaining saved XP. Second Chance, Soul Harvest and Soul Release cast
