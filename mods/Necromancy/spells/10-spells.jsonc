@@ -14,6 +14,8 @@
       "CastType": "Instant",
       "Cooldown": 5.0,
       "ReplaceModules": true,
+      "$Comment": "CastXPEvent adds the Activate (SpellModule_Cast) module; without it runes and the cooldown were not applied (M2 run 1). The row does not exist, so it gives no XP: the game's own USD_Surge points at this table with row 'Surge', which the table lacks.",
+      "CastXPEvent": { "DataTable": "/Game/Gameplay/Progress/XPEventTables/DT_XPEvents_Spells.DT_XPEvents_Spells", "RowName": "Necromancy_None" },
       "RuneCost": [
         { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Earth.ITEM_Rune_Earth", "Count": 2 },
         { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Nature.ITEM_Rune_Nature", "Count": 1 }
@@ -28,6 +30,8 @@
       "CastType": "Instant",
       "Cooldown": 300.0,
       "ReplaceModules": true,
+      "$Comment": "CastXPEvent adds the Activate (SpellModule_Cast) module; without it runes and the cooldown were not applied (M2 run 1). The row does not exist, so it gives no XP: the game's own USD_Surge points at this table with row 'Surge', which the table lacks.",
+      "CastXPEvent": { "DataTable": "/Game/Gameplay/Progress/XPEventTables/DT_XPEvents_Spells.DT_XPEvents_Spells", "RowName": "Necromancy_None" },
       "RuneCost": [
         { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Law.ITEM_Rune_Law", "Count": 2 },
         { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Astral.ITEM_Rune_Astral", "Count": 2 }

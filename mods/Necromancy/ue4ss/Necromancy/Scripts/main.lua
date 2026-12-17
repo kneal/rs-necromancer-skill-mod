@@ -2,7 +2,7 @@
 -- Second Chance and Clockwork Triplicate are cast from the Spellbook; this file sees the cast and acts.
 -- Debug commands come from command.txt in this package's folder: "<number> <command> [argument]".
 -- A new number runs the command once. Commands: status, skill, harvest, release [slot], dismiss,
--- and the test tools enemy and xp <amount>. harvest and release stand in for skulls until M3.
+-- and the test tools enemy, xp <amount>, weapon and runes. harvest and release stand in for skulls until M3.
 
 local config = require("config")
 local roster = require("roster")
@@ -259,6 +259,16 @@ function commands.enemy()
     say(actor and "a hostile goblin_warrior appeared 12 m ahead" or ("enemy: " .. err))
 end
 
+-- Test tools: "weapon" gives a rune scimitar, "runes" gives 50 of each rune our spells use.
+local function giveTestItems(kind, count)
+    for _, path in ipairs(game.TEST_ITEMS[kind]) do
+        local ok, err = game.giveItem(path, count)
+        say(string.format("%s: %s x%d %s", kind, (path:match("([^.]+)$")), count, ok and "given" or ("failed: " .. err)))
+    end
+end
+function commands.weapon() giveTestItems("weapon", 1) end
+function commands.runes() giveTestItems("runes", 50) end
+
 local function run(name, arg)
     local cmd = commands[name]
     if not cmd then return say("unknown command '" .. tostring(name) .. "'") end
@@ -357,7 +367,7 @@ local function tick()
 end
 
 game.hookCasts()
-say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>)")
+say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, runes)")
 LoopAsync(config.tickMs, function()
     ExecuteInGameThread(function()
         local ok, err = pcall(tick)

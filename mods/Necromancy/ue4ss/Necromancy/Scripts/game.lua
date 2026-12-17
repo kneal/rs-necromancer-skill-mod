@@ -306,6 +306,31 @@ function M.despawnSeconds(actor)
     return valid(comp) and safe(function() return comp.DespawnTime end, nil) or nil
 end
 
+-- ------------------------------------------------------------------ test tools: items
+-- DominionRuntimeBlueprintLibrary:TryGiveItemToPlayer(PlayerController, ItemData, Count) -> bool
+-- (M0 runes helper, 2026-12-16). Paths from the game's asset list (make find-asset).
+M.TEST_ITEMS = {
+    weapon = { "/ScornedWilderness/Gameplay/Character/Player/Equipment/Held/Scimitar/ITEM_Scimitar_Rune.ITEM_Scimitar_Rune" },
+    runes = {
+        "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Earth.ITEM_Rune_Earth",
+        "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Nature.ITEM_Rune_Nature",
+        "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Law.ITEM_Rune_Law",
+        "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Astral.ITEM_Rune_Astral",
+    },
+}
+
+-- Returns true, or nil plus a reason.
+function M.giveItem(path, count)
+    local pc = M.playerController()
+    local lib = StaticFindObject("/Script/Dominion.Default__DominionRuntimeBlueprintLibrary")
+    local item = loadObject(path)
+    if not (pc and valid(lib)) then return nil, "no player or item library" end
+    if not valid(item) then return nil, "item not loadable: " .. path end
+    local ok = try("give item", function() return lib:TryGiveItemToPlayer(pc, item, count) end)
+    if ok ~= true then return nil, "the game refused it (bag full?)" end
+    return true, nil
+end
+
 -- ------------------------------------------------------------------ saves (P7: RSSaves 1.4.0)
 function M.characterGuid()
     local pc = M.playerController()
