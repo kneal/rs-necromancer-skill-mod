@@ -34,6 +34,10 @@
     "FlavourText": "A goblin's soul, bound and burning. Use it to call the goblin back to fight for you.",
     "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
     "GameplayEffectsToApply": [],
-    "BuffDatas": []
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
   }
 }

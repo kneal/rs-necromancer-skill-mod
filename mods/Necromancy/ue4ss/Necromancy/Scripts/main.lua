@@ -222,6 +222,33 @@ function commands.release(arg)
         onFail = function(reason) souls.cancel(soulState, token); say("release failed, you keep the soul: " .. reason) end })
 end
 
+-- ---------------------------------------------------------------- soulbearer skulls (M3: P11)
+-- Using one summons its monster. The game has already taken the skull, so if the summon can't happen
+-- the player gets it back (SPEC 5 rule 5).
+local skullRows = {}             -- soulbearer item path -> roster row
+for _, row in ipairs(roster.rows) do
+    if row.items and row.items.soulbound then skullRows[row.items.soulbound] = row end
+end
+
+local function refundSkull(row, why)
+    local ok, err = game.giveItem(row.items.soulbound, 1)
+    say(string.format("soulbearer %s: %s; %s", row.id, why, ok and "you keep the skull" or ("REFUND FAILED: " .. err)))
+end
+
+local function useSkull(row)
+    local level = levelNow()
+    if not level then return refundSkull(row, "the Necromancy skill isn't registered") end
+    if not row.enabled then return refundSkull(row, "this monster can't be summoned in this version") end
+    if row.powerLevel > rules.maxPowerLevel(level) then
+        return refundSkull(row, string.format("a %s is too strong for level %d", row.id, level))
+    end
+    local can, capWhy = minions.canSummon(registry, rules.minionCap(level))
+    if not can then return refundSkull(row, capWhy) end
+    enqueue({ row = row, kind = "summoned", seconds = rules.releaseSeconds(row),
+        onDone = function() giveXP("summon", row.powerLevel) end,
+        onFail = function(reason) refundSkull(row, "the monster did not appear: " .. reason) end })
+end
+
 -- Clockwork Triplicate (SPEC 2): two temporary copies of your newest minion.
 local function castTriplicate()
     local level = levelNow()
@@ -362,6 +389,13 @@ local function tick()
         end
     end
 
+    for _, r in ipairs(game.takeRemovals()) do
+        local row = skullRows[r.item]
+        say(string.format("removed: %s x%d (%s)%s", (r.item:match("([^/.]+)$")) or "?", r.count,
+            r.mine and "yours" or "not yours", row and " <- soulbearer skull" or ""))   -- probe log (P11)
+        if row and r.mine and r.count == 1 then try("soulbearer skull", function() useSkull(row) end) end
+    end
+
     ticks = ticks + 1
     if ticks % 2 == 0 then onDeaths() end
     runSummons()
@@ -382,6 +416,7 @@ local function tick()
 end
 
 game.hookCasts()
+game.hookRemovals()
 say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, runes, luck, items)")
 LoopAsync(config.tickMs, function()
     ExecuteInGameThread(function()

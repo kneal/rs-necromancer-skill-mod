@@ -358,6 +358,40 @@ function M.despawnSeconds(actor)
     return valid(comp) and safe(function() return comp.DespawnTime end, nil) or nil
 end
 
+-- ------------------------------------------------------------------ item use (M3: P11)
+-- On the host the game calls InventoryComponent:RemoveItemByData(ItemData, Count) -> bool when a
+-- consumable is used up. RuneSchema's summoning bridge watches the same function
+-- (source/raw/src/Runtime/RegistryBridge.cpp, ObserveInventoryRemoval; the component's outer is the
+-- player controller). Our hook runs before the removal, so it notes the call and the tick handles it.
+-- UNPROBED: whether drops and crafting also call it (we log every call while probing).
+local REMOVE_FN = "/Script/Dominion.InventoryComponent:RemoveItemByData"
+local pendingRemovals = {}
+
+function M.hookRemovals()
+    local ok, err = pcall(RegisterHook, REMOVE_FN, function(self, itemData, count)
+        local comp = safe(function() return self:get() end, nil)
+        local item = safe(function() return itemData:get() end, nil)
+        local n = safe(function() return count:get() end, nil)
+        if valid(comp) then table.insert(pendingRemovals, { comp = comp, item = item, count = n }) end
+    end)
+    if not ok then fail("hook removals", err) end
+    return ok
+end
+
+-- Removals since the last call, as { item = full path, count = n, mine = this player's inventory }.
+function M.takeRemovals()
+    local out = {}
+    local pc = M.playerController()
+    for _, r in ipairs(pendingRemovals) do
+        local owner = safe(function() return r.comp:GetOuter() end, nil)
+        local name = full(r.item) or ""
+        table.insert(out, { item = name:match("%s(/.+)$") or name, count = tonumber(r.count) or 0,
+            mine = pc ~= nil and valid(owner) and full(owner) == full(pc) })
+    end
+    pendingRemovals = {}
+    return out
+end
+
 -- ------------------------------------------------------------------ test tools: items
 -- DominionRuntimeBlueprintLibrary:TryGiveItemToPlayer(PlayerController, ItemData, Count) -> bool
 -- (M0 runes helper, 2026-12-16). Paths from the game's asset list (make find-asset).
