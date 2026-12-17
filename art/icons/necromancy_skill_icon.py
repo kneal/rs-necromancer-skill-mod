@@ -149,11 +149,13 @@ def build(variant):
     return art
 
 
-def finish(art, size, halo):
+TAG_PAD = 0.15
+
+
+def finish(art, size, halo, pad=0.06):
     """Scale into the target canvas, then add the drop shadow (rule 5) and, for tags, a dark halo."""
     w, h = size
     art = art.crop(art.getchannel("A").getbbox())       # fit the drawing itself, not the design square
-    pad = 0.06
     k = min((w * (1 - 2 * pad)) / art.width, (h * (1 - 2 * pad)) / art.height)
     small = art.resize((max(1, int(art.width * k)), max(1, int(art.height * k))), Image.LANCZOS)
     canvas = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -196,7 +198,9 @@ def main():
     for variant, suffix in (("plain", ""), ("eyes", "_eyes")):
         art = build(variant)
         icon = finish(art, (176, 164), halo=False)
-        tag = finish(art, (116, 116), halo=True)
+        # The game's tags fill ~72% x 76% of 116x116 (measured 2026-12-17); at pad 0.06 ours filled
+        # 91% x 97% and looked too big in the Spellbook (Neal).
+        tag = finish(art, (116, 116), halo=True, pad=TAG_PAD)
         icon.save(os.path.join(out, f"T_Skill_Necromancy{suffix}.png"))
         tag.save(os.path.join(out, f"T_Icon_Tag_Skill_Necromancy{suffix}.png"))
         made.append(icon)
