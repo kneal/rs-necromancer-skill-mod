@@ -121,14 +121,22 @@ function M.scanDeaths(radiusM)
     return out
 end
 
--- UNPROBED: SPEC 6 lead "/Script/Dominion.AiDeathComponent:Despawn" (signature Despawn() seen in reflect).
--- The component is found with Actor:GetComponentByClass. M1 test step 2 checks the corpse vanishes.
+-- UNPROBED: "/Script/Dominion.AiDeathComponent:Despawn" (SPEC 6). M1 run 1 (2026-12-16):
+-- GetComponentByClass found no component. The component is the actor's own property
+-- DominionAICharacter.AiDeathComponent (usmap; RuneSchema EventRuntime.h:270 reads it the same way).
+-- Fallback: K2_DestroyActor (P4; RuneSchema EventRuntime.h:440 treats both as an AI's removal).
 function M.removeCorpse(actor)
     if not valid(actor) then return false end
-    local cls = StaticFindObject("/Script/Dominion.AiDeathComponent")
-    local comp = valid(cls) and safe(function() return actor:GetComponentByClass(cls) end, nil) or nil
-    if not valid(comp) then fail("remove corpse", "no AiDeathComponent on " .. M.shortName(actor)) return false end
-    return try("remove corpse", function() comp:Despawn(); return true end) == true
+    local comp = safe(function() return actor.AiDeathComponent end, nil)
+    if valid(comp) and try("remove corpse (Despawn)", function() comp:Despawn(); return true end) then
+        log("corpse removed with AiDeathComponent:Despawn")
+        return true
+    end
+    if try("remove corpse (destroy)", function() actor:K2_DestroyActor(); return true end) then
+        log("corpse removed with K2_DestroyActor (no usable AiDeathComponent)")
+        return true
+    end
+    return false
 end
 
 -- ------------------------------------------------------------------ minions (P3, P4)
