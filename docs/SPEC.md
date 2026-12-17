@@ -306,6 +306,33 @@ Probe first, then build. Record results in `docs/probes/03-items.md`:
 **Done when** a full cycle works after a restart: farm goblins, craft at the altar, summon from the
 toolbar, and XP arrives for the craft, the summon and the minion's kills.
 
+**Plan (2026-12-17).** Goblin only, as in M1. What we found, from RuneSchema's docs and the game files:
+
+- **Items (P8).** `assets/` with `$Clone` makes a new ItemData with its own PersistenceID at
+  `/Game/RuneSchema/Necromancy/Items/<InternalName>` (RuneSchema `modders/item-clones.md`). A clone
+  keeps its donor's mesh, icon and behaviour, so pick donors that act right. Fragment and skull clone a
+  resource; the soul-bound skull clones a consumable. Our own icons come later, cooked like the skill's.
+- **Drops (P9).** A `raw/` `$Append` to `DT_LootDropTable:MeleeGoblin`'s `Resources` array keeps the
+  goblin's other loot (`modders/creature-drops.md`). The game's own goblin row already drops
+  `ITEM_Resources_Ensouled_Bones_Goblin` (a Prayer item; we don't reuse it). `DropChance`'s unit is
+  unknown: read the goblin row's existing values first, then check by counting real kills.
+- **Recipe (P10).** `recipes/` adds a recipe to a native station with `AddTo` (`STATIONS-AND-RECIPES.md`).
+  First home: the game's **Rune Altar** (`BUILDPIECE_CraftingStation_Rune_Altar`, in
+  `DT_CraftingStationsDataTable`). A building `$Clone` only renames the menu entry: the recipe list
+  lives on the cooked station actor. So a real **Ossuary Altar** needs a cooked station actor in our
+  `unreal/` project, and it comes after the loop works.
+- **Use (P11).** Unknown: find what the game calls when a consumable is used (usmap and hooks, as P6
+  found casts). The game removes the item itself, so rule 5 becomes: if the spawn fails, give the skull
+  back. The donor's own effect (a potion's heal) must be swapped out, as the spells' dash was.
+- **Appear (P12).** A game VFX played where the minion spawns. Find one in the game files.
+- **Kill credit (P13).** Unknown: who dealt the killing blow. Try the death poll plus the victim's last
+  damage instigator.
+- **Removal (P14).** RuneSchema's orphan cleanup handles our items when the mod is gone; test on a backup.
+
+**Build order.** (1) P8 items, given by a test command; (2) P9 drops; (3) P10 Rune Altar recipe, craft
+XP; (4) P11 use and summon XP, retiring the stand-in `harvest` and `release`; (5) P12 effect;
+(6) P13 kill XP; (7) P14 removal; (8) the Ossuary Altar.
+
 ### M4: the big fight
 
 Clockwork Triplicate and Soul Rupture. **Done when** tripled copies plus a Rupture work against a
