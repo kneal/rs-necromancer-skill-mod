@@ -467,6 +467,52 @@ function M.takeItemUses()
     return out
 end
 
+-- M3 attempt 3 result: registered, but a solo host's use never reached it (the host uses items
+-- internally). Kept registered only as a probe log.
+--
+-- Attempt 4 (Neal chose option A): the game's item-use sound listens to every use through a dynamic
+-- delegate, and delegate listeners run through ProcessEvent, so they can be hooked.
+-- LocalPlayerInventoryAudioManager:HandleOnItemUse, module Dominion (the exe's source path
+-- Dominion/Source/Dominion/Private/Audio/Inventory/LocalPlayerInventoryAudioManager.cpp).
+-- Its parameters are unknown: the hook records every argument and the tick logs them. Any argument
+-- that is an ItemData, or an Item holding one, counts as the item used.
+local AUDIO_USE_FN = "/Script/Dominion.LocalPlayerInventoryAudioManager:HandleOnItemUse"
+local pendingAudioUses = {}
+
+local function itemPathOf(obj)
+    if not valid(obj) then return nil end
+    local name = full(obj) or ""
+    local data = safe(function() return obj.ItemData end, nil)       -- an Item holds its ItemData
+    if valid(data) then name = full(data) or name end
+    return name:match("%s(/.+)$") or name
+end
+
+function M.hookAudioItemUse()
+    if not valid(StaticFindObject(AUDIO_USE_FN)) then
+        fail("hook item use (audio)", "not found: " .. AUDIO_USE_FN)
+        return false
+    end
+    local ok, err = pcall(RegisterHook, AUDIO_USE_FN, function(self, ...)
+        local args = {}
+        for i, p in ipairs({ ... }) do
+            local v = safe(function() return p:get() end, nil)
+            local desc
+            if type(v) == "userdata" then desc = itemPathOf(v) or "?" else desc = tostring(v) end
+            args[i] = { value = v, desc = desc }
+        end
+        table.insert(pendingAudioUses, args)
+    end)
+    log("item-use hook " .. AUDIO_USE_FN .. ": " .. (ok and "registered" or ("failed: " .. tostring(err))))
+    return ok
+end
+
+-- Uses since the last call: a list of argument lists, each { desc = text or item path }.
+function M.takeAudioItemUses()
+    local out = pendingAudioUses
+    pendingAudioUses = {}
+    return out
+end
+
 -- What a slot holds now: item path (or nil) and count.
 function M.slotNow(inventory, slot)
     if not valid(inventory) then return nil, 0 end

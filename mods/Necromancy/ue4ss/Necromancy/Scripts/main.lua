@@ -407,6 +407,15 @@ local function tick()
             u.count, u.mine and "yours" or "not yours", row and " <- soulbearer skull" or ""))       -- probe log (P11)
         if row and u.mine then u.row, u.started = row, now; table.insert(skullUses, u) end
     end
+    for _, args in ipairs(game.takeAudioItemUses()) do
+        local descs, row = {}, nil
+        for i, a in ipairs(args) do
+            descs[i] = a.desc
+            row = row or skullRows[a.desc or ""]
+        end
+        say("item used (audio): " .. table.concat(descs, ", ") .. (row and " <- soulbearer skull" or ""))  -- probe log (P11)
+        if row then try("soulbearer skull", function() useSkull(row) end) end   -- single player only: see SPEC M7
+    end
     for i = #skullUses, 1, -1 do
         local u = skullUses[i]
         local path, count = game.slotNow(u.inventory, u.slot)
@@ -441,6 +450,7 @@ end
 game.hookCasts()
 game.hookRemovals()
 game.hookItemUse()
+game.hookAudioItemUse()
 say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, runes, luck, items, probeuse)")
 LoopAsync(config.tickMs, function()
     ExecuteInGameThread(function()

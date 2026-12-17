@@ -1,13 +1,14 @@
 // The Soulbearer skull's use animation (M3 probe P11; Neal: "raise their arm like it's rising from
-// the dead"). A new row in the game's consumable montage table, pointing at a spell-cast animation:
-// Firesprite summons a fire spirit, the closest match. Row struct SimpleMontageTableRow
+// the dead"). A new row in the game's consumable montage table. Run 1 used the Firesprite spell cast:
+// only its hand glow showed (spell casts animate a body slot a held weapon overrides). Now the
+// game's own Wardstone touch, which this table already uses for items. Row struct SimpleMontageTableRow
 // {Montage, CrouchedMontage} from the .usmap (CL-271820); the table and montage paths from the game's
 // asset list. The items point at it in assets/20-items.jsonc (SimpleMontageRowHandle). Unprobed.
 {
   "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages": {
     "Necromancy_Summon": {
-      "Montage": "/Game/Art/Animation/PlayerM/Sorcery/AM_PlayerM_Sorcery_Spellcast_Firesprite.AM_PlayerM_Sorcery_Spellcast_Firesprite",
-      "CrouchedMontage": "/Game/Art/Animation/PlayerM/Sorcery/AM_PlayerM_Sorcery_Spellcast_Firesprite.AM_PlayerM_Sorcery_Spellcast_Firesprite"
+      "Montage": "/Game/Art/Animation/PlayerM/Interact/AM_PlayerM_Interact_Wardstone.AM_PlayerM_Interact_Wardstone",
+      "CrouchedMontage": "/Game/Art/Animation/PlayerM/Interact/AM_PlayerM_Interact_Wardstone_Crouch.AM_PlayerM_Interact_Wardstone_Crouch"
     }
   }
 }
