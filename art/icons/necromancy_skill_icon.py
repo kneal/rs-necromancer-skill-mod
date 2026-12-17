@@ -1,12 +1,24 @@
-"""Draws the Necromancy skill icon in code (original art, our own; see SPEC section 9).
+"""Draws the Necromancy skill icons in Dragonwilds' own icon style (original art, ours; SPEC section 9).
 
-A jawless skull, front on, with mismatched glowing eyes: the left violet, the right teal, with
-teal smoke curling up out of the right socket. One upper tooth is missing.
+Style rules, read off the game's 16 skill icons (T_Notification_Skill_*, T_Icon_Tag_Skill_*):
+  1. a flat silhouette in one colour per skill, no outline;
+  2. detail is negative space (holes), not drawn lines;
+  3. two tones of that colour: lighter on the left, darker on the right;
+  4. a fine speckled grain;
+  5. a soft drop shadow down and right (the tag icons add a dark halo);
+  6. steam and sparkles are drawn in the icon's own colour.
+Free colour: warm bone ivory (taken: red, yellow, blue, orange, gold, grey, silver, green, cyan,
+purple, mint).
 
-Usage: python art/icons/necromancy_skill_icon.py [out_dir]
-Writes T_Skill_Necromancy.png (256 px, transparent) and preview.png (256 and 64 px on dark and light).
-Drawn at 4x and scaled down for smooth edges.
+The design: a jawless skull, one upper tooth missing, a crack, smoke curling up out of the right eye.
+Variant "eyes" adds Neal's mismatched glowing eyes (violet left, teal right, teal smoke).
+
+Usage: python art/icons/necromancy_skill_icon.py [out_dir] [game_icons_dir]
+Writes, for each variant: T_Skill_Necromancy[_eyes].png (176x164, the game's notification icon size)
+and T_Icon_Tag_Skill_Necromancy[_eyes].png (116x116), plus preview.png beside the game's own icons
+when game_icons_dir holds them as PNGs. Those are Jagex's art: compare only, never commit them.
 """
+import glob
 import math
 import os
 import random
@@ -14,19 +26,15 @@ import sys
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-SIZE = 256
-SS = 4
-W = SIZE * SS
+SS = 4                      # supersampling
+D = 200                     # design space is 200 x 200
+W = D * SS
 
-BONE_LIGHT = (236, 226, 200)
-BONE_MID = (196, 180, 148)
-BONE_DARK = (112, 96, 74)
-OUTLINE = (28, 22, 20)
-HOLLOW = (14, 10, 14)
-EYE_LEFT = (178, 92, 255)      # violet
-EYE_RIGHT = (70, 240, 200)     # teal
-SMOKE = (90, 235, 200)
-MISSING_TOOTH = 2              # index from the left, of 6
+IVORY_LIGHT = (238, 226, 198)
+IVORY_DARK = (178, 160, 128)
+EYE_LEFT = (176, 100, 255)
+EYE_RIGHT = (80, 236, 200)
+MISSING_TOOTH = 2
 
 
 def s(v):
@@ -41,175 +49,158 @@ def mask(fill=0):
     return Image.new("L", (W, W), fill)
 
 
-def blur(m, r):
-    return m.filter(ImageFilter.GaussianBlur(s(r)))
+# ---------------------------------------------------------------- shapes (design units)
+def skull():
+    m = mask()
+    d = ImageDraw.Draw(m)
+    d.ellipse([s(40), s(22), s(160), s(130)], fill=255)
+    d.polygon(pts([(44, 90), (156, 90), (159, 107), (151, 122), (139, 131), (135, 148),
+                   (65, 148), (61, 131), (49, 122), (41, 107)]), fill=255)
+    widths = [10, 11, 12, 12, 11, 10]
+    x = 100 - (sum(widths) + 2 * (len(widths) - 1)) / 2
+    for i, w in enumerate(widths):
+        drop = 19 if i in (2, 3) else 16 if i in (1, 4) else 13
+        if i != MISSING_TOOTH:
+            d.rounded_rectangle([s(x), s(146), s(x + w), s(150 + drop)], radius=s(3), fill=255)
+        x += w + 2
+    return m
 
 
-def scale(m, k):
-    return m.point(lambda v: min(255, int(v * k)))
+def holes():
+    m = mask()
+    d = ImageDraw.Draw(m)
+    # sockets, inner corners low so the brow frowns
+    d.polygon(pts([(56, 92), (66, 84), (86, 84), (98, 96), (97, 113), (84, 123), (67, 121), (58, 110)]), fill=255)
+    d.polygon(pts([(144, 92), (134, 84), (114, 84), (102, 96), (103, 113), (116, 123), (133, 121), (142, 110)]), fill=255)
+    # nose: inverted heart
+    d.polygon(pts([(100, 125), (91, 141), (96, 147), (100, 143), (104, 147), (109, 141)]), fill=255)
+    # seam between the upper jaw and the teeth
+    d.line(pts([(66, 148), (134, 148)]), fill=255, width=s(3))
+    # crack from the crown
+    d.line(pts([(116, 26), (112, 38), (118, 47), (113, 58), (117, 66)]), fill=255, width=s(3.2), joint="curve")
+    d.line(pts([(118, 47), (127, 53)]), fill=255, width=s(2.4))
+    return m
 
 
-def paint(canvas, colour, alpha):
-    layer = Image.new("RGBA", (W, W), colour + (0,))
-    layer.putalpha(alpha)
-    return Image.alpha_composite(canvas, layer)
+def smoke():
+    """Tapered solid strands leaving the right socket sideways and curling up beside the skull,
+    like the cauldron's steam rising beside the pot."""
+    m = mask()
+    d = ImageDraw.Draw(m)
+    strands = [  # x0, y0, reach right, rise, sway, phase, r0, r1
+        (134, 100, 46, 84, 7, 0.6, 6.5, 2.0),
+        (138, 110, 34, 50, 5, 2.4, 4.6, 1.6),
+    ]
+    for x0, y0, dx, dy, sway, ph, r0, r1 in strands:
+        n = 160
+        for i in range(n):
+            u = i / (n - 1)
+            x = x0 + dx * u ** 0.55 + sway * math.sin(u * 8 + ph) * u - 10 * u ** 5
+            y = y0 - dy * u ** 1.15
+            r = r0 + (r1 - r0) * u
+            d.ellipse([s(x - r), s(y - r), s(x + r), s(y + r)], fill=255)
+    return m
 
 
-def gradient(top, mid, bottom, y0, y1):
-    img = Image.new("RGB", (W, W))
-    d = ImageDraw.Draw(img)
-    for y in range(W):
-        t = min(1.0, max(0.0, (y / SS - y0) / (y1 - y0)))
-        a, b, u = (top, mid, t * 2) if t < 0.5 else (mid, bottom, (t - 0.5) * 2)
-        d.line([(0, y), (W, y)], fill=tuple(int(p + (q - p) * u) for p, q in zip(a, b)))
+def eye_glows():
+    """Round glowing pupils inside each socket, for the 'eyes' variant."""
+    out = []
+    for cx, cy in ((79, 104), (121, 104)):
+        m = mask()
+        ImageDraw.Draw(m).ellipse([s(cx - 8), s(cy - 7), s(cx + 8), s(cy + 7)], fill=255)
+        out.append(m)
+    return out
+
+
+# ---------------------------------------------------------------- rendering
+def two_tone(shape, light, dark):
+    """Lighter left of a slightly slanted centre line, darker right (rule 3)."""
+    split = mask()
+    ImageDraw.Draw(split).polygon(pts([(0, 0), (104, 0), (96, 200), (0, 200)]), fill=255)
+    img = Image.new("RGBA", (W, W), dark + (255,))
+    img.paste(Image.new("RGBA", (W, W), light + (255,)), (0, 0), split)
+    img.putalpha(shape)
     return img
 
 
-# ---------------------------------------------------------------- shapes (design units, 0..256)
-def skull_shape():
-    m = mask()
-    d = ImageDraw.Draw(m)
-    d.ellipse([s(50), s(26), s(206), s(170)], fill=255)                       # cranium
-    d.polygon(pts([(56, 110), (200, 110), (204, 134), (192, 156), (174, 170),  # cheekbones
-                   (168, 186), (88, 186), (82, 170), (64, 156), (52, 134)]), fill=255)
-    return m
-
-
-def sockets():
-    m = mask()
-    d = ImageDraw.Draw(m)
-    d.polygon(pts([(70, 106), (82, 96), (106, 96), (122, 110), (120, 132), (104, 144), (84, 142), (72, 128)]), fill=255)
-    d.polygon(pts([(186, 106), (174, 96), (150, 96), (134, 110), (136, 132), (152, 144), (172, 142), (184, 128)]), fill=255)
-    return m
-
-
-def nose():
-    m = mask()
-    ImageDraw.Draw(m).polygon(pts([(128, 146), (116, 168), (122, 176), (128, 171), (134, 176), (140, 168)]), fill=255)
-    return m
-
-
-def teeth():
-    """Upper teeth only, hanging from the upper jaw; the lower jaw is gone, and one tooth too."""
-    m = mask()
-    d = ImageDraw.Draw(m)
-    widths = [10, 11, 12, 12, 11, 10]
-    x = 128 - (sum(widths) + 1.5 * (len(widths) - 1)) / 2
-    for i, w in enumerate(widths):
-        drop = 22 if i in (2, 3) else 19 if i in (1, 4) else 15
-        if i != MISSING_TOOTH:
-            d.rounded_rectangle([s(x), s(180), s(x + w), s(180 + drop)], radius=s(3.5), fill=255)
-        x += w + 1.5
-    return m
-
-
-def crack():
-    m = mask()
-    d = ImageDraw.Draw(m)
-    d.line(pts([(150, 34), (146, 48), (152, 58), (147, 70), (151, 80)]), fill=255, width=s(2.2), joint="curve")
-    d.line(pts([(152, 58), (162, 64)]), fill=255, width=s(1.6))
-    return m
-
-
-def smoke_wisp(seed=7):
-    """Rises from the outer top corner of the right socket and curls up and out past the skull's edge,
-    thinning and fading as it goes. Two strands, made of overlapping soft blobs."""
+def grain(img, seed=3, strength=0.11):
+    """Fine speckle (rule 4): random per-pixel darkening, slightly clumped."""
     rnd = random.Random(seed)
-    m = mask()
-    d = ImageDraw.Draw(m)
-    strands = [  # (start x, start y, drift right, rise, sway, phase, start radius, end radius, opacity)
-        (168, 104, 62, 104, 15, 0.0, 6.5, 1.8, 255),
-        (164, 100, 30, 80, 12, 2.6, 3.8, 1.0, 170),
-    ]
-    for x0, y0, dx, dy, sway, phase, r0, r1, alpha in strands:
-        n = 90
-        for i in range(n):
-            u = i / (n - 1)
-            x = x0 + dx * u ** 1.25 + sway * math.sin(u * 8 + phase) * u - 26 * u ** 4   # curls back at the tip
-            y = y0 - dy * u
-            r = r0 + (r1 - r0) * u + rnd.uniform(-0.6, 0.6)
-            a = int(alpha * (1 - u) ** 1.1)
-            d.ellipse([s(x - r), s(y - r), s(x + r), s(y + r)], fill=a)
-    return m
+    n = Image.frombytes("L", (W // 2, W // 2), bytes(rnd.randrange(256) for _ in range((W // 2) ** 2)))
+    n = n.resize((W, W), Image.NEAREST).filter(ImageFilter.GaussianBlur(1.2))
+    dark = n.point(lambda v: 255 - int(max(0, v - 128) * 2 * strength))
+    r, g, b, a = img.split()
+    return Image.merge("RGBA", (ImageChops.multiply(r, dark), ImageChops.multiply(g, dark),
+                                ImageChops.multiply(b, dark), a))
 
 
-# ---------------------------------------------------------------- assembly
-def build():
-    canvas = Image.new("RGBA", (W, W), (0, 0, 0, 0))
-    skull = skull_shape()
-    tooth = teeth()
-    body = ImageChops.lighter(skull, tooth)
+def build(variant):
+    sm = smoke()
+    gap = sm.filter(ImageFilter.MaxFilter(s(2.5) * 2 + 1))       # a thin cut around the smoke so it reads over bone
+    shape = ImageChops.lighter(ImageChops.subtract(ImageChops.subtract(skull(), holes()), gap), sm)
+    art = grain(two_tone(shape, IVORY_LIGHT, IVORY_DARK))
+    if variant == "eyes":
+        sockets = ImageChops.subtract(holes(), gap)
+        for glow, colour in zip(eye_glows(), (EYE_LEFT, EYE_RIGHT)):
+            g = ImageChops.multiply(glow, sockets)
+            art = Image.alpha_composite(art, grain(two_tone(g, colour, tuple(int(c * 0.8) for c in colour)), seed=5))
+        # the smoke takes the right eye's colour
+        art = Image.alpha_composite(art, grain(two_tone(sm, EYE_RIGHT, tuple(int(c * 0.8) for c in EYE_RIGHT)), seed=7))
+    return art
 
-    canvas = paint(canvas, OUTLINE, body.filter(ImageFilter.MaxFilter(s(3) * 2 + 1)))
 
-    bone = gradient(BONE_LIGHT, BONE_MID, BONE_DARK, 30, 205).convert("RGBA")
-    bone.putalpha(body)
-    canvas = Image.alpha_composite(canvas, bone)
+def finish(art, size, halo):
+    """Scale into the target canvas, then add the drop shadow (rule 5) and, for tags, a dark halo."""
+    w, h = size
+    art = art.crop(art.getchannel("A").getbbox())       # fit the drawing itself, not the design square
+    pad = 0.06
+    k = min((w * (1 - 2 * pad)) / art.width, (h * (1 - 2 * pad)) / art.height)
+    small = art.resize((max(1, int(art.width * k)), max(1, int(art.height * k))), Image.LANCZOS)
+    canvas = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ox, oy = (w - small.width) // 2, (h - small.height) // 2
+    alpha = small.getchannel("A")
+    if halo:
+        glow = Image.new("L", (w, h), 0)
+        glow.paste(alpha, (ox, oy))
+        glow = glow.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(6)).point(lambda v: int(v * 0.75))
+        layer = Image.new("RGBA", (w, h), (8, 6, 6, 0))
+        layer.putalpha(glow)
+        canvas = Image.alpha_composite(canvas, layer)
+    shadow = Image.new("L", (w, h), 0)
+    shadow.paste(alpha, (ox + max(2, w // 60), oy + max(3, h // 45)))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(2)).point(lambda v: int(v * 0.6))
+    layer = Image.new("RGBA", (w, h), (10, 8, 8, 0))
+    layer.putalpha(shadow)
+    canvas = Image.alpha_composite(canvas, layer)
+    canvas.alpha_composite(small, (ox, oy))
+    return canvas
 
-    # inner shadow along every edge rounds the form
-    edge_shadow = ImageChops.multiply(scale(ImageChops.invert(blur(body, 10)), 1.1), body)
-    canvas = paint(canvas, (70, 54, 40), edge_shadow)
 
-    # hollows under the cheekbones and the brow
-    shadows = mask()
-    d = ImageDraw.Draw(shadows)
-    d.ellipse([s(64), s(146), s(104), s(178)], fill=200)
-    d.ellipse([s(152), s(146), s(192), s(178)], fill=200)
-    d.rectangle([s(70), s(88), s(186), s(102)], fill=150)
-    canvas = paint(canvas, (64, 48, 36), ImageChops.multiply(blur(shadows, 7), skull))
-
-    # light from the upper left
-    light = mask()
-    d = ImageDraw.Draw(light)
-    d.ellipse([s(78), s(38), s(150), s(86)], fill=170)
-    d.ellipse([s(70), s(132), s(96), s(146)], fill=90)
-    d.ellipse([s(164), s(132), s(186), s(144)], fill=60)
-    canvas = paint(canvas, (255, 250, 232), ImageChops.multiply(blur(light, 9), skull))
-
-    canvas = paint(canvas, OUTLINE, ImageChops.multiply(crack(), skull))
-
-    holes = ImageChops.lighter(sockets(), nose())
-    canvas = paint(canvas, OUTLINE, holes.filter(ImageFilter.MaxFilter(s(2) * 2 + 1)))
-    canvas = paint(canvas, HOLLOW, holes)
-
-    # seam where the teeth meet the jaw, and the gaps between teeth
-    seam = mask()
-    ImageDraw.Draw(seam).line([(s(90), s(183)), (s(166), s(183))], fill=255, width=s(2.5))
-    gaps = ImageChops.subtract(tooth.filter(ImageFilter.MaxFilter(s(1) * 2 + 1)), tooth)
-    canvas = paint(canvas, OUTLINE, ImageChops.lighter(ImageChops.multiply(seam, body), gaps))
-
-    # eyes: colour fills the socket, a glow spills out, then a bright core
-    for colour, (cx, cy) in ((EYE_LEFT, (98, 120)), (EYE_RIGHT, (158, 120))):
-        spot = mask()
-        ImageDraw.Draw(spot).ellipse([s(cx - 11), s(cy - 9), s(cx + 11), s(cy + 9)], fill=255)
-        canvas = paint(canvas, colour, ImageChops.multiply(scale(blur(spot, 9), 1.3), sockets()))
-        canvas = paint(canvas, colour, scale(blur(spot, 14), 0.55))
-        core = mask()
-        ImageDraw.Draw(core).ellipse([s(cx - 5), s(cy - 4), s(cx + 5), s(cy + 4)], fill=255)
-        canvas = paint(canvas, colour, blur(core, 2.5))
-        canvas = paint(canvas, (240, 255, 250), scale(blur(core, 1.2), 0.8))
-
-    wisp = smoke_wisp()
-    canvas = paint(canvas, SMOKE, scale(blur(wisp, 7), 0.6))
-    canvas = paint(canvas, SMOKE, scale(blur(wisp, 2), 0.85))
-    canvas = paint(canvas, (215, 255, 245), scale(blur(wisp, 0.8), 0.45))
-
-    return canvas.resize((SIZE, SIZE), Image.LANCZOS)
+def preview(out, made, ref_dir):
+    """Our icons in a row with the game's own, on the panel's dark brown."""
+    ref = sorted(glob.glob(os.path.join(ref_dir, "T_Notification_Skill_*.png"))) if ref_dir else []
+    tiles = [Image.open(f).convert("RGBA") for f in ref[:6]] + made
+    cell = 132
+    sheet = Image.new("RGBA", (cell * len(tiles) + 8, cell + 8), (58, 54, 50, 255))
+    for i, t in enumerate(tiles):
+        t = t.copy()
+        t.thumbnail((cell - 12, cell - 12), Image.LANCZOS)
+        sheet.alpha_composite(t, (8 + i * cell + (cell - 12 - t.width) // 2, 8 + (cell - 12 - t.height) // 2))
+    sheet.save(os.path.join(out, "preview.png"))
 
 
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
     os.makedirs(out, exist_ok=True)
-    icon = build()
-    icon.save(os.path.join(out, "T_Skill_Necromancy.png"))
-
-    sheet = Image.new("RGBA", (SIZE * 2 + 64 * 2 + 50, SIZE), (0, 0, 0, 255))
-    for i, bg in enumerate(((28, 26, 30, 255), (200, 192, 176, 255))):
-        tile = Image.new("RGBA", (SIZE, SIZE), bg)
-        sheet.paste(Image.alpha_composite(tile, icon), (i * SIZE, 0))
-        tile = Image.new("RGBA", (64, 64), bg)
-        sheet.paste(Image.alpha_composite(tile, icon.resize((64, 64), Image.LANCZOS)), (SIZE * 2 + 10 + i * 74, 96))
-    sheet.save(os.path.join(out, "preview.png"))
+    made = []
+    for variant, suffix in (("plain", ""), ("eyes", "_eyes")):
+        art = build(variant)
+        icon = finish(art, (176, 164), halo=False)
+        tag = finish(art, (116, 116), halo=True)
+        icon.save(os.path.join(out, f"T_Skill_Necromancy{suffix}.png"))
+        tag.save(os.path.join(out, f"T_Icon_Tag_Skill_Necromancy{suffix}.png"))
+        made.append(icon)
+    preview(out, made, sys.argv[2] if len(sys.argv) > 2 else None)
     print("wrote", out)
 
 
