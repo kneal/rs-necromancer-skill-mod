@@ -76,12 +76,12 @@ the normal combat way.
 
 | Power level | Example | Fragment drop | Skull drop | Fragments per skull | Lasts |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Giant rat | 90% | 10% | 3 | 2 min |
-| 2 | Goblin warrior | 85% | 8% | 4 | 2 min |
-| 3 | Dire wolf | 70% | 6% | 5 | 3 min |
-| 4 | Abyssal demon | 60% | 5% | 6 | 4 min |
-| 5 | Zogre | 50% | 4% | 8 | 5 min |
-| 6–7 | Hellhound, Kalphite guardian | 40% | 3% | 10 | 5 min |
+| 1 | Giant rat | 90% | 35% | 3 | 2 min |
+| 2 | Goblin warrior | 85% | 30% | 4 | 2 min |
+| 3 | Dire wolf | 70% | 22% | 5 | 3 min |
+| 4 | Abyssal demon | 60% | 18% | 6 | 4 min |
+| 5 | Zogre | 50% | 15% | 8 | 5 min |
+| 6–7 | Hellhound, Kalphite guardian | 40% | 10% | 10 | 5 min |
 | Boss | Velgar, Imaru, Kalphite queen | Decide in M5 | | | 1 min |
 
 All of it *(tune)*.
