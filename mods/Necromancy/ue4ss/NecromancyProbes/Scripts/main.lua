@@ -27,6 +27,8 @@ local actions = {
     skills = game.skills,           -- P5a: list skills and their XP (read-only)
     xp = game.awardXP,              -- P5b: add 50 XP to Magic
     runes = game.giveRunes,         -- test helper: 100 of each combat rune
+    saveread = game.saveRead,       -- P7a: this character's GUID and saved probe section
+    savewrite = game.saveWrite,     -- P7b: write count+1 to this character's probe section
     leftovers = game.leftovers,     -- P2 after reload
 }
 

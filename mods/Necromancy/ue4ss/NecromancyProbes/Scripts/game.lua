@@ -864,6 +864,77 @@ function M.hookCasts()
     if ok then log("P6: hooked " .. CAST_FN) else fail("P6 hook", err) end
 end
 
+-- ------------------------------------------------------------------ P7: per-character saved data
+-- RSSaves 1.4.0 (bundled with RuneSchema 1.0.2) registers these Lua globals (source/rssaves/MODDER-GUIDE.md):
+--   status, revision, schema, payload = RSSavesReadV1(guid, owner, #guid, #owner)
+--   status, newRevision = RSSavesWriteV1(guid, owner, revision, schema, payload, #guid, #owner, #payload)
+--   status, listJson = RSSavesListV1(guid, #guid)
+--   status, embeddedRevision, saveGeneration = RSSavesEmbeddedRevisionV1(guid, owner, #guid, #owner)
+-- Character GUID (usmap): DominionPlayerState.OwnerGuid (DomOwnerGuid) .CharacterGuid (DomCharacterGuid)
+-- .InnerGuid (Guid {A, B, C, D}); RSSaves takes it as 32 hex digits.
+local SAVE_OWNER = "kneal.necromancy-probe"   -- probe-only section; the real mod gets its own ID
+local SAVE_SCHEMA = 1
+
+local function characterGuid()
+    local pc = FindFirstOf("PlayerController")
+    local ps = valid(pc) and safe(function() return pc.PlayerState end, nil) or nil
+    if not valid(ps) then return nil, "no player state" end
+    local g = safe(function() return ps.OwnerGuid.CharacterGuid.InnerGuid end, nil)
+    if not g then return nil, "OwnerGuid.CharacterGuid.InnerGuid unreadable" end
+    local parts = {}
+    for _, k in ipairs({ "A", "B", "C", "D" }) do
+        local v = safe(function() return g[k] end, nil)
+        if type(v) ~= "number" then return nil, "Guid." .. k .. " unreadable" end
+        table.insert(parts, string.format("%08X", math.tointeger(v) & 0xFFFFFFFF))
+    end
+    local guid = table.concat(parts)
+    if guid == string.rep("0", 32) then return nil, "character GUID is all zeros (not loaded yet?)" end
+    return guid
+end
+
+local function saveApi(label)
+    for _, name in ipairs({ "RSSavesReadV1", "RSSavesWriteV1", "RSSavesListV1", "RSSavesEmbeddedRevisionV1" }) do
+        if type(_G[name]) ~= "function" then fail(label, name .. " is not available in this Lua state") return false end
+    end
+    return true
+end
+
+local function readSection(guid)
+    return RSSavesReadV1(guid, SAVE_OWNER, #guid, #SAVE_OWNER)
+end
+
+-- P7a: the GUID, the API, this character's sections, and our section.
+function M.saveRead()
+    local guid, why = characterGuid()
+    if not guid then return fail("P7", why) end
+    if not saveApi("P7") then return end
+    log("P7 character GUID " .. guid)
+    local ls, list = RSSavesListV1(guid, #guid)
+    log(string.format("P7 sections of this character: %s %s", tostring(ls), tostring(list)))
+    local status, revision, schema, payload = readSection(guid)
+    log(string.format("P7 read %s: status=%s revision=%s schema=%s payload=%s",
+        SAVE_OWNER, tostring(status), tostring(revision), tostring(schema), tostring(payload)))
+    local es, embedded, generation = RSSavesEmbeddedRevisionV1(guid, SAVE_OWNER, #guid, #SAVE_OWNER)
+    log(string.format("P7 embedded in the character save: status=%s revision=%s saveGeneration=%s",
+        tostring(es), tostring(embedded), tostring(generation)))
+end
+
+-- P7b: write a counter (one more than last time) and this character's GUID.
+function M.saveWrite()
+    local guid, why = characterGuid()
+    if not guid then return fail("P7", why) end
+    if not saveApi("P7") then return end
+    local status, revision, _, payload = readSection(guid)
+    if status ~= "ok" and status ~= "missing" then return fail("P7", "read returned " .. tostring(status)) end
+    local count = status == "ok" and tonumber(tostring(payload):match("count=(%d+)")) or 0
+    local newPayload = string.format("count=%d guid=%s written=%s", count + 1, guid, (os and os.date) and os.date("!%Y-%m-%dT%H:%M:%SZ") or "?")
+    local expected = status == "ok" and math.tointeger(revision) or 0
+    local ws, newRevision = RSSavesWriteV1(guid, SAVE_OWNER, expected, SAVE_SCHEMA, newPayload,
+        #guid, #SAVE_OWNER, #newPayload)
+    log(string.format("P7 write %s: status=%s revision %s -> %s payload=%s",
+        SAVE_OWNER, tostring(ws), tostring(expected), tostring(newRevision), newPayload))
+end
+
 -- ------------------------------------------------------------------ test helper: runes for P6
 -- DominionRuntimeBlueprintLibrary:TryGiveItemToPlayer(PlayerController, ItemData, Count) -> bool
 -- (signature logged 2026-12-16). Rune paths from `make find-asset Q=ITEM_Rune_`.
