@@ -1,6 +1,8 @@
--- Necromancy M1: the goblin loop (SPEC 8). Wiring only: game.lua touches Unreal, the other modules decide.
+-- Necromancy M2: a real skill (SPEC 8). Wiring only: game.lua touches Unreal, the other modules decide.
+-- Second Chance and Clockwork Triplicate are cast from the Spellbook; this file sees the cast and acts.
 -- Debug commands come from command.txt in this package's folder: "<number> <command> [argument]".
--- A new number runs the command once. Commands: status, raise, harvest, release [slot], triple, dismiss, enemy (test helper).
+-- A new number runs the command once. Commands: status, skill, harvest, release [slot], dismiss,
+-- and the test tools enemy and xp <amount>. harvest and release stand in for skulls until M3.
 
 local config = require("config")
 local roster = require("roster")
@@ -13,7 +15,12 @@ local log, fail, try = game.log, game.fail, game.try
 
 local SAVE_OWNER = "kneal.necromancy"     -- permanent: RSSaves section id
 local DEATH_RADIUS_M = 60                 -- deaths are noticed this close to the player
-local level = config.m1.level             -- M1: no skill yet (SPEC 8 scope note)
+
+-- The player's Necromancy level, or nil if the skill isn't registered (probe P15).
+local function levelNow()
+    local rec = game.necromancy()
+    return rec and tonumber(rec.level) or nil
+end
 
 -- ---------------------------------------------------------------- session state (reset per world)
 local now = 0                -- seconds since load, counted by ticks
@@ -21,12 +28,22 @@ local worldKey = nil
 local guid = nil             -- character whose souls are loaded
 local soulState, revision = nil, 0
 local corpseState = corpses.new()
+local corpseActors = {}      -- corpse key -> the body, so a body the game has removed is never used
+local loggedDespawn = false
 local registry = minions.new()
 local actors = {}            -- minion handle -> actor
 local queue = {}             -- summons waiting to run, one at a time (one follower slot)
 local active = nil           -- the summon in progress
 
 local function say(msg) log(msg) end
+
+local function giveXP(action, powerLevel)
+    local amount = rules.xp(action, powerLevel)
+    if amount <= 0 then return end
+    local after, err = game.awardXP(amount)
+    if after then say(string.format("+%d Necromancy XP (%s), now %d", amount, action, after))
+    else fail("XP", err) end
+end
 
 local function save()
     if not (guid and soulState) then return end
@@ -75,7 +92,7 @@ local function dismissAll(reason)
 end
 
 local function resetWorld()
-    corpseState = corpses.new()
+    corpseState, corpseActors = corpses.new(), {}
     registry, actors, queue, active = minions.new(), {}, {}, nil
     guid, soulState, revision = nil, nil, 0
     game.forgetDeaths()
@@ -119,8 +136,10 @@ end
 local commands = {}
 
 function commands.status()
-    say(string.format("status: level %d (M1), %d/%d soul(s): [%s], %d minion(s), cap %d, host=%s",
-        level, soulState and souls.count(soulState) or 0, rules.soulSlots(level),
+    local level = levelNow() or 1
+    say(string.format("status: Necromancy %s, raise chance %d%%, up to power level %d, %d stand-in soul(s): [%s], "
+        .. "%d minion(s), cap %d, host=%s", tostring(levelNow() or "not found"), math.floor(rules.raiseChance(level) * 100),
+        rules.maxPowerLevel(level), soulState and souls.count(soulState) or 0,
         soulState and table.concat(soulState.souls, ", ") or "not loaded", minions.count(registry),
         rules.minionCap(level), tostring(game.isHost())))
     for _, m in ipairs(minions.all(registry)) do
@@ -133,10 +152,16 @@ function commands.status()
     say("  nearest fresh corpse: " .. (c and c.monsterId or "none in range"))
 end
 
+-- The nearest usable corpse. A body the game has already removed is marked used and skipped.
 local function nearestCorpse()
     local p = game.playerPosition()
     if not p then return nil, "no player" end
-    return corpses.nearestFresh(corpseState, p.X, p.Y, p.Z, now)
+    while true do
+        local c, why = corpses.nearestFresh(corpseState, p.X, p.Y, p.Z, now)
+        if not c then return nil, why end
+        if game.exists(corpseActors[c.key]) then return c, nil end
+        c.used = "gone"
+    end
 end
 
 function commands.harvest()
@@ -145,26 +170,41 @@ function commands.harvest()
     if not c then return say("harvest: " .. why) end
     local ok, err = corpses.claim(corpseState, c.key, "harvest")
     if not ok then return say("harvest: " .. err) end
-    local bound, reason = souls.harvest(soulState, c.monsterId, rules.soulSlots(level))
+    local bound, reason = souls.harvest(soulState, c.monsterId, rules.soulSlots(config.m1.level))
     save()   -- the body is left alone (SPEC 2026-12-17): its loot and the game's own cleanup stay intact
     say(string.format("harvested %s: %s", c.monsterId,
         bound and ("bound into soul slot " .. souls.count(soulState)) or reason))
 end
 
-function commands.raise()
+-- Second Chance (SPEC 2): one try per corpse. Hit or miss, the corpse is used up.
+local function castRaise()
+    local level = levelNow()
+    if not level then return say("Second Chance: the Necromancy skill isn't registered") end
     local c, why = nearestCorpse()
-    if not c then return say("raise: " .. why) end
-    local can, capWhy = minions.canSummon(registry, rules.minionCap(level))
-    if not can then return say("raise: " .. capWhy) end
+    if not c then return say("Second Chance: " .. why) end
     local row = roster.byId(c.monsterId)
-    corpses.claim(corpseState, c.key, "raise")   -- claimed now so it can't be used twice while summoning
+    if row.powerLevel > rules.maxPowerLevel(level) then
+        return say(string.format("Second Chance: a %s is too strong for level %d", c.monsterId, level))
+    end
+    local can, capWhy = minions.canSummon(registry, rules.minionCap(level))
+    if not can then return say("Second Chance: " .. capWhy) end
+    corpses.claim(corpseState, c.key, "raise")
+    local roll = math.random()
+    if not rules.raiseSucceeds(level, roll) then
+        say(string.format("Second Chance failed on the %s (%d%% chance); the corpse is spent", c.monsterId,
+            math.floor(rules.raiseChance(level) * 100)))
+        return giveXP("raiseMiss", row.powerLevel)
+    end
     enqueue({ row = row, kind = "raised", seconds = rules.raiseSeconds(row),
-        onFail = function(reason) c.used = nil; say("raise failed, the corpse is still usable: " .. reason) end })
+        onDone = function() giveXP("raise", row.powerLevel) end,
+        onFail = function(reason) say("Second Chance: the corpse rose but the monster did not appear: " .. reason) end })
 end
 
 function commands.release(arg)
     if not soulState then return say("release: your souls aren't loaded yet") end
     local slot = tonumber(arg) or 1
+    local level = levelNow()
+    if not level then return say("release: the Necromancy skill isn't registered") end
     local can, capWhy = minions.canSummon(registry, rules.minionCap(level))
     if not can then return say("release: " .. capWhy) end
     local token, monsterId = souls.reserve(soulState, slot)
@@ -175,18 +215,40 @@ function commands.release(arg)
         return say("release: " .. monsterId .. " can't be summoned in this version; the soul is kept")
     end
     enqueue({ row = row, kind = "released", seconds = rules.releaseSeconds(row),
-        onDone = function() souls.commit(soulState, token); save() end,                         -- SPEC 5 rule 5
+        onDone = function() souls.commit(soulState, token); save(); giveXP("summon", row.powerLevel) end, -- SPEC 5 rule 5
         onFail = function(reason) souls.cancel(soulState, token); say("release failed, you keep the soul: " .. reason) end })
 end
 
-function commands.triple()
+-- Clockwork Triplicate (SPEC 2): two temporary copies of your newest minion.
+local function castTriplicate()
+    local level = levelNow()
+    if not level then return say("Clockwork Triplicate: the Necromancy skill isn't registered") end
     local target, why = minions.tripleTarget(registry)
-    if not target then return say("triple: " .. why) end
+    if not target then return say("Clockwork Triplicate: " .. why) end
     local row = roster.byId(target.monsterId)
     for i = 1, config.copies do
         enqueue({ row = row, kind = "copy", seconds = rules.triplicateSeconds(level), parent = target.handle,
             onFail = function(reason) say("copy " .. i .. " failed: " .. reason) end })
     end
+end
+
+-- Probe P15/P16: is the skill registered, and at what level and XP.
+function commands.skill()
+    local rec, why, names = game.necromancy()
+    if rec then
+        say(string.format("skill: Necromancy found: level %s, %s XP (%s)", tostring(rec.level), tostring(rec.xp), rec.path))
+    else
+        say("skill: " .. why)
+    end
+    say("  skills on this character: " .. table.concat(names or {}, ", "))
+end
+
+-- Test tool: add XP to Necromancy, e.g. "xp 1000".
+function commands.xp(arg)
+    local amount = math.tointeger(tonumber(arg) or 0) or 0
+    if amount <= 0 then return say("xp: give an amount, e.g. xp 1000") end
+    local after, err = game.awardXP(amount)
+    say(after and string.format("xp: +%d, now %d XP, level %s", amount, after, tostring(levelNow())) or ("xp: " .. err))
 end
 
 function commands.dismiss() dismissAll("dismissed") end
@@ -236,7 +298,12 @@ local function onDeaths()
         local added = corpses.add(corpseState, { key = d.key, monsterId = row and row.enabled and row.id or nil,
             powerLevel = d.powerLevel, x = d.x, y = d.y, z = d.z, time = now, fromMinion = mine ~= nil })
         if added then
+            corpseActors[d.key] = d.actor
             say("a " .. row.id .. " died nearby: its corpse can be raised or harvested")
+            if not loggedDespawn then
+                loggedDespawn = true
+                say("  the game removes this body after " .. tostring(game.despawnSeconds(d.actor)) .. " s (AiDeathComponent.DespawnTime)")
+            end
         end
     end
 end
@@ -262,6 +329,14 @@ local function tick()
     if not worldKey then return end
     if not guid and game.isHost() then loadSouls() end
 
+    for _, cast in ipairs(game.takeCasts()) do
+        if cast.mine then
+            if cast.spell == game.SPELLS.raise then try("Second Chance", castRaise)
+            elseif cast.spell == game.SPELLS.triplicate then try("Clockwork Triplicate", castTriplicate)
+            else say("cast seen: " .. cast.spell) end
+        end
+    end
+
     ticks = ticks + 1
     if ticks % 2 == 0 then onDeaths() end
     runSummons()
@@ -281,7 +356,8 @@ local function tick()
     if ticks % 240 == 0 then corpses.prune(corpseState, now) end
 end
 
-say("loaded (M1 goblin loop; commands: status, raise, harvest, release [slot], triple, dismiss, enemy)")
+game.hookCasts()
+say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>)")
 LoopAsync(config.tickMs, function()
     ExecuteInGameThread(function()
         local ok, err = pcall(tick)

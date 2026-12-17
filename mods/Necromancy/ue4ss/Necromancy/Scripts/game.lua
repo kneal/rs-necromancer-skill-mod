@@ -198,6 +198,114 @@ function M.spawnHostile(row, metres)
     return done, nil
 end
 
+-- ------------------------------------------------------------------ the Necromancy skill (M2: P15, P16)
+-- Built by RuneSchema from skills/10-necromancy.jsonc at /Game/RuneSchema/<Mod>/Skills/SKILL_<Name>
+-- (RuneSchema docs/reference/loaders/skills.md, "New skills from JSON"). UNPROBED until P15 passes.
+M.SKILL_PATH = "/Game/RuneSchema/Necromancy/Skills/SKILL_Necromancy.SKILL_Necromancy"
+
+-- P5: the skill records live on the controller's SkillComponent.Skills (usmap: Array<Skill>,
+-- Skill = { CurrentXP: Int, SkillData: Object }); GetSkillLevel(SkillData) gives the level.
+local function skillComponent()
+    local pc = M.playerController()
+    local comp = pc and safe(function() return pc.SkillComponent end, nil)
+    return valid(comp) and comp or nil
+end
+
+local function skillRecords(comp)
+    local list = {}
+    comp.Skills:ForEach(function(i, elem)
+        local rec = elem:get()
+        local data = safe(function() return rec.SkillData end, nil)
+        table.insert(list, { index = i, record = rec, data = data, path = full(data) or "",
+            xp = safe(function() return rec.CurrentXP end, nil) })
+    end)
+    return list
+end
+
+-- Our record, or nil plus a reason. `all` lists every skill's short name, for the probe log.
+function M.necromancy()
+    local comp = skillComponent()
+    if not comp then return nil, "no SkillComponent" end
+    local list = safe(function() return skillRecords(comp) end, nil)
+    if not list then return nil, "can't read Skills" end
+    local names = {}
+    for _, s in ipairs(list) do
+        table.insert(names, (s.path:match("([^/.]+)$")) or "?")
+        if s.path:find(M.SKILL_PATH, 1, true) then
+            s.level = safe(function() return comp:GetSkillLevel(s.data) end, nil)
+            return s, nil, names
+        end
+    end
+    return nil, "no record for " .. M.SKILL_PATH, names
+end
+
+-- P5b: raise CurrentXP on our record, then OnRep_Skills with the array as it was before.
+-- Host only (the caller checks). Returns the new XP or nil plus a reason.
+function M.awardXP(amount)
+    local comp = skillComponent()
+    if not comp then return nil, "no SkillComponent" end
+    local list = safe(function() return skillRecords(comp) end, nil)
+    if not list then return nil, "can't read Skills" end
+    local target, previous = nil, {}
+    for _, s in ipairs(list) do
+        table.insert(previous, { CurrentXP = s.xp, SkillData = s.data })
+        if s.path:find(M.SKILL_PATH, 1, true) then target = s end
+    end
+    if not target then return nil, "no record for " .. M.SKILL_PATH end
+    if type(target.xp) ~= "number" then return nil, "unreadable CurrentXP" end
+    local after = target.xp + amount
+    if not try("award XP", function() target.record.CurrentXP = after; return true end) then return nil, "write failed" end
+    try("OnRep_Skills", function() comp:OnRep_Skills(previous) end)
+    return after, nil
+end
+
+-- ------------------------------------------------------------------ spell casts (P6; M2: P17)
+-- Built by RuneSchema from spells/10-spells.jsonc at /Game/RuneSchema/<Mod>/Spells/USD_<Id>
+-- (docs/reference/loaders/spells.md). UNPROBED until P17 passes.
+M.SPELLS = {
+    raise = "/Game/RuneSchema/Necromancy/Spells/USD_Raise.USD_Raise",
+    triplicate = "/Game/RuneSchema/Necromancy/Spells/USD_Triplicate.USD_Triplicate",
+}
+
+-- P6b: the hook fires on every cast but CurrentAbilityActor isn't set yet, so it only notes the
+-- component; the next tick reads CurrentAbilityActor.Data (set 50-110 ms later).
+local CAST_FN = "/Script/Dominion.PlayerModularAbilityComponent:Multicast_SendPayloadForAbility"
+local pendingCasts = {}
+
+function M.hookCasts()
+    local ok, err = pcall(RegisterHook, CAST_FN, function(self)
+        local comp = safe(function() return self:get() end, nil)
+        if valid(comp) then table.insert(pendingCasts, comp) end
+    end)
+    if not ok then fail("hook casts", err) end
+    return ok
+end
+
+-- Casts since the last call, as { spell = full path of the spell data, mine = cast by this player }.
+function M.takeCasts()
+    local out = {}
+    local pawn = M.playerPawn()
+    for _, comp in ipairs(pendingCasts) do
+        if valid(comp) then
+            local actor = safe(function() return comp.CurrentAbilityActor end, nil)
+            local data = valid(actor) and safe(function() return actor.Data end, nil) or nil
+            local caster = safe(function() return comp.PlayerCharacter end, nil)
+            local name = full(data) or ""
+            table.insert(out, { spell = name:match("%s(/.+)$") or name,
+                mine = pawn ~= nil and valid(caster) and full(caster) == full(pawn) })
+        end
+    end
+    pendingCasts = {}
+    return out
+end
+
+-- How long the game keeps a body before removing it: AiDeathComponent.DespawnTime (usmap:
+-- DominionAICharacter.AiDeathComponent: Object; AiDeathComponent.DespawnTime: Float). UNPROBED (M2 log only).
+function M.despawnSeconds(actor)
+    local comp = valid(actor) and safe(function() return actor.AiDeathComponent end, nil) or nil
+    return valid(comp) and safe(function() return comp.DespawnTime end, nil) or nil
+end
+
 -- ------------------------------------------------------------------ saves (P7: RSSaves 1.4.0)
 function M.characterGuid()
     local pc = M.playerController()
