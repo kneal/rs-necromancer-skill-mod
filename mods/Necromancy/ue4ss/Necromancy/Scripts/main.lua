@@ -536,7 +536,10 @@ local function tick()
         local u = skullUses[i]
         local path, count = game.slotNow(u.inventory, u.slot)
         local delay = summonDelay or config.skullSummonDelaySeconds
-        if (path ~= u.item or count < u.count) and now - u.started >= delay then
+        -- Remember the skull leaving as soon as it is seen: a skull picked up during the wait refills
+        -- the stack (Neal's run: 12 -> 11 -> 12) and must not cancel the summon.
+        if path ~= u.item or count < u.count then u.consumed = true end
+        if u.consumed and now - u.started >= delay then
             table.remove(skullUses, i)
             try("soulbearer skull", function() useSkull(u.row) end)
         elseif now - u.started > math.max(config.skullUseWaitSeconds, delay + 1) then
