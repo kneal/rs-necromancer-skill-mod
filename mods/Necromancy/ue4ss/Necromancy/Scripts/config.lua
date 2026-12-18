@@ -45,6 +45,9 @@ return {
     -- Seconds from the start of the use animation (Wardstone touch) to the crush, when the monster
     -- appears. Neal tuned it in game with summondelay (2026-12-18): 1.6 s "was perfect".
     skullSummonDelaySeconds = 1.6,
+    -- M3 P12: a new minion stays hidden this long while the appear effect builds (tune by eye; the
+    -- upkeep tick is 0.25 s, so steps of 0.25).
+    appearRevealSeconds = 0.5,
     -- M3 P9: chance a monster drops a Wraith Ember / its skull (0-1). Roster rows may override with
     -- dropChance / skullChance. First guesses for an easy monster.
     emberDropChance = 0.5,

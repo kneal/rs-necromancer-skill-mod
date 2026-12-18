@@ -105,19 +105,38 @@ end
 -- A summon is { row, kind, seconds, parent, onDone(handle) , onFail(reason) }. They run one at a time.
 local function enqueue(s) table.insert(queue, s) end
 
+-- P12: a new minion is hidden while the appear effect builds, then revealed (Neal: the goblin popped in
+-- before the effect). reveals: { actor, at }.
+local reveals = {}
+local appearDelay = nil          -- appeardelay command override; nil = config.appearRevealSeconds
+local function runReveals()
+    for i = #reveals, 1, -1 do
+        if now >= reveals[i].at then game.setHidden(reveals[i].actor, false); table.remove(reveals, i) end
+    end
+end
+
+-- Takes the active summon's monster if it has appeared. Returns true when it has.
+local function takeActive()
+    local actor = game.takeSummoned(active.comp)
+    if not actor then return false end
+    local handle = game.keyOf(actor)
+    actors[handle] = actor
+    game.setHidden(actor, true)                                          -- P12
+    game.appearEffect(actor)
+    table.insert(reveals, { actor = actor, at = now + (appearDelay or config.appearRevealSeconds) })
+    minions.add(registry, { handle = handle, kind = active.kind, monsterId = active.row.id,
+        expiresAt = now + active.seconds, parent = active.parent })
+    say(string.format("summoned %s %s for %d s (friendly=%s)", active.kind, active.row.id, active.seconds,
+        tostring(game.attitudeToPlayer(actor) == "0")))
+    if active.onDone then active.onDone(handle) end
+    active = nil
+    return true
+end
+
 local function runSummons()
+    runReveals()
     if active then
-        local actor = game.takeSummoned(active.comp)
-        if actor then
-            local handle = game.keyOf(actor)
-            actors[handle] = actor
-            game.appearEffect(actor)                                     -- P12
-            minions.add(registry, { handle = handle, kind = active.kind, monsterId = active.row.id,
-                expiresAt = now + active.seconds, parent = active.parent })
-            say(string.format("summoned %s %s for %d s (friendly=%s)", active.kind, active.row.id, active.seconds,
-                tostring(game.attitudeToPlayer(actor) == "0")))
-            if active.onDone then active.onDone(handle) end
-            active = nil
+        if takeActive() then return
         elseif now - active.started > config.summonTimeoutSeconds then
             local s = active
             active = nil
@@ -134,6 +153,7 @@ local function runSummons()
     end
     s.comp, s.started = comp, now
     active = s
+    takeActive()          -- P12: the follower may already exist; take it now, before it is drawn
 end
 
 -- ---------------------------------------------------------------- commands
@@ -294,6 +314,14 @@ function commands.dismiss() dismissAll("dismissed") end
 function commands.dropall()
     dropAll = not dropAll
     say("dropall: " .. (dropAll and "on, every new monster drops an ember and its skull" or "off, normal chances"))
+end
+
+-- Test command (P12): try how long a new minion stays hidden while its effect builds, until restart.
+function commands.appeardelay(arg)
+    local s = tonumber(arg)
+    if not s or s < 0 or s > 3 then return say("appeardelay: give seconds 0-3, e.g. appeardelay 0.75") end
+    appearDelay = s
+    say(string.format("appeardelay: new minions appear %.2f s into their effect", s))
 end
 
 -- Test command: try a crush delay live (seconds), until the game restarts. Tune config.lua from it.
@@ -541,7 +569,7 @@ game.hookRemovals()
 game.hookItemUse()
 game.hookAudioItemUse()
 game.hookCrafts()
-say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, runes, luck, items, probeuse, summondelay <s>, dropall, station [workbench|altar])")
+say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, runes, luck, items, probeuse, summondelay <s>, dropall, station [workbench|altar], appeardelay <s>)")
 LoopAsync(config.tickMs, function()
     ExecuteInGameThread(function()
         local ok, err = pcall(tick)

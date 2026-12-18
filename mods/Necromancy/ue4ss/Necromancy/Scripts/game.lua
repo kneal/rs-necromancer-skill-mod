@@ -190,6 +190,12 @@ end
 
 function M.appearEffect(actor) return playEffect(FX_IN, actor) end
 
+-- AActor:SetActorHiddenInGame (engine). Used to keep a new minion unseen while its effect builds.
+function M.setHidden(actor, hidden)
+    if not valid(actor) then return false end
+    return try("SetActorHiddenInGame", function() actor:SetActorHiddenInGame(hidden); return true end) == true
+end
+
 -- Removes a minion without a death (P4b: K2_DestroyActor; toggling the follower off counts as a death).
 function M.destroy(actor)
     if not valid(actor) then return false end
