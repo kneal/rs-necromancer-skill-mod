@@ -714,26 +714,67 @@ function M.buildingCost(path)
     return out
 end
 
--- Craft XP (P10): point a RuneSchema recipe's SkillUsedToCraft at our skill. The recipe file can't:
--- the skill doesn't exist yet when RuneSchema loads recipes. RuneSchema names the RecipeData object
--- "RSRecipe_<key>_<hash>" (its load log), so it is found by that prefix. Returns the object's name, or
--- nil and why.
-function M.bindRecipeSkill(recipeKey)
-    local skill = StaticFindObject(M.SKILL_PATH)
-    if not valid(skill) then return nil, "skill not found: " .. M.SKILL_PATH end
-    local prefix = "RSRecipe_" .. recipeKey .. "_"
-    for _, r in ipairs(safe(function() return FindAllOf("RecipeData") end, nil) or {}) do
-        local name = safe(function() return r:GetFName():ToString() end, "")
-        if name:sub(1, #prefix) == prefix then
-            if try("SkillUsedToCraft", function() r.SkillUsedToCraft = skill; return true end) ~= true then
-                return nil, "write failed on " .. name
+-- ------------------------------------------------------------------ crafting (M3 P10)
+-- RecipeData.SkillUsedToCraft / SkillXPAwardedOnCraft gave no XP for a workbench craft (run 4), so the
+-- mod gives it. InventoryController:Client_OnCraftingResultHandler is the game telling the crafting
+-- player the result (exe strings: listed with InventoryController's Client_ item-delay functions). In
+-- single player it runs on our own controller, like the item-use events. Its parameters are unknown:
+-- they are logged at load and each call's arguments are logged. Any argument whose name starts with
+-- "RSRecipe_<key>_" (RuneSchema's RecipeData naming, from its load log) identifies our recipe.
+local CRAFT_FN = "/Script/Dominion.InventoryController:Client_OnCraftingResultHandler"
+local pendingCrafts = {}
+
+local function describe(v)
+    if type(v) ~= "userdata" then return tostring(v) end
+    local name = safe(function() return v:GetFName():ToString() end, nil)
+    if name then return name end
+    return tostring(full(v) or "?")
+end
+
+function M.hookCrafts()
+    local params = paramsOf(CRAFT_FN)
+    if not params then fail("hook crafts", "not found: " .. CRAFT_FN); return false end
+    local parts = {}
+    for _, p in ipairs(params) do table.insert(parts, p.name .. ": " .. p.kind .. (p.class and ("<" .. p.class .. ">") or "")) end
+    log("craft hook params: (" .. table.concat(parts, ", ") .. ")")
+    local ok, err = pcall(RegisterHook, CRAFT_FN, function(self, ...)
+        local args = {}
+        for i, p in ipairs({ ... }) do
+            local v = safe(function() return p:get() end, nil)
+            local a = { desc = describe(v) }
+            -- A struct argument: look one level in for a recipe object.
+            if type(v) == "userdata" then
+                for _, field in ipairs({ "Recipe", "RecipeData", "CraftedRecipe" }) do
+                    local r = safe(function() return v[field] end, nil)
+                    if type(r) == "userdata" and safe(function() return r:GetFName():ToString() end, nil) then
+                        a.recipe = r:GetFName():ToString()
+                    end
+                end
             end
-            local back = full(safe(function() return r.SkillUsedToCraft end, nil)) or "nil"
-            return string.format("%s (SkillUsedToCraft now %s, XP %s)", name, back,
-                tostring(safe(function() return r.SkillXPAwardedOnCraft end, "?")))
+            args[i] = a
+        end
+        table.insert(pendingCrafts, args)
+    end)
+    log("craft hook " .. CRAFT_FN .. ": " .. (ok and "registered" or ("failed: " .. tostring(err))))
+    return ok
+end
+
+-- Crafts since the last call: a list of argument lists, each { desc, recipe = name or nil }.
+function M.takeCrafts() local out = pendingCrafts; pendingCrafts = {}; return out end
+
+-- Read-only probe: how the game's own recipes award XP (first `limit` with any XP field set).
+function M.probeRecipes(limit)
+    local out = {}
+    for _, r in ipairs(safe(function() return FindAllOf("RecipeData") end, nil) or {}) do
+        local skill = safe(function() return r.SkillUsedToCraft end, nil)
+        local xp = safe(function() return r.SkillXPAwardedOnCraft end, 0) or 0
+        local ev = safe(function() return r.OnCraftXpEvent.RowName:ToString() end, "") or ""
+        if valid(skill) or xp ~= 0 or (ev ~= "" and ev ~= "None") then
+            table.insert(out, string.format("%s: skill %s, xp %s, event %s", describe(r), describe(skill), tostring(xp), ev))
+            if #out >= limit then break end
         end
     end
-    return nil, "no RecipeData named " .. prefix .. "*"
+    return out
 end
 
 -- Returns true, or nil plus a reason.

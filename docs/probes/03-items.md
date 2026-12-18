@@ -72,3 +72,13 @@ Skull on the ground, both named right, both picked up. Real rates (50% / 10%) st
   altar's from its own data (12 Stone, 4 Rune Essence).
 - Still open: Necromancy XP for crafting; a custom station of our own (Neal: "we'll just need a
   custom bench at some point").
+
+### Craft XP
+- Run 3: `SkillUsedToCraft` in the recipe file failed to resolve (our skill doesn't exist when recipes
+  load) and RuneSchema dropped the whole recipe (placed=0, errors=1). Never put a reference to our own
+  RuneSchema-made objects in a recipe file.
+- Run 4: set at world entry from game.lua instead (it took: "SkillUsedToCraft now SKILL_Necromancy,
+  XP 10"), plus `SkillXPAwardedOnCraft: 10`. Neal crafted several: no XP (still 61232), no popup.
+  Vanilla capes crafted for comparison showed no XP popup either.
+- Next (run 5): hook `InventoryController:Client_OnCraftingResultHandler` and give the XP from main.lua;
+  `proberecipes` lists how vanilla recipes set their XP fields.
