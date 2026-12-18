@@ -43,6 +43,6 @@ return {
     -- animation plays first), before deciding the use was blocked.
     skullUseWaitSeconds = 5,
     -- Seconds from the start of the use animation (Wardstone touch) to the crush, when the monster
-    -- appears. A first guess: tune with the summondelay command.
-    skullSummonDelaySeconds = 1.0,
+    -- appears. Neal tuned it in game with summondelay (2026-12-18): 1.6 s "was perfect".
+    skullSummonDelaySeconds = 1.6,
 }

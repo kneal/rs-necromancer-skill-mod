@@ -20,33 +20,49 @@ live in data files, never in code.
    use it: the monster appears beside you as your minion for a limited time, and the skull is used up.
    The summon should look like it: a use animation on your character and the monster appearing with
    an effect, not just popping in.
-4. **Multiply.** Cast **Clockwork Triplicate** from the Spellbook on a minion to add two temporary
-   copies.
+4. **Combine.** Spells build on each other: **Scout** sends a minion in, **Last Rites** keeps it
+   alive while it kills, **Clockwork Triplicate** makes it three and **Soul Rupture** blows them up.
 
 Fragments, skulls and soulbearer skulls are ordinary items. They stack, sit in chests and can be dropped
 or traded like food and potions. The game saves them, so the mod keeps no save data of its own.
 
 The moment to build toward: farm Abyssal demons for fragments and a skull, craft one, carry it to a
-boss, summon it, triple it, then rupture the copies as they run out.
+boss, summon it, scout it in, triple it, then rupture all three before they run out.
 
 ## 2. Spells
 
 | Spell | Level | What it does |
 | --- | --- | --- |
 | **Second Chance** | 1 | Tries to raise the nearest fresh corpse within 10 m *(tune)* as your minion, for half the normal time. Works 25% of the time at level 1, rising to 60% at 99 *(tune; Neal raised it from 15% after M2 testing)*. One try per corpse, by anyone in the party: it's used up whether the raise works or not |
-| **Clockwork Triplicate** | 45 | Adds two temporary copies of one minion, so three fight. 30 s, or 60 s from level 75 |
-| **Soul Rupture** | 60 | Detonates your copies for area damage. Never hurts players, buildings or minions |
+| **Scout** | 15 | Sends a minion to where you're aiming, to fight there instead of at your side. Not proven yet: see M4 |
+| **Last Rites** | 30 | Blesses a minion for 30 s. Each kill it makes in that time adds 15 s to its life, up to double the time it started with |
+| **Clockwork Triplicate** | 45 | Adds two temporary copies of one minion, so three fight. They appear beside it, even after Scout. Copies last 30 s at level 45, rising evenly to 60 s at 99 |
+| **Soul Rupture** | 60 | Detonates a minion and its copies for area damage. A minion from a skull hits harder than a raised corpse. Never hurts players, buildings or your other minions |
+| **Night of the Living Dead** | 99 | Raises every fresh corpse around you at once for 30 s. Never fails and ignores the minion cap. Soul Rupture then detonates the whole horde |
 
 - **Second Chance** (decided with Neal 2026-12-17) gives a new player something from the first kill:
   luck and speed, where skulls are planning and reliability. Bodies vanish soon after death, so it's
   cast in the moment. The fresh window must not outlast the body: tie it to the game's own
   `AiDeathComponent.DespawnTime` (usmap), not a fixed 60 s.
-- Spells cost runes and have cooldowns *(tune)*. Triplicate has the longest cooldown, 5 minutes to start.
+- **The spell list was chosen with Neal 2026-12-17.** The game's combat skills have 2 to 5 spells each
+  (Attack 5, Magic 4, Ranged 2; wiki, December 2026). We have five to learn along the way, one every
+  15 levels or so, plus a level 99 reward. Every number on the new spells is *(tune)*.
+- **Targets:** Scout, Last Rites, Triplicate and Rupture all act on your newest minion that isn't a
+  copy, so they chain. Choosing a minion by aiming can come later.
+- **Last Rites** also counts kills by the blessed minion's copies. Copies' own time is never extended.
+- **Night of the Living Dead** never raises bosses, and only raises monsters on the roster. Its horde
+  doesn't count against the minion cap, but it has a limit of its own, set by what probe P22 shows the
+  game can handle. The horde can't be copied or extended.
+- Spells cost runes and have cooldowns *(tune)*. Night of the Living Dead has the longest, 15 minutes
+  to start, then Triplicate at 5 minutes.
 - Copies have 40% of the original's health and damage *(tune)*. A copy can't be copied or raised.
-- More spells that strengthen what you summon come later. Before designing them, look at how many
-  spells and abilities Melee and Magic have and how they unlock, and match that shape.
+- **No spell ranks or spell upgrades** (Neal, 2026-12-17). The small per-level bonuses in section 3 are
+  enough to keep early spells useful, Second Chance included.
+- **Ideas parked for a later update:** Heel (pull minions to you, and the fallback if Scout fails),
+  Grave Offering (spend a corpse to heal minions), Grave Swap (trade places with a minion) and Unholy
+  Might (one much stronger minion).
 - Display names come from `spells/*.jsonc` only, so any name can be changed in one place. Code and
-  asset IDs use neutral names: `Raise`, `Triplicate`, `Rupture`.
+  asset IDs use neutral names: `Raise`, `Scout`, `LastRites`, `Triplicate`, `Rupture`, `Horde`.
 
 ## 3. Progression
 
@@ -55,12 +71,37 @@ boss, summon it, triple it, then rupture the copies as they run out.
 | 1 | Second Chance; craft and summon power level 1 monsters |
 | 10 / 20 / 35 / 50 / 65 / 80 | Craft and summon power level 2 / 3 / 4 / 5 / 6 / 7 |
 | 40 / 65 / 90 | 2 / 3 / 4 minions at once (1 before that) |
+| 15 | Scout |
+| 30 | Last Rites |
 | 45 | Clockwork Triplicate |
 | 60 | Soul Rupture |
-| 75 | Triplicate lasts 60 s |
-| 99 | Boss skulls |
+| 95 | Boss skulls |
+| 99 | Night of the Living Dead |
 
-Copies don't count against the minion cap, so the most one player can have is 4 minions + 2 copies.
+Copies don't count against the minion cap, so the most one player can have is 4 minions + 2 copies,
+except during Night of the Living Dead.
+
+Every unlock here should show as a perk in the Skills panel, including monster power levels and
+minion slots. Otherwise players never see most of what they're earning.
+
+**Every level** *(tune; chosen with Neal 2026-12-17)*. These need no save data, because they follow
+from skill level:
+
+| Bonus | Per level | At 99 |
+| --- | --- | --- |
+| Minions last longer | 0.5% | About 50% longer |
+| Triplicate's copies last longer (instead of the 0.5%) | About 0.56 s, from level 45 | 60 s, from 30 s at level 45 |
+| Second Chance works more often | About 0.36% | 60%, from 25% at level 1 (built in M2) |
+| **Soul Recovery:** chance to get a fragment back when a skull minion's time ends | 0.25% | About 25% |
+
+- **Soul Recovery** gives back one fragment of that monster at most. It never applies to raised
+  corpses, copies or Night of the Living Dead's horde. It's our version of Ranged's ammo recovery.
+- **Longest life:** the level bonus and Last Rites stack, so a 5 minute minion can reach about
+  15 minutes at 99. Neal is fine with that: they earned it.
+
+**Levels never raise a minion's health or damage** (Neal, 2026-12-17). A stronger minion comes from
+farming a stronger monster. Otherwise players are paid twice, and late-game minions become
+unkillable. Triplicate's copies stay at 40% at every level.
 
 **XP** *(tune)*, where PL is the monster's power level. Like other skills, there's more than one way
 to earn it, and fighting pays best:
@@ -96,8 +137,8 @@ slower part, so spare skulls pile up. **Neal, 2026-12-17: spare skulls are fine 
 - **It has to feel strong.** A summoned monster keeps its real attacks, health and power level.
   Nobody farms a weak copy twice.
 - **Ideas parked from the first design**, to decide after M3: mastery (cheaper skulls after many
-  summons), a refund of fragments when a minion survives its time, and feeding a spare skull to a
-  living minion for more time.
+  summons) and feeding a spare skull to a living minion for more time. The survivor refund became
+  Soul Recovery (section 3).
 
 **No farming loops:** minions and copies never drop fragments or skulls and never leave a usable
 corpse. Nothing may return more than it cost.
@@ -335,8 +376,31 @@ XP; (4) P11 use and summon XP, retiring the stand-in `harvest` and `release`; (5
 
 ### M4: the big fight
 
-Clockwork Triplicate and Soul Rupture. **Done when** tripled copies plus a Rupture work against a
-regular boss with no damage to players or buildings.
+Scout, Last Rites, Clockwork Triplicate and Soul Rupture, working as a combo. Probe first, recording
+results in `docs/probes/05-spells.md`:
+
+| Probe | Pass when |
+| --- | --- |
+| P19 Scout, walking | A minion walks to a point we choose and fights there, instead of running straight back. **Unknown:** minions use the game's follower AI, which may ignore orders |
+| P20 Scout, teleport | Only if P19 fails: the minion is moved to that point instead, and stays to fight |
+| P21 Rupture | A detonation damages enemies in an area, and never players, buildings or other minions. Health and damage changes are unproven: P3c failed to apply an effect to a monster |
+| P22 Crowd | Friendly goblins are added a few at a time until something breaks or slows down. P4 only proved three. The result sets the horde limit |
+
+- **If P19 and P20 both fail,** Heel takes Scout's place at level 15. Tell Neal first.
+- **Last Rites** needs P13 (M3) to say *which* minion made the kill, not only that one of ours did. The
+  mod already controls minion timers, so adding time needs no probe.
+- **Triplicate's time** is now an even rise from 30 s at level 45 to 60 s at 99. Replace the jump at
+  level 75 that M2 built (`triplicateLongFromLevel` in `config.lua`, and `rules.lua`), tests first.
+- **Per-level bonuses** (section 3): longer life and Soul Recovery are built here too. Both are rules in
+  `rules.lua`, tested outside the game. Showing them as rows in the Skills panel needs RuneSchema's
+  `MinorPerks`, which wants a real game effect behind each row, so look for a harmless one.
+- **Aiming** may need a placed or aimed cast (RuneSchema's `CastType`). Our spells are instant Surge
+  clones today, so check that runes and cooldowns still work after changing it.
+- **Night of the Living Dead** is built last, once P22 passes. It only comes into its own with M5's
+  roster, so test it again there.
+
+**Done when** Neal can summon a goblin, scout it into a group, bless it, triple it and rupture all
+three; the same combo works against a regular boss; and nothing hurts players or buildings.
 
 ### M5: the roster
 
@@ -353,14 +417,16 @@ An original NPC teaches the skill: a vain talking cat who expects an audience, w
 ### M7: multiplayer and release
 
 Test with a second player and a dedicated server: corpse claims, kill credit, disconnects and
-performance. Add a host setting for the party's minion limit, starting at 8. Write safe-removal steps
+performance. Add a host setting for the party's minion limit, starting at 8, and a separate one for
+Night of the Living Dead hordes. Write safe-removal steps
 and test them, then run `make dist`.
 
 ## 9. Names and permissions
 
 Not legal advice.
 
-- *Second Chance* and *Clockwork Triplicate* stay as a nod to Donut. Short names and phrases
+- *Second Chance* and *Clockwork Triplicate* stay as a nod to Donut, and *Night of the Living Dead* as a
+  nod to the film. Short names and phrases
   generally aren't protected by copyright in the US. Trademark is a separate question, and the risk
   for a free fan mod looks low. They can be renamed in one file if anyone asks.
 - Don't use the books' text, spell descriptions, art, logos, or the characters Donut, Carl or Mongo.
@@ -375,5 +441,6 @@ Not legal advice.
 1. ~~Can other players trade souls?~~ **Decided 2026-12-17: yes.** They're items, like food and potions.
 2. Should a raised monster look undead (ghostly tint)? Assumed yes, if it's cheap to do.
 3. What do boss skulls cost and how do they drop? Decide in M5 after trying one.
-4. Mastery, survivor refunds and feeding (section 4): keep any of them? Decide after M3.
-5. Which spells come next, after looking at Melee's and Magic's? Decide after M4.
+4. Mastery and feeding (section 4): keep either of them? Decide after M3.
+5. ~~Which spells come next?~~ **Decided 2026-12-17:** Scout, Last Rites and Night of the Living Dead
+   (section 2).

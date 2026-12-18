@@ -10,7 +10,7 @@ Single player, throwaway character. Results confirmed by Neal unless marked othe
 - Dropping a Wraith Ember: it vanished much faster than most dropped items. Not investigated
   (probably the donor's despawn time).
 
-## P11: using a Soulbearer skull summons its monster (2026-12-17, open)
+## P11: using a Soulbearer skull summons its monster (2026-12-17/18, pass)
 The skull is consumed on use (Neal: "It did disappear once used"). Detecting the use, as a solo host:
 
 | Attempt | Hook | Result |
@@ -28,6 +28,12 @@ Run 2 (commit f9778a3) read the slot when HandleOnItemUse fired. It works for ot
 single Soulbearer skull the slot was already **empty**: the last of a stack is gone by then. Next:
 also hook `HandleOnStartItemUseDelay` on the same manager (fires as the animation starts), remember
 the slot there, and summon on HandleOnItemUse.
+
+Run 3 (commit e00b377): **pass**. Neal: "omg it worked. the goblin appeared". Both audio events
+fire in the same instant as the animation starts (start delay 0.01 s).
+
+Timing: the summon waits for the crush. Neal tuned it with `summondelay` (2026-12-18): 1.0 s was
+early, 1.6 s "was perfect" (the spawn itself adds about 0.26 s). Now the default in config.lua.
 This hook belongs to the local player, so it can't see other players' uses: multiplayer (M7) needs
 another route, probably RuneSchema's consumable bridge.
 
@@ -39,3 +45,10 @@ another route, probably RuneSchema's consumable bridge.
 - Neal: potions and better food show a buff icon with a countdown near the toolbar. Worth copying
   later, e.g. for a summon's remaining time.
 - Neal's idea: show the skull, not the crystal, being crushed. Needs a cloned montage with our prop. Later.
+
+## P9: goblin drops (2026-12-18, open)
+A `raw/` `$Patch` + `$Append` to `DT_LootDropTable:MeleeGoblin` failed at load: "Failed to resolve
+object reference for property SpawnedItemData (necromancy_goblin_ember)". RuneSchema applies raw
+patches at PostEngineInit (DragonWildsRawTableLoader::OnFinalizeLoad), before its assets loader
+creates our clones (DragonWildsMainLoader.cpp registers raw at 1940, assets at 1944). So a loot row
+can't name a `$Clone` item. Options: give drops from our own code on a nearby kill, or cook the items.
