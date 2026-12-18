@@ -436,6 +436,12 @@ local function tick()
         if key then
             say("entered a world"); game.quietSpells()
             say("loot hook: " .. (game.lootDropSignature() or "BP_AddAdditionalLootDrop NOT FOUND"))  -- probe (P9)
+            for _, row in ipairs(roster.rows) do
+                if row.enabled and row.items and row.items.recipe then
+                    local done, why = game.bindRecipeSkill(row.items.recipe)
+                    say("craft XP: " .. (done or ("FAILED, " .. tostring(why))))
+                end
+            end
         end
     end
     if not worldKey then return end

@@ -15,6 +15,7 @@ local rows = {
             ember = "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_ember.necromancy_goblin_ember",
             skull = "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_skull.necromancy_goblin_skull",
             soulbound = "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_soulbound.necromancy_goblin_soulbound",
+            recipe = "RECIPE_Necromancy_Soulbearer_Goblin",   -- key in recipes/10-soulbearer.jsonc
         },
     },
 }

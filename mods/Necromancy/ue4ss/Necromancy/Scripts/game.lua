@@ -714,6 +714,28 @@ function M.buildingCost(path)
     return out
 end
 
+-- Craft XP (P10): point a RuneSchema recipe's SkillUsedToCraft at our skill. The recipe file can't:
+-- the skill doesn't exist yet when RuneSchema loads recipes. RuneSchema names the RecipeData object
+-- "RSRecipe_<key>_<hash>" (its load log), so it is found by that prefix. Returns the object's name, or
+-- nil and why.
+function M.bindRecipeSkill(recipeKey)
+    local skill = StaticFindObject(M.SKILL_PATH)
+    if not valid(skill) then return nil, "skill not found: " .. M.SKILL_PATH end
+    local prefix = "RSRecipe_" .. recipeKey .. "_"
+    for _, r in ipairs(safe(function() return FindAllOf("RecipeData") end, nil) or {}) do
+        local name = safe(function() return r:GetFName():ToString() end, "")
+        if name:sub(1, #prefix) == prefix then
+            if try("SkillUsedToCraft", function() r.SkillUsedToCraft = skill; return true end) ~= true then
+                return nil, "write failed on " .. name
+            end
+            local back = full(safe(function() return r.SkillUsedToCraft end, nil)) or "nil"
+            return string.format("%s (SkillUsedToCraft now %s, XP %s)", name, back,
+                tostring(safe(function() return r.SkillXPAwardedOnCraft end, "?")))
+        end
+    end
+    return nil, "no RecipeData named " .. prefix .. "*"
+end
+
 -- Returns true, or nil plus a reason.
 function M.giveItem(path, count)
     local pc = M.playerController()
