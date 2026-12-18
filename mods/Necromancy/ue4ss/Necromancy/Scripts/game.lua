@@ -695,6 +695,8 @@ M.TEST_ITEMS = {
 -- (Array<ResourceRequirement {Amount, ItemData}>, usmap). Returns { {path, amount}, ... } or nil, why.
 M.TEST_BUILDINGS = {
     altar = "/Game/Gameplay/BaseBuilding/Data/BuildingPieces/Structures/Crafting/BUILDPIECE_CraftingStation_Rune_Altar.BUILDPIECE_CraftingStation_Rune_Altar",
+    -- The basic workbench, taken to be the CraftingTable station by its name (asset list). Unprobed.
+    workbench = "/Game/Gameplay/BaseBuilding/Data/BuildingPieces/Structures/Crafting/BUILDPIECE_CraftingStation_Basic.BUILDPIECE_CraftingStation_Basic",
 }
 function M.buildingCost(path)
     local piece = loadObject(path)

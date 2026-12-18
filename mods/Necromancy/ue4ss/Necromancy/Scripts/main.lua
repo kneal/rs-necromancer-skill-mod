@@ -330,9 +330,12 @@ function commands.items()
     end
 end
 function commands.runes() giveTestItems("runes", 50) end
--- Test tool (P10): the Rune Altar's own build cost, read from the game's data, given to you.
-function commands.station()
-    local cost, err = game.buildingCost(game.TEST_BUILDINGS.altar)
+-- Test tool (P10): a station's own build cost, read from the game's data, given to you.
+-- station [workbench|altar], default workbench.
+function commands.station(arg)
+    local path = game.TEST_BUILDINGS[arg or "workbench"]
+    if not path then return say("station: workbench or altar") end
+    local cost, err = game.buildingCost(path)
     if not cost then return say("station: " .. err) end
     for _, c in ipairs(cost) do
         local ok, why = game.giveItem(c.path, c.amount)
@@ -519,7 +522,7 @@ game.hookCasts()
 game.hookRemovals()
 game.hookItemUse()
 game.hookAudioItemUse()
-say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, runes, luck, items, probeuse, summondelay <s>, dropall, station)")
+say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, runes, luck, items, probeuse, summondelay <s>, dropall, station [workbench|altar])")
 LoopAsync(config.tickMs, function()
     ExecuteInGameThread(function()
         local ok, err = pcall(tick)

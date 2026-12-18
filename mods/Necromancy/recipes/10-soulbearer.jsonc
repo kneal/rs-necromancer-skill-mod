@@ -1,11 +1,12 @@
-// M3 probe P10: bind a Wraith Ember into a monster's skull at the Rune Altar to make its Soulbearer
-// skull. RuneSchema docs/reference/loaders/recipes.md: the RuneAltar row of DT_CraftingStationsDataTable
-// uses the Category layout (a new category name is created). Unlock: true while testing; later the
+// M3 probe P10: bind a Wraith Ember into a monster's skull to make its Soulbearer skull.
+// Run 1 on the Rune Altar (RuneAltar row): placed without error, but the altar's own screen has no way
+// to switch to a new category (Neal, 2026-12-18). Now the workbench (CraftingTable row), whose screen
+// lists categories. RuneSchema docs/reference/loaders/recipes.md: Category layout, a new name is created. Unlock: true while testing; later the
 // recipe should come with Necromancy levels (a Discovery block). PersistenceID from `make new-id`.
 {
   "RECIPE_Necromancy_Soulbearer_Goblin": {
     "PersistenceID": "eDJr7_9RpkxitWTTVZRUZA",
-    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "RuneAltar", "Category": "Necromancy" }],
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
     "Properties": {
       "ItemsConsumed": [
         { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_ember.necromancy_goblin_ember", "Count": 1 },
