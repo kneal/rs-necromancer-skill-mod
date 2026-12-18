@@ -63,7 +63,7 @@ Run 2 (`dropall`, then `enemy`): "drop: goblin_warrior will drop its ember (addi
 then "... its skull (... now 2)". **Pass.** Neal killed it: it dropped a Goblin Wraith Ember and a Goblin
 Skull on the ground, both named right, both picked up. Real rates (50% / 10%) still to be felt in play.
 
-## P10: the Soulbearer recipe (2026-12-18, pass; craft XP open)
+## P10: the Soulbearer recipe and craft XP (2026-12-18, pass)
 - Run 1, Rune Altar (`RuneAltar` row, new "Necromancy" category): RuneSchema placed it (placed=1,
   errors=0), but the altar's screen has no way to switch to a new category. Neal: can't reach it.
 - Run 2, the workbench (`CraftingTable` row, "Necromancy" category): **pass**. Neal crafted several
@@ -84,3 +84,7 @@ Skull on the ground, both named right, both picked up. Real rates (50% / 10%) st
   `(Result: EnumProperty, Recipe: RecipeData, Count: Int)`. The `proberecipes` probe
   (FindAllOf("RecipeData") plus field reads on each) **froze the game** (frame counter stopped); removed.
   Never scan every object of a big class on the game thread.
+- Run 6: **pass**. "crafted: RSRecipe_RECIPE_Necromancy_Soulbearer_Goblin_... x1 (result 0) <- goblin_warrior
+  soulbearer skull", "+10 Necromancy XP (craft), now 61242" (from 61232). A vanilla cape logged
+  "crafted: RECIPE_Armour_T0_Cape_EarlyAdopter x1 (result 0)" and gave no Necromancy XP. Neal saw the XP
+  popup right after crafting. Result 0 is a success.
