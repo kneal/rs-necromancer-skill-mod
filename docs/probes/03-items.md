@@ -89,8 +89,12 @@ Skull on the ground, both named right, both picked up. Real rates (50% / 10%) st
   "crafted: RECIPE_Armour_T0_Cape_EarlyAdopter x1 (result 0)" and gave no Necromancy XP. Neal saw the XP
   popup right after crafting. Result 0 is a success.
 
-## P13: kill credit (2026-12-18, open)
+## P13: kill credit (2026-12-18, pass)
 The game records the killing blow on the victim: `DominionAICharacter.AiDamageComponent.FatalDamageInfo`
 {KilledBy (weak object), KilledByText, KilledByPowerLevel, bIsSet} (usmap). On each nearby death the mod
 reads KilledBy; if it is one of our minions, +10 x the victim's power level (SPEC 3). Every nearby
-death logs "death: <class> killed by <who> (<text>)". Unprobed.
+death logs "death: <class> killed by <who> (<text>)".
+
+Run 1: **pass**. Neal's own kill: "killed by BP_PlayerCharacter_C_... (Tester)", no XP. His minion's kill:
+"killed by BP_AI_MeleeGoblin_Character_C_... (Goblin Warrior) <- your minion", "+20 Necromancy XP
+(kill)". Note: one `enemy` spawn stood stuck and the minions ignored it; a fresh spawn was fine.
