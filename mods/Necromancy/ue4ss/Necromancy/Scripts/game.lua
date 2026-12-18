@@ -190,6 +190,30 @@ end
 
 function M.appearEffect(actor) return playEffect(FX_IN, actor) end
 
+-- Run 1 of hide-then-reveal: the game drew the goblin for a frame before we could hide it, so Neal saw
+-- appear, vanish, appear. Now each roster class is watched with UE4SS NotifyOnNewObject (as RSSaves'
+-- SkipIntro does) and, only while one of our summons is pending, a new one is hidden as it is created
+-- (AActor.bHidden, engine) before it is ever drawn. main.lua reveals ours on time and un-hides any
+-- other monster caught in that window.
+local expectingSummon = false
+local bornHidden = {}
+
+function M.watchSpawns(classes)
+    for _, cls in ipairs(classes) do
+        local ok, err = pcall(NotifyOnNewObject, cls, function(obj)
+            if not expectingSummon then return end
+            pcall(function() obj.bHidden = true end)
+            table.insert(bornHidden, obj)
+        end)
+        log("spawn watch " .. cls .. ": " .. (ok and "registered" or ("failed: " .. tostring(err))))
+    end
+end
+
+function M.expectSummon(on) expectingSummon = on and true or false end
+
+-- Monsters hidden at birth since the last call.
+function M.takeBornHidden() local out = bornHidden; bornHidden = {}; return out end
+
 -- AActor:SetActorHiddenInGame (engine). Used to keep a new minion unseen while its effect builds.
 function M.setHidden(actor, hidden)
     if not valid(actor) then return false end

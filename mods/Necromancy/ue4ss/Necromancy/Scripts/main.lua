@@ -109,7 +109,15 @@ local function enqueue(s) table.insert(queue, s) end
 -- before the effect). reveals: { actor, at }.
 local reveals = {}
 local appearDelay = nil          -- appeardelay command override; nil = config.appearRevealSeconds
+local strays = {}                -- monsters hidden at birth that weren't ours: un-hide them
 local function runReveals()
+    for _, obj in ipairs(game.takeBornHidden()) do table.insert(strays, obj) end
+    for i = #strays, 1, -1 do
+        local key = game.exists(strays[i]) and game.keyOf(strays[i]) or nil
+        if not key then table.remove(strays, i)
+        elseif minions.get(registry, key) then table.remove(strays, i)        -- ours: its reveal handles it
+        elseif not active then game.setHidden(strays[i], false); table.remove(strays, i) end
+    end
     for i = #reveals, 1, -1 do
         if now >= reveals[i].at then game.setHidden(reveals[i].actor, false); table.remove(reveals, i) end
     end
@@ -130,6 +138,7 @@ local function takeActive()
         tostring(game.attitudeToPlayer(actor) == "0")))
     if active.onDone then active.onDone(handle) end
     active = nil
+    game.expectSummon(false)
     return true
 end
 
@@ -140,14 +149,17 @@ local function runSummons()
         elseif now - active.started > config.summonTimeoutSeconds then
             local s = active
             active = nil
+            game.expectSummon(false)
             if s.onFail then s.onFail("the monster did not appear") end
         end
         return
     end
     local s = table.remove(queue, 1)
     if not s then return end
+    game.expectSummon(true)                  -- P12: hide it as it is created
     local comp, err = game.startSummon(s.row)
     if not comp then
+        game.expectSummon(false)
         if s.onFail then s.onFail(err) end
         return
     end
@@ -572,6 +584,11 @@ game.hookRemovals()
 game.hookItemUse()
 game.hookAudioItemUse()
 game.hookCrafts()
+do
+    local classes = {}
+    for _, row in ipairs(roster.rows) do if row.enabled then table.insert(classes, row.class) end end
+    game.watchSpawns(classes)
+end
 say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, runes, luck, items, probeuse, summondelay <s>, dropall, station [workbench|altar], appeardelay <s>)")
 LoopAsync(config.tickMs, function()
     ExecuteInGameThread(function()

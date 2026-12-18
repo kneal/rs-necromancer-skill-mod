@@ -105,3 +105,9 @@ Neal's idea: the mounts' materialize effect. Asset list: `/Game/Art/VFX/Library/
 and `_Out`. `_In` plays where every minion appears (summon, raise, triplicate); `_Out` where one is removed
 (dismissed or expired). Spawned with NiagaraFunctionLibrary:SpawnSystemAtLocation, as DCC does. Unprobed.
 Neal would love monsters rising from the ground, but doesn't expect it to be realistic.
+- Run 1: effects show. Neal: the disappear "looks really good"; the appear started after the goblin existed.
+- Run 2: take the follower at once, hide it (SetActorHiddenInGame), reveal after 0.5 s (`appeardelay`).
+  Neal: it appears, disappears during the effect, then reappears; 0.5 s is fine if it only appeared once.
+  Next: hide it as it is created (NotifyOnNewObject on roster classes, bHidden) while a summon is pending.
+- A third summon at level 54 was refused by the minion cap (2), as designed.
+- Bug found and fixed (1eeae32): a skull given during the 1.6 s wait (stack 12 -> 11 -> 12) cancelled the summon.
