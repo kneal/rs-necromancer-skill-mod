@@ -1,7 +1,9 @@
 // M3 probe P10: bind a Wraith Ember into a monster's skull to make its Soulbearer skull.
 // Run 1 on the Rune Altar (RuneAltar row): placed without error, but the altar's own screen has no way
 // to switch to a new category (Neal, 2026-12-18). Now the workbench (CraftingTable row), whose screen
-// lists categories. RuneSchema docs/reference/loaders/recipes.md: Category layout, a new name is created. Unlock: true while testing; later the
+// lists categories. RuneSchema docs/reference/loaders/recipes.md: Category layout, a new name is created.
+// Craft XP (run 3): RecipeData has SkillUsedToCraft (Object) and SkillXPAwardedOnCraft (Int) (usmap), so
+// the game itself awards it. XP = SPEC 3's 5 x power level (config.lua xpPerPowerLevel.craft); goblin PL 2. Unlock: true while testing; later the
 // recipe should come with Necromancy levels (a Discovery block). PersistenceID from `make new-id`.
 {
   "RECIPE_Necromancy_Soulbearer_Goblin": {
@@ -15,7 +17,9 @@
       "ItemsCreated": [
         { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_soulbound.necromancy_goblin_soulbound", "Count": 1 }
       ],
-      "ExtraItemsCreated": []
+      "ExtraItemsCreated": [],
+      "SkillUsedToCraft": "/Game/RuneSchema/Necromancy/Skills/SKILL_Necromancy.SKILL_Necromancy",
+      "SkillXPAwardedOnCraft": 10
     },
     "Unlock": true
   }
