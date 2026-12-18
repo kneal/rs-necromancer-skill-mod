@@ -111,6 +111,7 @@ local function runSummons()
         if actor then
             local handle = game.keyOf(actor)
             actors[handle] = actor
+            game.appearEffect(actor)                                     -- P12
             minions.add(registry, { handle = handle, kind = active.kind, monsterId = active.row.id,
                 expiresAt = now + active.seconds, parent = active.parent })
             say(string.format("summoned %s %s for %d s (friendly=%s)", active.kind, active.row.id, active.seconds,

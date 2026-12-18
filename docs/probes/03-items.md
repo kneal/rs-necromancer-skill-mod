@@ -99,3 +99,9 @@ Run 1: **pass**. Neal's own kill: "killed by BP_PlayerCharacter_C_... (Tester)",
 "killed by BP_AI_MeleeGoblin_Character_C_... (Goblin Warrior) <- your minion", "+20 Necromancy XP
 (kill)". Neal also checked a shared fight (he hit it, the minion finished it): credit
 goes to the killing blow, as intended. "I think this works as expected." Note: one `enemy` spawn stood stuck and the minions ignored it; a fresh spawn was fine.
+
+## P12: summon effect (2026-12-18, open)
+Neal's idea: the mounts' materialize effect. Asset list: `/Game/Art/VFX/Library/Spells/Mount/NS_Teleport_Mount_In`
+and `_Out`. `_In` plays where every minion appears (summon, raise, triplicate); `_Out` where one is removed
+(dismissed or expired). Spawned with NiagaraFunctionLibrary:SpawnSystemAtLocation, as DCC does. Unprobed.
+Neal would love monsters rising from the ground, but doesn't expect it to be realistic.

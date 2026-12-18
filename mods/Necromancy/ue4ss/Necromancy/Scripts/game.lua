@@ -168,9 +168,32 @@ function M.takeSummoned(comp)
     return f
 end
 
+-- ------------------------------------------------------------------ summon effects (M3 P12)
+-- The mounts' teleport effects (asset list: /Game/Art/VFX/Library/Spells/Mount/), played where a minion
+-- appears and where it vanishes. Spawned like DCC's working beacon effect
+-- (NiagaraFunctionLibrary:SpawnSystemAtLocation from Lua); here with bAutoDestroy = true.
+local FX_IN = "/Game/Art/VFX/Library/Spells/Mount/NS_Teleport_Mount_In.NS_Teleport_Mount_In"
+local FX_OUT = "/Game/Art/VFX/Library/Spells/Mount/NS_Teleport_Mount_Out.NS_Teleport_Mount_Out"
+
+local function playEffect(path, actor)
+    if not valid(actor) then return false end
+    return try("effect " .. path, function()
+        local lib = StaticFindObject("/Script/Niagara.Default__NiagaraFunctionLibrary")
+        local fx = loadObject(path)
+        if not (valid(lib) and valid(fx)) then error("Niagara library or " .. path .. " unavailable") end
+        local p = location(actor)
+        lib:SpawnSystemAtLocation(actor, fx, { X = p.X, Y = p.Y, Z = p.Z }, { Pitch = 0, Yaw = 0, Roll = 0 },
+            { X = 1, Y = 1, Z = 1 }, true, true, 0, false)
+        return true
+    end) == true
+end
+
+function M.appearEffect(actor) return playEffect(FX_IN, actor) end
+
 -- Removes a minion without a death (P4b: K2_DestroyActor; toggling the follower off counts as a death).
 function M.destroy(actor)
     if not valid(actor) then return false end
+    playEffect(FX_OUT, actor)
     return try("destroy minion", function() actor:K2_DestroyActor(); return true end) == true
 end
 
