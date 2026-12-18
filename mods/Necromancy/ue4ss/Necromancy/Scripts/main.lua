@@ -330,6 +330,15 @@ function commands.items()
     end
 end
 function commands.runes() giveTestItems("runes", 50) end
+-- Test tool (P10): the Rune Altar's own build cost, read from the game's data, given to you.
+function commands.station()
+    local cost, err = game.buildingCost(game.TEST_BUILDINGS.altar)
+    if not cost then return say("station: " .. err) end
+    for _, c in ipairs(cost) do
+        local ok, why = game.giveItem(c.path, c.amount)
+        say(string.format("station: %s x%d %s", (c.path:match("([^.]+)$")) or "?", c.amount, ok and "given" or ("failed: " .. why)))
+    end
+end
 -- M3 probe (P11): list item-use functions to hook. Read-only.
 function commands.probeuse()
     local lines = game.probeFunctions({ "UseItem", "ItemUse", "OnItemUsed", "StartItemUseAnimation", "ConsumeSuccess" })
@@ -510,7 +519,7 @@ game.hookCasts()
 game.hookRemovals()
 game.hookItemUse()
 game.hookAudioItemUse()
-say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, runes, luck, items, probeuse, summondelay <s>, dropall)")
+say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, runes, luck, items, probeuse, summondelay <s>, dropall, station)")
 LoopAsync(config.tickMs, function()
     ExecuteInGameThread(function()
         local ok, err = pcall(tick)

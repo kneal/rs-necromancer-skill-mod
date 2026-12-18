@@ -691,6 +691,27 @@ M.TEST_ITEMS = {
     },
 }
 
+-- Test tool: a building's own cost, read from its BuildingPieceData.Requirements
+-- (Array<ResourceRequirement {Amount, ItemData}>, usmap). Returns { {path, amount}, ... } or nil, why.
+M.TEST_BUILDINGS = {
+    altar = "/Game/Gameplay/BaseBuilding/Data/BuildingPieces/Structures/Crafting/BUILDPIECE_CraftingStation_Rune_Altar.BUILDPIECE_CraftingStation_Rune_Altar",
+}
+function M.buildingCost(path)
+    local piece = loadObject(path)
+    if not valid(piece) then return nil, "not loadable: " .. path end
+    local out = {}
+    local ok = try("read Requirements", function()
+        piece.Requirements:ForEach(function(_, elem)
+            local r = elem:get()
+            local name = full(r.ItemData) or ""
+            table.insert(out, { path = name:match("%s(/.+)$") or name, amount = r.Amount })
+        end)
+        return true
+    end)
+    if ok ~= true then return nil, "could not read Requirements" end
+    return out
+end
+
 -- Returns true, or nil plus a reason.
 function M.giveItem(path, count)
     local pc = M.playerController()
