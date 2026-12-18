@@ -51,4 +51,9 @@ A `raw/` `$Patch` + `$Append` to `DT_LootDropTable:MeleeGoblin` failed at load: 
 object reference for property SpawnedItemData (necromancy_goblin_ember)". RuneSchema applies raw
 patches at PostEngineInit (DragonWildsRawTableLoader::OnFinalizeLoad), before its assets loader
 creates our clones (DragonWildsMainLoader.cpp registers raw at 1940, assets at 1944). So a loot row
-can't name a `$Clone` item. Options: give drops from our own code on a nearby kill, or cook the items.
+can't name a `$Clone` item. Neal chose real ground drops (2026-12-18). Cooking ItemData would need the
+game's C++ classes in our editor project, so instead: the game's own
+`LootDropComponent:BP_AddAdditionalLootDrop` (exe strings), adding to `AdditionalLootDrops`
+(Array<AdditionalLoot {PlayerToMagnetizeTo, AdditionalLootItem}>, usmap). Each monster's drops are rolled
+once, 2 s after it is first seen (config.lua rates; not our minions), and added to its loot. The
+function's parameters are logged at world entry ("loot hook: ..."). Unprobed.

@@ -97,7 +97,11 @@ end
 -- { actor, key, class, powerLevel, x, y, z }. `key` is the actor's full name, unique per spawned actor.
 local aliveSeen, deadSeen = {}, {}
 
-function M.forgetDeaths() aliveSeen, deadSeen = {}, {} end
+local newlyAlive = {}
+function M.forgetDeaths() aliveSeen, deadSeen, newlyAlive = {}, {}, {} end
+
+-- Monsters first seen alive by scanDeaths since the last call: { actor, key, class }.
+function M.takeNewlyAlive() local out = newlyAlive; newlyAlive = {}; return out end
 
 function M.scanDeaths(radiusM)
     local here = M.playerPosition()
@@ -108,6 +112,10 @@ function M.scanDeaths(radiusM)
         if key and safe(function() return distanceM(location(ai), here) <= radiusM end, false) then
             local dead = safe(function() return ai.HealthComponent:IsDead() end, nil)
             if dead == false then
+                if not aliveSeen[key] then
+                    local class = full(safe(function() return ai:GetClass() end, nil)) or ""
+                    table.insert(newlyAlive, { actor = ai, key = key, class = class:match("%s(/.+)$") or class })
+                end
                 aliveSeen[key] = true
             elseif dead == true and aliveSeen[key] and not deadSeen[key] then
                 deadSeen[key] = true
@@ -534,6 +542,85 @@ function M.takeAudioItemUses()
     local out = pendingAudioUses
     pendingAudioUses = {}
     return out
+end
+
+-- ------------------------------------------------------------------ drops (M3 P9)
+-- A raw loot-row patch can't name our $Clone items: RuneSchema applies raw patches at PostEngineInit,
+-- before its assets loader creates the clones (docs/probes/03-items.md). Instead each monster gets
+-- its extra loot added at runtime through the game's own LootDropComponent:BP_AddAdditionalLootDrop
+-- (exe strings; the component's AdditionalLootDrops: Array<AdditionalLoot {PlayerToMagnetizeTo,
+-- AdditionalLootItem}> from the usmap). When it dies, the game drops the item on the ground.
+-- The function's parameters are not in the usmap: lootDropSignature() reads them at runtime, and
+-- addLootDrop fills each one by its type. Unprobed.
+local LOOT_COMPONENT = "/Script/Dominion.LootDropComponent"
+local LOOT_ADD_FN = LOOT_COMPONENT .. ":BP_AddAdditionalLootDrop"
+local lootParams = nil
+
+local function paramsOf(fnPath)
+    local fn = StaticFindObject(fnPath)
+    if not valid(fn) then return nil end
+    local params = {}
+    safe(function()
+        fn:ForEachProperty(function(prop)
+            local p = {
+                name = safe(function() return prop:GetFName():ToString() end, "?"),
+                kind = safe(function() return prop:GetClass():GetFName():ToString() end, "?"),
+            }
+            p.class = safe(function() return prop:GetPropertyClass():GetFName():ToString() end, nil)
+            table.insert(params, p)
+        end)
+    end)
+    return params
+end
+
+-- One line describing the function's parameters, or nil if it does not exist.
+function M.lootDropSignature()
+    lootParams = lootParams or paramsOf(LOOT_ADD_FN)
+    if not lootParams then return nil end
+    local parts = {}
+    for _, p in ipairs(lootParams) do
+        table.insert(parts, p.name .. ": " .. p.kind .. (p.class and ("<" .. p.class .. ">") or ""))
+    end
+    return LOOT_ADD_FN .. "(" .. table.concat(parts, ", ") .. ")"
+end
+
+local function lootComponent(actor)
+    local cls = StaticFindObject(LOOT_COMPONENT)
+    local comp = valid(cls) and safe(function() return actor:GetComponentByClass(cls) end, nil) or nil
+    if valid(comp) then return comp end
+    for _, c in ipairs(safe(function() return FindAllOf("LootDropComponent") end, nil) or {}) do
+        local owner = safe(function() return c:GetOwner() end, nil)
+        if valid(owner) and full(owner) == full(actor) then return c end
+    end
+    return nil
+end
+
+-- Adds one item to a living monster's loot. Returns true, or nil and why.
+function M.addLootDrop(actor, itemPath)
+    if not valid(actor) then return nil, "monster gone" end
+    lootParams = lootParams or paramsOf(LOOT_ADD_FN)
+    if not lootParams then return nil, "not found: " .. LOOT_ADD_FN end
+    local comp = lootComponent(actor)
+    if not comp then return nil, "no LootDropComponent on " .. tostring(full(actor)) end
+    local item = loadObject(itemPath)
+    if not valid(item) then return nil, "item not loadable: " .. itemPath end
+    local args = {}
+    for _, p in ipairs(lootParams) do
+        if p.name ~= "ReturnValue" then
+            local c = p.class or ""
+            if c:find("Item", 1, true) then table.insert(args, item)
+            elseif c:find("Controller", 1, true) then table.insert(args, M.playerController())
+            elseif c:find("Player", 1, true) or c:find("Character", 1, true) or c:find("Pawn", 1, true) then
+                table.insert(args, M.playerPawn())
+            else
+                return nil, "unexpected parameter " .. p.name .. " (" .. p.kind .. " " .. c .. ")"
+            end
+        end
+    end
+    local ok = try("BP_AddAdditionalLootDrop", function() comp:BP_AddAdditionalLootDrop(table.unpack(args)); return true end)
+    if ok ~= true then return nil, "BP_AddAdditionalLootDrop failed" end
+    local n = safe(function() return comp.AdditionalLootDrops:GetArrayNum() end, nil)
+    return true, n
 end
 
 -- What a slot holds now: item path (or nil) and count.

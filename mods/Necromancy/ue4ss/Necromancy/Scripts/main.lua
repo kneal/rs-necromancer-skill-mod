@@ -31,6 +31,8 @@ local corpseState = corpses.new()
 local corpseActors = {}      -- corpse key -> the body, so a body the game has removed is never used
 local loggedDespawn = false
 local registry = minions.new()
+local toRoll = {}                -- monsters waiting for their drop roll: key -> { actor, class, at }
+local dropAll = false            -- dropall test command: every monster rolls both drops
 local actors = {}            -- minion handle -> actor
 local queue = {}             -- summons waiting to run, one at a time (one follower slot)
 local active = nil           -- the summon in progress
@@ -96,6 +98,7 @@ local function resetWorld()
     registry, actors, queue, active = minions.new(), {}, {}, nil
     guid, soulState, revision = nil, nil, 0
     game.forgetDeaths()
+    toRoll = {}
 end
 
 -- ---------------------------------------------------------------- summons
@@ -286,6 +289,12 @@ end
 
 function commands.dismiss() dismissAll("dismissed") end
 
+-- Test command (P9): toggle guaranteed drops for monsters seen from now on.
+function commands.dropall()
+    dropAll = not dropAll
+    say("dropall: " .. (dropAll and "on, every new monster drops an ember and its skull" or "off, normal chances"))
+end
+
 -- Test command: try a crush delay live (seconds), until the game restarts. Tune config.lua from it.
 function commands.summondelay(arg)
     local s = tonumber(arg)
@@ -355,6 +364,25 @@ end
 -- ---------------------------------------------------------------- tick
 local ticks = 0
 
+-- M3 P9: roll each enemy's drops once, a moment after it is first seen, so a minion of ours
+-- (which appears as an ordinary monster) is registered first and never rolls.
+local function rollNewDrops()
+    for _, a in ipairs(game.takeNewlyAlive()) do toRoll[a.key] = { actor = a.actor, class = a.class, at = now } end
+    for key, a in pairs(toRoll) do
+        if now - a.at >= config.dropRollDelaySeconds then
+            toRoll[key] = nil
+            local row = roster.byClass(a.class)
+            if row and row.enabled and not minions.get(registry, key) then
+                for kind, path in pairs(rules.rollDrops(row, dropAll and 0 or math.random(), dropAll and 0 or math.random())) do
+                    local ok, info = game.addLootDrop(a.actor, path)
+                    say(string.format("drop: %s will drop its %s%s", row.id, kind,
+                        ok and (" (additional loot now " .. tostring(info) .. ")") or (": FAILED, " .. tostring(info))))
+                end
+            end
+        end
+    end
+end
+
 local function onDeaths()
     for _, d in ipairs(game.scanDeaths(DEATH_RADIUS_M)) do
         local mine = minions.get(registry, d.key)
@@ -393,7 +421,10 @@ local function tick()
         if worldKey then dismissAll("you left the world") end   -- SPEC 5 rule 6
         resetWorld()
         worldKey = key
-        if key then say("entered a world"); game.quietSpells() end
+        if key then
+            say("entered a world"); game.quietSpells()
+            say("loot hook: " .. (game.lootDropSignature() or "BP_AddAdditionalLootDrop NOT FOUND"))  -- probe (P9)
+        end
     end
     if not worldKey then return end
     if not guid and game.isHost() then loadSouls() end
@@ -457,7 +488,7 @@ local function tick()
     end
 
     ticks = ticks + 1
-    if ticks % 2 == 0 then onDeaths() end
+    if ticks % 2 == 0 then onDeaths(); try("drops", rollNewDrops) end
     runSummons()
     for _, d in ipairs(minions.due(registry, now, function(h) return game.distanceToPlayer(actors[h]) end)) do
         dismiss(d.handle, d.reason)
@@ -479,7 +510,7 @@ game.hookCasts()
 game.hookRemovals()
 game.hookItemUse()
 game.hookAudioItemUse()
-say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, runes, luck, items, probeuse, summondelay <s>)")
+say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, runes, luck, items, probeuse, summondelay <s>, dropall)")
 LoopAsync(config.tickMs, function()
     ExecuteInGameThread(function()
         local ok, err = pcall(tick)

@@ -308,3 +308,28 @@ def test_triplicate_copies_the_newest_minion(lua, mods):
     m.add(r, minion(lua, "new", kind="raised"))
     target, why = m.tripleTarget(r)
     assert target.handle == "new" and why is None
+
+
+# ---------------------------------------------------------------- drops (M3 P9)
+
+def drops(lua, mods, row, ember_roll, skull_roll):
+    return list(mods["rules"].rollDrops(row, ember_roll, skull_roll).values())
+
+
+def test_drops_use_the_config_rates(lua, mods):
+    goblin = mods["roster"].byId("goblin_warrior")
+    cfg = mods["config"]
+    items = goblin["items"]
+    assert drops(lua, mods, goblin, cfg.emberDropChance - 0.01, 0.99) == [items["ember"]]
+    assert drops(lua, mods, goblin, 0.99, cfg.skullDropChance - 0.01) == [items["skull"]]
+    assert drops(lua, mods, goblin, cfg.emberDropChance, cfg.skullDropChance) == []
+
+
+def test_drops_row_overrides(lua, mods):
+    goblin = mods["roster"].byId("goblin_warrior")
+    row = table(lua, id="x", items=goblin["items"], dropChance=0.0, skullChance=1.0)
+    assert drops(lua, mods, row, 0.0, 0.99) == [goblin["items"]["skull"]]
+
+
+def test_no_items_no_drops(lua, mods):
+    assert drops(lua, mods, table(lua, id="x"), 0.0, 0.0) == []
