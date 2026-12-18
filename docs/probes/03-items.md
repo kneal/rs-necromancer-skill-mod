@@ -97,4 +97,5 @@ death logs "death: <class> killed by <who> (<text>)".
 
 Run 1: **pass**. Neal's own kill: "killed by BP_PlayerCharacter_C_... (Tester)", no XP. His minion's kill:
 "killed by BP_AI_MeleeGoblin_Character_C_... (Goblin Warrior) <- your minion", "+20 Necromancy XP
-(kill)". Note: one `enemy` spawn stood stuck and the minions ignored it; a fresh spawn was fine.
+(kill)". Neal also checked a shared fight (he hit it, the minion finished it): credit
+goes to the killing blow, as intended. "I think this works as expected." Note: one `enemy` spawn stood stuck and the minions ignored it; a fresh spawn was fine.
