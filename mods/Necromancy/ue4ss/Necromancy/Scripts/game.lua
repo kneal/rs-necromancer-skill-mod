@@ -551,7 +551,8 @@ end
 -- (exe strings; the component's AdditionalLootDrops: Array<AdditionalLoot {PlayerToMagnetizeTo,
 -- AdditionalLootItem}> from the usmap). When it dies, the game drops the item on the ground.
 -- The function's parameters are not in the usmap: lootDropSignature() reads them at runtime, and
--- addLootDrop fills each one by its type. Unprobed.
+-- addLootDrop fills each one by its type. Run 1 logged: (ItemData: ItemData, Amount: Int,
+-- PlayerToMagnetizeTo: Controller).
 local LOOT_COMPONENT = "/Script/Dominion.LootDropComponent"
 local LOOT_ADD_FN = LOOT_COMPONENT .. ":BP_AddAdditionalLootDrop"
 local lootParams = nil
@@ -608,7 +609,8 @@ function M.addLootDrop(actor, itemPath)
     for _, p in ipairs(lootParams) do
         if p.name ~= "ReturnValue" then
             local c = p.class or ""
-            if c:find("Item", 1, true) then table.insert(args, item)
+            if p.kind == "IntProperty" then table.insert(args, 1)                -- Amount
+            elseif c:find("Item", 1, true) then table.insert(args, item)
             elseif c:find("Controller", 1, true) then table.insert(args, M.playerController())
             elseif c:find("Player", 1, true) or c:find("Character", 1, true) or c:find("Pawn", 1, true) then
                 table.insert(args, M.playerPawn())
