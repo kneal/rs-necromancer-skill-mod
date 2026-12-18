@@ -62,3 +62,13 @@ PlayerToMagnetizeTo: Controller)`; Amount was missing from the call (fixed in 07
 Run 2 (`dropall`, then `enemy`): "drop: goblin_warrior will drop its ember (additional loot now 1)",
 then "... its skull (... now 2)". **Pass.** Neal killed it: it dropped a Goblin Wraith Ember and a Goblin
 Skull on the ground, both named right, both picked up. Real rates (50% / 10%) still to be felt in play.
+
+## P10: the Soulbearer recipe (2026-12-18, pass; craft XP open)
+- Run 1, Rune Altar (`RuneAltar` row, new "Necromancy" category): RuneSchema placed it (placed=1,
+  errors=0), but the altar's screen has no way to switch to a new category. Neal: can't reach it.
+- Run 2, the workbench (`CraftingTable` row, "Necromancy" category): **pass**. Neal crafted several
+  Soulbearer skulls from ember + skull and used them in combat: "I think it worked perfectly".
+- `station` read the workbench's cost from `BUILDPIECE_CraftingStation_Basic` (4 Ash Logs) and the
+  altar's from its own data (12 Stone, 4 Rune Essence).
+- Still open: Necromancy XP for crafting; a custom station of our own (Neal: "we'll just need a
+  custom bench at some point").
