@@ -403,6 +403,12 @@ local function onDeaths()
             actors[d.key] = nil
             say(string.format("your %s %s died", mine.kind, mine.monsterId))
         end
+        -- P13: a monster killed by one of our minions gives kill XP (SPEC 3: 10 x its power level).
+        local killerMinion = d.killer and minions.get(registry, d.killer) or nil
+        say(string.format("death: %s killed by %s (%s)%s", (d.class:match("([^/.]+)$")) or "?",
+            d.killer and (d.killer:match("([^.%s]+)$") or d.killer) or "nobody known", tostring(d.killerText),
+            killerMinion and " <- your minion" or ""))                                                 -- probe log
+        if killerMinion and not mine and d.powerLevel then giveXP("kill", d.powerLevel) end
         local row = roster.byClass(d.class)
         local added = corpses.add(corpseState, { key = d.key, monsterId = row and row.enabled and row.id or nil,
             powerLevel = d.powerLevel, x = d.x, y = d.y, z = d.z, time = now, fromMinion = mine ~= nil })

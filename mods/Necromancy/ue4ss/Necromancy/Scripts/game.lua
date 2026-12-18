@@ -121,8 +121,14 @@ function M.scanDeaths(radiusM)
                 deadSeen[key] = true
                 local p = safe(function() return location(ai) end, here)
                 local class = full(safe(function() return ai:GetClass() end, nil)) or ""
+                -- M3 P13: who landed the killing blow. AiDamageComponent.FatalDamageInfo {KilledBy (weak
+                -- object), KilledByText, bIsSet} (usmap: DominionAICharacter, DamageComponent).
+                local fatal = safe(function() return ai.AiDamageComponent.FatalDamageInfo end, nil)
+                local killer = fatal and safe(function() return fatal.KilledBy:Get() end, nil) or nil
                 table.insert(out, { actor = ai, key = key, class = class:match("%s(/.+)$") or class,
-                    powerLevel = safe(function() return ai.PowerLevel end, nil), x = p.X, y = p.Y, z = p.Z })
+                    powerLevel = safe(function() return ai.PowerLevel end, nil), x = p.X, y = p.Y, z = p.Z,
+                    killer = valid(killer) and full(killer) or nil,
+                    killerText = fatal and safe(function() return fatal.KilledByText:ToString() end, nil) or nil })
             end
         end
     end
