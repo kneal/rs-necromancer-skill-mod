@@ -330,13 +330,6 @@ function commands.items()
     end
 end
 function commands.runes() giveTestItems("runes", 50) end
--- Probe (P10): how the game's own recipes award XP. Read-only.
-function commands.proberecipes()
-    local lines = game.probeRecipes(15)
-    say(string.format("proberecipes: %d recipe(s) with XP fields", #lines))
-    for _, l in ipairs(lines) do say("  " .. l) end
-end
-
 -- Test tool (P10): a station's own build cost, read from the game's data, given to you.
 -- station [workbench|altar], default workbench.
 function commands.station(arg)
@@ -493,23 +486,16 @@ local function tick()
             end
         end
     end
-    -- P10: craft XP. A craft names its recipe somewhere in its arguments (logged while unprobed).
-    for _, args in ipairs(game.takeCrafts()) do
-        local descs, row = {}, nil
-        for i, a in ipairs(args) do
-            descs[i] = a.desc .. (a.recipe and ("{" .. a.recipe .. "}") or "")
-            for _, r in ipairs(roster.rows) do
-                local key = r.enabled and r.items and r.items.recipe
-                if key then
-                    local prefix = "RSRecipe_" .. key .. "_"
-                    for _, name in ipairs({ a.desc or "", a.recipe or "" }) do
-                        if name:sub(1, #prefix) == prefix then row = r end
-                    end
-                end
-            end
+    -- P10: craft XP, per item made. The Result value for success is not known yet: logged.
+    for _, c in ipairs(game.takeCrafts()) do
+        local row = nil
+        for _, r in ipairs(roster.rows) do
+            local key = r.enabled and r.items and r.items.recipe
+            if key and c.recipe:sub(1, #("RSRecipe_" .. key .. "_")) == "RSRecipe_" .. key .. "_" then row = r end
         end
-        say("crafted: " .. table.concat(descs, ", ") .. (row and (" <- " .. row.id .. " soulbearer skull") or ""))  -- probe
-        if row then giveXP("craft", row.powerLevel) end
+        say(string.format("crafted: %s x%d (result %s)%s", c.recipe, c.count, c.result,
+            row and (" <- " .. row.id .. " soulbearer skull") or ""))                                  -- probe log
+        if row then for _ = 1, c.count do giveXP("craft", row.powerLevel) end end
     end
     for i = #skullUses, 1, -1 do
         local u = skullUses[i]
@@ -548,7 +534,7 @@ game.hookRemovals()
 game.hookItemUse()
 game.hookAudioItemUse()
 game.hookCrafts()
-say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, runes, luck, items, probeuse, summondelay <s>, dropall, station [workbench|altar], proberecipes)")
+say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, runes, luck, items, probeuse, summondelay <s>, dropall, station [workbench|altar])")
 LoopAsync(config.tickMs, function()
     ExecuteInGameThread(function()
         local ok, err = pcall(tick)

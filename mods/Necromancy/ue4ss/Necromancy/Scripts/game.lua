@@ -718,9 +718,9 @@ end
 -- RecipeData.SkillUsedToCraft / SkillXPAwardedOnCraft gave no XP for a workbench craft (run 4), so the
 -- mod gives it. InventoryController:Client_OnCraftingResultHandler is the game telling the crafting
 -- player the result (exe strings: listed with InventoryController's Client_ item-delay functions). In
--- single player it runs on our own controller, like the item-use events. Its parameters are unknown:
--- they are logged at load and each call's arguments are logged. Any argument whose name starts with
--- "RSRecipe_<key>_" (RuneSchema's RecipeData naming, from its load log) identifies our recipe.
+-- single player it runs on our own controller, like the item-use events. Run 5 logged its parameters:
+-- (Result: EnumProperty, Recipe: RecipeData, Count: Int). Our recipe's object is named
+-- "RSRecipe_<key>_<hash>" (RuneSchema's load log).
 local CRAFT_FN = "/Script/Dominion.InventoryController:Client_OnCraftingResultHandler"
 local pendingCrafts = {}
 
@@ -737,45 +737,19 @@ function M.hookCrafts()
     local parts = {}
     for _, p in ipairs(params) do table.insert(parts, p.name .. ": " .. p.kind .. (p.class and ("<" .. p.class .. ">") or "")) end
     log("craft hook params: (" .. table.concat(parts, ", ") .. ")")
-    local ok, err = pcall(RegisterHook, CRAFT_FN, function(self, ...)
-        local args = {}
-        for i, p in ipairs({ ... }) do
-            local v = safe(function() return p:get() end, nil)
-            local a = { desc = describe(v) }
-            -- A struct argument: look one level in for a recipe object.
-            if type(v) == "userdata" then
-                for _, field in ipairs({ "Recipe", "RecipeData", "CraftedRecipe" }) do
-                    local r = safe(function() return v[field] end, nil)
-                    if type(r) == "userdata" and safe(function() return r:GetFName():ToString() end, nil) then
-                        a.recipe = r:GetFName():ToString()
-                    end
-                end
-            end
-            args[i] = a
-        end
-        table.insert(pendingCrafts, args)
+    local ok, err = pcall(RegisterHook, CRAFT_FN, function(self, result, recipe, count)
+        table.insert(pendingCrafts, {
+            result = tostring(safe(function() return result:get() end, "?")),
+            recipe = describe(safe(function() return recipe:get() end, nil)),
+            count = tonumber(safe(function() return count:get() end, 0)) or 0,
+        })
     end)
     log("craft hook " .. CRAFT_FN .. ": " .. (ok and "registered" or ("failed: " .. tostring(err))))
     return ok
 end
 
--- Crafts since the last call: a list of argument lists, each { desc, recipe = name or nil }.
+-- Crafts since the last call: { result = enum value as text, recipe = object name, count }.
 function M.takeCrafts() local out = pendingCrafts; pendingCrafts = {}; return out end
-
--- Read-only probe: how the game's own recipes award XP (first `limit` with any XP field set).
-function M.probeRecipes(limit)
-    local out = {}
-    for _, r in ipairs(safe(function() return FindAllOf("RecipeData") end, nil) or {}) do
-        local skill = safe(function() return r.SkillUsedToCraft end, nil)
-        local xp = safe(function() return r.SkillXPAwardedOnCraft end, 0) or 0
-        local ev = safe(function() return r.OnCraftXpEvent.RowName:ToString() end, "") or ""
-        if valid(skill) or xp ~= 0 or (ev ~= "" and ev ~= "None") then
-            table.insert(out, string.format("%s: skill %s, xp %s, event %s", describe(r), describe(skill), tostring(xp), ev))
-            if #out >= limit then break end
-        end
-    end
-    return out
-end
 
 -- Returns true, or nil plus a reason.
 function M.giveItem(path, count)

@@ -80,5 +80,7 @@ Skull on the ground, both named right, both picked up. Real rates (50% / 10%) st
 - Run 4: set at world entry from game.lua instead (it took: "SkillUsedToCraft now SKILL_Necromancy,
   XP 10"), plus `SkillXPAwardedOnCraft: 10`. Neal crafted several: no XP (still 61232), no popup.
   Vanilla capes crafted for comparison showed no XP popup either.
-- Next (run 5): hook `InventoryController:Client_OnCraftingResultHandler` and give the XP from main.lua;
-  `proberecipes` lists how vanilla recipes set their XP fields.
+- Run 5: `InventoryController:Client_OnCraftingResultHandler` registered; params
+  `(Result: EnumProperty, Recipe: RecipeData, Count: Int)`. The `proberecipes` probe
+  (FindAllOf("RecipeData") plus field reads on each) **froze the game** (frame counter stopped); removed.
+  Never scan every object of a big class on the game thread.
