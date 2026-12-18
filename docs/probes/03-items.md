@@ -46,7 +46,7 @@ another route, probably RuneSchema's consumable bridge.
   later, e.g. for a summon's remaining time.
 - Neal's idea: show the skull, not the crystal, being crushed. Needs a cloned montage with our prop. Later.
 
-## P9: goblin drops (2026-12-18, open)
+## P9: goblin drops (2026-12-18, pass)
 A `raw/` `$Patch` + `$Append` to `DT_LootDropTable:MeleeGoblin` failed at load: "Failed to resolve
 object reference for property SpawnedItemData (necromancy_goblin_ember)". RuneSchema applies raw
 patches at PostEngineInit (DragonWildsRawTableLoader::OnFinalizeLoad), before its assets loader
@@ -56,4 +56,9 @@ game's C++ classes in our editor project, so instead: the game's own
 `LootDropComponent:BP_AddAdditionalLootDrop` (exe strings), adding to `AdditionalLootDrops`
 (Array<AdditionalLoot {PlayerToMagnetizeTo, AdditionalLootItem}>, usmap). Each monster's drops are rolled
 once, 2 s after it is first seen (config.lua rates; not our minions), and added to its loot. The
-function's parameters are logged at world entry ("loot hook: ..."). Unprobed.
+function's parameters are logged at world entry: run 1 logged `(ItemData: ItemData, Amount: Int,
+PlayerToMagnetizeTo: Controller)`; Amount was missing from the call (fixed in 0722751).
+
+Run 2 (`dropall`, then `enemy`): "drop: goblin_warrior will drop its ember (additional loot now 1)",
+then "... its skull (... now 2)". **Pass.** Neal killed it: it dropped a Goblin Wraith Ember and a Goblin
+Skull on the ground, both named right, both picked up. Real rates (50% / 10%) still to be felt in play.
