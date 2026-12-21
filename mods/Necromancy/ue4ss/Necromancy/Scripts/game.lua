@@ -120,13 +120,26 @@ function M.aimCircle(now)
     return p and { x = p.X, y = p.Y, z = p.Z } or nil
 end
 
--- Puts the game's green "valid target" outline on a creature, or takes it off. UNPROBED: MeshComponent's
--- SetOverlayMaterial (UE 5.6 engine; the name is in the game's exe; usmap MeshComponent.OverlayMaterial).
+-- Puts the game's green "valid target" outline on a creature, or takes it off: MeshComponent's SetOverlayMaterial
+-- (UE 5.6 engine; usmap MeshComponent.OverlayMaterial). Putting it on works (2026-12-21 15:17). Taking it off with nil
+-- did nothing (UE4SS drops nil, as with class fields), so the outline it had before is kept and put back.
+local before = {}            -- actor name -> its overlay before ours (an empty object)
 function M.outline(actor, on)
     if not valid(actor) then return false end
-    local material = on and loadObject(OUTLINE) or nil
-    if on and not valid(material) then return fail("outline", "material not found: " .. OUTLINE) end
-    return try("outline", function() actor.Mesh:SetOverlayMaterial(material) end)
+    local key = full(actor)
+    if on then
+        local material = loadObject(OUTLINE)
+        if not valid(material) then return fail("outline", "material not found: " .. OUTLINE) end
+        if before[key] == nil then before[key] = actor.Mesh.OverlayMaterial end
+        return try("outline", function() actor.Mesh:SetOverlayMaterial(material) end)
+    end
+    local old = before[key]
+    before[key] = nil
+    if old == nil then return false end
+    local ok = try("outline off", function() actor.Mesh:SetOverlayMaterial(old) end)
+    local still = safe(function() return M.shortName(actor.Mesh.OverlayMaterial) end, "?")
+    if still == "MI_ValidSpellTargetOverlay" then fail("outline off", "still outlined") end
+    return ok
 end
 
 -- Metres along the ground from an actor to a spot { x, y } in Unreal units, or nil.
