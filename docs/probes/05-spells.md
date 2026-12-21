@@ -402,3 +402,6 @@ is on it, `outline: aiming at ...` in the log, and the glow goes when the dome m
 the mod never knew it was lit and never took it off (fixed). A spare circle sits at 0,0,0 (fixed: only a shown circle within 30 m).
 The drawn dome is `BodySphere`, scale 1.8 = 0.9 m radius; with the dome visibly at the goblin's feet the goblin read 1.9-3.1 m from its
 middle (it trails the aim, and the goblin's body). Now: the dome is scaled to 3 m, and a minion counts within 3.5 m. **Unprobed.**
+
+**Outline, run 5 (15:27): PASS.** Neal: "the highlighting works now", on and off. The dome is drawn at the size we set (SetWorldScale3D
+on `BodySphere` works). 5 m was "waaaay to big"; now 4 m.
