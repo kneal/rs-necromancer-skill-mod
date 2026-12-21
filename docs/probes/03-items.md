@@ -160,3 +160,17 @@ through `Client_DisplayTextNotification` with an empty tag, as RuneSchema calls 
   `warn 1` showed our own text with the same tag. Kept as the default tag. 
 - Run 3 (2026-12-20, pass): the minion limit warning in real play, a third skull with two minions out. Neal: "it
   worked". The level warning shares the code but needs a stronger monster to see in play (M5).
+
+## P14: removing the mod (2026-12-20, pass)
+Setup: Tester in Mod Testing, with our three items in a crate (`station crate`), embers and skulls in the bag, both spells
+on the wheel, Necromancy at 62062 XP. `dw.py uninstall Necromancy` with RuneSchema and RSSaves left in, then a normal load.
+- **Neal:** "the game had no reference to our skill but all my normal stuff still existed".
+- **Character, compared with the backup.** Gone: the two item stacks in the bag, the skill, both selected spells and the
+  Soulbearer's potion entry (184 s left; our cloned skull counts as a potion). Every other skill's XP and every other
+  bag item is unchanged. Our ids stay in `ItemsPickedUp`, `RecipesUnlocked` and `SpellsUnlocked`; no visible effect.
+- **World.** No trace of our items left (4 references before). Buildings: `unresolved=0`.
+- RSSaves stored what it took from the character: `kept-skills` (62062 XP), `kept-items` (both stacks and their slots) and
+  `kept-progress` (recipe, spells, wheel slots). RuneSchema's docs say lost items do not come back, so check on reinstall.
+  Nothing similar was found for the crate's contents.
+- Not tested: removing RSSaves or RuneSchema as well, saving with a minion out, or multiplayer.
+- **Next:** reinstall without restoring the backup and see what returns.
