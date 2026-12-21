@@ -484,8 +484,9 @@ results in `docs/probes/05-spells.md`:
 - **Aiming** may need a placed or aimed cast (RuneSchema's `CastType`). Our spells are instant Surge
   clones today, so check that runes and cooldowns still work after changing it.
 - **Minion countdown** (Neal, 2026-12-21): an icon with the time left, beside the health bar, like the one food,
-  drinks and potions show. Wanted once the spells work. The game's own icon list is still to be found; the fallback is
-  a panel of our own (`docs/reference/other-mods.md` section 6).
+  drinks and potions show. When Last Rites adds time it should blink or visibly gain the 15 s: without that, Neal
+  couldn't tell the spell had done anything. Leads in `docs/probes/05-spells.md`; the fallback is a panel of our own
+  (`docs/reference/other-mods.md` section 6).
 - **Our own spell icons:** every spell uses a stand-in from the game today. Draw one for each, in the style of the
   skill's icon.
 - **Night of the Living Dead** is built last, once P22 passes. It only comes into its own with M5's

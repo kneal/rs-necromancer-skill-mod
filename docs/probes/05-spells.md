@@ -57,7 +57,7 @@ the game. **Check:** a character already past level 15 gets it, runes are taken,
 - No enemies died in these casts. Fighting at the spot was seen in P19 run 3, which used the same order.
 - **Still open:** our own icon, and runes are spent even when there is no minion to send.
 
-## Last Rites, the spell (UNPROBED)
+## Last Rites, the spell (rules work; the effect was not noticed)
 Level 30, Surge clone, 2 nature and 1 law rune, 60 s cooldown *(tune)*. Blesses the newest minion for 30 s; each kill adds
 15 s, up to double its starting time. The effect is the game's `NS_VFX_PrayerActivate_Reanimate`, unseen by us so far.
 
@@ -66,3 +66,18 @@ adds nothing; the goblin really outlives its 2 minutes.
 
 **Watch:** the follower asset's `FollowerLifetime` is 90 s. A goblin was still friendly and following 98 s after its summon
 (Scout run 1), but none has been seen near the 4 minutes Last Rites allows. The log prints `friendly=` every 10 s.
+
+### Run 1 (2026-12-21 10:04): the time is added, but the player can't tell
+- Neal: the goblin killed its target; "I'm not sure I saw anything happen", and suggested the countdown show it.
+- Log: blessed at 24 s old with 96 s left. It killed a goblin archer 21 s later: 76 s became 91 s. It was dismissed at
+  about 2 min 19 s ("time is up") instead of 2 min, and was friendly throughout.
+- The effect call gave no error, but Neal didn't notice an effect. Whether it drew at all is unknown.
+- **Not seen yet:** a kill after the blessing ends, several kills, or a goblin near 4 minutes.
+
+## Minion countdown (leads only, UNPROBED)
+From the asset list and the usmap, 2026-12-21:
+- Widgets: `/Game/UI/HUD/VitalsBars/WBP_HUD_PotionBuffListEntry` (has minutes and seconds text) and its food and drink twins;
+  `/Game/UI/HUD/StatusEffects/WBP_HUD_EffectsDisplayLists` and `WBP_HUD_StatusEffectListEntry`.
+- **First choice:** a status effect of our own that does nothing. `DominionGameplayEffectData` has `Name`, `Icon`, `bShowInHUD`
+  and `Data` (which holds the duration, P3c), so the game might draw the icon and timer itself.
+- **Second:** `DA_AbilityDisplay` (`AbilityDisplayDataAsset`), whose entries carry `Name`, `Icon` and `TimeLimitExpireTime`.
