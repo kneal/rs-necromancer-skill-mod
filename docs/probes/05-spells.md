@@ -182,3 +182,7 @@ reach, the minion stayed. Neal: "I think it looked good".
 **Run 2 (13:03): one goblin, scouted to a full-health goblin.** Asked for 100 of 140; Neal saw the health bar drop, and "it
 actually looks really cool". The player lost nothing. The survivor **did not chase** Neal: the hit doesn't make monsters angry.
 To decide: should survivors turn on the player? No building of Neal's was near, so buildings are still untested.
+
+**Run 3 (13:05): two enemies in one blast, no copies.** Goblins with 83 and 140 health each took 100; the first died. Kill XP
+is right: +20 took the skill from 62,882 to 62,902, and the skill itself read 62,902 afterwards. "2 others nearby lost nothing".
+Neal on their wall: "I believe it was undamaged" (not a firm check; repeat with the triple blast).
