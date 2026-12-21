@@ -189,25 +189,16 @@ local function playEffectAt(path, ctx, p)
 end
 
 -- An actor's position as { x, y, z }, or nil.
-function M.positionOf(actor)
+local function positionOf(actor)
     if not valid(actor) then return nil end
     local p = safe(function() return location(actor) end, nil)
     return p and { x = p.X, y = p.Y, z = p.Z } or nil
 end
 
--- The appear effect at a spot in the world.
-function M.appearEffectAt(spot) return playEffectAt(FX_IN, M.playerPawn(), spot) end
-
--- The player as { x, y, z, yaw (character), viewYaw (camera) }: which yaw the game's follower spawn
--- uses is not known yet, so P12 logs both.
-function M.playerPlace()
-    local pawn, pc = M.playerPawn(), M.playerController()
-    local p = M.positionOf(pawn)
-    if not p then return nil end
-    p.yaw = safe(function() return pawn:K2_GetActorRotation().Yaw end, nil)
-    p.viewYaw = safe(function() return pc:GetControlRotation().Yaw end, nil)
-    if not p.yaw then return nil end
-    return p
+-- The appear effect, on a monster that has just landed.
+function M.appearEffect(actor)
+    local p = positionOf(actor)
+    return p ~= nil and playEffectAt(FX_IN, actor, p)
 end
 
 -- Wall-clock seconds, for timing finer than a tick (os.clock is elapsed time on Windows).
@@ -216,7 +207,7 @@ function M.clock() return os.clock() end
 -- Removes a minion without a death (P4b: K2_DestroyActor; toggling the follower off counts as a death).
 function M.destroy(actor)
     if not valid(actor) then return false end
-    local p = M.positionOf(actor)
+    local p = positionOf(actor)
     if p then playEffectAt(FX_OUT, actor, p) end
     return try("destroy minion", function() actor:K2_DestroyActor(); return true end) == true
 end

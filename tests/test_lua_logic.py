@@ -21,7 +21,7 @@ def lua():
 @pytest.fixture
 def mods(lua):
     req = lua.eval("function(name) return (require(name)) end")   # Lua 5.4 require returns 2 values
-    return {name: req(name) for name in ("config", "roster", "rules", "corpses", "souls", "minions", "placement")}
+    return {name: req(name) for name in ("config", "roster", "rules", "corpses", "souls", "minions")}
 
 
 def table(lua, **kv):
@@ -333,29 +333,3 @@ def test_drops_row_overrides(lua, mods):
 
 def test_no_items_no_drops(lua, mods):
     assert drops(lua, mods, table(lua, id="x"), 0.0, 0.0) == []
-
-
-# ---------------------------------------------------------------- where a summon lands (M3 P12)
-
-def place(lua, x, y, z, yaw):
-    return table(lua, x=x, y=y, z=z, yaw=yaw)
-
-
-def test_spot_is_measured_in_the_players_frame(lua, mods):
-    # Facing +Y (yaw 90), a monster 200 units further along +Y is 200 forward.
-    o = mods["placement"].offset(place(lua, 100, 100, 50, 90), table(lua, x=100, y=300, z=60))
-    assert (o.forward, o.right, o.up) == pytest.approx((200, 0, 10))
-
-
-def test_spot_follows_the_player_when_they_turn_and_move(lua, mods):
-    p = mods["placement"]
-    o = p.offset(place(lua, 0, 0, 0, 0), table(lua, x=150, y=40, z=5))
-    s = p.spot(place(lua, 1000, 2000, 300, 180), o)
-    assert (s.x, s.y, s.z) == pytest.approx((850, 1960, 305))
-
-
-def test_spot_round_trip_at_any_angle(lua, mods):
-    p = mods["placement"]
-    player, monster = place(lua, 12, -34, 56, -137.5), table(lua, x=-78, y=90, z=12)
-    s = p.spot(player, p.offset(player, monster))
-    assert (s.x, s.y, s.z) == pytest.approx((-78, 90, 12))

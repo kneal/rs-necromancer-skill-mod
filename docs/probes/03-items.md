@@ -117,6 +117,11 @@ Neal would love monsters rising from the ground, but doesn't expect it to be rea
   monster is called 0.5 s later (`appearLeadSeconds`, `appeardelay`). We don't know how the game picks the
   spot, so each landing is measured relative to the player and used for the next effect. The first summon
   after a launch has no measurement yet, so its effect still plays when the monster lands.
-  Log: `landing: ... from the character: ...; from the camera: ...; effect missed by N cm`. Unprobed.
+  Log: `landing: ... from the character: ...; from the camera: ...; effect missed by N cm`.
+- Run 5 (2026-12-20): the landing spot can't be predicted. From the character, in cm: forward 733 right 173,
+  then forward -136 right -325; the second effect was logged 1001 cm off. Neal: only the first summon "did it
+  properly", the one whose effect played on the goblin as it landed (105 ms after the call).
+- Decision: do that every time. No hiding, no aiming; look every 10 ms so the effect isn't a tick late, as it
+  could be in run 1. To confirm in game.
 - A third summon at level 54 was refused by the minion cap (2), as designed.
 - Bug found and fixed (1eeae32): a skull given during the 1.6 s wait (stack 12 -> 11 -> 12) cancelled the summon.
