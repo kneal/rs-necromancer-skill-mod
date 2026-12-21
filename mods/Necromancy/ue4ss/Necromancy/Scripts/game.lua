@@ -197,19 +197,34 @@ function M.appearEffect(actor) return playEffect(FX_IN, actor) end
 -- other monster caught in that window.
 local expectingSummon = false
 local bornHidden = {}
+local births = { count = 0, stuck = 0 }   -- for the log: watch hits in this summon, and how many read back hidden
 
 function M.watchSpawns(classes)
     for _, cls in ipairs(classes) do
         local ok, err = pcall(NotifyOnNewObject, cls, function(obj)
             if not expectingSummon then return end
             pcall(function() obj.bHidden = true end)
+            births.count = births.count + 1
+            if M.isHidden(obj) then births.stuck = births.stuck + 1 end
             table.insert(bornHidden, obj)
         end)
         log("spawn watch " .. cls .. ": " .. (ok and "registered" or ("failed: " .. tostring(err))))
     end
 end
 
-function M.expectSummon(on) expectingSummon = on and true or false end
+function M.expectSummon(on)
+    expectingSummon = on and true or false
+    if expectingSummon then births = { count = 0, stuck = 0 } end
+end
+
+function M.births() return births.count, births.stuck end
+
+function M.isHidden(actor)
+    return safe(function() return actor.bHidden end, nil) == true
+end
+
+-- Wall-clock seconds, for timing finer than a tick (os.clock is elapsed time on Windows).
+function M.clock() return os.clock() end
 
 -- Monsters hidden at birth since the last call.
 function M.takeBornHidden() local out = bornHidden; bornHidden = {}; return out end
@@ -218,6 +233,14 @@ function M.takeBornHidden() local out = bornHidden; bornHidden = {}; return out 
 function M.setHidden(actor, hidden)
     if not valid(actor) then return false end
     return try("SetActorHiddenInGame", function() actor:SetActorHiddenInGame(hidden); return true end) == true
+end
+
+-- SetActorHiddenInGame does nothing when bHidden already has that value (engine), so an actor whose
+-- bHidden was only written directly could still be drawn. Going through false first makes it take effect;
+-- both calls happen in one frame, so nothing is drawn in between.
+function M.forceHidden(actor)
+    M.setHidden(actor, false)
+    return M.setHidden(actor, true)
 end
 
 -- Removes a minion without a death (P4b: K2_DestroyActor; toggling the follower off counts as a death).

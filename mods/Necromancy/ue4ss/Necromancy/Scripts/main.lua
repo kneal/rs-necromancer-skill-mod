@@ -119,7 +119,17 @@ local function runReveals()
         elseif not active then game.setHidden(strays[i], false); table.remove(strays, i) end
     end
     for i = #reveals, 1, -1 do
-        if now >= reveals[i].at then game.setHidden(reveals[i].actor, false); table.remove(reveals, i) end
+        local r = reveals[i]
+        if not game.exists(r.actor) then table.remove(reveals, i)
+        elseif game.clock() >= r.at then
+            game.setHidden(r.actor, false)
+            table.remove(reveals, i)
+            say(string.format("appear: revealed %d ms after it was taken; the game un-hid it %d time(s) before that",
+                math.floor((game.clock() - r.taken) * 1000), r.unhidden))
+        elseif not game.isHidden(r.actor) then      -- the game showed it early: hide it again
+            r.unhidden = r.unhidden + 1
+            game.setHidden(r.actor, true)
+        end
     end
 end
 
@@ -129,9 +139,15 @@ local function takeActive()
     if not actor then return false end
     local handle = game.keyOf(actor)
     actors[handle] = actor
-    game.setHidden(actor, true)                                          -- P12
+    local wasHidden = game.isHidden(actor)
+    game.forceHidden(actor)                                              -- P12
     game.appearEffect(actor)
-    table.insert(reveals, { actor = actor, at = now + (appearDelay or config.appearRevealSeconds) })
+    local clock = game.clock()
+    table.insert(reveals, { actor = actor, taken = clock, unhidden = 0,
+        at = clock + (appearDelay or config.appearRevealSeconds) })
+    local born, stuck = game.births()
+    say(string.format("appear: taken %d ms after the summon call; hidden already=%s; spawn watch hits=%d, hidden at birth=%d",
+        math.floor((clock - active.clock) * 1000), tostring(wasHidden), born, stuck))
     minions.add(registry, { handle = handle, kind = active.kind, monsterId = active.row.id,
         expiresAt = now + active.seconds, parent = active.parent })
     say(string.format("summoned %s %s for %d s (friendly=%s)", active.kind, active.row.id, active.seconds,
@@ -140,6 +156,25 @@ local function takeActive()
     active = nil
     game.expectSummon(false)
     return true
+end
+
+-- While a summon is pending or a minion is waiting for its reveal, look every few ms instead of every
+-- tick: at 250 ms the goblin could stand in plain view before we took and hid it (P12, run 3).
+local watching = false
+local function watchClosely()
+    if watching then return end
+    watching = true
+    LoopAsync(config.summonWatchMs, function()
+        if not watching then return true end
+        ExecuteInGameThread(function()
+            try("summon watch", function()
+                if active then takeActive() end
+                runReveals()
+            end)
+            if not active and #reveals == 0 then watching = false end
+        end)
+        return false
+    end)
 end
 
 local function runSummons()
@@ -157,6 +192,7 @@ local function runSummons()
     local s = table.remove(queue, 1)
     if not s then return end
     game.expectSummon(true)                  -- P12: hide it as it is created
+    s.clock = game.clock()
     local comp, err = game.startSummon(s.row)
     if not comp then
         game.expectSummon(false)
@@ -166,6 +202,7 @@ local function runSummons()
     s.comp, s.started = comp, now
     active = s
     takeActive()          -- P12: the follower may already exist; take it now, before it is drawn
+    watchClosely()
 end
 
 -- ---------------------------------------------------------------- commands
