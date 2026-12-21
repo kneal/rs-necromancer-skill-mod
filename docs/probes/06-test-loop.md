@@ -79,3 +79,10 @@ Orca's `orca computer` is already on this PC and can click, press keys and take 
 - **P31 passes when** a skull still summons with the effect on the monster, `dismiss` works, and there is no `[FAIL]` in the log.
 - **P32 passes when** `python tools/reload.py` logs the new `loaded (...)` text and `reload: done`, the minion disappears, and
   after it one skull summons one monster and gives its XP once.
+
+### P31 and P32 pass (2026-12-20 22:30 to 22:32, confirmed by Neal)
+- **P31:** a skull summoned its goblin with the effect 150 ms after the call, as before. No `[FAIL]` or `[LOOP-ERROR]`.
+- **P32:** `python tools/reload.py` swapped `app.lua` in while Neal played: command at 22:31:17.652, `reload: done` at 22:31:17.693.
+  The goblin was dismissed and 62092 XP carried over. The next skull gave one goblin and one +30 XP (62122).
+  Neal: "everything worked as expected no errors".
+- Session totals: 2 skulls used, 2 summons, 2 XP awards.

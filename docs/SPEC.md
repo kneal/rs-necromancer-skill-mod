@@ -381,8 +381,9 @@ and run a scripted test, so Neal isn't needed for every restart and command. Rec
 **On hold (2026-12-20): P28 and P29.** Jagex's terms appear to ban simulated input, with no single-player exception
 found (`docs/probes/06-test-loop.md`). Send no input to the game until Neal decides.
 
-**Auto-load without input (found 2026-12-20, untried):** RuneSchema's `[quickLaunch]` settings load a named character
-and world at startup. See `docs/probes/06-test-loop.md`.
+**Working without input (2026-12-20):** RuneSchema's `[quickLaunch]` loads Tester into Mod Testing at startup (P30), and
+`tools/reload.py` swaps Lua changes into the running game (P32). See `docs/probes/06-test-loop.md`. Still to do: P27
+capture and scripted tests.
 
 **If input is refused (P28 fails):** look for loading a world from Lua or a launch option, keep the
 `command.txt` and log tests, and leave the rest to Neal.
