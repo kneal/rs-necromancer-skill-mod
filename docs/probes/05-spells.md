@@ -2,7 +2,7 @@
 
 Probes P19 to P22 are defined in `docs/SPEC.md`, M4. Only Neal's in-game results count.
 
-## P19 Scout, walking (UNPROBED)
+## P19 Scout, walking (walking works; fighting there not tested yet)
 
 **Question:** does a minion obey a walking order, and does it stay to fight or run straight back?
 
@@ -29,3 +29,11 @@ Commands, with a minion out and looking at a spot 15 to 30 m away:
 - Says nothing about walking: no order reached the goblin.
 - `GE_Confuse`'s default object was not found, and no `ConfuseGameplayEffectInstance` matched the goblin. The backup
   plan (turning the follow switch off) needs another way to reach it.
+
+### Run 2 (2026-12-21 08:08): it goes there, then comes back
+- One `scout` order, no enemies. Neal: the effect appeared where they aimed, the goblin ran to it, and it came back.
+- Log: order result 2 (accepted). Still for 2 s, then 36 m in 7.5 s (`ARRIVED after 9.5 s`). It stood 1.3 m from the
+  spot until about 12 s, then ran back and stopped 4.4 m from Neal at 19 s.
+- `IsConfused` and `ShouldFollowConfuser` stayed true throughout, so it was still friendly and following.
+- So one order overrides following, but only until about 2 s after it arrives.
+- **Next:** the same with enemies at the spot. Does it stay and fight?

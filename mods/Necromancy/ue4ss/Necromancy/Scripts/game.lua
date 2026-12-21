@@ -239,7 +239,7 @@ end
 
 function M.markSpot(spot) return playEffectAt(FX_IN, M.playerPawn(), spot) end
 
--- UNPROBED. Unreal's own walking order. Inputs are from the installed 5.6 engine source (AIController.h): Dest,
+-- Unreal's own walking order; works on a minion (P19 run 2). Inputs are from the installed 5.6 engine source (AIController.h): Dest,
 -- AcceptanceRadius, bStopOnOverlap, bUsePathfinding, bProjectDestinationToNavigation, bCanStrafe, FilterClass,
 -- bAllowPartialPath. Don't list them with paramsOf: that crashed the game inside UE4SS (P19 run 1).
 -- Returns 0 failed, 1 already there, 2 accepted; or nil and why.
