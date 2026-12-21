@@ -288,3 +288,5 @@ Rupture took exactly 100 (246 -> 146), 2 others nearby lost nothing. Again only 
 three exploded and the Garou King took 180 at once (639 -> 459); 3 others nearby lost nothing. Neal: "they all exploded". Neal
 thought the blast killed another goblin: the second one died 9 s later, killed by the Garou King per the log. **The triple blast on a
 boss passes.** Last Rites wasn't cast in this run; it was in run 2.
+
+Neal on the boss combo: "i'd call this a success at this point. The initial concept is working as we'd want". **Boss combo passes.**
