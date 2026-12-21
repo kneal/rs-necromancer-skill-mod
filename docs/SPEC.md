@@ -6,7 +6,7 @@ point: harder monsters drop less, cost more to craft and repay it when you summo
 
 Inspired by how Princess Donut fights in *Dungeon Crawler Carl*: summon a monster, then multiply it.
 
-Status: M0 done (2026-12-16); M1 in testing. **Redesigned with Neal 2026-12-17** around items and
+Status: M0 to M3 done (M3 on 2026-12-21); M4 next. **Redesigned with Neal 2026-12-17** around items and
 crafting instead of hidden fragment counts and soul slots. Numbers marked *(tune)* are first guesses and
 live in data files, never in code.
 
