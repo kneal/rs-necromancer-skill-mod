@@ -259,4 +259,5 @@ worked as expected". **Passes.**
 effect was still active: UE4SS ignores `nil` for class fields. Fixed by copying an empty class field and setting
 `Data.OverrideTooltipStatName`; after a live reload a row read "0.5% Longer lasting minions" (`rows` command). Prayer's own effect is
 unchanged. Neal: the rows should use a small one-colour symbol like the other skills. Those are `T_Icon_SkillTree_<Skill>` (read
-from the open page with `rows`); ours is `art/icons/necromancy_row_icon.py`. **Not seen in game yet.**
+from the open page with `rows`); ours is `art/icons/necromancy_row_icon.py`. After a clean start (13:44) the log shows our copy cleared before the world
+loaded and Prayer untouched. Neal: "everything looked good". **Passes.**
