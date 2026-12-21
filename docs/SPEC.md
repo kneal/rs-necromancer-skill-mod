@@ -58,11 +58,20 @@ boss, summon it, scout it in, triple it, then rupture all three before they run 
 - Copies have 40% of the original's health and damage *(tune)*. A copy can't be copied or raised.
 - **No spell ranks or spell upgrades** (Neal, 2026-12-17). The small per-level bonuses in section 3 are
   enough to keep early spells useful, Second Chance included.
-- **Ideas parked for a later update:** Heel (pull minions to you, and the fallback if Scout fails),
-  Grave Offering (spend a corpse to heal minions), Grave Swap (trade places with a minion) and Unholy
-  Might (one much stronger minion).
 - Display names come from `spells/*.jsonc` only, so any name can be changed in one place. Code and
   asset IDs use neutral names: `Raise`, `Scout`, `LastRites`, `Triplicate`, `Rupture`, `Horde`.
+
+### Spell ideas we aren't using
+
+Kept so they aren't lost. None is planned; Neal picks one up by moving it into the table above.
+
+| Idea | What it would do | Notes |
+| --- | --- | --- |
+| Heel | Pulls your minions back to you | Takes Scout's place at level 15 if Scout can't work (M4) |
+| Grave Offering | Spends a corpse to heal minions | |
+| Grave Swap | You trade places with a minion | Could use the minion teleport that P23 proved |
+| Unholy Might | One much stronger minion | |
+| Minion teleport | Moves a minion to where you're looking, up to 15 m, with the appear effect there | Neal, 2026-12-20, after trying it on skulls (P23): not right for summoning, but could suit a Scout-like spell. If walking works for Scout (P19), this stays a separate idea; if not, it is Scout (P20) |
 
 ## 3. Progression
 
@@ -393,7 +402,7 @@ results in `docs/probes/05-spells.md`:
 | Probe | Pass when |
 | --- | --- |
 | P19 Scout, walking | A minion walks to a point we choose and fights there, instead of running straight back. **Unknown:** minions use the game's follower AI, which may ignore orders |
-| P20 Scout, teleport | Only if P19 fails: the minion is moved to that point instead, and stays to fight |
+| P20 Scout, teleport | Only if P19 fails: the minion is moved to that point instead, and stays to fight. Aiming and moving already worked on skulls (P23, code in commit `c0c2565`); whether it stays there to fight is untested |
 | P21 Rupture | A detonation damages enemies in an area, and never players, buildings or other minions. Health and damage changes are unproven: P3c failed to apply an effect to a monster |
 | P22 Crowd | Friendly goblins are added a few at a time until something breaks or slows down. P4 only proved three. The result sets the horde limit |
 

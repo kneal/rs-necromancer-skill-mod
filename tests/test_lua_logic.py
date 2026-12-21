@@ -21,7 +21,7 @@ def lua():
 @pytest.fixture
 def mods(lua):
     req = lua.eval("function(name) return (require(name)) end")   # Lua 5.4 require returns 2 values
-    return {name: req(name) for name in ("config", "roster", "rules", "corpses", "souls", "minions", "aim")}
+    return {name: req(name) for name in ("config", "roster", "rules", "corpses", "souls", "minions")}
 
 
 def table(lua, **kv):
@@ -333,45 +333,3 @@ def test_drops_row_overrides(lua, mods):
 
 def test_no_items_no_drops(lua, mods):
     assert drops(lua, mods, table(lua, id="x"), 0.0, 0.0) == []
-
-
-# ---------------------------------------------------------------- summoning where the player looks (M3 P23)
-
-def xyz(lua, x, y, z):
-    return table(lua, x=x, y=y, z=z)
-
-
-def test_forward_uses_unreal_pitch_and_yaw(mods):
-    f = mods["aim"].forward(0, 90)
-    assert (f.x, f.y, f.z) == pytest.approx((0, 1, 0))
-    assert mods["aim"].forward(-90, 0).z == pytest.approx(-1)
-
-
-def test_a_point_in_range_is_used_just_short_of_the_hit(lua, mods):
-    # 10 m ahead, in range: pulled back so a monster isn't placed inside a wall.
-    t = mods["aim"].target(xyz(lua, 0, 0, 100), 0, xyz(lua, 1000, 0, 40), 15)
-    assert t.x == pytest.approx(1000 - mods["aim"].PULLBACK_CM)
-    assert t.y == pytest.approx(0)
-    assert t.top > 40 > t.bottom
-
-
-def test_a_point_too_far_away_is_brought_into_range(lua, mods):
-    t = mods["aim"].target(xyz(lua, 0, 0, 100), 0, xyz(lua, 0, 9000, 500), 15)
-    assert (t.x, t.y) == pytest.approx((0, 1500))
-    assert t.top > 100 > t.bottom
-
-
-def test_looking_at_the_sky_uses_full_range_along_the_view(lua, mods):
-    t = mods["aim"].target(xyz(lua, 10, 20, 100), 180, None, 15)
-    assert (t.x, t.y) == pytest.approx((10 - 1500, 20))
-
-
-def test_looking_at_your_feet_keeps_the_monster_off_you(lua, mods):
-    t = mods["aim"].target(xyz(lua, 0, 0, 100), 90, xyz(lua, 0, 10, 0), 15)
-    assert (t.x, t.y) == pytest.approx((0, mods["aim"].NEAREST_CM))
-
-
-def test_only_walkable_ground_counts(mods):
-    assert mods["aim"].walkable(1.0) and mods["aim"].walkable(0.8)
-    assert not mods["aim"].walkable(0.3)
-    assert not mods["aim"].walkable(None)

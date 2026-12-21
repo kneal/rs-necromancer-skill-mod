@@ -111,13 +111,7 @@ local function takeActive()
     if not actor then return false end
     local handle = game.keyOf(actor)
     actors[handle] = actor
-    if active.spot then                     -- P23: move it to where the player looked
-        local from = game.distanceToPlayer(actor)
-        local moved, why = game.standAt(actor, active.spot)
-        say(string.format("look spot: %s; it landed %.1f m from you, now %.1f m",
-            moved and "moved" or ("not moved, " .. why), from or -1, game.distanceToPlayer(actor) or -1))
-    end
-    game.appearEffect(actor)     -- P12: on the monster, the moment it is in place
+    game.appearEffect(actor)     -- P12: on the monster, the moment it lands
     say(string.format("appear: effect %d ms after the call", math.floor((game.clock() - active.called) * 1000)))
     minions.add(registry, { handle = handle, kind = active.kind, monsterId = active.row.id,
         expiresAt = now + active.seconds, parent = active.parent })
@@ -155,11 +149,6 @@ local function runSummons()
     end
     local s = table.remove(queue, 1)
     if not s then return end
-    if s.aimed and config.summonWhereLooking then
-        local spot, why = game.lookSpot(config.summonRangeMetres)
-        s.spot = spot
-        if not spot then say("look spot: " .. why .. "; the game picks the spot") end
-    end
     s.called = game.clock()
     local comp, err = game.startSummon(s.row)
     if not comp then
@@ -286,7 +275,7 @@ local function useSkull(row)
     end
     local can, capWhy = minions.canSummon(registry, rules.minionCap(level))
     if not can then return refundSkull(row, capWhy) end
-    enqueue({ row = row, kind = "summoned", seconds = rules.releaseSeconds(row), aimed = true,
+    enqueue({ row = row, kind = "summoned", seconds = rules.releaseSeconds(row),
         onDone = function() giveXP("summon", row.powerLevel) end,
         onFail = function(reason) refundSkull(row, "the monster did not appear: " .. reason) end })
 end

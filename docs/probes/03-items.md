@@ -127,12 +127,13 @@ Neal would love monsters rising from the ground, but doesn't expect it to be rea
 - A third summon at level 54 was refused by the minion cap (2), as designed.
 - Bug found and fixed (1eeae32): a skull given during the 1.6 s wait (stack 12 -> 11 -> 12) cancelled the summon.
 
-## P23: a skull's monster stands where you look (2026-12-20, open)
-Neal's idea. `ToggleFollower` takes no location, so the monster is moved right after it lands
-(`K2_TeleportTo`, as DCC and RuneSchema's spawner use it), then the P12 effect plays there. The spot: a
-`LineTraceSingle` from the camera (arguments from UE4SS's LineTraceMod), at most 15 m from the player, then
-one straight down for walkable ground. No good ground, or blocked: the game's own spot is kept.
-- **Pass when** the goblin and its effect appear where Neal looks, with no distracting flash at the game's spot.
-- **Watch for** a flash (the goblin exists 30-105 ms before we can move it), water, roofs and slopes.
-- **Log:** `look spot: moved; it landed X m from you, now Y m`.
-- Off switch: `summonWhereLooking = false` in config.lua. Skulls only; Second Chance and Triplicate unchanged.
+## P23: a skull's monster stands where you look (2026-12-20, works, not used)
+Neal's idea. `ToggleFollower` takes no location, so the monster was moved right after it landed: a
+`LineTraceSingle` from the camera (arguments from UE4SS's LineTraceMod), at most 15 m from the player, one
+straight down for walkable ground, then `K2_TeleportTo` and the P12 effect.
+- Log: three of three moved. Landed 5.4, 6.0 and 5.3 m from Neal; moved to 6.5, 15.0 and 12.2 m.
+- **Neal: "I don't like it, we should use the first design."** Reverted: skulls use the game's own spot, with
+  the effect on the monster as it lands (P12).
+- He sees it as a template for a Scout-like spell (SPEC section 2, "Spell ideas we aren't using", and P20).
+  The code is in commit `c0c2565`: `aim.lua` with its tests, `game.lookSpot` and `game.standAt`.
+- Not checked: walls, slopes, water, roofs, and whether a moved minion stays and fights there.
