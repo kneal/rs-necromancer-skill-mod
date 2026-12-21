@@ -621,3 +621,13 @@ def test_perks_are_in_level_order_with_their_own_ids():
     perks = skill_file()["Perks"]
     assert [p["Level"] for p in perks] == sorted(p["Level"] for p in perks)
     assert len({p["PersistenceID"] for p in perks}) == len(perks)
+
+
+def test_a_stray_hit_is_given_back_but_never_more_than_was_lost(mods):
+    give = mods["rules"].giveBack
+    assert give(57, 57) == 57
+    assert give(107, 57) == 57       # the boss did the other 50
+    assert give(33, 57) == 33        # never more than was lost
+    assert give(50, 0) == 0
+    assert give(0, 57) == 0
+    assert give(-5, 57) == 0

@@ -571,14 +571,20 @@ local function watchFriends()
     if now >= asking.ends then asking = nil; say("friends: watch finished") end
 end
 
--- Probe (minions hurting each other): when a minion loses health, log how much and who was within reach.
+-- Our minions' swings catch each other (SPEC 5 rule 1), and the game gives no way to stop it (friends probe), so what
+-- a stray swing took is given back. Also logs every hit on them and who was within reach.
 local lastHealth = {}
+local strays = {}            -- victim -> { amount, until_ }: the loss can show a tick after the hit
 local function whose(key)
     return (minions.get(registry, key) and "OURS " or "") .. (key:match("BP_AI_(.-)_Character") or key) .. " " .. (key:match("(%d+)$") or "")
 end
 local function watchHits()
     if minions.count(registry) > 0 then
-        for _, h in ipairs(game.newHits(40)) do
+        for _, h in ipairs(game.newHits(config.leashM)) do
+            if minions.get(registry, h.by) and minions.get(registry, h.victim) then
+                local s = strays[h.victim]
+                strays[h.victim] = { amount = (s and s.amount or 0) + (h.amount or 0), until_ = now + 0.5 }
+            end
             say(string.format("attack: %s hit %s for %.0f (%.1f m from the recorded spot)%s", whose(h.by), whose(h.victim), h.amount or -1,
                 h.metres, minions.get(registry, h.by) and minions.get(registry, h.victim) and " <- OUR OWN" or ""))
         end
@@ -596,10 +602,17 @@ local function watchHits()
             end
             say(string.format("hit: your %s %s lost %.0f, %.0f left; near: %s", m.kind, m.handle:match("(%d+)$") or "?", before - health,
                 health, #near > 0 and table.concat(near, "; ") or "nobody"))
+            local back = rules.giveBack(before - health, strays[m.handle] and strays[m.handle].amount or 0)
+            local after = back > 0 and game.heal(actor, back) or nil
+            if after then
+                say(string.format("stray hit: gave back %.0f to your %s %s, now %.0f", back, m.kind, m.handle:match("(%d+)$") or "?", after))
+                health, strays[m.handle] = after, nil
+            end
         end
         seen[m.handle] = health
     end
     lastHealth = seen
+    for key, s in pairs(strays) do if now > s.until_ then strays[key] = nil end end
 end
 
 -- Test tools: "weapon" gives a rune scimitar, "runes" gives 50 of each rune our spells use.

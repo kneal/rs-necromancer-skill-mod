@@ -67,4 +67,7 @@ function M.rollDrops(row, emberRoll, skullRoll, factor)
     return out
 end
 
+-- Health to return to a minion that lost `lost` when `strayed` of it came from another minion's swing (SPEC 5 rule 1).
+function M.giveBack(lost, strayed) return math.max(0, math.min(lost, strayed)) end
+
 return M

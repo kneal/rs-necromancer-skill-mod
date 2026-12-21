@@ -334,3 +334,9 @@ cooked creature classes searched, only it and the Black Knight Titan override it
 - **Hook sees it:** answer "no" for two of ours. **Never seen:** cook a goblin class with its own version, or give back lost health.
 - Seen but not used: the Summoning Skill mod notes a damage-modifier filter for this. SPEC section 9: don't copy it.
 **Unprobed.**
+
+**Making minions friends, run 1 (14:33): the hook never sees it.** Asked directly, the game says two of ours can damage each other
+(`true`, both ways), and the hook saw those 2 calls. During the fight it counted 0 questions from the game, while our goblins landed
+hits. So the mod can't answer for them without a goblin class of our own (cooking; kept as a later option).
+**Backup, plan:** when an `OUR OWN` hit is recorded, give the victim back what it lost, never more than it lost. A killing blow can't be
+undone. **Pass:** a `stray hit: gave back` line follows each `OUR OWN` line on a survivor, and its next health reading is up. **Unprobed.**

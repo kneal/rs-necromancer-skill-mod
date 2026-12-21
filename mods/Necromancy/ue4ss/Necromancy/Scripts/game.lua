@@ -1097,6 +1097,15 @@ function M.healthOf(actor)
         safe(function() return actor.HealthComponent:GetMaxHealth() end, nil)
 end
 
+-- Gives a living creature back `amount` health, up to its maximum. Returns its health after, or nil.
+function M.heal(actor, amount)
+    local health, most = M.healthOf(actor)
+    if type(health) ~= "number" or type(most) ~= "number" or health <= 0 or M.isDead(actor) then return nil end
+    if not takes("SetHealth", "Value: FloatProperty, Context: StrProperty") then return nil end
+    try("give back health", function() actor.HealthComponent:SetHealth(math.min(most, health + amount), "Necromancy") end)
+    return M.healthOf(actor)
+end
+
 -- way "damage": Unreal's GameplayStatics:ApplyDamage (inputs from GameplayStatics.h, 5.6), credited to the player.
 -- way "health": the health component's SetHealth, which worked on the player.
 function M.hurt(actor, amount, way)
