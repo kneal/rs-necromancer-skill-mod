@@ -1,5 +1,5 @@
 -- Living minions: timers, leash, cap and copies (SPEC 2, 3, 5). Pure Lua, no game calls.
--- A minion is { handle, kind = "raised" | "released" | "copy", monsterId, expiresAt, parent }.
+-- A minion is { handle, kind = "raised" | "summoned" | "copy", monsterId, expiresAt, parent }.
 local config = require("config")
 
 local M = {}

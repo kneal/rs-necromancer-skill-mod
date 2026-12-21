@@ -1,15 +1,15 @@
--- Lifetimes, slots and caps (SPEC 3 and 4). Pure Lua, no game calls.
+-- Lifetimes and caps (SPEC 3 and 4). Pure Lua, no game calls.
 local config = require("config")
 
 local M = {}
 
-function M.releaseSeconds(row)
+function M.summonSeconds(row)
     if row.seconds then return row.seconds end
-    return config.releaseSeconds[row.powerLevel] or config.releaseSeconds[#config.releaseSeconds]
+    return config.summonSeconds[row.powerLevel] or config.summonSeconds[#config.summonSeconds]
 end
 
 function M.raiseSeconds(row)
-    return math.floor(M.releaseSeconds(row) * config.raiseFactor)
+    return math.floor(M.summonSeconds(row) * config.raiseFactor)
 end
 
 function M.triplicateSeconds(level)
@@ -26,7 +26,6 @@ local function reached(thresholds, level)
     return n
 end
 
-function M.soulSlots(level) return reached(config.soulSlotLevels, level) end
 function M.maxPowerLevel(level) return reached(config.powerLevelLevels, level) end
 
 -- The Necromancy level that unlocks a power level, or nil if none does.

@@ -12,9 +12,9 @@ live in data files, never in code.
 
 ## 1. The loop
 
-1. **Kill.** Monsters drop a **soul fragment** of their kind as normal loot: almost every kill for easy
+1. **Kill.** Monsters drop a **Wraith Ember** of their kind as normal loot: almost every kill for easy
    monsters, less often for harder ones. Rarely they also drop a **skull** of their kind.
-2. **Craft.** At an **Ossuary Altar**, combine fragments and one skull of the same monster into a
+2. **Craft.** At an **Ossuary Altar**, combine embers and one skull of the same monster into a
    **soulbearer skull** of it. Your Necromancy level decides which monsters you can craft.
 3. **Summon.** A soulbearer skull is a consumable, like food or a potion. Put it on your toolbar and
    use it: the monster appears beside you as your minion for a limited time, and the skull is used up.
@@ -23,10 +23,11 @@ live in data files, never in code.
 4. **Combine.** Spells build on each other: **Scout** sends a minion in, **Last Rites** keeps it
    alive while it kills, **Clockwork Triplicate** makes it three and **Soul Rupture** blows them up.
 
-Fragments, skulls and soulbearer skulls are ordinary items. They stack, sit in chests and can be dropped
-or traded like food and potions. The game saves them, so the mod keeps no save data of its own.
+Embers, skulls and soulbearer skulls are ordinary items. They stack, sit in chests and can be dropped
+or traded like food and potions. The game saves them. The mod's own save section holds only a copy of your
+highest Necromancy XP (P25).
 
-The moment to build toward: farm Abyssal demons for fragments and a skull, craft one, carry it to a
+The moment to build toward: farm Abyssal demons for embers and a skull, craft one, carry it to a
 boss, summon it, scout it in, triple it, then rupture all three before they run out.
 
 ## 2. Spells
@@ -101,9 +102,9 @@ from skill level:
 | Minions last longer | 0.5% | About 50% longer |
 | Triplicate's copies last longer (instead of the 0.5%) | About 0.56 s, from level 45 | 60 s, from 30 s at level 45 |
 | Second Chance works more often | About 0.36% | 60%, from 25% at level 1 (built in M2) |
-| **Soul Recovery:** chance to get a fragment back when a skull minion's time ends | 0.25% | About 25% |
+| **Soul Recovery:** chance to get an ember back when a skull minion's time ends | 0.25% | About 25% |
 
-- **Soul Recovery** gives back one fragment of that monster at most. It never applies to raised
+- **Soul Recovery** gives back one ember of that monster at most. It never applies to raised
   corpses, copies or Night of the Living Dead's horde. It's our version of Ranged's ammo recovery.
 - **Longest life:** the level bonus and Last Rites stack, so a 5 minute minion can reach about
   15 minutes at 99. Neal is fine with that: they earned it.
@@ -127,7 +128,7 @@ the normal combat way.
 
 ## 4. Drops and recipes
 
-| Power level | Example | Fragment drop | Skull drop | Fragments per skull | Lasts |
+| Power level | Example | Ember drop | Skull drop | Embers per skull | Lasts |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Giant rat | 90% | 35% | 3 | 2 min |
 | 2 | Goblin warrior | 85% | 30% | 4 | 2 min |
@@ -137,7 +138,8 @@ the normal combat way.
 | 6–7 | Hellhound, Kalphite guardian | 40% | 10% | 10 | 5 min |
 | Boss | Velgar, Imaru, Kalphite queen | Decide in M5 | | | 1 min |
 
-All of it *(tune)*. A first goblin skull takes about 5 kills on average; fragments are the
+All of it *(tune)*. **Built so far (2026-12-20) differs:** the goblin drops an ember 50% and a skull 10% of the time, and
+a soulbearer skull costs 1 of each. M3's full run decides which numbers stay. A first goblin skull takes about 5 kills on average; embers are the
 slower part, so spare skulls pile up. **Neal, 2026-12-17: spare skulls are fine for now.**
 
 - **Raised corpses** last half as long as the same monster summoned from a skull.
@@ -149,7 +151,7 @@ slower part, so spare skulls pile up. **Neal, 2026-12-17: spare skulls are fine 
   summons) and feeding a spare skull to a living minion for more time. The survivor refund became
   Soul Recovery (section 3).
 
-**No farming loops:** minions and copies never drop fragments or skulls and never leave a usable
+**No farming loops:** minions and copies never drop embers or skulls and never leave a usable
 corpse. Nothing may return more than it cost.
 
 ## 5. Rules that must never break
@@ -223,16 +225,18 @@ mods/Necromancy/
   mod.json
   skills/10-necromancy.jsonc      the skill, its perks and unlock levels
   spells/10-spells.jsonc          the spells: names, icons, costs, cooldowns
-  items/, recipes/, raw/          fragments, skulls, soulbearer skulls, the altar, loot drops
+  items/, recipes/, raw/          embers, skulls, soulbearer skulls, the altar, loot drops
   quests/, npc/, dialogue/        the intro quest (M6)
   ue4ss/Necromancy/Scripts/
-    main.lua                      startup and wiring only
+    main.lua                      starts host.lua, nothing else
+    host.lua                      owns the hooks and timers, so the rest can be reloaded in the running game
+    app.lua                       the mod's wiring: ticks, spells, skulls and test commands
     config.lua                    every number marked (tune)
     roster.lua                    one row per monster, data only
     rules.lua                     level gates, minion cap, durations, XP. Pure Lua, no game calls
     corpses.lua                   kill tracking and one-use claims (Second Chance)
     minions.lua                   spawn, friendliness, timers, dismissal
-    souls.lua                     M1 only: a stand-in soul store until skulls are items (M3)
+    souls.lua                     the mod's own save section: a copy of the highest XP (P25)
     game.lua                      the ONLY file that touches Unreal objects or function paths
 ```
 
@@ -251,12 +255,11 @@ A roster row:
   powerLevel = 2,
   role = "melee",                  -- melee | ranged | support | distract
   enabled = true,                  -- false until it passes the M5 checklist
-  -- optional overrides: fragments, dropChance, skullChance, seconds, boss
+  -- optional overrides: dropChance, skullChance, seconds, boss
 }
 ```
 
-From M3 the mod saves nothing of its own: the items are the save. Until then, M1's stand-in soul
-store saves per character through RSSaves.
+The items are the save. The mod's own section, kept per character through RSSaves, holds only the XP copy (P25).
 
 ## 8. Milestones
 
@@ -298,7 +301,7 @@ supplies the goblin follower asset until per-monster assets exist.
 
 **After the 2026-12-17 redesign** M1 stays as it is: its `harvest` and `release` commands stand in
 for "get a soulbearer skull" and "use it", and everything else (summon, triple, timers, leash,
-cleanup) carries over. Harvest no longer removes the body.
+cleanup) carries over. Harvest no longer removes the body. Both commands and the soul store were removed on 2026-12-20.
 
 ### M2: a real skill
 
@@ -401,22 +404,22 @@ Probe first, then build. Record results in `docs/probes/03-items.md`:
 
 | Probe | Pass when |
 | --- | --- |
-| P8 Items | A fragment, a skull and a soulbearer skull for the goblin exist as items, with icons and names |
-| P9 Drops | Goblins drop fragments and skulls through a `raw/` loot table append, and the rest of their loot is unchanged |
-| P10 Altar | A recipe turns fragments and a skull into a soulbearer skull at a bench; then at a new Ossuary Altar |
+| P8 Items | An ember, a skull and a soulbearer skull for the goblin exist as items, with icons and names |
+| P9 Drops | Goblins drop embers and skulls (built through the game's `BP_AddAdditionalLootDrop`), and the rest of their loot is unchanged |
+| P10 Altar | A recipe turns an ember and a skull into a soulbearer skull at the workbench (the Ossuary Altar comes after M3) |
 | P11 Use | Using a soulbearer skull from the toolbar is detected, plays a use animation and uses up exactly one |
 | P12 Appear | The summoned monster appears with an effect |
 | P13 Kill credit | We can tell a monster was killed by our minion or copy, for the bonus XP |
 | P14 Removal | With our items in a bag and a chest, the mod removed, the character and world still load |
 
-**Done when** a full cycle works after a restart: farm goblins, craft at the altar, summon from the
+**Done when** a full cycle works after a restart: farm goblins, craft at the workbench, summon from the
 toolbar, and XP arrives for the craft, the summon and the minion's kills.
 
 **Plan (2026-12-17).** Goblin only, as in M1. What we found, from RuneSchema's docs and the game files:
 
 - **Items (P8).** `assets/` with `$Clone` makes a new ItemData with its own PersistenceID at
   `/Game/RuneSchema/Necromancy/Items/<InternalName>` (RuneSchema `modders/item-clones.md`). A clone
-  keeps its donor's mesh, icon and behaviour, so pick donors that act right. Fragment and skull clone a
+  keeps its donor's mesh, icon and behaviour, so pick donors that act right. Ember and skull clone a
   resource; the soulbearer skull clones a consumable. Our own icons come later, cooked like the skill's.
 - **Drops (P9).** A `raw/` `$Append` to `DT_LootDropTable:MeleeGoblin`'s `Resources` array keeps the
   goblin's other loot (`modders/creature-drops.md`). The game's own goblin row already drops

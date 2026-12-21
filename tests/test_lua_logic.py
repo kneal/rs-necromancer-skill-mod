@@ -47,12 +47,12 @@ def test_roster_unknown_class_is_nil(mods):
 # ---------------------------------------------------------------- rules (SPEC 3 and 4)
 
 @pytest.mark.parametrize("pl,seconds", [(1, 120), (2, 120), (3, 180), (4, 240), (5, 300), (6, 300), (7, 300)])
-def test_release_seconds_follow_power_level(lua, mods, pl, seconds):
-    assert mods["rules"].releaseSeconds(table(lua, powerLevel=pl)) == seconds
+def test_summon_seconds_follow_power_level(lua, mods, pl, seconds):
+    assert mods["rules"].summonSeconds(table(lua, powerLevel=pl)) == seconds
 
 
-def test_release_seconds_row_override(lua, mods):
-    assert mods["rules"].releaseSeconds(table(lua, powerLevel=2, seconds=45)) == 45
+def test_summon_seconds_row_override(lua, mods):
+    assert mods["rules"].summonSeconds(table(lua, powerLevel=2, seconds=45)) == 45
 
 
 def test_raised_corpses_last_half_as_long(lua, mods):
@@ -63,11 +63,6 @@ def test_raised_corpses_last_half_as_long(lua, mods):
 @pytest.mark.parametrize("level,seconds", [(45, 30), (74, 30), (75, 60), (99, 60)])
 def test_triplicate_seconds(mods, level, seconds):
     assert mods["rules"].triplicateSeconds(level) == seconds
-
-
-@pytest.mark.parametrize("level,slots", [(1, 0), (14, 0), (15, 1), (29, 1), (30, 2), (45, 3), (65, 4), (80, 5), (99, 5)])
-def test_soul_slots(mods, level, slots):
-    assert mods["rules"].soulSlots(level) == slots
 
 
 @pytest.mark.parametrize("level,cap", [(1, 1), (39, 1), (40, 2), (65, 3), (89, 3), (90, 4), (99, 4)])
@@ -112,7 +107,7 @@ def test_a_corpse_has_one_use(lua, mods):
     c = mods["corpses"]
     s = c.new()
     c.add(s, corpse(lua, "g1"))
-    assert c.claim(s, "g1", "harvest") == (True, None)
+    assert c.claim(s, "g1", "raise") == (True, None)
     assert c.claim(s, "g1", "raise") == (False, "already used")
     assert c.nearestFresh(s, 0.0, 0.0, 0.0, 1.0)[0] is None
 
@@ -128,7 +123,7 @@ def test_a_death_is_recorded_once(lua, mods):
     c = mods["corpses"]
     s = c.new()
     assert c.add(s, corpse(lua, "g1")) is True
-    c.claim(s, "g1", "harvest")
+    c.claim(s, "g1", "raise")
     assert c.add(s, corpse(lua, "g1")) is False   # same victim seen again: still used
 
 
@@ -138,73 +133,13 @@ def test_unknown_monster_corpse_is_not_usable(lua, mods):
     assert c.add(s, table(lua, key="r1", x=0.0, y=0.0, z=0.0, time=0.0)) is False
 
 
-# ---------------------------------------------------------------- souls: harvest, release, save
-
-def test_harvest_binds_a_soul_in_m1(mods):
-    so = mods["souls"]
-    s = so.new()
-    ok, why = so.harvest(s, "goblin_warrior", 5)
-    assert ok and why is None
-    assert so.count(s) == 1 and s.souls[1] == "goblin_warrior"
-    assert s.fragments["goblin_warrior"] == 1
-
-
-def test_harvest_with_full_slots_keeps_the_fragment(mods):
-    so = mods["souls"]
-    s = so.new()
-    so.harvest(s, "goblin_warrior", 1)
-    ok, why = so.harvest(s, "goblin_warrior", 1)
-    assert not ok and why == "soul slots full"
-    assert so.count(s) == 1 and s.fragments["goblin_warrior"] == 2
-
-
-def test_a_soul_is_spent_only_after_its_monster_spawns(mods):
-    so = mods["souls"]
-    s = so.new()
-    so.harvest(s, "goblin_warrior", 5)
-    token, monster = so.reserve(s, 1)
-    assert monster == "goblin_warrior"
-    assert so.reserve(s, 1) == (None, "soul is already being released")
-    so.cancel(s, token)                       # spawning failed: the player keeps it
-    assert so.count(s) == 1
-    token, _ = so.reserve(s, 1)
-    so.commit(s, token)                       # spawned: now it is spent
-    assert so.count(s) == 0 and s.releases["goblin_warrior"] == 1
-
-
-def test_reserve_an_empty_slot(mods):
-    so = mods["souls"]
-    assert so.reserve(so.new(), 1) == (None, "no soul in that slot")
-
-
-def test_save_round_trip_keeps_unknown_monsters(lua, mods):
-    so = mods["souls"]
-    s = so.new()
-    so.harvest(s, "goblin_warrior", 5)
-    so.harvest(s, "removed_monster", 5)
-    token, _ = so.reserve(s, 1)
-    so.commit(s, token)
-    back, err = so.decode(so.encode(s))
-    assert err is None
-    assert so.count(back) == 1 and back.souls[1] == "removed_monster"
-    assert back.fragments["goblin_warrior"] == 1 and back.fragments["removed_monster"] == 1
-    assert back.releases["goblin_warrior"] == 1
-
+# ---------------------------------------------------------------- our own save section
 
 def test_decode_refuses_newer_schema_and_garbage(mods):
     so = mods["souls"]
     assert so.decode("schema=99\n")[1] == "incompatible schema 99"
     assert so.decode("hello")[1] == "unreadable save line: hello"
     assert so.decode("")[0] is not None        # nothing saved yet: a fresh state
-
-
-def test_pending_reservations_are_not_saved(mods):
-    so = mods["souls"]
-    s = so.new()
-    so.harvest(s, "goblin_warrior", 5)
-    so.reserve(s, 1)
-    back, _ = so.decode(so.encode(s))
-    assert so.count(back) == 1                 # a crash mid-release must not lose the soul
 
 
 # ---------------------------------------------------------------- XP kept in our own save section (M3 P25)
@@ -236,14 +171,16 @@ def test_lost_xp_is_the_difference_and_never_negative(mods):
     assert so.lostXP(s, 70000) == 0
 
 
-def test_a_save_from_before_xp_was_kept_still_loads(mods):
-    state, err = mods["souls"].decode("schema=1\nfragment=goblin_warrior=2\n")
-    assert err is None and state.xp == 0
+def test_old_stand_in_souls_still_load_and_are_dropped_on_the_next_save(mods):
+    so = mods["souls"]
+    state, err = so.decode("schema=1\nsoul=goblin_warrior\nfragment=goblin_warrior=2\nrelease=goblin_warrior=1\nxp=500\n")
+    assert err is None and state.xp == 500
+    assert so.encode(state) == "schema=1\nxp=500\n"
 
 
 # ---------------------------------------------------------------- minions: timers, leash, cap, copies
 
-def minion(lua, handle, kind="released", expires=120.0, **extra):
+def minion(lua, handle, kind="summoned", expires=120.0, **extra):
     return table(lua, handle=handle, kind=kind, monsterId="goblin_warrior", expiresAt=expires, **extra)
 
 
