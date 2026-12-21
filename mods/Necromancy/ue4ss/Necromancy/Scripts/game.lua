@@ -274,6 +274,70 @@ function M.walkReport(actor, spot)
     }
 end
 
+-- ------------------------------------------------------------------ how the game shows timed effects (M4 probe)
+-- Read-only. Field names from the 269512 usmap. Only plain fields (objects, numbers, text, flags): soft references
+-- and function parameters have crashed the game before (P3b, P19 run 1).
+-- Returns { [key] = { what = text that marks a change, live = text that ticks, or nil } }.
+local function textOf(widget) return safe(function() return widget:GetText():ToString() end, "?") end
+local function imageOf(widget) return M.shortName(safe(function() return widget.Brush.ResourceObject end, nil)) end
+
+function M.timedEffects()
+    local out, pawn = {}, M.playerPawn()
+    if not pawn then return out end
+    local comp = safe(function() return pawn.GameplayEffectsComponent end, nil)
+    for _, list in ipairs({ "ReplicatedInstances", "NonReplicatedInstances" }) do
+        safe(function()
+            comp[list]:ForEach(function(_, elem)
+                local e = elem:get()
+                if not valid(e) then return end
+                local data = e.Data
+                out["effect " .. (full(e) or "?")] = { what = string.format(
+                    "%s <- %s name='%s' type=%s showInHUD=%s icon=%s durationType=%s duration=%s", M.shortName(e), full(data) or "?",
+                    safe(function() return data.Name:ToString() end, "?"), tostring(safe(function() return data.StatusEffectType end, "?")),
+                    tostring(safe(function() return data.bShowInHUD end, "?")), M.shortName(safe(function() return data.Icon end, nil)),
+                    tostring(safe(function() return e.InstancedData.DurationType end, "?")),
+                    tostring(safe(function() return e.InstancedData.Duration end, "?"))) }
+            end)
+        end)
+    end
+    for _, slot in ipairs({ { "PotionComponent", "ActivePotionSlots", "Potion" }, { "FoodComponent", "ActiveFoodSlots", "Food" } }) do
+        safe(function()
+            pawn[slot[1]][slot[2]]:ForEach(function(i, elem)
+                out[slot[1] .. " slot " .. i] = { what = M.shortName(elem:get()[slot[3]]) }
+            end)
+        end)
+    end
+    for _, buff in ipairs({ { "SustenanceComponent", "ActiveFoodBuff", "Food" }, { "HydrationComponent", "ActiveDrinkBuff", "Drink" } }) do
+        safe(function() out[buff[1] .. " buff"] = { what = M.shortName(pawn[buff[1]][buff[2]][buff[3]]) } end)
+    end
+    for _, class in ipairs({ "BuffHUDWidgetBase", "StatusEffectHUDWidget", "SpellTimerEntryWidget", "SpellTimerListWidget", "EffectsHUDWidget" }) do
+        for _, w in ipairs(safe(function() return FindAllOf(class) end, nil) or {}) do
+            local name = full(w)
+            if name and not name:find("Default__", 1, true) then
+                local parent = safe(function() return w:GetParent() end, nil)
+                local line = { what = string.format("%s visible=%s inside=%s", name:match("^(%S+)") or "?",
+                    tostring(safe(function() return w:IsVisible() end, "?")), full(parent) or "none") }
+                if class == "BuffHUDWidgetBase" then
+                    line.what = line.what .. " image=" .. imageOf(w.ItemImage)
+                    line.live = "text='" .. textOf(w.DurationText) .. "'"
+                    safe(function()
+                        w.ProgressBarDynamicMaterial.ScalarParameterValues:ForEach(function(_, p)
+                            line.live = line.live .. string.format(" %s=%.3f", p:get().ParameterInfo.Name:ToString(), p:get().ParameterValue)
+                        end)
+                    end)
+                elseif class == "StatusEffectHUDWidget" then
+                    line.what = line.what .. " image=" .. imageOf(w.ItemImage) .. " title='" .. textOf(w.TitleText)
+                        .. "' data=" .. M.shortName(w.StatusEffectData) .. " logic=" .. M.shortName(w.HUDStatusEffect)
+                elseif class == "SpellTimerEntryWidget" then
+                    line.live = "text='" .. textOf(w.SpellNameTextBlock) .. "'"
+                end
+                out["widget " .. name] = line
+            end
+        end
+    end
+    return out
+end
+
 -- Wall-clock seconds, for timing finer than a tick (os.clock is elapsed time on Windows).
 function M.clock() return os.clock() end
 
@@ -858,6 +922,12 @@ M.TEST_ITEMS = {
         "/ScornedWilderness/Gameplay/Character/Player/Equipment/Cape/ITEM_Cape_Dragonslayer.ITEM_Cape_Dragonslayer",
     },
     food = { "/Game/Gameplay/Items/Consumables/Food/Items/v3/ITEM_Consumable_RoastDinner.ITEM_Consumable_RoastDinner" },
+    -- Things that put a timer on screen, to trace for the minion countdown: a potion, a drink and a meal.
+    buffs = {
+        "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_Focused_T3_Attack.ITEM_Consumable_Potion_Focused_T3_Attack",
+        "/Game/Gameplay/Items/Consumables/Food/Items/v3/ITEM_Consumable_Tea_Redberry.ITEM_Consumable_Tea_Redberry",
+        "/Game/Gameplay/Items/Consumables/Food/Items/v3/ITEM_Consumable_RoastDinner.ITEM_Consumable_RoastDinner",
+    },
     axe = { "/Game/Gameplay/Character/Player/Equipment/Held/Hatchet/ITEM_Logging_Axe_Stone.ITEM_Logging_Axe_Stone" },
     weapon = { "/ScornedWilderness/Gameplay/Character/Player/Equipment/Held/Scimitar/ITEM_Scimitar_Rune.ITEM_Scimitar_Rune" },
     runes = {

@@ -341,6 +341,34 @@ local function castLastRites()
 end
 function commands.bless() castLastRites() end    -- test tool: the same thing without the spell
 
+-- Probe (M4 countdown): "buffs" gives a potion, a drink and a meal; "trace" logs what the game shows while they run.
+local tracing = nil          -- { ends, seen = key -> what, liveAt }
+local TRACE_SECONDS, TRACE_LINES = 180, 400
+function commands.trace()
+    tracing = { ends = now + TRACE_SECONDS, seen = {}, liveAt = now, next = now, lines = 0 }
+    say(string.format("trace: watching timed effects for %d s", TRACE_SECONDS))
+end
+local function runTrace()
+    local t = tracing
+    if not t or now < t.next then return end
+    if now > t.ends or t.lines > TRACE_LINES then tracing = nil; return say("trace: finished") end
+    t.next = now + 0.5
+    local function put(line) t.lines = t.lines + 1; say("trace: " .. line) end
+    local found, showLive = game.timedEffects(), now >= t.liveAt
+    if showLive then t.liveAt = now + 5 end
+    for key, f in pairs(found) do
+        if t.seen[key] ~= f.what then
+            put((t.seen[key] and "changed " or "new ") .. key .. ": " .. f.what .. (f.live and " | " .. f.live or ""))
+            t.seen[key] = f.what
+        elseif showLive and f.live and f.what:find("visible=true", 1, true) then
+            put("live " .. (key:match("([^.:]+)$") or key) .. ": " .. f.live)
+        end
+    end
+    for key in pairs(t.seen) do
+        if not found[key] then t.seen[key] = nil; put("gone " .. key) end
+    end
+end
+
 -- Probe P15/P16: is the skill registered, and at what level and XP.
 function commands.skill()
     local rec, why, names = game.necromancy()
@@ -405,6 +433,7 @@ local function giveTestItems(kind, count)
     end
 end
 function commands.luck() nextRaiseSure = true; say("luck: your next Second Chance on a body will work") end
+function commands.buffs() giveTestItems("buffs", 2) end
 function commands.weapon() giveTestItems("weapon", 1) end
 function commands.dragon() giveTestItems("dragon", 1); giveTestItems("food", 5) end
 function commands.axe() giveTestItems("axe", 1) end      -- P24: a stone axe, to try on an oak
@@ -645,6 +674,7 @@ local function tick()
     if ticks % 2 == 0 then onDeaths(); try("drops", rollNewDrops) end
     runSummons()
     try("scout", watchScout)
+    try("trace", runTrace)
     for _, d in ipairs(minions.due(registry, now, function(h) return game.distanceToPlayer(actors[h]) end)) do
         dismiss(d.handle, d.reason)
     end
@@ -675,7 +705,7 @@ game.hookItemUse()
 game.hookAudioItemUse()
 game.hookCrafts()
 game.watchNotifications()
-say("loaded (M4 spells; commands: status, skill, dismiss, enemy, scout, bless, xp <amount>, tough, dragon, weapon, axe, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
+say("loaded (M4 spells; commands: status, skill, dismiss, enemy, scout, bless, buffs, trace, xp <amount>, tough, dragon, weapon, axe, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
 host.loop(config.tickMs, function()
     local ok, err = pcall(tick)
     if not ok then fail("tick", err) end
