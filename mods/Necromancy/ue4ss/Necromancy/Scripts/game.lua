@@ -742,6 +742,40 @@ function M.skillRows()
     return out
 end
 
+-- Soul Rupture is aimed like Splinter (Neal, 2026-12-21), but it is cloned from Surge, which has no aiming pose, so
+-- most casts never went through (14:56). Copies Splinter's aiming fields onto it (usmap: UtilitySpellData), and logs
+-- both spells' modules. UNPROBED.
+local SPLINTER = "/Game/Gameplay/UtilityMagic/PerkSpells/Splinter/USD_Splinter.USD_Splinter"
+local AIM_FIELDS = { "SpellPlacementMontage", "PlacementAnimationEquipmentRequirements", "CameraTraceDistance",
+    "CameraTraceIgnoreDistance", "bUseCustomLineTraceForPlacement" }
+function M.aimLikeSplinter()
+    local from, to = loadObject(SPLINTER), StaticFindObject(M.SPELLS.rupture)
+    if not valid(from) or not valid(to) then return fail("aim like Splinter", "spell not found") end
+    local function show(v) return valid(v) and M.shortName(v) or tostring(v) end
+    for _, field in ipairs(AIM_FIELDS) do
+        try("aim field " .. field, function()
+            local before = show(to[field])
+            to[field] = from[field]
+            log(string.format("aim like Splinter: %s %s -> %s", field, before, show(to[field])))
+        end)
+    end
+    for _, spell in ipairs({ from, to }) do
+        local names = {}
+        try("list modules", function()
+            spell.Modules.Modules:ForEach(function(_, elem)
+                local mod = elem:get().Module
+                local extra = ""
+                if valid(mod) and M.shortName(mod:GetClass()):find("PlayMontage") then
+                    extra = " " .. show(safe(function() return mod.Montage end, nil))
+                end
+                table.insert(names, (valid(mod) and M.shortName(mod:GetClass()) or "?") .. extra)
+            end)
+        end)
+        log("aim like Splinter: " .. M.shortName(spell) .. " modules: " .. table.concat(names, ", "))
+    end
+    return true
+end
+
 function M.quietSpells()
     local base = StaticFindObject(GRAPH_BASE)
     if not valid(base) then fail("quiet spells", "class not found: " .. GRAPH_BASE) return 0 end

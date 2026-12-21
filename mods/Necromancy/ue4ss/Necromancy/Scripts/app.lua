@@ -817,7 +817,7 @@ local function tick()
         boss = nil
         worldKey = key
         if key then
-            say("entered a world"); game.quietSpells()
+            say("entered a world"); game.quietSpells(); try("aim like Splinter", game.aimLikeSplinter)
             say("loot hook: " .. (game.lootDropSignature() or "BP_AddAdditionalLootDrop NOT FOUND"))  -- probe (P9)
         end
     end
