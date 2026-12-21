@@ -365,7 +365,7 @@ local function castLastRites()
 end
 function commands.bless() castLastRites() end    -- test tool: the same thing without the spell
 
--- Soul Rupture (SPEC 2, P21): your newest minion and its copies explode. We pick the targets one by one, so players,
+-- Soul Rupture (SPEC 2, P21): your newest minion, its copies and any copies left without an original explode. We pick the targets one by one, so players,
 -- buildings and your other minions can't be hit (SPEC 5 rule 1).
 local function castRupture()
     local group, why = minions.ruptureGroup(registry)
@@ -381,6 +381,7 @@ local function castRupture()
     end
     local hits = minions.blastHits(registry, blasts)
     if #hits == 0 then game.warn(messages.nothingInBlast()); return say("Soul Rupture: no enemies in reach; your minion stays") end
+    say("Soul Rupture: " .. #group .. " exploding")
     checking = { at = now + 1, before = game.healthSnapshot(25), hit = {} }
     for _, g in ipairs(group) do
         checking.hit[g.handle] = true

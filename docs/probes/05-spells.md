@@ -346,3 +346,6 @@ King and a copy in one swing; the copy went 140 -> 83, and 2 ms after the loss w
 hits (50, 50, 133) were not given back. The only minion lost was killed by the King. Waiting on Neal's view.
 - Weak spot: two victims standing close can both be matched to the same recorded spot (14:38:18: the King's two hits were both put on one
   goblin). The give-back can't exceed what the named one really lost, but a stray hit could go unreturned.
+
+**Rupture takes orphaned copies, plan:** copies whose original has died now explode too, at the strength of what they were copied from, even
+when no original is left. The log says `Soul Rupture: N exploding`. **Unprobed.**

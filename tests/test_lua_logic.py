@@ -560,8 +560,20 @@ def test_rupture_without_a_minion_does_nothing(lua, mods):
     m = mods["minions"]
     r = m.new()
     assert m.ruptureGroup(r)[0] is None
-    m.add(r, minion(lua, "c", kind="copy", parent="gone"))
-    assert m.ruptureGroup(r)[0] is None
+
+
+def test_rupture_takes_copies_whose_original_has_died(lua, mods):
+    # Boss fight 2026-12-21: the copied goblin died first, and its copies were left out.
+    m = mods["minions"]
+    r = m.new()
+    m.add(r, minion(lua, "other"))
+    m.add(r, minion(lua, "raised", kind="raised"))
+    m.add(r, minion(lua, "c", kind="copy", parent="raised"))
+    m.remove(r, "raised")
+    # The copy keeps the strength of what it was copied from.
+    assert [(g.handle, g.share) for g in m.ruptureGroup(r).values()] == [("other", 1), ("c", pytest.approx(0.2))]
+    m.remove(r, "other")
+    assert [(g.handle, g.share) for g in m.ruptureGroup(r).values()] == [("c", pytest.approx(0.2))]
 
 
 def test_rupture_damage_grows_with_the_monsters_power(mods):

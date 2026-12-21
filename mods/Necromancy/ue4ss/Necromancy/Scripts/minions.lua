@@ -8,7 +8,12 @@ M.TIME_UP = "time is up"
 
 function M.new() return { list = {} } end
 
-function M.add(reg, minion) table.insert(reg.list, minion) end
+-- A copy remembers what kind it was copied from, for when the original is gone.
+function M.add(reg, minion)
+    local parent = minion.parent and M.get(reg, minion.parent)
+    if parent then minion.parentKind = parent.kind end
+    table.insert(reg.list, minion)
+end
 
 function M.get(reg, handle)
     for _, m in ipairs(reg.list) do
@@ -67,17 +72,19 @@ function M.newest(reg)
     return nil, "no minion out"
 end
 
--- Soul Rupture (SPEC 2): your newest minion and its own copies, as { handle, monsterId, share of full damage }.
+-- Soul Rupture (SPEC 2): your newest minion, its own copies, and copies whose original has died, as
+-- { handle, monsterId, share of full damage }.
+local function shareOf(kind) return kind == "raised" and config.ruptureRaisedFactor or 1 end
 function M.ruptureGroup(reg)
+    local out = {}
     local target, why = M.newest(reg)
-    if not target then return nil, why end
-    local share = target.kind == "raised" and config.ruptureRaisedFactor or 1
-    local out = { { handle = target.handle, monsterId = target.monsterId, share = share } }
+    if target then table.insert(out, { handle = target.handle, monsterId = target.monsterId, share = shareOf(target.kind) }) end
     for _, m in ipairs(reg.list) do
-        if m.kind == "copy" and m.parent == target.handle then
-            table.insert(out, { handle = m.handle, monsterId = m.monsterId, share = share * config.copyFactor })
+        if m.kind == "copy" and ((target and m.parent == target.handle) or not M.get(reg, m.parent)) then
+            table.insert(out, { handle = m.handle, monsterId = m.monsterId, share = shareOf(m.parentKind) * config.copyFactor })
         end
     end
+    if #out == 0 then return nil, why end
     return out
 end
 
