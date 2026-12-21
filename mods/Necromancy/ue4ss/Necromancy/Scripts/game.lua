@@ -1,5 +1,6 @@
 -- The ONLY file that touches Unreal objects or function paths (SPEC 7).
 -- Every call is from an M0 probe (docs/probes/01-minions.md) unless marked UNPROBED.
+local aim = require("aim")
 local M = {}
 
 local TAG = "[Necromancy] "
@@ -199,6 +200,52 @@ end
 function M.appearEffect(actor)
     local p = positionOf(actor)
     return p ~= nil and playEffectAt(FX_IN, actor, p)
+end
+
+-- ------------------------------------------------------------------ summoning where you look (M3 P23, UNPROBED)
+-- One line trace against what blocks sight (TraceTypeQuery1 = 0), arguments as in UE4SS's own LineTraceMod.
+-- The pawn is the context and is ignored. Returns { x, y, z, normalZ } or nil when nothing was hit.
+local function trace(pawn, from, to)
+    local ksl = StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
+    if not valid(ksl) then error("KismetSystemLibrary unavailable") end
+    local none, hit = { R = 0, G = 0, B = 0, A = 0 }, {}
+    local wasHit = ksl:LineTraceSingle(pawn, { X = from.x, Y = from.y, Z = from.z }, { X = to.x, Y = to.y, Z = to.z },
+        0, false, {}, 0, hit, true, none, none, 0.0)
+    if not wasHit then return nil end
+    return { x = hit.ImpactPoint.X, y = hit.ImpactPoint.Y, z = hit.ImpactPoint.Z, normalZ = hit.ImpactNormal.Z }
+end
+
+-- The ground where the player is looking, within rangeMetres: { x, y, z, yaw }, or nil and why not.
+function M.lookSpot(rangeMetres)
+    local pawn, pc = M.playerPawn(), M.playerController()
+    local player = positionOf(pawn)
+    if not (player and pc) then return nil, "no player" end
+    local spot, why = nil, "the trace failed"
+    try("look spot", function()
+        local cam = pc.PlayerCameraManager
+        local from, rot = cam:GetCameraLocation(), cam:GetCameraRotation()
+        from = { x = from.X, y = from.Y, z = from.Z }
+        local pitch, yaw = rot.Pitch, rot.Yaw
+        local f, far = aim.forward(pitch, yaw), 10000
+        local hit = trace(pawn, from, { x = from.x + f.x * far, y = from.y + f.y * far, z = from.z + f.z * far })
+        local t = aim.target(player, yaw, hit, rangeMetres)
+        local ground = trace(pawn, { x = t.x, y = t.y, z = t.top }, { x = t.x, y = t.y, z = t.bottom })
+        if not ground then why = "no ground there"
+        elseif not aim.walkable(ground.normalZ) then why = "too steep there"
+        else spot = { x = ground.x, y = ground.y, z = ground.z, yaw = yaw } end
+    end)
+    return spot, why
+end
+
+-- Stands a monster on the spot. K2_TeleportTo checks collision (as DCC and RuneSchema's spawner use it).
+-- Returns true, or false and why.
+function M.standAt(actor, spot)
+    local half = safe(function() return actor.CapsuleComponent:GetScaledCapsuleHalfHeight() end, nil)
+    if type(half) ~= "number" then return false, "its height is unreadable" end
+    local moved = try("move minion", function()
+        return actor:K2_TeleportTo({ X = spot.x, Y = spot.y, Z = spot.z + half + 5 }, { Pitch = 0, Yaw = spot.yaw, Roll = 0 })
+    end)
+    return moved == true, "something is in the way"
 end
 
 -- Wall-clock seconds, for timing finer than a tick (os.clock is elapsed time on Windows).

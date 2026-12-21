@@ -126,3 +126,13 @@ Neal would love monsters rising from the ground, but doesn't expect it to be rea
 - Run 6 (2026-12-20, pass): three summons, effect 105, 77 and 27 ms after the call. Neal: "super consistent now".
 - A third summon at level 54 was refused by the minion cap (2), as designed.
 - Bug found and fixed (1eeae32): a skull given during the 1.6 s wait (stack 12 -> 11 -> 12) cancelled the summon.
+
+## P23: a skull's monster stands where you look (2026-12-20, open)
+Neal's idea. `ToggleFollower` takes no location, so the monster is moved right after it lands
+(`K2_TeleportTo`, as DCC and RuneSchema's spawner use it), then the P12 effect plays there. The spot: a
+`LineTraceSingle` from the camera (arguments from UE4SS's LineTraceMod), at most 15 m from the player, then
+one straight down for walkable ground. No good ground, or blocked: the game's own spot is kept.
+- **Pass when** the goblin and its effect appear where Neal looks, with no distracting flash at the game's spot.
+- **Watch for** a flash (the goblin exists 30-105 ms before we can move it), water, roofs and slopes.
+- **Log:** `look spot: moved; it landed X m from you, now Y m`.
+- Off switch: `summonWhereLooking = false` in config.lua. Skulls only; Second Chance and Triplicate unchanged.
