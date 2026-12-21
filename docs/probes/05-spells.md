@@ -226,3 +226,8 @@ of our own. **All of this experiment was removed from the code** (02573bf to 335
 message after 2 s instead of 5.
 **Left to try, later:** spawn the goblin ourselves (works anywhere, as `enemy` does) and make it friendly with the game's
 Confuse effect. P3c tried that in the same frame as the spawn and it didn't take; try it a second or so after instead.
+
+**P21 run 5 (13:22): the triple blast works.** Summoned, Clockwork Triplicate cast as a spell, Scout, then `rupture` 20 s later.
+All three exploded and the enemy goblin took 180 (100 + 40 + 40; it had 83 left), so both copies were within 6 m of it. +20
+kill XP; "3 others nearby lost nothing". Scout only orders the original, but the copies were at the fight by then.
+- **Still open for P21:** casting it from the Spellbook (level 60), a second minion, a peaceful animal seen unhurt, a boss.
