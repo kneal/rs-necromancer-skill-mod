@@ -231,6 +231,17 @@ end
 -- Second Chance (SPEC 2): one try per corpse. Hit or miss, the corpse is used up.
 local nextRaiseSure = false   -- test tool: the "luck" command
 
+local nextRecoverySure = false   -- "luck" too
+
+-- Soul Recovery (SPEC 3): a skull minion whose time ran out sometimes leaves one wisp of its kind.
+local function recoverWisp(m)
+    local roll = math.random()
+    if nextRecoverySure then roll, nextRecoverySure = 0, false end
+    if not rules.recoversWisp(m.kind, levelNow() or 0, roll) then return end
+    local ok, err = game.giveItem(roster.byId(m.monsterId).items.ember, 1)
+    say("Soul Recovery: " .. (ok and "one " .. m.monsterId .. " wisp back" or "FAILED, " .. tostring(err)))
+end
+
 local function castRaise()
     local level = levelNow()
     if not level then return say("Second Chance: the Necromancy skill isn't registered") end
@@ -247,7 +258,7 @@ local function castRaise()
             math.floor(rules.raiseChance(level) * 100)))
         return giveXP("raiseMiss", row.powerLevel)
     end
-    enqueue({ row = row, kind = "raised", seconds = rules.raiseSeconds(row),
+    enqueue({ row = row, kind = "raised", seconds = rules.withLevel(rules.raiseSeconds(row), level),
         onDone = function() giveXP("raise", row.powerLevel) end,
         onFail = function(reason) game.warn(messages.noRoom(row.name)); say("Second Chance: the corpse rose but the monster did not appear: " .. reason) end })
 end
@@ -274,7 +285,7 @@ local function useSkull(row)
     if not row.enabled then return refundSkull(row, "this monster can't be summoned in this version") end
     local refused = refusal(row, level)
     if refused then return refundSkull(row, refused) end
-    enqueue({ row = row, kind = "summoned", seconds = rules.summonSeconds(row),
+    enqueue({ row = row, kind = "summoned", seconds = rules.withLevel(rules.summonSeconds(row), level),
         onDone = function() giveXP("summon", row.powerLevel) end,
         onFail = function(reason) game.warn(messages.noRoom(row.name)); refundSkull(row, reason) end })
 end
@@ -513,7 +524,10 @@ local function giveTestItems(kind, count)
         say(string.format("%s: %s x%d %s", kind, (path:match("([^.]+)$")), count, ok and "given" or ("failed: " .. err)))
     end
 end
-function commands.luck() nextRaiseSure = true; say("luck: your next Second Chance on a body will work") end
+function commands.luck()
+    nextRaiseSure, nextRecoverySure = true, true
+    say("luck: your next Second Chance on a body will work, and your next skull minion to run out of time leaves a wisp")
+end
 function commands.buffs() giveTestItems("buffs", 2) end
 function commands.weapon() giveTestItems("weapon", 1) end
 function commands.dragon() giveTestItems("dragon", 1); giveTestItems("food", 5) end
@@ -762,7 +776,9 @@ local function tick()
     try("hurt", watchHurt)
     try("rupture check", checkRupture)
     for _, d in ipairs(minions.due(registry, now, function(h) return game.distanceToPlayer(actors[h]) end)) do
+        local m = minions.get(registry, d.handle)
         dismiss(d.handle, d.reason)
+        if m and d.reason == minions.TIME_UP then try("Soul Recovery", function() recoverWisp(m) end) end
     end
     for _, m in ipairs({ table.unpack(minions.all(registry)) }) do
         if not game.exists(actors[m.handle]) then

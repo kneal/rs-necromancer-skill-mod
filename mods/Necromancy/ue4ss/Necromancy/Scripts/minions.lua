@@ -4,6 +4,8 @@ local config = require("config")
 
 local M = {}
 
+M.TIME_UP = "time is up"
+
 function M.new() return { list = {} } end
 
 function M.add(reg, minion) table.insert(reg.list, minion) end
@@ -121,7 +123,7 @@ function M.due(reg, now, distanceM)
     local out = {}
     for _, m in ipairs(reg.list) do
         if now >= m.expiresAt then
-            table.insert(out, { handle = m.handle, reason = "time is up" })
+            table.insert(out, { handle = m.handle, reason = M.TIME_UP })
         else
             local d = distanceM(m.handle)
             if d and d > config.leashM then

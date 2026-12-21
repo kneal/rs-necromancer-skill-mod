@@ -558,3 +558,21 @@ def test_overlapping_blasts_add_up_and_never_hit_your_minions(lua, mods):
     m.add(r, minion(lua, "mine"))
     blasts = lua.eval('{ { damage = 100, targets = { "a", "mine", "b" } }, { damage = 40, targets = { "b" } } }')
     assert [(h.key, h.damage) for h in m.blastHits(r, blasts).values()] == [("a", 100), ("b", 140)]
+
+
+# ---------------------------------------------------------------- small bonuses every level (SPEC 3)
+
+@pytest.mark.parametrize("level,seconds", [(1, 120), (62, 156.6), (99, 178.8)])
+def test_minions_last_half_a_percent_longer_each_level(mods, level, seconds):
+    assert mods["rules"].withLevel(120, level) == pytest.approx(seconds)
+
+
+def test_soul_recovery_grows_to_about_a_quarter(mods):
+    rules = mods["rules"]
+    assert not rules.recoversWisp("summoned", 1, 0.003)
+    assert rules.recoversWisp("summoned", 99, 0.247) and not rules.recoversWisp("summoned", 99, 0.248)
+
+
+@pytest.mark.parametrize("kind", ["raised", "copy"])
+def test_soul_recovery_is_only_for_skull_minions(mods, kind):
+    assert not mods["rules"].recoversWisp(kind, 99, 0.0)

@@ -12,6 +12,12 @@ function M.raiseSeconds(row)
     return math.floor(M.summonSeconds(row) * config.raiseFactor)
 end
 
+-- A minion's time with the level bonus. Not for copies.
+function M.withLevel(seconds, level) return seconds * (1 + config.longerPerLevel * (level - 1)) end
+
+-- Soul Recovery: does a minion whose time ran out leave a wisp? roll is 0 <= r < 1.
+function M.recoversWisp(kind, level, roll) return kind == "summoned" and roll < config.recoveryPerLevel * level end
+
 function M.triplicateSeconds(level)
     local share = math.max(0, math.min(1, (level - 45) / (99 - 45)))
     return config.triplicateSecondsAt45 + share * (config.triplicateSecondsAt99 - config.triplicateSecondsAt45)

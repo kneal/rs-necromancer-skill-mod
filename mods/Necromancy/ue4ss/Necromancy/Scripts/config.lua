@@ -10,6 +10,11 @@ return {
     -- SPEC 4: raised corpses last half as long as the same monster summoned from a skull.
     raiseFactor = 0.5,
 
+    -- SPEC 3, every level (tune): minions last this much longer (copies follow Triplicate's own rise instead), and
+    -- Soul Recovery's chance to get a wisp back when a skull minion's time ends.
+    longerPerLevel = 0.005,
+    recoveryPerLevel = 0.0025,
+
     -- SPEC 2: Triplicate's copies last 30 s at level 45, rising evenly to 60 s at 99. Two copies, so three fight.
     triplicateSecondsAt45 = 30,
     triplicateSecondsAt99 = 60,

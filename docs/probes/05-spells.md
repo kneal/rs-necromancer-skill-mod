@@ -230,4 +230,13 @@ Confuse effect. P3c tried that in the same frame as the spawn and it didn't take
 **P21 run 5 (13:22): the triple blast works.** Summoned, Clockwork Triplicate cast as a spell, Scout, then `rupture` 20 s later.
 All three exploded and the enemy goblin took 180 (100 + 40 + 40; it had 83 left), so both copies were within 6 m of it. +20
 kill XP; "3 others nearby lost nothing". Scout only orders the original, but the copies were at the fight by then.
-- **Still open for P21:** casting it from the Spellbook (level 60), a second minion, a peaceful animal seen unhurt, a boss.
+
+**P21 run 6 (13:24 to 13:26, level 62): passes from the Spellbook.** With two minions out, only the newest exploded; the "2 others
+nearby" lost nothing. At 13:26:38 the spell itself was cast: 100 to a full-health goblin. Neal: "I believe everything worked and
+it feels honestly surprisingly fluid thus far".
+- **Still open for P21:** a peaceful animal seen unhurt, a boss.
+
+## Per-level bonuses (SPEC 3; built 2026-12-21, UNPROBED)
+Minions last 0.5% longer per level above 1 (a goblin at 62: 156 s from a skull, 78 s raised). Soul Recovery: 0.25% per level (about
+15% at 62) for one wisp when a skull minion's time ends; never for raised minions, copies, or a minion that dies, is
+ruptured or is dismissed. Test command: `luck` also makes the next one certain. Log: `Soul Recovery: one ... wisp back`.
