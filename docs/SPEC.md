@@ -383,9 +383,9 @@ toolbar, and XP arrives for the craft, the summon and the minion's kills.
     (`DragonWildsNpcLoader.cpp`), so it is the first thing to probe.
   - The game's own refusals pair a gameplay tag with fixed text: `LowPowerLevelNotification`
     (`AbilityModule_NetFishing`), `PlayerTooLowLevelNotificationTag` (`AgilityCourseStarter`), both from the
-    usmap. `/Game/UI/Notifications/FTN_Generic` is probably the tag-to-text table (unread).
-  - Still unknown: which one the axe-on-a-tree warning uses, and where its symbol comes from. Probe: hook the
-    `Client_Display*Notification` functions and have Neal hit a tree that is too hard for the axe.
+    usmap. `/Game/UI/Notifications/FTN_Generic` is the tag-to-text table.
+  - The axe-on-a-tree warning is almost certainly `UI.Notification.DamageModifier.WeakWeapon.Hatchet`
+    ("BetterAxeNeeded" in that table). Its first-time hint is `FTUE_NeedStrongerAxe`. See P24.
 - **Kill credit (P13).** Unknown: who dealt the killing blow. Try the death poll plus the victim's last
   damage instigator.
 - **Removal (P14).** RuneSchema's orphan cleanup handles our items when the mod is gone; test on a backup.

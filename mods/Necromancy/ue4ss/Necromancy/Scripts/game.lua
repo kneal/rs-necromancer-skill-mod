@@ -809,21 +809,38 @@ function M.giveItem(path, count)
 end
 
 -- ------------------------------------------------------------------ on-screen warnings (M3 P24, UNPROBED)
--- Client_DisplayTextNotification(NotificationTag: GameplayTag, Text: FText), as RuneSchema calls it: on the
--- player controller, with an empty tag (DragonWildsNpcLoader.cpp). It is a local HUD call when hosting alone.
+-- Client_DisplayTextNotification(NotificationTag: GameplayTag, Text: FText) on the player controller. With an
+-- empty tag, as RuneSchema calls it, Neal saw nothing (run 1). These tags are from the game's own tag-to-text
+-- table, /Game/UI/Notifications/FTN_Generic; the first is the "better axe needed" warning on a tree.
+M.WARN_TAGS = {
+    "UI.Notification.DamageModifier.WeakWeapon.Hatchet",
+    "UI.Notification.Spell.Follower.OnCooldown",
+    "UI.Notification.SpellPlacement.InvalidTarget.InsufficientPowerLevelToConfuse",
+    "UI.Notification.Inventory.Full",
+}
 local NOTIFY = "/Script/Dominion.DominionPlayerController:Client_Display"
 
-function M.warn(text)
+-- tag defaults to the first of WARN_TAGS.
+function M.warn(text, tag)
     local pc = M.playerController()
     if not pc then return false end
     return try("warn", function()
-        pc:Client_DisplayTextNotification({ TagName = FName("None") }, FText(text))
+        pc:Client_DisplayTextNotification({ TagName = FName(tag or M.WARN_TAGS[1]) }, FText(text))
         return true
     end) == true
 end
 
--- Probe: which notification does the game itself use, e.g. for an axe too weak for a tree? Logs the
--- function and its tag only; the text is never read.
+-- Probe control: the game's own text for a tag, through its own fixed-text call.
+function M.warnFixed(tag)
+    local pc = M.playerController()
+    return pc ~= nil and try("warn fixed", function()
+        pc:Client_DisplayFixedTextNotification({ TagName = FName(tag) })
+        return true
+    end) == true
+end
+
+-- Probe: logs each notification sent through these functions, tag only; the text is never read. The tree
+-- warning did not come through them (run 1), so the game must also have an internal route.
 function M.watchNotifications()
     for _, name in ipairs({ "TextNotification", "FixedTextNotification", "FixedTextNotificationAnd2DSound" }) do
         local path = NOTIFY .. name

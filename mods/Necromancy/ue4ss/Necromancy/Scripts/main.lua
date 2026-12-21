@@ -352,10 +352,16 @@ function commands.luck() nextRaiseSure = true; say("luck: your next Second Chanc
 function commands.weapon() giveTestItems("weapon", 1) end
 function commands.axe() giveTestItems("axe", 1) end      -- P24: a stone axe, to try on an oak
 -- Test tool (P24): show the level warning, which a high-level character can't trigger with a goblin.
-function commands.warn()
+-- warn [1-4] picks the notification tag; warn fixed shows the game's own axe warning, as a control.
+function commands.warn(arg)
+    if arg == "fixed" then
+        return say("warn fixed: " .. (game.warnFixed(game.WARN_TAGS[1]) and "sent" or "failed"))
+    end
+    local tag = game.WARN_TAGS[tonumber(arg) or 1]
+    if not tag then return say("warn: give 1-" .. #game.WARN_TAGS .. ", or fixed") end
     local row = roster.byId("goblin_warrior")
     local text = messages.tooStrong(row.name, rules.levelForPower(row.powerLevel))
-    say("warn: " .. text .. (game.warn(text) and " (sent)" or " (failed)"))
+    say("warn: " .. text .. " [" .. tag .. "]" .. (game.warn(text, tag) and " (sent)" or " (failed)"))
 end
 -- M3 test tool (P8): 4 embers, 1 skull and 1 soul-bound skull of each enabled monster.
 function commands.items()
@@ -583,7 +589,7 @@ game.hookItemUse()
 game.hookAudioItemUse()
 game.hookCrafts()
 game.watchNotifications()
-say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, axe, warn, runes, luck, items, probeuse, summondelay <s>, dropall, station [workbench|altar])")
+say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, axe, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, station [workbench|altar])")
 LoopAsync(config.tickMs, function()
     ExecuteInGameThread(function()
         local ok, err = pcall(tick)

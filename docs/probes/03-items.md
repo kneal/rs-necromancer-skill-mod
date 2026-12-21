@@ -149,3 +149,10 @@ through `Client_DisplayTextNotification` with an empty tag, as RuneSchema calls 
 - Other candidate for the tree's symbol: the hit "floaties" (`EFloatiesType` Resisted; symbols in
   `/Game/Materials/DefaultTextures/T_Damage_Floaties_Types`). They belong to a hit on a target, so they may
   not suit a summon that never happens.
+- Run 1 (2026-12-20): `warn` with an empty tag was sent without errors, but Neal saw nothing. Hitting an oak
+  with the stone axe showed him "a warning and a hint"; none of the three watched functions fired.
+- Unpacked from the game (retoc, name tables): `FTN_Generic` maps tags to texts, including
+  `UI.Notification.DamageModifier.WeakWeapon.Hatchet` with `BetterAxeNeeded`. The hint is
+  `PH_FirstHitOakTreeWithStoneAxe` -> `FTUE_NeedStrongerAxe` ("Acquiring better tools").
+- Run 2 (next): `warn 1` to `warn 4` send our text with four tags from that table; `warn fixed` sends the
+  game's own axe text as a control. If only `fixed` shows, our text is the problem; if nothing shows, the call is.
