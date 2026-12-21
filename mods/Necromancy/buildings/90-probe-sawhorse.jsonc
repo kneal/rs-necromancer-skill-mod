@@ -1,0 +1,9 @@
+// M3 probe P26 run 2, delete afterwards: a copy of the sawhorse RuneSchema's own example uses, to see whether any
+// building copy survives on this setup. Not unlocked. Never build it.
+{
+  "probe_sawhorse": {
+    "$Clone": "/Game/Gameplay/BaseBuilding_New/BuildingPieces/Decorations/General/DA_BaseBuilding_Decoration_General_SawHorse.DA_BaseBuilding_Decoration_General_SawHorse",
+    "Properties": { "DisplayName": "Necromancy probe sawhorse" },
+    "Unlock": false
+  }
+}
