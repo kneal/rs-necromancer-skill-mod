@@ -575,6 +575,13 @@ def test_the_outline_lights_up_exactly_the_minions_rupture_would_take(lua, mods)
     assert [g.handle for g in m.ruptureGroup(r, inside).values()] == ["near", "edge"]
 
 
+def test_a_minion_that_glowed_just_before_the_cast_still_explodes(lua, mods):
+    # 2026-12-21 15:30: the goblin stepped out of the dome 0.14 s before the cast arrived, and was left out.
+    glowed = lua.eval('{ a = 10.0, b = 9.6, c = 9.0 }')
+    chosen = mods["minions"].glowedRecently(glowed, 10.1, 0.5)
+    assert sorted(chosen.keys()) == ["a", "b"]
+
+
 def test_a_raised_minion_and_its_copies_hit_softer(lua, mods):
     m = mods["minions"]
     r = m.new()

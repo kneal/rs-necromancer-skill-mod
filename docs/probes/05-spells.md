@@ -405,3 +405,7 @@ middle (it trails the aim, and the goblin's body). Now: the dome is scaled to 3 
 
 **Outline, run 5 (15:27): PASS.** Neal: "the highlighting works now", on and off. The dome is drawn at the size we set (SetWorldScale3D
 on `BodySphere` works). 5 m was "waaaay to big"; now 4 m.
+
+**Run 6 (15:29): PASS** at 4 m; the blast finished a runt fighting our goblin (`takes 100 of 3.0 health`). Neal: 4 m "much better", now
+3.5 m. **Run 7 (15:30):** the goblin at the edge went off 0.14 s before the cast arrived, so it was left out ("I thought he was in").
+Now a minion that glowed in the last 0.5 s before the circle went away still explodes (`ruptureGraceSeconds`). **Unprobed.**

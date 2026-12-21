@@ -370,7 +370,8 @@ function commands.bless() castLastRites() end    -- test tool: the same thing wi
 local lit = {}               -- handle -> true while outlined
 local aimLogged = false
 local lastSpot = nil         -- probe: where the circle was last logged
-local shown = { set = {}, at = -1 }   -- what glowed the last time the circle was seen; the cast takes exactly that
+local glowedAt = {}          -- handle -> game.clock() when it last glowed; the cast takes what glowed just before it
+local circleSeenAt = -1      -- game.clock() when the circle was last seen
 local function updateOutline()
     local spot = minions.count(registry) > 0 and game.aimCircle(now, config.ruptureCircleM) or nil
     local want = spot and minions.inCircle(registry, function(h) return game.metresTo(actors[h], spot) end,
@@ -385,7 +386,11 @@ local function updateOutline()
             spot.radiusM and string.format("%.1f", spot.radiusM) or "?", spot.fromSphere and "sphere" or "actor", table.concat(parts, ", ")))
         lastSpot = spot
     end
-    if not spot then lastSpot = nil else shown = { set = want, at = now } end
+    if not spot then lastSpot = nil else
+        local t = game.clock()
+        circleSeenAt = t
+        for handle in pairs(want) do glowedAt[handle] = t end
+    end
     for handle in pairs(want) do
         if not lit[handle] then
             local ok = game.outline(actors[handle], true)
@@ -416,8 +421,10 @@ local foughtAt = {}
 -- buildings and your other minions can't be hit (SPEC 5 rule 1).
 local function castRupture(spot)
     local inside = nil
-    if now - shown.at <= 1 then
-        local chosen = shown.set
+    local t = game.clock()
+    if t - circleSeenAt <= 1 then
+        local chosen = minions.glowedRecently(glowedAt, circleSeenAt, config.ruptureGraceSeconds)
+        glowedAt = {}
         say("Soul Rupture: taking the minions that glowed")
         inside = function(handle) return chosen[handle] == true end
     elseif spot and spot.x then

@@ -82,6 +82,16 @@ function M.inCircle(reg, metresOf, radiusM)
     return out
 end
 
+-- The handles that glowed within `window` seconds before `t`, from handle -> when it last glowed. The cast reaches
+-- the mod a moment after the click, by when a minion at the edge may have stepped out (15:30).
+function M.glowedRecently(glowedAt, t, window)
+    local out = {}
+    for handle, at in pairs(glowedAt) do
+        if t - at <= window then out[handle] = true end
+    end
+    return out
+end
+
 -- Soul Rupture (SPEC 2): every minion and copy inside the aimed circle (`inside(handle)`; all of them without
 -- one), as { handle, monsterId, share of full damage }.
 local function shareOf(kind) return kind == "raised" and config.ruptureRaisedFactor or 1 end

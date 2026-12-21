@@ -60,6 +60,8 @@ return {
     -- (Neal's screenshot, 15:25). Both (tune).
     ruptureCircleM = 3.5, -- Neal, 2026-12-21: 5 m "waaaay to big", 4 m "much better", now 3.5
     ruptureBodyM = 0.5,
+    -- A minion that glowed this recently before the cast still explodes.
+    ruptureGraceSeconds = 0.5,
     -- How often the outline on minions inside Rupture's circle is updated while aiming.
     outlineMs = 100,
     -- A creature that fought one of your minions this recently counts as an enemy for Rupture (tune).
