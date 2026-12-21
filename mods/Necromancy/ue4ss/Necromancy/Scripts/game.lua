@@ -93,12 +93,6 @@ function M.worldKey()
     return name .. "@" .. tostring(safe(function() return world:GetAddress() end, ""))
 end
 
--- Which way the camera faces, in degrees.
-function M.viewYaw()
-    local pc = M.playerController()
-    return pc and safe(function() return pc:GetControlRotation().Yaw end, 0) or 0
-end
-
 function M.playerPosition()
     local pawn = M.playerPawn()
     return pawn and safe(function() return location(pawn) end, nil)
@@ -165,36 +159,7 @@ local function followerComponent()
     return valid(comp) and comp or nil
 end
 
--- UNPROBED (no room to summon). The game puts a minion where the player stands and refuses on a built platform, so
--- stand the player on `spot` just for the call and put them straight back, before the next frame is drawn.
--- K2_SetActorLocation(NewLocation, bSweep, SweepHitResult, bTeleport): Actor.h, 5.6.
-local function standAt(pawn, p) pawn:K2_SetActorLocation({ X = p.x, Y = p.y, Z = p.z }, false, {}, true) end
-
-local function fromSpot(spot, fn)
-    local pawn = M.playerPawn()
-    local p = location(pawn)
-    local back, feet = { x = p.X, y = p.Y, z = p.Z }, M.walkableNear(0.5, 1.5)
-    local height = feet and back.z - feet.z or 90
-    local ok, result = pcall(function()
-        standAt(pawn, { x = spot.x, y = spot.y, z = spot.z + height + 5 })
-        local there = location(pawn)
-        log(string.format("borrowed spot: stood %.1f m away for the call", math.sqrt((there.X - back.x) ^ 2 + (there.Y - back.y) ^ 2) / 100))
-        return fn()
-    end)
-    for _ = 1, 3 do
-        try("put the player back", function() standAt(pawn, back) end)
-        local now = location(pawn)
-        if math.abs(now.X - back.x) + math.abs(now.Y - back.y) + math.abs(now.Z - back.z) < 5 then
-            if not ok then error(result) end
-            return result
-        end
-    end
-    fail("borrowed spot", "the player was not put back where they stood")
-    return ok and result
-end
-
--- spot = { x, y, z } on walkable ground to summon from, or nil for where the player stands.
-function M.startSummon(row, spot)
+function M.startSummon(row)
     local comp = followerComponent()
     if not comp then return nil, "no follower component on your character" end
     if valid(safe(function() return comp.Follower end, nil)) then
@@ -202,8 +167,7 @@ function M.startSummon(row, spot)
     end
     local da = loadObject(row.follower)
     if not valid(da) then return nil, "follower data asset not loadable: " .. row.follower end
-    local function call() comp:ToggleFollower(da); return true end
-    if try("ToggleFollower", function() return spot and fromSpot(spot, call) or not spot and call() end) ~= true then
+    if try("ToggleFollower", function() comp:ToggleFollower(da); return true end) ~= true then
         return nil, "ToggleFollower failed"
     end
     return comp, nil
@@ -297,40 +261,6 @@ local FX_RUPTURE = "/Game/Art/VFX/Library/Character/Chinchompa/Explosion/NS_Chin
 function M.ruptureEffect(actor)
     local p = positionOf(actor)
     return p ~= nil and playEffectAt(FX_RUPTURE, actor, p)
-end
-
--- UNPROBED. The nearest spot a monster can walk on (Unreal's navmesh) within `reach` metres sideways and `updown`
--- metres up or down of the player, as { x, y, z, metres, below }; or nil. Inputs from NavigationSystem.h, 5.6.
--- `at` = { x, y, z } to look around instead of the player.
-function M.walkableNear(reach, updown, at)
-    local pawn = M.playerPawn()
-    local lib = StaticFindObject("/Script/NavigationSystem.Default__NavigationSystemV1")
-    if not (pawn and valid(lib)) then return nil end
-    return try("navmesh", function()
-        local p, out = at and { X = at.x, Y = at.y, Z = at.z } or location(pawn), {}
-        local found = lib:K2_ProjectPointToNavigation(pawn, { X = p.X, Y = p.Y, Z = p.Z }, out, nil, nil,
-            { X = reach * 100, Y = reach * 100, Z = updown * 100 })
-        if not found then return nil end
-        if not out.X then error("found a spot but could not read it") end
-        return { x = out.X, y = out.Y, z = out.Z, below = (p.Z - out.Z) / 100,
-            metres = math.sqrt((p.X - out.X) ^ 2 + (p.Y - out.Y) ^ 2) / 100 }
-    end)
-end
-
--- Probe (no room to summon): how many monsters exist against the director's own limit (AiDirector, usmap). Read-only.
-function M.aiCount()
-    local total, dead, near, here = 0, 0, 0, M.playerPosition()
-    for _, ai in ipairs(safe(function() return FindAllOf("DominionAICharacter") end, nil) or {}) do
-        if valid(ai) then
-            total = total + 1
-            if safe(function() return ai.HealthComponent:IsDead() end, false) then dead = dead + 1 end
-            if safe(function() return distanceM(location(ai), here) <= 60 end, false) then near = near + 1 end
-        end
-    end
-    local director = FindFirstOf("AiDirector")
-    local function read(name) return tostring(safe(function() return director[name] end, "?")) end
-    return string.format("%d monsters (%d dead, %d within 60 m), limit %s, spawning on %s", total, dead, near,
-        read("MaxNumberOfAI"), read("bDynamicSpawningEnabled"))
 end
 
 function M.markSpot(spot) return playEffectAt(FX_IN, M.playerPawn(), spot) end

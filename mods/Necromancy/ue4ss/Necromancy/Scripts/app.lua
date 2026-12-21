@@ -8,7 +8,6 @@ local host = require("host")
 local config = require("config")
 local roster = require("roster")
 local rules = require("rules")
-local aim = require("aim")
 local corpses = require("corpses")
 local souls = require("souls")
 local minions = require("minions")
@@ -142,8 +141,7 @@ local function takeActive()
     local handle = game.keyOf(actor)
     actors[handle] = actor
     game.appearEffect(actor)     -- P12: on the monster, the moment it lands
-    say(string.format("appear: effect %d ms after the call, try %d", math.floor((game.clock() - active.called) * 1000), active.tries or 1))
-    say(string.format("appear: it landed %.1f m from you", game.distanceToPlayer(actor) or -1))
+    say(string.format("appear: effect %d ms after the call", math.floor((game.clock() - active.called) * 1000)))
     minions.add(registry, { handle = handle, kind = active.kind, monsterId = active.row.id,
         startedAt = now, seconds = active.seconds, expiresAt = now + active.seconds, parent = active.parent })
     say(string.format("summoned %s %s for %.0f s (friendly=%s)", active.kind, active.row.id, active.seconds,
@@ -165,32 +163,11 @@ local function watchClosely()
     end)
 end
 
--- Probe (no room to summon): does it fail where the player isn't on ground a monster can walk on?
-local function logGround(when)
-    local parts = {}
-    for _, r in ipairs({ { 0.5, 1.5 }, { 5, 5 }, { 15, 10 } }) do
-        local n = game.walkableNear(r[1], r[2])
-        table.insert(parts, string.format("within %g m: %s", r[1],
-            n and string.format("yes, %.1f m away and %.1f m below you", n.metres, n.below) or "no"))
-    end
-    say("ground: " .. when .. "; " .. table.concat(parts, "; "))
-    say("ground: " .. game.aiCount())
-end
-
 local function runSummons()
     if active then
-        if not takeActive() and now - active.started >= config.summonRetrySeconds then
+        if not takeActive() and now - active.started > config.summonTimeoutSeconds then
             local s = active
-            if s.tries < config.summonTries then
-                local p = game.playerPosition()
-                local around = p and aim.around({ x = p.X, y = p.Y, z = p.Z }, game.viewYaw(), s.tries,
-                    config.summonAroundM + (s.tries - 1) // 2 * config.summonAroundStepM)
-                local spot = around and game.walkableNear(1, 4, around) or nil
-                s.tries, s.started, s.called = s.tries + 1, now, game.clock()
-                if game.startSummon(s.row, spot) then return end
-            end
             active = nil
-            logGround("no room after " .. s.tries .. " tries")
             if s.onFail then s.onFail("the monster did not appear") end
         end
         return
@@ -203,9 +180,8 @@ local function runSummons()
         if s.onFail then s.onFail(err) end
         return
     end
-    s.comp, s.started, s.tries = comp, now, 1
+    s.comp, s.started = comp, now
     active = s
-    logGround("summoning")
     if not takeActive() then watchClosely() end
 end
 
@@ -565,7 +541,6 @@ function commands.items()
         end
     end
 end
-function commands.ground() logGround("asked") end                 -- is this spot walkable for monsters?
 function commands.logs() giveTestItems("logs", 50) end       -- ash logs, to build next to a blast (P21)
 function commands.runes() giveTestItems("runes", 50) end
 -- Test tool (P10): a station's own build cost, read from the game's data, given to you.
@@ -817,7 +792,7 @@ game.hookItemUse()
 game.hookAudioItemUse()
 game.hookCrafts()
 game.watchNotifications()
-say("loaded (M4 spells; commands: status, skill, dismiss, enemy, scout, bless, triple, rupture, hurt [health|kill], buffs, trace, xp <amount>, tough, dragon, weapon, axe, logs, ground, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
+say("loaded (M4 spells; commands: status, skill, dismiss, enemy, scout, bless, triple, rupture, hurt [health|kill], buffs, trace, xp <amount>, tough, dragon, weapon, axe, logs, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
 host.loop(config.tickMs, function()
     local ok, err = pcall(tick)
     if not ok then fail("tick", err) end

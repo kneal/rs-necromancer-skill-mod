@@ -55,12 +55,9 @@ return {
     xpCheckDelaySeconds = 10,
     xpKeepSeconds = 10,
     summonWatchMs = 10,        -- how often to look for a summoned monster (P12)
-    -- The game sometimes finds no room for a minion, and says so within 0.2 s (its log, 2026-12-21). Ask again this
-    -- often, this many times in all, before giving up.
-    summonRetrySeconds = 0.5,
-    summonTries = 8,
-    summonAroundM = 4,         -- the first retries summon from this far away; every second one goes further (tune)
-    summonAroundStepM = 2,
+    -- A minion lands 60-140 ms after the call or not at all (no room, 2026-12-21). Long enough for a slow computer:
+    -- giving up too early would hand the skull back and leave a goblin behind.
+    summonTimeoutSeconds = 2,
     -- M3: how long after a Soulbearer skull's use starts to wait for it to leave the slot (the use
     -- animation plays first), before deciding the use was blocked.
     skullUseWaitSeconds = 5,

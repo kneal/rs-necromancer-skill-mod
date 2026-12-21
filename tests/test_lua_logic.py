@@ -558,14 +558,3 @@ def test_overlapping_blasts_add_up_and_never_hit_your_minions(lua, mods):
     m.add(r, minion(lua, "mine"))
     blasts = lua.eval('{ { damage = 100, targets = { "a", "mine", "b" } }, { damage = 40, targets = { "b" } } }')
     assert [(h.key, h.damage) for h in m.blastHits(r, blasts).values()] == [("a", 100), ("b", 140)]
-
-
-# ---------------------------------------------------------------- another spot when there is no room
-
-def test_retries_go_around_the_player_starting_in_front(lua, mods):
-    aim, cfg = mods["aim"], mods["config"]
-    player = table(lua, x=100.0, y=200.0, z=50.0)
-    spots = [aim.around(player, 90.0, n, 3) for n in range(1, cfg.summonTries)]
-    assert (spots[0].x, spots[0].y, spots[0].z) == (pytest.approx(100), pytest.approx(500), 50)
-    assert all((s.x - 100) ** 2 + (s.y - 200) ** 2 == pytest.approx(300 ** 2) for s in spots)
-    assert len({(round(s.x), round(s.y)) for s in spots}) == len(spots)          # never the same spot twice

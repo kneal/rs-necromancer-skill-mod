@@ -490,8 +490,8 @@ results in `docs/probes/05-spells.md`:
   (`docs/reference/other-mods.md` section 6).
 - **No room to summon** (Neal, 2026-12-21, beside a waterfall): the game sometimes finds no place for a minion. Today the
   player sees a message and keeps the skull, which is the least we accept. **Better:** pick a good spot ourselves, with no
-  message. Ideas, untested: try again a few times before giving up; or find out how the game picks the spot and offer it
-  others around the player. The ground check built for Scout (`game.lookSpot`) can test a spot. Second Chance still spends
+  message. It happens on player-built platforms. Retrying and summoning from open ground nearby both failed (probe notes 05);
+  the idea left is spawning the minion ourselves and making it friendly. Second Chance still spends
   the corpse and runes when this happens; fix that too.
 - **Our own spell icons:** every spell uses a stand-in from the game today. Draw one for each, in the style of the
   skill's icon.

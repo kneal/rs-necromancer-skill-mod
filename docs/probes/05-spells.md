@@ -218,3 +218,11 @@ walkable-ground reading and the same monster count (32 of 200).
 **Built (UNPROBED):** each retry stands the player on walkable ground nearby (4 m, then 6, 8 and 10 m, different directions)
 for the `ToggleFollower` call only, then puts them straight back in the same frame. Log: `borrowed spot: ...`,
 `appear: ... try N`, `appear: it landed ... m from you`. Works only if the game reads the player's position during the call.
+
+**No room, run 4 (13:17): summoning from a borrowed spot fails too.** The player really stood 4 to 10 m away for each of 7
+calls and was put back at once; every call was refused. So the game probably reads the position later than the call (not
+proven). `OnFollowerSpawned` isn't listed beside the component's callable functions (exe strings), so we can't hand it a goblin
+of our own. **All of this experiment was removed from the code** (02573bf to 33595aa hold it). A failed summon now shows its
+message after 2 s instead of 5.
+**Left to try, later:** spawn the goblin ourselves (works anywhere, as `enemy` does) and make it friendly with the game's
+Confuse effect. P3c tried that in the same frame as the spawn and it didn't take; try it a second or so after instead.
