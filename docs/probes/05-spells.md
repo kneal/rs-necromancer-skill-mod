@@ -318,3 +318,11 @@ shot ever struck a minion isn't known.
 **Neal:** ranged was "quite annoying because it felt like my autoattacking was locking onto our minions".
 **Aim, plan:** set `DominionAICharacter.bIsTargetable = false` on each minion as it appears. **Pass:** the log says `true -> false`,
 Neal's aim goes past them to the boss, and monsters still fight them. **Unprobed.**
+
+**Aim, run 1 (14:26, two goblins, two copies, fire spells):** Neal: "my mage ranged attacks felt like normal. Much much improved". The King
+still attacked the goblins (50, 50, 133). 7 fire casts during the fight; no loss on a minion that a creature's hit doesn't explain. **Passes.**
+
+**Who hits whom, run 2 (same fight): proven, ours hurt each other.** The same swing hits the King and the goblin next to him:
+14:26:21 a copy hit the King and another copy for 57 each; 14:26:23 again, killing that copy; 14:26:28 a goblin's 93 killed the King and
+the other copy together. Both minions lost in this fight were killed by ours. So these are swings catching a neighbour, not goblins
+picking fights, and they count because ours see each other as hostile. Breaks SPEC 5 rule 1. **To fix.**
