@@ -287,6 +287,24 @@ function M.untargetable(actor)
     end, "failed")
 end
 
+-- Probe (peaceful animals): sets bIsTargetable (usmap DominionAICharacter; hiding our minions this way stopped your
+-- aim locking on, 2026-12-21). Whether the AI's own target choice respects it is what the probe tests.
+function M.setTargetable(actor, on)
+    return safe(function() actor.bIsTargetable = on return actor.bIsTargetable == on end, false)
+end
+
+-- Living creatures within radiusM of you that are neutral to you (attitude "1"), as { actor, key }.
+function M.neutralsNear(radiusM)
+    local out, here = {}, M.playerPosition()
+    for _, ai in ipairs(here and safe(function() return FindAllOf("DominionAICharacter") end, nil) or {}) do
+        if safe(function() return distanceM(location(ai), here) <= radiusM and not ai.HealthComponent:IsDead() end, false)
+            and M.attitudeToPlayer(ai) == "1" then
+            table.insert(out, { actor = ai, key = full(ai) })
+        end
+    end
+    return out
+end
+
 -- ------------------------------------------------------------------ summon effects (M3 P12)
 -- The mounts' teleport effects (asset list: /Game/Art/VFX/Library/Spells/Mount/), played where a minion
 -- appears and where it vanishes. Spawned like DCC's working beacon effect

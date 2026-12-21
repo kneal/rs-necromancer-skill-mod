@@ -599,6 +599,35 @@ local function watchTargets()
     end
 end
 
+-- Probe (peaceful animals): "peace" hides every creature near you that is neutral to you from targeting
+-- (bIsTargetable), every 2 s, so we can see whether minions then leave them alone; "peace off" undoes it.
+local peaceful = nil         -- key -> actor, while the probe runs
+local peaceNext = 0
+function commands.peace(arg)
+    if arg == "off" then
+        local n = 0
+        for _, actor in pairs(peaceful or {}) do if game.setTargetable(actor, true) then n = n + 1 end end
+        peaceful = nil
+        return say("peace: off, " .. n .. " creatures targetable again")
+    end
+    peaceful, peaceNext = peaceful or {}, 0
+    say("peace: on; creatures neutral to you within 40 m are hidden from targeting")
+end
+local function watchPeace()
+    if not peaceful or now < peaceNext then return end
+    peaceNext = now + 2
+    local names = {}
+    for _, n in ipairs(game.neutralsNear(40)) do
+        if not minions.get(registry, n.key) and not peaceful[n.key] then
+            if game.setTargetable(n.actor, false) then
+                peaceful[n.key] = n.actor
+                table.insert(names, (n.key:match("BP_AI_(.-)_Character") or "creature") .. " " .. (n.key:match("(%d+)$") or "?"))
+            end
+        end
+    end
+    if #names > 0 then say("peace: hid " .. table.concat(names, ", ")) end
+end
+
 -- Test tool: raise one skill to the test level, e.g. "maxskill Woodcutting" to unlock Splinter. Never lowers a skill.
 function commands.maxskill(arg)
     local want = (arg or ""):lower()
@@ -1016,6 +1045,7 @@ local function tick()
     try("boss watch", watchBoss)
     try("hit watch", watchHits)
     try("target watch", watchTargets)
+    try("peace watch", watchPeace)
     try("friends watch", watchFriends)
     for _, d in ipairs(minions.due(registry, now, function(h) return game.distanceToPlayer(actors[h]) end)) do
         local m = minions.get(registry, d.handle)

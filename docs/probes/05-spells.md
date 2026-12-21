@@ -424,3 +424,7 @@ and I'll continue providing feedback during gameplay." Keep the Rupture and outl
 `AiThreatSystem:GetHighestThreatActor`, `AiThreatSystem:GetAllThreatTargets`, `DominionAIController:GetThreatSystem`,
 `AIController:GetFocusActor`. Not found on those classes: `IgnoreActor`, `SetTarget`, `ClearTarget`, `SetFocus`. Focus stays empty mid-fight.
 The goblin killed a runt, then two chickens. Probe 2: read the target both ways, with attitudes.
+
+**Peaceful animals, probe 2 (15:44):** `GetAiCurrentTargetActor(minion)` works: the goblin targeted a chicken. The chicken is neutral to
+you (1) and to our goblin (1), but our goblin sees it as hostile (2), so it hunts it. Probe 3 (`peace`): set `bIsTargetable = false` on
+creatures neutral to you within 40 m, and see whether minions still go for them.
