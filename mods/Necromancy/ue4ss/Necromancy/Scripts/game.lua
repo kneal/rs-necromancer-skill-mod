@@ -1092,6 +1092,7 @@ M.TEST_ITEMS = {
         "/Game/Gameplay/Items/Consumables/Food/Items/v3/ITEM_Consumable_Tea_Redberry.ITEM_Consumable_Tea_Redberry",
         "/Game/Gameplay/Items/Consumables/Food/Items/v3/ITEM_Consumable_RoastDinner.ITEM_Consumable_RoastDinner",
     },
+    logs = { "/Game/Gameplay/Items/Resources/Wood/ITEM_Resources_Wood_Ash.ITEM_Resources_Wood_Ash" },
     axe = { "/Game/Gameplay/Character/Player/Equipment/Held/Hatchet/ITEM_Logging_Axe_Stone.ITEM_Logging_Axe_Stone" },
     weapon = { "/ScornedWilderness/Gameplay/Character/Player/Equipment/Held/Scimitar/ITEM_Scimitar_Rune.ITEM_Scimitar_Rune" },
     runes = {

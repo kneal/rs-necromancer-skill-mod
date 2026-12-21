@@ -539,6 +539,7 @@ function commands.items()
         end
     end
 end
+function commands.logs() giveTestItems("logs", 50) end       -- ash logs, to build next to a blast (P21)
 function commands.runes() giveTestItems("runes", 50) end
 -- Test tool (P10): a station's own build cost, read from the game's data, given to you.
 -- station [workbench|altar|crate], default workbench.
@@ -789,7 +790,7 @@ game.hookItemUse()
 game.hookAudioItemUse()
 game.hookCrafts()
 game.watchNotifications()
-say("loaded (M4 spells; commands: status, skill, dismiss, enemy, scout, bless, rupture, hurt [health|kill], buffs, trace, xp <amount>, tough, dragon, weapon, axe, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
+say("loaded (M4 spells; commands: status, skill, dismiss, enemy, scout, bless, rupture, hurt [health|kill], buffs, trace, xp <amount>, tough, dragon, weapon, axe, logs, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
 host.loop(config.tickMs, function()
     local ok, err = pcall(tick)
     if not ok then fail("tick", err) end
