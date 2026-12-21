@@ -51,6 +51,8 @@ boss, summon it, scout it in, triple it, then rupture all three before they run 
   15 levels or so, plus a level 99 reward. Every number on the new spells is *(tune)*.
 - **Targets:** Scout sends every minion you have (Neal, 2026-12-21). Last Rites, Triplicate and
   Rupture act on your newest minion that isn't a copy, so they chain. Choosing a minion by aiming can come later.
+- **Peaceful animals:** minions leave them alone unless one hurts a minion or you (Neal, 2026-12-21).
+  Not built: today they attack them (a goblin killed a kebbit). How to control whom they attack is unknown.
 - **Last Rites** also counts kills by the blessed minion's copies. Copies' own time is never extended.
 - **Night of the Living Dead** never raises bosses, and only raises monsters on the roster. Its horde
   doesn't count against the minion cap, but it has a limit of its own, set by what probe P22 shows the
