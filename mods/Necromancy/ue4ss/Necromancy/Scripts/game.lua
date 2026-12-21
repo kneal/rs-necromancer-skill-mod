@@ -796,7 +796,14 @@ function M.takeCasts()
             local data = valid(actor) and safe(function() return actor.Data end, nil) or nil
             local caster = safe(function() return comp.PlayerCharacter end, nil)
             local name = full(data) or ""
-            table.insert(out, { spell = name:match("%s(/.+)$") or name,
+            -- Where a placed spell was aimed (usmap: ModularAbilityActor.TargetInfo: AbilityTargetInfo
+            -- { Location: Vector_NetQuantize, Rotation, Scale: Float }). UNPROBED.
+            local spot = valid(actor) and safe(function()
+                local info = actor.TargetInfo
+                local l = info.Location
+                return { x = l.X, y = l.Y, z = l.Z, scale = info.Scale }
+            end, nil) or nil
+            table.insert(out, { spell = name:match("%s(/.+)$") or name, spot = spot,
                 mine = pawn ~= nil and valid(caster) and full(caster) == full(pawn) })
         end
     end

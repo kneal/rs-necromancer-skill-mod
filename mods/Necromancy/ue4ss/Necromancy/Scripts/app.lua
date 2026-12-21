@@ -822,7 +822,11 @@ local function tick()
             elseif cast.spell == game.SPELLS.lastRites then try("Last Rites", castLastRites)
             elseif cast.spell == game.SPELLS.rupture then try("Soul Rupture", castRupture)
             elseif cast.spell == game.SPELLS.triplicate then try("Clockwork Triplicate", castTriplicate)
-            else say("cast seen: " .. cast.spell) end
+            else
+                local here, s = game.playerPosition(), cast.spot
+                say("cast seen: " .. cast.spell .. (s and string.format(" aimed at %.0f, %.0f, %.0f (scale %s, %s m from you)", s.x or 0, s.y or 0,
+                    s.z or 0, tostring(s.scale), here and string.format("%.1f", math.sqrt(((s.x or 0) - here.X) ^ 2 + ((s.y or 0) - here.Y) ^ 2) / 100) or "?") or " (no aim spot)"))
+            end
         end
     end
 
