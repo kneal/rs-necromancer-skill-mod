@@ -372,3 +372,11 @@ up), 25 m reach. Minions within 4 m of the aimed spot explode (`ruptureCircleM`,
 it falls back to every minion and logs `no aim spot`. **Unknowns:** whether the Surge-based spell accepts a placed cast; the circle's
 drawn size compared with 4 m. **Pass:** the circle shows, the log says `Soul Rupture: N exploding` for just the minions inside it, and the
 others stay.
+
+**Aimed Rupture, run 1 (14:56, plain circle, Surge's animations): most casts refused.** Only 1 of several casts reached the mod (`no minion
+in the circle`). Neal: "we are missing the animation aspect of it activating". Fix: on entering a world the mod copies Splinter's
+`SpellPlacementMontage` (aiming pose), `PlacementAnimationEquipmentRequirements` (2 -> 3) and its cast montage
+(`AM_PlayerM_Sorcery_Spellcast_Surge -> ..._Splinter`) onto Rupture.
+**Run 2 (15:03): the cast goes through.** Aiming pose shown; the cast found the goblin inside the circle and, with nothing near it, gave
+`No enemies are close enough to your minions` on screen. No circle is drawn: the base `BP_SpellPlacementVisualizer` shows nothing.
+Next: Cabbage Rain's circle (sphere mesh, a ground trace, no requirement messages in its `ValidateSpellPlacement`). Needs an install.

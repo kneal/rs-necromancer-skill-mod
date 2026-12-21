@@ -53,9 +53,10 @@
       "Template": "/Game/Gameplay/UtilityMagic/PerkSpells/Surge/USD_Surge.USD_Surge",
       "PersistenceID": "i4Pova32oQbv1KWYnstlkw",
       "NeedsUnlocking": true,
-      // Aimed like Splinter (Neal, 2026-12-21). A plain circle for now: the game's own, which lights nothing up.
+      // Aimed like Splinter (Neal, 2026-12-21). The game's plain circle drew nothing (15:02), so Cabbage Rain's dome for
+      // now: it only needs ground under it, and lights nothing up. Our own circle that lights up minions comes later.
       "CastType": "Placed",
-      "PlacementActorClass": "/Game/Gameplay/UtilityMagic/BP_SpellPlacementVisualizer.BP_SpellPlacementVisualizer_C",
+      "PlacementActorClass": "/Game/Gameplay/UtilityMagic/PerkSpells/CabbageRain/BP_SpellPlacementVisualizer_CabbageRain.BP_SpellPlacementVisualizer_CabbageRain_C",
       "PlacementAdjustment": "None",
       "MaxPlacementDistance": 2500.0,
       "AlwaysPlaceOnSurface": true,
