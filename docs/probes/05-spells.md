@@ -326,3 +326,11 @@ still attacked the goblins (50, 50, 133). 7 fire casts during the fight; no loss
 14:26:21 a copy hit the King and another copy for 57 each; 14:26:23 again, killing that copy; 14:26:28 a goblin's 93 killed the King and
 the other copy together. Both minions lost in this fight were killed by ours. So these are swings catching a neighbour, not goblins
 picking fights, and they count because ours see each other as hostile. Breaks SPEC 5 rule 1. **To fix.**
+
+**Making minions friends, plan:** the friendly kalphite (`BP_AI_KalphiteFriend_Character`, read from the cooked asset) overrides
+`BP_CanDamageEachOther(OtherActor) -> bool`, using an "is it a ..." check: the game's own way to stop a pet hurting its kind. Of the 250
+cooked creature classes searched, only it and the Black Knight Titan override it. The goblin class doesn't, so our hook may never see the question.
+- `friends`: asks it for every pair of our minions and the boss, then counts for 60 s how often the hook sees the game ask.
+- **Hook sees it:** answer "no" for two of ours. **Never seen:** cook a goblin class with its own version, or give back lost health.
+- Seen but not used: the Summoning Skill mod notes a damage-modifier filter for this. SPEC section 9: don't copy it.
+**Unprobed.**

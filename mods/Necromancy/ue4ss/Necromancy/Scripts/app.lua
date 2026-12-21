@@ -546,6 +546,31 @@ local function watchBoss()
     if game.isDead(boss.actor) then boss = nil; say("boss: dead") end
 end
 
+-- Probe: "friends" asks the game which of our minions (and the boss) can damage each other, then counts for 60 s how
+-- often the game asks by itself.
+local asking = nil           -- { ends, next }
+function commands.friends()
+    local ok, err = game.watchFriendQuestions()
+    say("friends: hook " .. (ok and "on" or ("failed: " .. tostring(err))))
+    game.friendQuestions()
+    local list = {}
+    for _, m in ipairs(minions.all(registry)) do table.insert(list, { name = "minion " .. (m.handle:match("(%d+)$") or "?"), actor = actors[m.handle] }) end
+    if boss then table.insert(list, { name = "boss", actor = boss.actor }) end
+    for _, a in ipairs(list) do
+        for _, b in ipairs(list) do
+            if a ~= b then say(string.format("friends: %s can damage %s: %s", a.name, b.name, game.canDamage(a.actor, b.actor))) end
+        end
+    end
+    say("friends: our own calls reached the hook " .. game.friendQuestions() .. " times")
+    asking = ok and { ends = now + 60, next = now + 5 } or nil
+end
+local function watchFriends()
+    if not asking or now < asking.next then return end
+    asking.next = now + 5
+    say("friends: the game asked " .. game.friendQuestions() .. " times in 5 s")
+    if now >= asking.ends then asking = nil; say("friends: watch finished") end
+end
+
 -- Probe (minions hurting each other): when a minion loses health, log how much and who was within reach.
 local lastHealth = {}
 local function whose(key)
@@ -846,6 +871,7 @@ local function tick()
     try("rupture check", checkRupture)
     try("boss watch", watchBoss)
     try("hit watch", watchHits)
+    try("friends watch", watchFriends)
     for _, d in ipairs(minions.due(registry, now, function(h) return game.distanceToPlayer(actors[h]) end)) do
         local m = minions.get(registry, d.handle)
         dismiss(d.handle, d.reason)
@@ -879,7 +905,7 @@ game.hookItemUse()
 game.hookAudioItemUse()
 game.hookCrafts()
 game.watchNotifications()
-say("loaded (M4 spells; commands: status, skill, dismiss, enemy, boss, scout, bless, triple, rupture, hurt [health|kill], buffs, trace, xp <amount>, tough, dragon, weapon, staff, axe, logs, rows, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
+say("loaded (M4 spells; commands: status, skill, dismiss, enemy, boss, friends, scout, bless, triple, rupture, hurt [health|kill], buffs, trace, xp <amount>, tough, dragon, weapon, staff, axe, logs, rows, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
 host.loop(config.tickMs, function()
     local ok, err = pcall(tick)
     if not ok then fail("tick", err) end

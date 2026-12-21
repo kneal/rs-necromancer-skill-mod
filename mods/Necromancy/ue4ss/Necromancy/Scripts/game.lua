@@ -181,6 +181,22 @@ function M.takeSummoned(comp)
     return f
 end
 
+-- Probe (making minions friends): the game asks BP_CanDamageEachOther(OtherActor) -> bool before one creature hurts
+-- another; the friendly kalphite answers no for its own kind (its cooked class, 2026-12-21). `friendAsked` counts the
+-- questions the hook sees; goblins have no version of their own, so it may see none. Read-only.
+local FRIEND_FN = "/Script/Dominion.DominionAICharacter:BP_CanDamageEachOther"
+local friendAsked = 0
+function M.watchFriendQuestions()
+    if not valid(StaticFindObject(FRIEND_FN)) then return nil, "function not found" end
+    local ok, err = host.hook(FRIEND_FN, function() friendAsked = friendAsked + 1 end)
+    return ok, err
+end
+function M.friendQuestions() local n = friendAsked; friendAsked = 0; return n end
+function M.canDamage(actor, other)
+    if not (valid(actor) and valid(other)) then return "gone" end
+    return tostring(safe(function() return actor:BP_CanDamageEachOther(other) end, "call failed"))
+end
+
 -- Keeps the player's aim off a minion: DominionAICharacter.bIsTargetable (usmap). Returns "before -> after" for the log.
 -- UNPROBED: it may also change whom monsters attack.
 function M.untargetable(actor)
