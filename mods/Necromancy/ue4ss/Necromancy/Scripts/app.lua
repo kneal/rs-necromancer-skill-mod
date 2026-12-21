@@ -309,6 +309,21 @@ function commands.xp(arg)
     say(after and string.format("xp: +%d, now %d XP, level %s", amount, after, tostring(levelNow())) or ("xp: " .. err))
 end
 
+-- Test tool: more health and higher combat skills, so farming goes faster. Skills are never lowered.
+function commands.tough()
+    local wanted = {}
+    for _, name in ipairs(config.test.combatSkills) do wanted[name] = true end
+    for _, s in ipairs(game.skills()) do
+        if wanted[s.name] and type(s.xp) == "number" and s.xp < config.test.combatXP then
+            local after, err = game.awardSkillXP(s.path, config.test.combatXP - s.xp)
+            say(string.format("tough: %s was level %s (%d XP), %s", s.name, tostring(s.level), s.xp, after and ("now " .. after .. " XP") or err))
+        end
+    end
+    for _, s in ipairs(game.skills()) do say(string.format("tough: skill %s level %s, %s XP", s.name, tostring(s.level), tostring(s.xp))) end
+    local now, max, before = game.boostHealth(config.test.maxHealth)
+    say(now and string.format("tough: health %.0f of %.0f (maximum was %.0f)", now, max, before) or ("tough: health unchanged: " .. tostring(max)))
+end
+
 function commands.dismiss() dismissAll("dismissed") end
 
 -- Test command (P9): toggle guaranteed drops for monsters seen from now on.
@@ -340,6 +355,7 @@ local function giveTestItems(kind, count)
 end
 function commands.luck() nextRaiseSure = true; say("luck: your next Second Chance on a body will work") end
 function commands.weapon() giveTestItems("weapon", 1) end
+function commands.dragon() giveTestItems("dragon", 1); giveTestItems("food", 5) end
 function commands.axe() giveTestItems("axe", 1) end      -- P24: a stone axe, to try on an oak
 -- Test tool (P24): show the level warning, which a high-level character can't trigger with a goblin.
 -- warn [1-4] picks the notification tag; warn fixed shows the game's own axe warning, as a control.
@@ -589,7 +605,7 @@ game.hookItemUse()
 game.hookAudioItemUse()
 game.hookCrafts()
 game.watchNotifications()
-say("loaded (M3 items; commands: status, skill, dismiss, enemy, xp <amount>, weapon, axe, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
+say("loaded (M3 items; commands: status, skill, dismiss, enemy, xp <amount>, tough, dragon, weapon, axe, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
 host.loop(config.tickMs, function()
     local ok, err = pcall(tick)
     if not ok then fail("tick", err) end

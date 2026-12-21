@@ -294,7 +294,9 @@ end
 
 -- P5b: raise CurrentXP on our record, then OnRep_Skills with the array as it was before.
 -- Host only (the caller checks). Returns the new XP or nil plus a reason.
-function M.awardXP(amount)
+function M.awardXP(amount) return M.awardSkillXP(M.SKILL_PATH, amount) end
+
+function M.awardSkillXP(skillPath, amount)
     local comp = skillComponent()
     if not comp then return nil, "no SkillComponent" end
     local list = safe(function() return skillRecords(comp) end, nil)
@@ -302,14 +304,26 @@ function M.awardXP(amount)
     local target, previous = nil, {}
     for _, s in ipairs(list) do
         table.insert(previous, { CurrentXP = s.xp, SkillData = s.data })
-        if s.path:find(M.SKILL_PATH, 1, true) then target = s end
+        if s.path:find(skillPath, 1, true) then target = s end
     end
-    if not target then return nil, "no record for " .. M.SKILL_PATH end
+    if not target then return nil, "no record for " .. skillPath end
     if type(target.xp) ~= "number" then return nil, "unreadable CurrentXP" end
     local after = target.xp + amount
     if not try("award XP", function() target.record.CurrentXP = after; return true end) then return nil, "write failed" end
     try("OnRep_Skills", function() comp:OnRep_Skills(previous) end)
     return after, nil
+end
+
+-- Every skill the character has: { name = "Attack", path, xp, level }.
+function M.skills()
+    local comp = skillComponent()
+    local out = {}
+    for _, s in ipairs(comp and safe(function() return skillRecords(comp) end, nil) or {}) do
+        local path = s.path:match("%s(/.+)$") or s.path
+        table.insert(out, { name = path:match("%.SKILL_(.+)$") or path, path = path, xp = s.xp,
+            level = safe(function() return comp:GetSkillLevel(s.data) end, nil) })
+    end
+    return out
 end
 
 -- ------------------------------------------------------------------ spell casts (P6; M2: P17)
@@ -630,6 +644,38 @@ function M.lootDropSignature()
     return LOOT_ADD_FN .. "(" .. table.concat(parts, ", ") .. ")"
 end
 
+-- Test tool, UNPROBED on the player: raise the player's maximum health and fill it. RuneSchema scales monsters
+-- with the same HealthComponent functions (DragonWildsSpawnLoader.cpp). Their parameters aren't in the usmap; read
+-- in the game 2026-12-20: ModifyMaxHealth(NewMaxHealth: Float), SetHealth(Value: Float, Context: Str). If a game
+-- update changes them, they are not called.
+local HEALTH = "/Script/Dominion.HealthComponent:"
+local function takes(name, wanted)
+    local parts = {}
+    for _, p in ipairs(paramsOf(HEALTH .. name) or {}) do
+        if p.name ~= "ReturnValue" then table.insert(parts, p.name .. ": " .. p.kind) end
+    end
+    local found = table.concat(parts, ", ")
+    if found ~= wanted then log("health function " .. name .. "(" .. found .. ")") end
+    return found == wanted
+end
+
+-- Returns the health and maximum read back, or nil plus a reason.
+function M.boostHealth(maximum)
+    local pawn = M.playerPawn()
+    local health = pawn and safe(function() return pawn.HealthComponent end, nil)
+    if not valid(health) then return nil, "no HealthComponent on the player" end
+    if not (takes("ModifyMaxHealth", "NewMaxHealth: FloatProperty")
+        and takes("SetHealth", "Value: FloatProperty, Context: StrProperty")) then return nil, "the functions need other inputs" end
+    local before = safe(function() return health:GetMaxHealth() end, nil)
+    if type(before) ~= "number" then return nil, "can't read maximum health" end
+    if before < maximum then
+        try("ModifyMaxHealth", function() health:ModifyMaxHealth(maximum) end)
+    end
+    local after = safe(function() return health:GetMaxHealth() end, before)
+    try("SetHealth", function() health:SetHealth(after, "Necromancy test") end)
+    return safe(function() return health:GetAuthoritativeHealth() end, nil), after, before
+end
+
 local function lootComponent(actor)
     local cls = StaticFindObject(LOOT_COMPONENT)
     local comp = valid(cls) and safe(function() return actor:GetComponentByClass(cls) end, nil) or nil
@@ -727,6 +773,16 @@ end
 -- DominionRuntimeBlueprintLibrary:TryGiveItemToPlayer(PlayerController, ItemData, Count) -> bool
 -- (M0 runes helper, 2026-12-16). Paths from the game's asset list (make find-asset).
 M.TEST_ITEMS = {
+    -- The dragon pieces of the game's own best gear preset, /Game/Gameplay/GearPresets/DT_GearPreset_Tier8.
+    dragon = {
+        "/ScornedWilderness/Gameplay/Character/Player/Equipment/Head/ITEM_Armour_T8_Head_DragonArmour.ITEM_Armour_T8_Head_DragonArmour",
+        "/ScornedWilderness/Gameplay/Character/Player/Equipment/Body/ITEM_Armour_T8_Body_DragonArmour.ITEM_Armour_T8_Body_DragonArmour",
+        "/ScornedWilderness/Gameplay/Character/Player/Equipment/Legs/ITEM_Armour_T8_Legs_DragonArmour.ITEM_Armour_T8_Legs_DragonArmour",
+        "/ScornedWilderness/Gameplay/Character/Player/Equipment/Held/Scimitar/ITEM_Scimitar_Dragon.ITEM_Scimitar_Dragon",
+        "/ScornedWilderness/Gameplay/Character/Player/Equipment/Held/Shield/ITEM_Shield_Dragon.ITEM_Shield_Dragon",
+        "/ScornedWilderness/Gameplay/Character/Player/Equipment/Cape/ITEM_Cape_Dragonslayer.ITEM_Cape_Dragonslayer",
+    },
+    food = { "/Game/Gameplay/Items/Consumables/Food/Items/v3/ITEM_Consumable_RoastDinner.ITEM_Consumable_RoastDinner" },
     axe = { "/Game/Gameplay/Character/Player/Equipment/Held/Hatchet/ITEM_Logging_Axe_Stone.ITEM_Logging_Axe_Stone" },
     weapon = { "/ScornedWilderness/Gameplay/Character/Player/Equipment/Held/Scimitar/ITEM_Scimitar_Rune.ITEM_Scimitar_Rune" },
     runes = {

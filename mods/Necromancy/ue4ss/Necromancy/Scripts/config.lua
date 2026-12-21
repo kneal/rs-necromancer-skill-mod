@@ -52,4 +52,8 @@ return {
     skullDropChance = 0.1,
     -- Seconds after a monster is first seen before its drops are rolled (lets our own minions register).
     dropRollDelaySeconds = 2,
+
+    -- The `tough` test command: what the test character is raised to. Not used in normal play.
+    -- 1,000,000 XP is level 99 in the game's CT_XPByLevel.
+    test = { maxHealth = 1000, combatXP = 1000000, combatSkills = { "Attack", "Ranged", "Magic", "Defence", "Constitution" } },
 }
