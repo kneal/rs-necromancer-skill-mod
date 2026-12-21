@@ -146,6 +146,7 @@ local function takeActive()
         startedAt = now, seconds = active.seconds, expiresAt = now + active.seconds, parent = active.parent })
     say(string.format("summoned %s %s for %.0f s (friendly=%s)", active.kind, active.row.id, active.seconds,
         tostring(game.attitudeToPlayer(actor) == "0")))
+    say("aim: minion targetable " .. game.untargetable(actor))
     if active.onDone then active.onDone(handle) end
     active = nil
     return true

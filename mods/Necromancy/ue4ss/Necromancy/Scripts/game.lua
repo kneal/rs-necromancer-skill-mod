@@ -181,6 +181,16 @@ function M.takeSummoned(comp)
     return f
 end
 
+-- Keeps the player's aim off a minion: DominionAICharacter.bIsTargetable (usmap). Returns "before -> after" for the log.
+-- UNPROBED: it may also change whom monsters attack.
+function M.untargetable(actor)
+    return safe(function()
+        local before = actor.bIsTargetable
+        actor.bIsTargetable = false
+        return tostring(before) .. " -> " .. tostring(actor.bIsTargetable)
+    end, "failed")
+end
+
 -- ------------------------------------------------------------------ summon effects (M3 P12)
 -- The mounts' teleport effects (asset list: /Game/Art/VFX/Library/Spells/Mount/), played where a minion
 -- appears and where it vanishes. Spawned like DCC's working beacon effect

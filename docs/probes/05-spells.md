@@ -309,3 +309,12 @@ were probably ours; the log can't prove who landed a hit. Neal couldn't tell by 
 Neal also asked: can the player stand back and use fire spells without hurting their minions? `staff` gives the Ancestral Staff and 200
 fire, air, earth and water runes (the game's Tier 8 preset). A `hit:` line with no matching `attack:` line points to the player's spell.
 **Unprobed.**
+
+**Who hits whom, run 1 (14:18, two goblins and two copies, player with staff and fire spells):** the `attack:` records work. Every
+one of the seven logged losses on our minions matches a hit by the Garou King (50, 82, 133), as do the killing blows; **no `OUR OWN` hit** this
+time. Our goblins hit for 57 or 93. So the 57s seen in the 14:14 fight fit a goblin, but that is still not proven.
+**Fire spells:** 9 fire casts (14:19:18 to 14:19:40), no minion lost health without a matching King hit, so none was hurt by fire. Whether a
+shot ever struck a minion isn't known.
+**Neal:** ranged was "quite annoying because it felt like my autoattacking was locking onto our minions".
+**Aim, plan:** set `DominionAICharacter.bIsTargetable = false` on each minion as it appears. **Pass:** the log says `true -> false`,
+Neal's aim goes past them to the boss, and monsters still fight them. **Unprobed.**
