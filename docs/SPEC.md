@@ -39,7 +39,7 @@ boss, summon it, scout it in, triple it, then rupture all three before they run 
 | **Scout** | 15 | Sends all your minions, copies too, to where you're aiming, up to 40 m away *(tune)*, to fight there instead of at your side. They come back once the fight is over |
 | **Last Rites** | 30 | Blesses a minion for 30 s. Each kill it makes in that time adds 15 s to its life, up to double the time it started with |
 | **Clockwork Triplicate** | 45 | Adds two temporary copies of one minion, so three fight. They appear beside it, even after Scout. Copies last 30 s at level 45, rising evenly to 60 s at 99 |
-| **Soul Rupture** | 60 | Aimed like Splinter: every minion inside the circle explodes, copies too, for area damage. A minion from a skull hits harder than a raised corpse. Never hurts players or buildings |
+| **Soul Rupture** | 60 | Aimed like Splinter: a 3.5 m dome, 27 m reach; minions inside glow green, and those explode, copies too, for area damage when the cast animation hits. Goes off with or without an enemy near; hits what is hostile to you or fighting your minions. A minion from a skull hits harder than a raised corpse. Never hurts players or buildings |
 | **Night of the Living Dead** | 99 | Raises every fresh corpse around you at once for 30 s. Never fails and ignores the minion cap. Soul Rupture then detonates the whole horde |
 
 - **Second Chance** (decided with Neal 2026-12-17) gives a new player something from the first kill:

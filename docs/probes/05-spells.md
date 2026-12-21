@@ -414,3 +414,8 @@ Now a minion that glowed in the last 0.5 s before the circle went away still exp
 exploded thanks to the grace: `takes 180 of 696.0`. The goblin outside the dome stayed and fought. Neal: "that went really well". Two
 changes asked: 2 m more reach (now 27 m, set live and in the data), and the blast at the cast animation's hit, as Splinter's logs pop,
 not at the click: chosen at the click, set off after the time of the damage notify in Splinter's cast (fallback 0.7 s). **Unprobed.**
+
+**Run 9 (15:38, Garou King): PASS, aimed Rupture accepted.** Two glowed, chosen at the click, blast 2.99 s later (Splinter's damage
+notify): `takes 140 of 696.0`. Neal: "timing looked better range and selection might be a little buggy but its good enough at this point
+and I'll continue providing feedback during gameplay." Keep the Rupture and outline log lines (circle position, distances, on/off,
+`blast in`) so feedback from play can be checked.
