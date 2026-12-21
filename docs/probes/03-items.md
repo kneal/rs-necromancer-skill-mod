@@ -248,4 +248,5 @@ Passed outside the game against a mock altar only.
   Neal's OK. The row and recipe half worked (`Placed Recipe ... into DT_CraftingStationsDataTable.NecromancyOssuaryAltar`).
 - The BeginPlay row switch never ran in game, so it is still unproven. Its code is in commit `79f7734`; the mod no longer has it.
 - **Decision:** the workbench stays M3's bench. The Ossuary Altar moves after M3: route B (a cooked bench loaded with
-  `Asset`, which doesn't use a clone), or route A again if RuneSchema fixes copies.
+  `Asset`, which doesn't use a clone), or route A again if RuneSchema fixes copies. The Summoning Skill mod ships a bench
+  built this way: see `docs/reference/other-mods.md`.

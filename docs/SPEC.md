@@ -450,6 +450,9 @@ XP; (4) P11 use and summon XP, retiring the stand-in `harvest` and `release`; (5
 (6) P13 kill XP; (7) P14 removal. The Ossuary Altar moved after M3 (2026-12-20, P26): RuneSchema loses copied
 buildings on this setup, so it needs our own cooked bench. Until then the workbench is the bench.
 
+**Lessons from other mods (2026-12-20):** `docs/reference/other-mods.md` covers a working custom bench, rising from the
+ground, area-attack safety and probes P31 to P35. All unproven for us.
+
 ### M4: the big fight
 
 Scout, Last Rites, Clockwork Triplicate and Soul Rupture, working as a combo. Probe first, recording
