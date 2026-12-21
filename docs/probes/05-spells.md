@@ -349,3 +349,8 @@ hits (50, 50, 133) were not given back. The only minion lost was killed by the K
 
 **Rupture takes orphaned copies, plan:** copies whose original has died now explode too, at the strength of what they were copied from, even
 when no original is left. The log says `Soul Rupture: N exploding`. **Unprobed.**
+
+**Rupture with orphaned copies, run 1 (14:42): not tested.** Both originals were alive, so no copy was an orphan. Rupture was cast at
+14:42:30 and refused: `no enemies in reach; your minion stays`. It looks only at the newest goblin and its copies; that goblin was away from
+the King, while the first goblin and its last copy were hitting him. **To decide:** pick the group that would hit the most instead of the newest.
+**Stray hits, run 2 (same fight):** three given back in full (57, 93, 93). A fourth finished off a copy the King had left on 7 health.
