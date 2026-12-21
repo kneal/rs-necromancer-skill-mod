@@ -64,7 +64,7 @@ function M.sendAll(reg, order)
     return sent
 end
 
--- The minion Last Rites and Rupture act on: your newest that isn't a copy (SPEC 2).
+-- The minion Last Rites acts on: your newest that isn't a copy (SPEC 2).
 function M.newest(reg)
     for i = #reg.list, 1, -1 do
         if reg.list[i].kind ~= "copy" then return reg.list[i], nil end
@@ -72,19 +72,15 @@ function M.newest(reg)
     return nil, "no minion out"
 end
 
--- Soul Rupture (SPEC 2): your newest minion, its own copies, and copies whose original has died, as
--- { handle, monsterId, share of full damage }.
+-- Soul Rupture (SPEC 2): every minion and copy, as { handle, monsterId, share of full damage }.
 local function shareOf(kind) return kind == "raised" and config.ruptureRaisedFactor or 1 end
 function M.ruptureGroup(reg)
+    if #reg.list == 0 then return nil, "no minion out" end
     local out = {}
-    local target, why = M.newest(reg)
-    if target then table.insert(out, { handle = target.handle, monsterId = target.monsterId, share = shareOf(target.kind) }) end
     for _, m in ipairs(reg.list) do
-        if m.kind == "copy" and ((target and m.parent == target.handle) or not M.get(reg, m.parent)) then
-            table.insert(out, { handle = m.handle, monsterId = m.monsterId, share = shareOf(m.parentKind) * config.copyFactor })
-        end
+        local share = m.kind == "copy" and shareOf(m.parentKind) * config.copyFactor or shareOf(m.kind)
+        table.insert(out, { handle = m.handle, monsterId = m.monsterId, share = share })
     end
-    if #out == 0 then return nil, why end
     return out
 end
 

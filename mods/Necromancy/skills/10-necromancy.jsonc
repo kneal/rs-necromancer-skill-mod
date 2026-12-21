@@ -83,7 +83,7 @@
           "Id": "Rupture",
           "Level": 60,
           "Name": "Soul Rupture",
-          "Description": "Unlocks Soul Rupture: detonate your newest minion and its copies, hurting every enemy close to them.",
+          "Description": "Unlocks Soul Rupture: detonate all your minions at once, hurting every enemy close to them.",
           "Spell": "/Game/RuneSchema/Necromancy/Spells/USD_Rupture.USD_Rupture",
           "PersistenceID": "9bEavC4A0DpJFsm43_jlmQ"
         },

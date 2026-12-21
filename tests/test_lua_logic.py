@@ -404,7 +404,7 @@ def test_only_walkable_ground_counts(mods):
     assert not mods["aim"].walkable(None)
 
 
-def test_last_rites_and_rupture_act_on_the_newest_minion_that_is_not_a_copy(lua, mods):
+def test_last_rites_acts_on_the_newest_minion_that_is_not_a_copy(lua, mods):
     m = mods["minions"]
     r = m.new()
     target, why = m.newest(r)
@@ -537,7 +537,8 @@ def test_added_time_fills_the_ring_and_makes_it_flash_for_a_moment(lua, mods):
 
 # ---------------------------------------------------------------- Soul Rupture (SPEC 2 and 5 rule 1)
 
-def test_rupture_takes_the_newest_minion_and_only_its_own_copies(lua, mods):
+def test_rupture_takes_every_minion_and_copy(lua, mods):
+    # Neal, 2026-12-21: "works on all summoned minions at once".
     m = mods["minions"]
     r = m.new()
     m.add(r, minion(lua, "old"))
@@ -545,7 +546,8 @@ def test_rupture_takes_the_newest_minion_and_only_its_own_copies(lua, mods):
     m.add(r, minion(lua, "c1", kind="copy", parent="new"))
     m.add(r, minion(lua, "c2", kind="copy", parent="old"))
     group = list(m.ruptureGroup(r).values())
-    assert [(g.handle, g.share) for g in group] == [("new", 1), ("c1", pytest.approx(0.4))]
+    assert [(g.handle, g.share) for g in group] == [
+        ("old", 1), ("new", 1), ("c1", pytest.approx(0.4)), ("c2", pytest.approx(0.4))]
 
 
 def test_a_raised_minion_and_its_copies_hit_softer(lua, mods):

@@ -39,7 +39,7 @@ boss, summon it, scout it in, triple it, then rupture all three before they run 
 | **Scout** | 15 | Sends all your minions, copies too, to where you're aiming, up to 40 m away *(tune)*, to fight there instead of at your side. They come back once the fight is over |
 | **Last Rites** | 30 | Blesses a minion for 30 s. Each kill it makes in that time adds 15 s to its life, up to double the time it started with |
 | **Clockwork Triplicate** | 45 | Adds two temporary copies of one minion, so three fight. They appear beside it, even after Scout. Copies last 30 s at level 45, rising evenly to 60 s at 99 |
-| **Soul Rupture** | 60 | Detonates a minion and its copies for area damage, plus any copies whose original has died. A minion from a skull hits harder than a raised corpse. Never hurts players, buildings or your other minions |
+| **Soul Rupture** | 60 | Detonates all your minions at once, copies too, for area damage. A minion from a skull hits harder than a raised corpse. Never hurts players or buildings |
 | **Night of the Living Dead** | 99 | Raises every fresh corpse around you at once for 30 s. Never fails and ignores the minion cap. Soul Rupture then detonates the whole horde |
 
 - **Second Chance** (decided with Neal 2026-12-17) gives a new player something from the first kill:
@@ -49,8 +49,8 @@ boss, summon it, scout it in, triple it, then rupture all three before they run 
 - **The spell list was chosen with Neal 2026-12-17.** The game's combat skills have 2 to 5 spells each
   (Attack 5, Magic 4, Ranged 2; wiki, December 2026). We have five to learn along the way, one every
   15 levels or so, plus a level 99 reward. Every number on the new spells is *(tune)*.
-- **Targets:** Scout sends every minion you have (Neal, 2026-12-21). Last Rites, Triplicate and
-  Rupture act on your newest minion that isn't a copy, so they chain. Choosing a minion by aiming can come later.
+- **Targets:** Scout and Rupture act on every minion you have (Neal, 2026-12-21). Last Rites and
+  Triplicate act on your newest minion that isn't a copy, so they chain. Choosing a minion by aiming can come later.
 - **Peaceful animals:** minions leave them alone unless one hurts a minion or you (Neal, 2026-12-21).
   Not built: today they attack them (a goblin killed a kebbit). How to control whom they attack is unknown.
 - **Last Rites** also counts kills by the blessed minion's copies. Copies' own time is never extended.
