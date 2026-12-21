@@ -106,18 +106,26 @@ local OUTLINE = "/Game/Materials/Overlay/MI_ValidSpellTargetOverlay.MI_ValidSpel
 local circle = nil
 local circleLookAt = 0
 
--- Where the aim circle is now, as { x, y, z }, or nil when you aren't aiming. Looks for a new circle at most
--- every half second, since finding one walks every object.
+-- Where the aim circle is now, as { x, y, z }, or nil when you aren't aiming. The game keeps spare circles around,
+-- one at 0, 0, 0 (15:18), so only a shown circle within 30 m of you counts. Looks for a new one at most every half
+-- second, since that walks every object.
+local function usable(c)
+    if not valid(c) or safe(function() return c.bHidden end, true) then return nil end
+    local p, here = safe(function() return location(c) end, nil), M.playerPosition()
+    if not (p and here) or distanceM(p, here) > 30 then return nil end
+    return { x = p.X, y = p.Y, z = p.Z }
+end
 function M.aimCircle(now)
-    if not valid(circle) and now >= circleLookAt then
-        circleLookAt = now + 0.5
-        circle = safe(function() return FindFirstOf(CIRCLE_CLASS) end, nil)
+    local spot = usable(circle)
+    if spot then return spot end
+    circle = nil
+    if now < circleLookAt then return nil end
+    circleLookAt = now + 0.5
+    for _, c in ipairs(safe(function() return FindAllOf(CIRCLE_CLASS) end, nil) or {}) do
+        spot = usable(c)
+        if spot then circle = c return spot end
     end
-    if not valid(circle) then circle = nil return nil end
-    local hidden = safe(function() return circle.bHidden end, nil)
-    if hidden then return nil end
-    local p = safe(function() return location(circle) end, nil)
-    return p and { x = p.X, y = p.Y, z = p.Z } or nil
+    return nil
 end
 
 -- Puts the game's green "valid target" outline on a creature, or takes it off: MeshComponent's SetOverlayMaterial
