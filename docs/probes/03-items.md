@@ -156,3 +156,6 @@ through `Client_DisplayTextNotification` with an empty tag, as RuneSchema calls 
   `PH_FirstHitOakTreeWithStoneAxe` -> `FTUE_NeedStrongerAxe` ("Acquiring better tools").
 - Run 2 (next): `warn 1` to `warn 4` send our text with four tags from that table; `warn fixed` sends the
   game's own axe text as a control. If only `fixed` shows, our text is the problem; if nothing shows, the call is.
+- Run 2 (2026-12-20): `warn fixed` showed the game's own axe warning (Neal: "you need a more powerful axe"), and
+  `warn 1` showed our own text with the same tag. Kept as the default tag. Still to see: the minion limit
+  warning in real play (a third skull with two minions out).
