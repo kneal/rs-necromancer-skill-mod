@@ -1136,13 +1136,14 @@ end
 -- ------------------------------------------------------------------ hurting one monster (M4 P21)
 -- Living monsters hostile to the player within radiusM of `from` (an actor; nil = the player), nearest first: { actor, key, metres }. Players and buildings
 -- are never in this list. Attitude 2 = hostile (seen in P3c); an unreadable attitude is left out.
-function M.hostilesNear(radiusM, from)
+-- `isFoe(attitude, key)`, if given, decides instead of "hostile to you".
+function M.hostilesNear(radiusM, from, isFoe)
     local out, here = {}, M.playerPosition()
     if from then here = safe(function() return location(from) end, nil) end
     for _, ai in ipairs(here and safe(function() return FindAllOf("DominionAICharacter") end, nil) or {}) do
         local metres = safe(function() return distanceM(location(ai), here) end, nil)
         if metres and metres <= radiusM and safe(function() return ai.HealthComponent:IsDead() end, nil) == false
-            and M.attitudeToPlayer(ai) == "2" then table.insert(out, { actor = ai, key = full(ai), metres = metres }) end
+            and (isFoe and isFoe(M.attitudeToPlayer(ai), full(ai)) or (not isFoe and M.attitudeToPlayer(ai) == "2")) then table.insert(out, { actor = ai, key = full(ai), metres = metres }) end
     end
     table.sort(out, function(a, b) return a.metres < b.metres end)
     return out

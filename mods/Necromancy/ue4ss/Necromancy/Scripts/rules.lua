@@ -70,4 +70,11 @@ end
 -- Health to return to a minion that lost `lost` when `strayed` of it came from another minion's swing (SPEC 5 rule 1).
 function M.giveBack(lost, strayed) return math.max(0, math.min(lost, strayed)) end
 
+-- Whether Soul Rupture may hit a creature: hostile to you (attitude "2"), or not a friend and it fought one of your
+-- minions within the last few seconds. A peaceful animal nobody is fighting is left alone (SPEC 4).
+function M.isFoe(attitude, lastFoughtAt, now)
+    if attitude == "2" then return true end
+    return attitude ~= "0" and lastFoughtAt ~= nil and now - lastFoughtAt <= config.foeMemorySeconds
+end
+
 return M

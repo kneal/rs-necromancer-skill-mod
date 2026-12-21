@@ -383,7 +383,8 @@ local function castRupture(spot)
     local blasts, targets = {}, {}
     for _, g in ipairs(group) do
         local keys = {}
-        for _, h in ipairs(game.exists(actors[g.handle]) and game.hostilesNear(config.ruptureRadiusM, actors[g.handle]) or {}) do
+        for _, h in ipairs(game.exists(actors[g.handle]) and game.hostilesNear(config.ruptureRadiusM, actors[g.handle],
+            function(attitude, key) return rules.isFoe(attitude, foughtAt[key], now) end) or {}) do
             targets[h.key] = h.actor
             table.insert(keys, h.key)
         end
@@ -600,13 +601,17 @@ end
 -- a stray swing took is given back. Also logs every hit on them and who was within reach.
 local lastHealth = {}
 local strays = {}            -- victim -> { amount, until_ }: the loss can show a tick after the hit
+local foughtAt = {}          -- creature -> when it last hit or was hit by one of your minions (Rupture's targets)
 local function whose(key)
     return (minions.get(registry, key) and "OURS " or "") .. (key:match("BP_AI_(.-)_Character") or key) .. " " .. (key:match("(%d+)$") or "")
 end
 local function watchHits()
     if minions.count(registry) > 0 then
         for _, h in ipairs(game.newHits(config.leashM)) do
-            if minions.get(registry, h.by) and minions.get(registry, h.victim) then
+            local byOurs, onOurs = minions.get(registry, h.by) ~= nil, minions.get(registry, h.victim) ~= nil
+            if byOurs and not onOurs and h.victim then foughtAt[h.victim] = now end
+            if onOurs and not byOurs and h.by then foughtAt[h.by] = now end
+            if byOurs and onOurs then
                 local s = strays[h.victim]
                 strays[h.victim] = { amount = (s and s.amount or 0) + (h.amount or 0), until_ = now + 0.5 }
             end

@@ -591,6 +591,16 @@ def test_rupture_takes_copies_whose_original_has_died(lua, mods):
     assert [(g.handle, g.share) for g in m.ruptureGroup(r).values()] == [("c", pytest.approx(0.2))]
 
 
+def test_rupture_hits_whatever_is_fighting_your_minions(mods):
+    # 2026-12-21 15:05: a giant rat fighting our goblin wasn't hit, because it wasn't hostile to the player.
+    foe = mods["rules"].isFoe
+    assert foe("2", None, 100)                  # hostile to you
+    assert foe("1", 95, 100)                    # fought one of your minions 5 s ago
+    assert not foe("1", 80, 100)                # too long ago
+    assert not foe("1", None, 100)              # a peaceful animal nobody is fighting
+    assert not foe("0", 99, 100)                # never a friend
+
+
 def test_rupture_damage_grows_with_the_monsters_power(mods):
     rules = mods["rules"]
     assert rules.ruptureDamage(2, 1) == 100
