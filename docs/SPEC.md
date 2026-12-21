@@ -378,6 +378,9 @@ and run a scripted test, so Neal isn't needed for every restart and command. Rec
      ends in pass or fail with its evidence. Use `command.txt` and the log wherever they can do the job, and
      simulated input only for what they can't (menus, building, crafting, using items).
 
+**On hold (2026-12-20): P28 and P29.** Jagex's terms appear to ban simulated input, with no single-player exception
+found (`docs/probes/06-test-loop.md`). Send no input to the game until Neal decides.
+
 **If input is refused (P28 fails):** look for loading a world from Lua or a launch option, keep the
 `command.txt` and log tests, and leave the rest to Neal.
 

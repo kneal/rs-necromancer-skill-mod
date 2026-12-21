@@ -1,0 +1,39 @@
+# Test loop: tool search (2026-12-20)
+
+Desk research. Nothing was installed and no input was sent to the game. Stars and dates are from GitHub's API that day.
+
+## Rules check: simulated input is on hold
+- [Jagex Terms and Conditions](https://legal.jagex.com/docs/terms/terms-and-conditions), about Jagex Products in general:
+  "you may not use any automation tools, macros, bots, auto-typers and tools to circumvent any technical mechanisms or
+  protections in place". The wording could be read two ways, but the plain reading covers simulated keys and clicks. We
+  found no exception for single-player.
+- The [macro rule](https://legal.jagex.com/docs/rules/macro-and-client-features-not-permitted) also bans generated input.
+  It talks about "game worlds" and "game applets", so it reads as RuneScape's online games.
+- [Dragonwilds modding guidelines](https://legal.jagex.com/docs/policies/runescape-dragonwilds-community-modding-guidelines):
+  mods are welcome and "single-player cheats are fine". They say nothing about simulated input, and still require the terms
+  and the [EULA](https://legal.jagex.com/docs/terms/eula). EULA Schedule 1 allows third-party tools for making
+  modifications.
+- The EULA and Fan Content Policy also restrict decompiling and reverse engineering. Read Schedule 1 against how we read
+  the game's files before M7.
+- **So:** P28 and P29 wait until Neal decides, ideally after an answer from Jagex. No anti-cheat files were found by name in
+  the game's top folders; Steam's own rules were not checked.
+
+## Top five
+| Tool | Does | Stars | Last update | License | Safety |
+| --- | --- | --- | --- | --- | --- |
+| [AutoHotkey](https://github.com/AutoHotkey/AutoHotkey) | Input | 13,671 | 2026-12-20 | GPL-2.0 | Long-running project (2009). A full scripting language, so a script can do anything the user can |
+| [Windows-MCP](https://github.com/CursorTouch/Windows-MCP) | Input, capture, called by Claude | 13,117 | 2026-12-14 | MIT | Riskiest: also gives PowerShell, registry and file access. 6 advisories in 2026, 4 of them high, including [CVE-2026-48989](https://osv.dev/vulnerability/CVE-2026-48989). Sends usage data unless turned off |
+| [python-mss](https://github.com/BoboTiG/python-mss) | Capture only | 1,296 | 2026-12-14 | MIT | Small, no required dependencies, no published advisories |
+| [windows-capture](https://github.com/NiiightmareXD/windows-capture) | Capture only, one window | 540 | 2026-12-06 | MIT | Compiled code; needs numpy and opencv; no published advisories |
+| [pydirectinput_rgx](https://github.com/ReggX/pydirectinput_rgx) | Input made for games | 86 | 2026-10-11 | MIT | Small, essentially one maintainer, no dependencies on our Python; no published advisories |
+
+Left out: pyautogui (last update 2024-08) and pydirectinput (2023-07). DXcam (807) was close to windows-capture.
+Orca's `orca computer` is already on this PC and can click, press keys and take screenshots, but needs the game in front.
+"No published advisories" means none on GitHub or PyPI, not that the code was reviewed.
+
+## Proposed instead: no simulated input
+- **Launch** through Steam, as `make play` does.
+- **Load and act** from our own mod in Lua, calling the game's functions as it already does for commands. Unknown: whether Lua can
+  load Tester into Mod Testing, and place and open a building. Whether Jagex sees this as automation is also untested;
+  it is a single-player mod doing it, not a tool pressing keys.
+- **See** with python-mss, on Neal's approval. The game runs windowed at 1920x1080.
