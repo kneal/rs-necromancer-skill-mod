@@ -920,6 +920,42 @@ function M.boostHealth(maximum)
     return safe(function() return health:GetAuthoritativeHealth() end, nil), after, before
 end
 
+-- ------------------------------------------------------------------ hurting one monster (M4 P21). UNPROBED
+-- Living monsters hostile to the player within radiusM, nearest first: { actor, key, metres }. Players and buildings
+-- are never in this list. Attitude 2 = hostile (seen in P3c); an unreadable attitude is left out.
+function M.hostilesNear(radiusM)
+    local out, here = {}, M.playerPosition()
+    for _, ai in ipairs(here and safe(function() return FindAllOf("DominionAICharacter") end, nil) or {}) do
+        local metres = safe(function() return distanceM(location(ai), here) end, nil)
+        if metres and metres <= radiusM and safe(function() return ai.HealthComponent:IsDead() end, nil) == false
+            and M.attitudeToPlayer(ai) == "2" then table.insert(out, { actor = ai, key = full(ai), metres = metres }) end
+    end
+    table.sort(out, function(a, b) return a.metres < b.metres end)
+    return out
+end
+
+function M.healthOf(actor)
+    return safe(function() return actor.HealthComponent:GetAuthoritativeHealth() end, nil),
+        safe(function() return actor.HealthComponent:GetMaxHealth() end, nil)
+end
+
+-- way "damage": Unreal's GameplayStatics:ApplyDamage (inputs from GameplayStatics.h, 5.6), credited to the player.
+-- way "health": the health component's SetHealth, which worked on the player.
+function M.hurt(actor, amount, way)
+    if way == "health" then
+        if not takes("SetHealth", "Value: FloatProperty, Context: StrProperty") then return nil, "SetHealth needs other inputs" end
+        return try("SetHealth", function()
+            actor.HealthComponent:SetHealth(math.max(0, M.healthOf(actor) - amount), "Necromancy")
+            return true
+        end), "the call failed"
+    end
+    return try("ApplyDamage", function()
+        local kind = StaticFindObject("/Script/Engine.DamageType")
+        local lib = StaticFindObject("/Script/Engine.Default__GameplayStatics")
+        return "returned " .. tostring(lib:ApplyDamage(actor, amount, M.playerController(), M.playerPawn(), kind))
+    end), "the call failed"
+end
+
 local function lootComponent(actor)
     local cls = StaticFindObject(LOOT_COMPONENT)
     local comp = valid(cls) and safe(function() return actor:GetComponentByClass(cls) end, nil) or nil

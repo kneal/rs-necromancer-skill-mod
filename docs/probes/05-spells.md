@@ -147,4 +147,11 @@ are never on the list, so they can't be hit by mistake. The explosion is then on
 2. Whether the kill counts as the player's or the minion's (XP, drops, quests).
 3. Then the spell: the minion and its copies vanish with an effect, and each does its share.
 
+**Test command:** `hurt` (way 1), `hurt health` (way 2), `hurt kill` (way 2, enough to kill). Each picks the nearest hostile
+monster within 25 m and logs its health a second later.
+
 **Pass:** hostile monsters in range lose health; the player, a building, a second minion and peaceful animals lose none.
+
+### Icons and Triplicate, run 6 (2026-12-21 10:28)
+Screenshot: three minion icons level with running drink, food and potion icons. Triplicate's copies started at 36 s at about
+level 56, as the new even rise says.

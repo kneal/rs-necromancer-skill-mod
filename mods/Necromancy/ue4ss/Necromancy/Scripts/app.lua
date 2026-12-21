@@ -372,6 +372,31 @@ local function runTrace()
     end
 end
 
+-- Probe P21: hurt the nearest hostile monster that isn't ours. hurt = Unreal's damage call; hurt health = set its
+-- health; hurt kill = the same, enough to kill it (who gets the XP and drops?).
+local hurting = nil          -- { actor, key, before, at }: read its health again a moment later
+function commands.hurt(arg)
+    local target = nil
+    for _, h in ipairs(game.hostilesNear(25)) do
+        if not target and not minions.get(registry, h.key) then target = h end
+    end
+    if not target then return say("hurt: no hostile monster within 25 m") end
+    local before, most = game.healthOf(target.actor)
+    if type(before) ~= "number" then return say("hurt: can't read its health") end
+    local amount = arg == "kill" and before or math.min(10, before / 2)
+    say(string.format("hurt: %s, %.0f m away, health %.1f of %s", target.key:match("([^.]+)$"), target.metres, before, tostring(most)))
+    local done, err = game.hurt(target.actor, amount, arg and "health" or "damage")
+    say(string.format("hurt: asked for %.1f: %s", amount, done and tostring(done) or err))
+    hurting = { actor = target.actor, before = before, at = now + 1 }
+end
+local function watchHurt()
+    if not hurting or now < hurting.at then return end
+    local h = hurting
+    hurting = nil
+    if not game.exists(h.actor) then return say("hurt: the monster is gone") end
+    say(string.format("hurt: health %.1f -> %s, dead=%s", h.before, tostring((game.healthOf(h.actor))), tostring(game.isDead(h.actor))))
+end
+
 -- Probe P15/P16: is the skill registered, and at what level and XP.
 function commands.skill()
     local rec, why, names = game.necromancy()
@@ -678,6 +703,7 @@ local function tick()
     runSummons()
     try("scout", watchScout)
     try("trace", runTrace)
+    try("hurt", watchHurt)
     for _, d in ipairs(minions.due(registry, now, function(h) return game.distanceToPlayer(actors[h]) end)) do
         dismiss(d.handle, d.reason)
     end
@@ -709,7 +735,7 @@ game.hookItemUse()
 game.hookAudioItemUse()
 game.hookCrafts()
 game.watchNotifications()
-say("loaded (M4 spells; commands: status, skill, dismiss, enemy, scout, bless, buffs, trace, xp <amount>, tough, dragon, weapon, axe, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
+say("loaded (M4 spells; commands: status, skill, dismiss, enemy, scout, bless, hurt [health|kill], buffs, trace, xp <amount>, tough, dragon, weapon, axe, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
 host.loop(config.tickMs, function()
     local ok, err = pcall(tick)
     if not ok then fail("tick", err) end
