@@ -584,6 +584,42 @@ end
 
 function M.keyOf(actor) return full(actor) end
 
+-- Probe (peaceful animals): which of the game's targeting functions exist, and where. The names come from the game's
+-- exe and the usmap (AiThreatSystem, DominionAIController); the class each belongs to is not known, so every pair is
+-- only looked up, never called. Read-only.
+local TARGET_CLASSES = { "DominionAiFunctionLibrary", "AiThreatSystem", "DominionAIController", "DominionAICharacter",
+    "AICombatStrategyComponent", "AiAttackComponent", "AIController" }
+local TARGET_FNS = { "GetAiCurrentTarget", "GetAiCurrentTargetActor", "GetHighestThreatActor", "GetAllThreatTargets",
+    "IgnoreActor", "IgnoreActors", "SetTarget", "SetTargetActor", "ClearTarget", "HandleOnCurrentTargetDied",
+    "OnNewThreatData", "CalculateCurrentAIThreatLevels", "GetThreatSystem", "GetFocusActor", "ClearFocus", "SetFocus" }
+function M.targetFunctions()
+    local found = {}
+    for _, cls in ipairs(TARGET_CLASSES) do
+        for _, fn in ipairs(TARGET_FNS) do
+            local path = (cls == "AIController" and "/Script/AIModule." or "/Script/Dominion.") .. cls .. ":" .. fn
+            if valid(StaticFindObject(path)) then table.insert(found, cls .. ":" .. fn) end
+        end
+    end
+    return found
+end
+
+-- Probe: what a minion's AI holds about its target (usmap: DominionAIController.ThreatSystem: AiThreatSystem
+-- { LastSelectedActorTimestamp, DamageInstigators }; AIController:GetFocusActor is engine AIModule). Read-only.
+function M.targetInfo(actor)
+    local ctrl = valid(actor) and safe(function() return actor:GetController() end, nil) or nil
+    if not valid(ctrl) then return "no controller" end
+    local threat = safe(function() return ctrl.ThreatSystem end, nil)
+    local focus = safe(function() return ctrl:GetFocusActor() end, nil)
+    local hurtBy = {}
+    if valid(threat) then
+        safe(function() threat.DamageInstigators:ForEach(function(_, e) table.insert(hurtBy, M.shortName(e:get())) end) end)
+    end
+    return string.format("controller %s, focus %s (attitude to you %s), threat system %s, last pick at %s, hurt by [%s]",
+        M.shortName(ctrl), valid(focus) and M.shortName(focus) or "none", valid(focus) and M.attitudeToPlayer(focus) or "-",
+        valid(threat) and "yes" or "no", tostring(valid(threat) and safe(function() return threat.LastSelectedActorTimestamp end, "?") or "-"),
+        table.concat(hurtBy, ", "))
+end
+
 -- Probe (minions hurting each other): the hits each creature within radiusM has on record since the last call, as
 -- { by, amount, victim, metres }. AiAttackComponent.CurrentAttack.DamagedActors and .CachedDamageInfo[].DamagedActors
 -- hold a PointDamageEvent { Amount, VictimLocation, AttackId, ID } (usmap); the victim is whoever stands nearest to

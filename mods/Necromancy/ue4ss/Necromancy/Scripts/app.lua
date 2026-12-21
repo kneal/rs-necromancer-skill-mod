@@ -582,6 +582,23 @@ function commands.xp(arg)
     say(after and string.format("xp: +%d, now %d XP, level %s", amount, after, tostring(levelNow())) or ("xp: " .. err))
 end
 
+-- Probe (peaceful animals): which targeting functions exist, then what each minion is targeting, every second for
+-- 20 s. Read-only.
+local targetWatch = nil
+function commands.targets()
+    local found = game.targetFunctions()
+    say("targets: functions found: " .. (#found > 0 and table.concat(found, ", ") or "none"))
+    targetWatch = { untilT = now + 20, next = now }
+end
+local function watchTargets()
+    if not targetWatch or now < targetWatch.next then return end
+    if now > targetWatch.untilT then targetWatch = nil return say("targets: watch finished") end
+    targetWatch.next = now + 1
+    for _, m in ipairs(minions.all(registry)) do
+        say(string.format("targets: %s %s: %s", m.kind, m.handle:match("(%d+)$") or "?", game.targetInfo(actors[m.handle])))
+    end
+end
+
 -- Test tool: raise one skill to the test level, e.g. "maxskill Woodcutting" to unlock Splinter. Never lowers a skill.
 function commands.maxskill(arg)
     local want = (arg or ""):lower()
@@ -998,6 +1015,7 @@ local function tick()
     try("rupture check", checkRupture)
     try("boss watch", watchBoss)
     try("hit watch", watchHits)
+    try("target watch", watchTargets)
     try("friends watch", watchFriends)
     for _, d in ipairs(minions.due(registry, now, function(h) return game.distanceToPlayer(actors[h]) end)) do
         local m = minions.get(registry, d.handle)
