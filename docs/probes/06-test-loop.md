@@ -48,3 +48,11 @@ Orca's `orca computer` is already on this PC and can click, press keys and take 
 - **Test:** back up saves, set `Tester` and `Mod Testing`, launch. **Pass when** Tester stands in Mod Testing untouched, our log
   shows Tester's ID `FFC0A5AF45E17D86EDEB908CF1BB0137`, and no other save changed. Then try a made-up name: it must stay
   at the menu.
+
+### P30 run 1: straight into the world (2026-12-20 22:15, RuneSchema 1.0.2)
+- Neal: loaded directly into the world with no menu screens. UE4SS started at 22:15:22.7 and our log said
+  `entered a world` at 22:15:36.0, about 13 seconds later.
+- The log shows Tester's ID `FFC0A5AF45E17D86EDEB908CF1BB0137`, 62062 XP kept. No loader errors.
+- All 8 character and world save files had the same checksums as before launch, checked while still in the world.
+- **Still open:** the log doesn't name the world, so confirm after quitting that only Tester and Mod Testing changed.
+  Then the made-up name test: it must stay at the menu.
