@@ -165,21 +165,36 @@ local function followerComponent()
     return valid(comp) and comp or nil
 end
 
--- UNPROBED (no room to summon). A new minion waits in AiDirector.PendingAdhocSpawnRequests (Map<UInt32, AISpawnRequest>)
--- with the spot the game picked: SpawnInfo.SpawnLocation (usmap). Reads only plain fields: soft-object ones crash.
-local function eachPending(fn)
-    local director = FindFirstOf("AiDirector")
-    if not valid(director) then return false end
-    director.PendingAdhocSpawnRequests:ForEach(function(key, value) fn(key:get(), value:get().SpawnInfo) end)
-    return true
+-- UNPROBED (no room to summon). The game puts a minion where the player stands and refuses on a built platform, so
+-- stand the player on `spot` just for the call and put them straight back, before the next frame is drawn.
+-- K2_SetActorLocation(NewLocation, bSweep, SweepHitResult, bTeleport): Actor.h, 5.6.
+local function standAt(pawn, p) pawn:K2_SetActorLocation({ X = p.x, Y = p.y, Z = p.z }, false, {}, true) end
+
+local function fromSpot(spot, fn)
+    local pawn = M.playerPawn()
+    local p = location(pawn)
+    local back, feet = { x = p.X, y = p.Y, z = p.Z }, M.walkableNear(0.5, 1.5)
+    local height = feet and back.z - feet.z or 90
+    local ok, result = pcall(function()
+        standAt(pawn, { x = spot.x, y = spot.y, z = spot.z + height + 5 })
+        local there = location(pawn)
+        log(string.format("borrowed spot: stood %.1f m away for the call", math.sqrt((there.X - back.x) ^ 2 + (there.Y - back.y) ^ 2) / 100))
+        return fn()
+    end)
+    for _ = 1, 3 do
+        try("put the player back", function() standAt(pawn, back) end)
+        local now = location(pawn)
+        if math.abs(now.X - back.x) + math.abs(now.Y - back.y) + math.abs(now.Z - back.z) < 5 then
+            if not ok then error(result) end
+            return result
+        end
+    end
+    fail("borrowed spot", "the player was not put back where they stood")
+    return ok and result
 end
 
-local steering = nil         -- where the next summon should land, or nil for the game's own choice
-function M.steerNext(spot) steering = spot end
-
-function M.startSummon(row)
-    local spot, known = steering, {}
-    steering = nil
+-- spot = { x, y, z } on walkable ground to summon from, or nil for where the player stands.
+function M.startSummon(row, spot)
     local comp = followerComponent()
     if not comp then return nil, "no follower component on your character" end
     if valid(safe(function() return comp.Follower end, nil)) then
@@ -187,28 +202,10 @@ function M.startSummon(row)
     end
     local da = loadObject(row.follower)
     if not valid(da) then return nil, "follower data asset not loadable: " .. row.follower end
-    local listed = try("pending spawns", function() return eachPending(function(id) known[id] = true end) end)
-    if try("ToggleFollower", function() comp:ToggleFollower(da); return true end) ~= true then
+    local function call() comp:ToggleFollower(da); return true end
+    if try("ToggleFollower", function() return spot and fromSpot(spot, call) or not spot and call() end) ~= true then
         return nil, "ToggleFollower failed"
     end
-    if listed then
-        try("steer spawn", function()
-            local seen, p, feet = 0, location(M.playerPawn()), M.walkableNear(0.5, 1.5)
-            eachPending(function(id, info)
-                if known[id] then return end
-                seen = seen + 1
-                local at = info.SpawnLocation
-                local dz = at.Z - (feet and feet.z or p.Z)
-                log(string.format("spawn spot: the game picked %.1f m from you, %.1f m above your feet, ignores navmesh %s",
-                    math.sqrt((at.X - p.X) ^ 2 + (at.Y - p.Y) ^ 2) / 100, dz / 100, tostring(info.bIgnoreNavmeshRequirement)))
-                if spot then
-                    at.X, at.Y, at.Z = spot.x, spot.y, spot.z + dz
-                    log(string.format("spawn spot: moved to %.1f m from you", math.sqrt((at.X - p.X) ^ 2 + (at.Y - p.Y) ^ 2) / 100))
-                end
-            end)
-            if seen == 0 then log("spawn spot: no waiting request found right after the call") end
-        end)
-    else log("spawn spot: no AiDirector") end
     return comp, nil
 end
 

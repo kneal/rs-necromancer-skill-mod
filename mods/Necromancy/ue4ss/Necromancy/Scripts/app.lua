@@ -143,6 +143,7 @@ local function takeActive()
     actors[handle] = actor
     game.appearEffect(actor)     -- P12: on the monster, the moment it lands
     say(string.format("appear: effect %d ms after the call, try %d", math.floor((game.clock() - active.called) * 1000), active.tries or 1))
+    say(string.format("appear: it landed %.1f m from you", game.distanceToPlayer(actor) or -1))
     minions.add(registry, { handle = handle, kind = active.kind, monsterId = active.row.id,
         startedAt = now, seconds = active.seconds, expiresAt = now + active.seconds, parent = active.parent })
     say(string.format("summoned %s %s for %.0f s (friendly=%s)", active.kind, active.row.id, active.seconds,
@@ -182,10 +183,11 @@ local function runSummons()
             local s = active
             if s.tries < config.summonTries then
                 local p = game.playerPosition()
-                local around = p and aim.around({ x = p.X, y = p.Y, z = p.Z }, game.viewYaw(), s.tries, config.summonAroundM)
-                game.steerNext(around and game.walkableNear(1, 3, around))
+                local around = p and aim.around({ x = p.X, y = p.Y, z = p.Z }, game.viewYaw(), s.tries,
+                    config.summonAroundM + (s.tries - 1) // 2 * config.summonAroundStepM)
+                local spot = around and game.walkableNear(1, 4, around) or nil
                 s.tries, s.started, s.called = s.tries + 1, now, game.clock()
-                if game.startSummon(s.row) then return end
+                if game.startSummon(s.row, spot) then return end
             end
             active = nil
             logGround("no room after " .. s.tries .. " tries")

@@ -212,3 +212,9 @@ spot. Log what the game picked, and point each retry at another walkable spot 3 
 - **Not known:** whether the platform itself is the cause. The same spot hasn't been compared with open ground a few steps away.
 - **Next ideas:** (a) for one frame, stand the player on open ground nearby, call `ToggleFollower`, and put them straight back;
   (b) spawn the goblin ourselves, as `enemy` does, and find how the game makes it friendly (P3c failed at that).
+
+**The platform is the cause (13:16).** A few steps away on open ground the goblin came on try 1, after 121 ms, with the same
+walkable-ground reading and the same monster count (32 of 200).
+**Built (UNPROBED):** each retry stands the player on walkable ground nearby (4 m, then 6, 8 and 10 m, different directions)
+for the `ToggleFollower` call only, then puts them straight back in the same frame. Log: `borrowed spot: ...`,
+`appear: ... try N`, `appear: it landed ... m from you`. Works only if the game reads the player's position during the call.
