@@ -428,3 +428,8 @@ The goblin killed a runt, then two chickens. Probe 2: read the target both ways,
 **Peaceful animals, probe 2 (15:44):** `GetAiCurrentTargetActor(minion)` works: the goblin targeted a chicken. The chicken is neutral to
 you (1) and to our goblin (1), but our goblin sees it as hostile (2), so it hunts it. Probe 3 (`peace`): set `bIsTargetable = false` on
 creatures neutral to you within 40 m, and see whether minions still go for them.
+
+**Peaceful animals, probe 3 (15:46): hiding didn't work.** With `bIsTargetable = false` on 17 neutral creatures, the goblin still targeted
+and killed hidden chickens. **Attempt 2 (15:48): calling off didn't work.** When its target was peaceful, the mod gave a walk order back
+to you (`MoveToLocation` accepted, status 2) four times in four seconds; the goblin kept chasing and killed the chicken.
+Probe 4 (`effects`): whether the minion's confuse effect has an aggro pulse (`ConfuseGameplayEffectData.bShouldAgroPulse`).

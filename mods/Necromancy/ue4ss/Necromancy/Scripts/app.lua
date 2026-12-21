@@ -623,6 +623,14 @@ local function keepPeace()
     end
 end
 
+-- Probe (peaceful animals): the effects on each minion, and the follower data's summon effect.
+function commands.effects()
+    for _, m in ipairs(minions.all(registry)) do
+        say(string.format("effects: %s %s: %s", m.kind, m.handle:match("(%d+)$") or "?", table.concat(game.effectsOn(actors[m.handle]), "; ")))
+    end
+    if minions.count(registry) == 0 then say("effects: no minion out") end
+end
+
 -- Probe (peaceful animals): "peace" hides every creature near you that is neutral to you from targeting
 -- (bIsTargetable), every 2 s, so we can see whether minions then leave them alone; "peace off" undoes it.
 local peaceful = nil         -- key -> actor, while the probe runs

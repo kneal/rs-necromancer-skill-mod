@@ -293,6 +293,32 @@ function M.setTargetable(actor, on)
     return safe(function() actor.bIsTargetable = on return actor.bIsTargetable == on end, false)
 end
 
+-- Probe (peaceful animals): the effects on a creature, with the confuse settings where an effect has them
+-- (usmap ConfuseGameplayEffectData: bShouldFollowConfuser, bTakingDamageCanRemoveConfuse, bShouldAgroPulse,
+-- AgroPulseRange). An effect's Data is its class, so the settings are read off the class's default object. Read-only.
+function M.effectsOn(actor)
+    local out = {}
+    local comp = valid(actor) and safe(function() return actor.GameplayEffectsComponent end, nil) or nil
+    if not valid(comp) then return { "no effects component" } end
+    for _, list in ipairs({ "ReplicatedInstances", "NonReplicatedInstances" }) do
+        safe(function()
+            comp[list]:ForEach(function(_, elem)
+                local e = elem:get()
+                if not valid(e) then return end
+                local class = (full(e.Data) or "?"):match("(%S+)$") or "?"
+                local data = StaticFindObject((class:gsub("%.([^.]+)$", ".Default__%1")))
+                local pulse = safe(function() return data.bShouldAgroPulse end, nil)
+                table.insert(out, string.format("%s%s", M.shortName(e.Data), pulse == nil and "" or string.format(
+                    " (follow %s, damage removes %s, aggro pulse %s, range %s)",
+                    tostring(safe(function() return data.bShouldFollowConfuser end, "?")),
+                    tostring(safe(function() return data.bTakingDamageCanRemoveConfuse end, "?")), tostring(pulse),
+                    tostring(safe(function() return data.AgroPulseRange end, "?")))))
+            end)
+        end)
+    end
+    return out
+end
+
 -- What a minion is going for: DominionAiFunctionLibrary:GetAiCurrentTargetActor(actor) (found in the game and read
 -- correctly, peaceful-animals probe 2, 15:44). Returns the actor or nil.
 function M.currentTarget(actor)
