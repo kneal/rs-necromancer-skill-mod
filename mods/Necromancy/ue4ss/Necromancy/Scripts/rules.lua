@@ -47,11 +47,13 @@ function M.minionCap(level) return reached(config.minionCapLevels, level) end
 
 -- M3 P9: what a monster will drop, rolled once when it is first seen (rolls are 0 <= r < 1).
 -- Returns item paths keyed by kind ("ember", "skull"). A row may override the chances.
-function M.rollDrops(row, emberRoll, skullRoll)
+-- `factor` scales both (a runt drops at half).
+function M.rollDrops(row, emberRoll, skullRoll, factor)
     local out, items = {}, row.items
     if not items then return out end
-    if items.ember and emberRoll < (row.dropChance or config.emberDropChance) then out.ember = items.ember end
-    if items.skull and skullRoll < (row.skullChance or config.skullDropChance) then out.skull = items.skull end
+    factor = factor or 1
+    if items.ember and emberRoll < (row.dropChance or config.emberDropChance) * factor then out.ember = items.ember end
+    if items.skull and skullRoll < (row.skullChance or config.skullDropChance) * factor then out.skull = items.skull end
     return out
 end
 

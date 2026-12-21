@@ -324,3 +324,39 @@ def test_warnings_say_what_is_needed(mods):
     assert m.tooStrong("Dragon", None) == "Dragon is too strong to summon"
     assert m.minionLimit(1) == "You can only have 1 minion at your level"
     assert m.minionLimit(2) == "You can only have 2 minions at your level"
+
+
+# ---------------------------------------------------------------- which goblins drop our items (Neal, 2026-12-20)
+
+GOBLINS = "/Game/Gameplay/AI/GoblinFaction/"
+
+
+@pytest.mark.parametrize("path,factor", [
+    ("MeleeGoblin/BP_AI_MeleeGoblin_Character.BP_AI_MeleeGoblin_Character_C", 1),
+    ("RangedGoblin/BP_AI_RangedGoblin_Character.BP_AI_RangedGoblin_Character_C", 1),
+    ("ShieldGoblin/BP_AI_ShieldGoblin_Character.BP_AI_ShieldGoblin_Character_C", 1),
+    ("MeleeGoblin/RuntGoblinVariant/BP_AI_RuntGoblin_Character.BP_AI_RuntGoblin_Character_C", 0.5),
+])
+def test_every_goblin_kind_drops_goblin_items(mods, path, factor):
+    row, got = mods["roster"].dropsFor(GOBLINS + path)
+    assert row.id == "goblin_warrior" and got == factor
+
+
+def test_other_monsters_drop_nothing_of_ours(mods):
+    assert mods["roster"].dropsFor("/Game/Nope.Nope_C") is None
+
+
+def test_an_archer_corpse_is_still_not_a_warrior(mods):
+    archer = GOBLINS + "RangedGoblin/BP_AI_RangedGoblin_Character.BP_AI_RangedGoblin_Character_C"
+    assert mods["roster"].byClass(archer) is None      # Second Chance must not turn an archer into a warrior
+
+
+def test_drop_factor_scales_both_chances(mods):
+    row, cfg = mods["roster"].byId("goblin_warrior"), mods["config"]
+    ember, skull = cfg.emberDropChance, cfg.skullDropChance
+    full = mods["rules"].rollDrops(row, ember * 0.6, skull * 0.6, 1)
+    assert full.ember and full.skull
+    half = mods["rules"].rollDrops(row, ember * 0.6, skull * 0.6, 0.5)
+    assert half.ember is None and half.skull is None
+    half = mods["rules"].rollDrops(row, ember * 0.4, skull * 0.4, 0.5)
+    assert half.ember and half.skull

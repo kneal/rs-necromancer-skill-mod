@@ -145,6 +145,12 @@ slower part, so spare skulls pile up. **Neal, 2026-12-17: spare skulls are fine 
 - **Raised corpses** last half as long as the same monster summoned from a skull.
 - The **Ossuary Altar** is a crafting bench. If a new bench proves too hard, the recipes go on an
   existing bench first and the altar comes later.
+- **Every goblin drops the same items** (Neal, 2026-12-20): warriors, archers, shield goblins and the other variants at the
+  normal chances, runts at half. For now every goblin skull summons a warrior.
+- **Idea: one set of drops, crafted differently** (Neal, 2026-12-20; for the Ossuary Altar and M5, not decided). All goblins
+  drop the same ember and skull, and one extra ingredient at the bench picks the minion, such as a sword for a warrior or a
+  bow for an archer. Keep it to one extra, easy to get item, so farming stays the main cost. Each kind still needs its own
+  soulbearer item and minion test.
 - **It has to feel strong.** A summoned monster keeps its real attacks, health and power level.
   Nobody farms a weak copy twice.
 - **Ideas parked from the first design**, to decide after M3: mastery (cheaper skulls after many

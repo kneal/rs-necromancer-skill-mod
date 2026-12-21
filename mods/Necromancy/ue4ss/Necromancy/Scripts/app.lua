@@ -426,11 +426,11 @@ local function rollNewDrops()
     for key, a in pairs(toRoll) do
         if now - a.at >= config.dropRollDelaySeconds then
             toRoll[key] = nil
-            local row = roster.byClass(a.class)
+            local row, factor = roster.dropsFor(a.class)
             if row and row.enabled and not minions.get(registry, key) then
-                for kind, path in pairs(rules.rollDrops(row, dropAll and 0 or math.random(), dropAll and 0 or math.random())) do
+                for kind, path in pairs(rules.rollDrops(row, dropAll and 0 or math.random(), dropAll and 0 or math.random(), factor)) do
                     local ok, info = game.addLootDrop(a.actor, path)
-                    say(string.format("drop: %s will drop its %s%s", row.id, kind,
+                    say(string.format("drop: %s will drop a %s %s%s", a.class:match("([^/.]+)$"), row.id, kind,
                         ok and (" (additional loot now " .. tostring(info) .. ")") or (": FAILED, " .. tostring(info))))
                 end
             end
