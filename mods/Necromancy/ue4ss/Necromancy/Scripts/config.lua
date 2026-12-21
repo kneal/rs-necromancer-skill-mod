@@ -59,6 +59,7 @@ return {
     -- often, this many times in all, before giving up.
     summonRetrySeconds = 0.75,
     summonTries = 8,
+    summonAroundM = 3,         -- each retry aims at another spot this far from the player (tune)
     -- M3: how long after a Soulbearer skull's use starts to wait for it to leave the slot (the use
     -- animation plays first), before deciding the use was blocked.
     skullUseWaitSeconds = 5,

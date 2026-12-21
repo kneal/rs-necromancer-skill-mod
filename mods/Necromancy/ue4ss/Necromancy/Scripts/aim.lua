@@ -29,6 +29,12 @@ function M.target(player, viewYaw, hit, rangeMetres)
              top = height + 150, bottom = height - 1000 }
 end
 
+-- The n-th spot to try around the player when a minion doesn't fit: in front first, then further round each side.
+function M.around(player, viewYaw, n, metres)
+    local a = math.rad(viewYaw + math.floor(n / 2) * 45 * (n % 2 == 0 and 1 or -1))
+    return { x = player.x + math.cos(a) * metres * 100, y = player.y + math.sin(a) * metres * 100, z = player.z }
+end
+
 function M.walkable(normalZ) return normalZ ~= nil and normalZ >= MIN_FLOOR_Z end
 
 return M

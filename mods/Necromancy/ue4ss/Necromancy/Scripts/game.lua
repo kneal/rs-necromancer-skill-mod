@@ -93,6 +93,12 @@ function M.worldKey()
     return name .. "@" .. tostring(safe(function() return world:GetAddress() end, ""))
 end
 
+-- Which way the camera faces, in degrees.
+function M.viewYaw()
+    local pc = M.playerController()
+    return pc and safe(function() return pc:GetControlRotation().Yaw end, 0) or 0
+end
+
 function M.playerPosition()
     local pawn = M.playerPawn()
     return pawn and safe(function() return location(pawn) end, nil)
@@ -159,7 +165,21 @@ local function followerComponent()
     return valid(comp) and comp or nil
 end
 
+-- UNPROBED (no room to summon). A new minion waits in AiDirector.PendingAdhocSpawnRequests (Map<UInt32, AISpawnRequest>)
+-- with the spot the game picked: SpawnInfo.SpawnLocation (usmap). Reads only plain fields: soft-object ones crash.
+local function eachPending(fn)
+    local director = FindFirstOf("AiDirector")
+    if not valid(director) then return false end
+    director.PendingAdhocSpawnRequests:ForEach(function(key, value) fn(key:get(), value:get().SpawnInfo) end)
+    return true
+end
+
+local steering = nil         -- where the next summon should land, or nil for the game's own choice
+function M.steerNext(spot) steering = spot end
+
 function M.startSummon(row)
+    local spot, known = steering, {}
+    steering = nil
     local comp = followerComponent()
     if not comp then return nil, "no follower component on your character" end
     if valid(safe(function() return comp.Follower end, nil)) then
@@ -167,9 +187,28 @@ function M.startSummon(row)
     end
     local da = loadObject(row.follower)
     if not valid(da) then return nil, "follower data asset not loadable: " .. row.follower end
+    local listed = try("pending spawns", function() return eachPending(function(id) known[id] = true end) end)
     if try("ToggleFollower", function() comp:ToggleFollower(da); return true end) ~= true then
         return nil, "ToggleFollower failed"
     end
+    if listed then
+        try("steer spawn", function()
+            local seen, p, feet = 0, location(M.playerPawn()), M.walkableNear(0.5, 1.5)
+            eachPending(function(id, info)
+                if known[id] then return end
+                seen = seen + 1
+                local at = info.SpawnLocation
+                local dz = at.Z - (feet and feet.z or p.Z)
+                log(string.format("spawn spot: the game picked %.1f m from you, %.1f m above your feet, ignores navmesh %s",
+                    math.sqrt((at.X - p.X) ^ 2 + (at.Y - p.Y) ^ 2) / 100, dz / 100, tostring(info.bIgnoreNavmeshRequirement)))
+                if spot then
+                    at.X, at.Y, at.Z = spot.x, spot.y, spot.z + dz
+                    log(string.format("spawn spot: moved to %.1f m from you", math.sqrt((at.X - p.X) ^ 2 + (at.Y - p.Y) ^ 2) / 100))
+                end
+            end)
+            if seen == 0 then log("spawn spot: no waiting request found right after the call") end
+        end)
+    else log("spawn spot: no AiDirector") end
     return comp, nil
 end
 
@@ -265,12 +304,13 @@ end
 
 -- UNPROBED. The nearest spot a monster can walk on (Unreal's navmesh) within `reach` metres sideways and `updown`
 -- metres up or down of the player, as { x, y, z, metres, below }; or nil. Inputs from NavigationSystem.h, 5.6.
-function M.walkableNear(reach, updown)
+-- `at` = { x, y, z } to look around instead of the player.
+function M.walkableNear(reach, updown, at)
     local pawn = M.playerPawn()
     local lib = StaticFindObject("/Script/NavigationSystem.Default__NavigationSystemV1")
     if not (pawn and valid(lib)) then return nil end
     return try("navmesh", function()
-        local p, out = location(pawn), {}
+        local p, out = at and { X = at.x, Y = at.y, Z = at.z } or location(pawn), {}
         local found = lib:K2_ProjectPointToNavigation(pawn, { X = p.X, Y = p.Y, Z = p.Z }, out, nil, nil,
             { X = reach * 100, Y = reach * 100, Z = updown * 100 })
         if not found then return nil end

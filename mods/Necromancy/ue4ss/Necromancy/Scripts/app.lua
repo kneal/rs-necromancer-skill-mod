@@ -8,6 +8,7 @@ local host = require("host")
 local config = require("config")
 local roster = require("roster")
 local rules = require("rules")
+local aim = require("aim")
 local corpses = require("corpses")
 local souls = require("souls")
 local minions = require("minions")
@@ -179,6 +180,9 @@ local function runSummons()
         if not takeActive() and now - active.started >= config.summonRetrySeconds then
             local s = active
             if s.tries < config.summonTries then
+                local p = game.playerPosition()
+                local around = p and aim.around({ x = p.X, y = p.Y, z = p.Z }, game.viewYaw(), s.tries, config.summonAroundM)
+                game.steerNext(around and game.walkableNear(1, 3, around))
                 s.tries, s.started, s.called = s.tries + 1, now, game.clock()
                 if game.startSummon(s.row) then return end
             end

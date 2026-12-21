@@ -199,3 +199,8 @@ The log's `appear: ... try N` will tell.
 
 **Neal on run 4:** "The explosion piece worked and no damage to structures but damage to enemy". Buildings: **passes**.
 **Neal on the failed copies:** they were standing on a platform. A minion should land on the platform or on the ground nearby.
+
+**No room, run 1 (13:12, on the platform, no walls or roof): 8 tries, 8 failures.** `K2_ProjectPointToNavigation` said the
+player's feet were on walkable ground, so a missing navmesh under the player is **not** the cause, and asking again in the
+same place doesn't help. Next (UNPROBED): `AiDirector.PendingAdhocSpawnRequests[].SpawnInfo.SpawnLocation` holds the landing
+spot. Log what the game picked, and point each retry at another walkable spot 3 m around the player (`spawn spot:` lines).
