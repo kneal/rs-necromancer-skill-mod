@@ -55,7 +55,10 @@ return {
     xpCheckDelaySeconds = 10,
     xpKeepSeconds = 10,
     summonWatchMs = 10,        -- how often to look for a summoned monster (P12)
-    summonTimeoutSeconds = 5,
+    -- The game sometimes finds no room for a minion, and says so within 0.2 s (its log, 2026-12-21). Ask again this
+    -- often, this many times in all, before giving up.
+    summonRetrySeconds = 0.75,
+    summonTries = 8,
     -- M3: how long after a Soulbearer skull's use starts to wait for it to leave the slot (the use
     -- animation plays first), before deciding the use was blocked.
     skullUseWaitSeconds = 5,

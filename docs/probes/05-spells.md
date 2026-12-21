@@ -186,3 +186,13 @@ To decide: should survivors turn on the player? No building of Neal's was near, 
 **Run 3 (13:05): two enemies in one blast, no copies.** Goblins with 83 and 140 health each took 100; the first died. Kill XP
 is right: +20 took the skill from 62,882 to 62,902, and the skill itself read 62,902 afterwards. "2 others nearby lost nothing".
 Neal on their wall: "I believe it was undamaged" (not a firm check; repeat with the triple blast).
+
+**Run 4 (13:08): the copies failed, the blast worked.** `triple` got no copies; the original hit a goblin archer for 100 of
+120, and "5 others nearby lost nothing".
+
+### No room to summon: retry (built 2026-12-21, UNPROBED)
+The game's log had six `OnFollowerSpawned() : Request spawn at location failed` between 12:59 and 13:08, against four summons
+that worked. `Request spawn AI failed!` follows about 70 ms later. `FollowerComponent` and `FollowerDataAsset` have no
+setting for the spot (usmap), so we can't choose it. Now we ask again every 0.75 s, 8 times in all (about 6 s), before the
+message and refund. **Not known:** whether the same spot can work a moment later, or only once the player moves or turns.
+The log's `appear: ... try N` will tell.

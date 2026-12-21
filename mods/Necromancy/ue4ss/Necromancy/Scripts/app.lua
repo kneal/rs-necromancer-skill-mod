@@ -141,7 +141,7 @@ local function takeActive()
     local handle = game.keyOf(actor)
     actors[handle] = actor
     game.appearEffect(actor)     -- P12: on the monster, the moment it lands
-    say(string.format("appear: effect %d ms after the call", math.floor((game.clock() - active.called) * 1000)))
+    say(string.format("appear: effect %d ms after the call, try %d", math.floor((game.clock() - active.called) * 1000), active.tries or 1))
     minions.add(registry, { handle = handle, kind = active.kind, monsterId = active.row.id,
         startedAt = now, seconds = active.seconds, expiresAt = now + active.seconds, parent = active.parent })
     say(string.format("summoned %s %s for %.0f s (friendly=%s)", active.kind, active.row.id, active.seconds,
@@ -165,8 +165,12 @@ end
 
 local function runSummons()
     if active then
-        if not takeActive() and now - active.started > config.summonTimeoutSeconds then
+        if not takeActive() and now - active.started >= config.summonRetrySeconds then
             local s = active
+            if s.tries < config.summonTries then
+                s.tries, s.started, s.called = s.tries + 1, now, game.clock()
+                if game.startSummon(s.row) then return end
+            end
             active = nil
             if s.onFail then s.onFail("the monster did not appear") end
         end
@@ -180,7 +184,7 @@ local function runSummons()
         if s.onFail then s.onFail(err) end
         return
     end
-    s.comp, s.started = comp, now
+    s.comp, s.started, s.tries = comp, now, 1
     active = s
     if not takeActive() then watchClosely() end
 end
