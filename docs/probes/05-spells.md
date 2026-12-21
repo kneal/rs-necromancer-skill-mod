@@ -131,3 +131,20 @@ but too small. Measured from a screenshot: the game's circles are about 1.33 tim
 
 **Run 5 (10:27): the size matches.** Screenshot beside running drink and food icons: same circle size and spacing, 2 pixels too
 low (`DROP` changed from 5 to 1, not yet seen). Still open: nothing left behind after leaving the world.
+
+## P21 Soul Rupture (plan, nothing tried yet)
+**Don't use the game's area damage.** Its blasts are `DelayedDamage` actors with a `DelayedDamageInflictionComponent`, which hits
+whatever overlaps and needs `IgnoreActor` per player (usmap, exe strings, `docs/reference/other-mods.md` section 3). One
+missed name hurts a player or a building.
+
+**Instead, pick the targets ourselves:** go through the living monsters near the minion (`DominionAICharacter`, as the death
+scan already does), keep only hostile ones that aren't our minions, and damage each one directly. Players and buildings
+are never on the list, so they can't be hit by mistake. The explosion is then only a visual effect.
+
+**To find out, in this order:**
+1. Which call damages one monster. Candidates: Unreal's `GameplayStatics:ApplyDamage` (does the game's health listen to
+   it?), then the health component's own functions, which already worked on the player (`SetHealth`).
+2. Whether the kill counts as the player's or the minion's (XP, drops, quests).
+3. Then the spell: the minion and its copies vanish with an effect, and each does its share.
+
+**Pass:** hostile monsters in range lose health; the player, a building, a second minion and peaceful animals lose none.
