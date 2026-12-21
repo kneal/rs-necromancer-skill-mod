@@ -239,3 +239,13 @@ Passed outside the game against a mock altar only.
   (`02aee56`), so updating is not expected to help.
 - **Next, one launch:** RuneSchema's `verbose = true`, plus a second copy made from the sawhorse its own docs use. If both
   are lost, building copies don't work on this setup, and route A stops there.
+
+### P26 run 2: any building copy is lost (2026-12-20 22:02, main menu only). Route A stops.
+- With `advancedLogging = true` (not `verbose`, which is another feature's setting), both the altar and a copy of the sawhorse
+  RuneSchema's docs use were made and kept (`[RETAINED] ... root=true`, 22:02:43.02), then both reported
+  `clone lifetime was lost` at 22:02:43.594, still at the main menu.
+- So RuneSchema 1.0.2 building `$Clone`s don't survive on this setup. Cause unknown; worth reporting to its author, with
+  Neal's OK. The row and recipe half worked (`Placed Recipe ... into DT_CraftingStationsDataTable.NecromancyOssuaryAltar`).
+- The BeginPlay row switch never ran in game, so it is still unproven. Its code is in commit `79f7734`; the mod no longer has it.
+- **Decision:** the workbench stays M3's bench. The Ossuary Altar moves after M3: route B (a cooked bench loaded with
+  `Asset`, which doesn't use a clone), or route A again if RuneSchema fixes copies.

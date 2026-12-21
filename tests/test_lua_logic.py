@@ -387,20 +387,3 @@ def test_warnings_say_what_is_needed(mods):
     assert m.tooStrong("Dragon", None) == "Dragon is too strong to summon"
     assert m.minionLimit(1) == "You can only have 1 minion at your level"
     assert m.minionLimit(2) == "You can only have 2 minions at your level"
-
-
-# ---------------------------------------------------------------- the Ossuary Altar's wiring (M3 P26)
-
-def test_the_altar_building_row_and_recipe_agree(mods):
-    from tools import dw
-    root = Path(__file__).resolve().parents[1] / "mods" / "Necromancy"
-    altar = mods["config"].altar
-    buildings, _ = dw.load_jsonc(root / "buildings" / "10-ossuary-altar.jsonc")
-    raw, _ = dw.load_jsonc(root / "raw" / "20-ossuary-altar.jsonc")
-    recipes, _ = dw.load_jsonc(root / "recipes" / "10-soulbearer.jsonc")
-    # RuneSchema gives a cloned building the id RuneSchema:<mod>:<key>
-    assert [f"RuneSchema:Necromancy:{key}" for key in buildings] == [altar.pieceId]
-    (table, rows), = raw.items()
-    assert table.endswith("DT_CraftingStationsDataTable") and list(rows) == [altar.row]
-    for recipe in recipes.values():
-        assert altar.row in [place["Row"] for place in recipe["AddTo"]]

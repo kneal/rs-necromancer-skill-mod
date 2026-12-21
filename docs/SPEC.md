@@ -381,6 +381,9 @@ and run a scripted test, so Neal isn't needed for every restart and command. Rec
 **On hold (2026-12-20): P28 and P29.** Jagex's terms appear to ban simulated input, with no single-player exception
 found (`docs/probes/06-test-loop.md`). Send no input to the game until Neal decides.
 
+**Auto-load without input (found 2026-12-20, untried):** RuneSchema's `[quickLaunch]` settings load a named character
+and world at startup. See `docs/probes/06-test-loop.md`.
+
 **If input is refused (P28 fails):** look for loading a world from Lua or a launch option, keep the
 `command.txt` and log tests, and leave the rest to Neal.
 
@@ -444,7 +447,8 @@ toolbar, and XP arrives for the craft, the summon and the minion's kills.
 
 **Build order.** (1) P8 items, given by a test command; (2) P9 drops; (3) P10 Rune Altar recipe, craft
 XP; (4) P11 use and summon XP, retiring the stand-in `harvest` and `release`; (5) P12 effect;
-(6) P13 kill XP; (7) P14 removal; (8) the Ossuary Altar.
+(6) P13 kill XP; (7) P14 removal. The Ossuary Altar moved after M3 (2026-12-20, P26): RuneSchema loses copied
+buildings on this setup, so it needs our own cooked bench. Until then the workbench is the bench.
 
 ### M4: the big fight
 

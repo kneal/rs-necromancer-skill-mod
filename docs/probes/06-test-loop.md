@@ -37,3 +37,14 @@ Orca's `orca computer` is already on this PC and can click, press keys and take 
   load Tester into Mod Testing, and place and open a building. Whether Jagex sees this as automation is also untested;
   it is a single-player mod doing it, not a tool pressing keys.
 - **See** with python-mss, on Neal's approval. The game runs windowed at 1920x1080.
+
+## P30: auto-load with RuneSchema's Quick Launch (from its 1.0.2-era source, untried)
+`settings.ini` `[quickLaunch]`: `enabled`, `characterName`, `worldName`, `softLoading`. Read at startup only. No input is sent.
+`QuickLoad.cpp` looks safe for our rule:
+- The character must match exactly one save by its full name (upper and lower case count as the same). Two matches stop it.
+- The world must match exactly. If either is missing it waits, then gives up and leaves the normal menu. It never falls
+  back to "last played".
+- Holding Shift cancels it.
+- **Test:** back up saves, set `Tester` and `Mod Testing`, launch. **Pass when** Tester stands in Mod Testing untouched, our log
+  shows Tester's ID `FFC0A5AF45E17D86EDEB908CF1BB0137`, and no other save changed. Then try a made-up name: it must stay
+  at the menu.

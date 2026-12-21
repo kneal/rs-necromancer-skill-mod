@@ -9,10 +9,7 @@
 {
   "RECIPE_Necromancy_Soulbearer_Goblin": {
     "PersistenceID": "eDJr7_9RpkxitWTTVZRUZA",
-    "AddTo": [
-      { "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" },
-      { "Table": "DT_CraftingStationsDataTable", "Row": "NecromancyOssuaryAltar", "Category": "Necromancy" }   // P26
-    ],
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
     "Properties": {
       "ItemsConsumed": [
         { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_ember.necromancy_goblin_ember", "Count": 1 },
