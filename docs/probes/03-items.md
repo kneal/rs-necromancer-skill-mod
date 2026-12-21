@@ -228,3 +228,14 @@ Passed outside the game against a mock altar only.
 - **Pass when** ours shows only the Soulbearer recipe and crafts it, the Rune Altar is unchanged, and both hold after a
   restart.
 - **Log:** `altar at start, before/after`, `altar starting`, then `altars` for what each one points at.
+- **Run 1 result (2026-12-20 21:56, RuneSchema 1.0.2): fail, before the bench itself could be tested.** RuneSchema made the copy
+  (`buildings loaded=1 created=1 errors=0`, 21:56:05.701), then lost it 0.4 s later, before any world was loaded:
+  `[BUILDING-ASSET][INVALID] ... key='ossuary_altar' clone lifetime was lost; registration refused`, 52 times by the time
+  we looked, then `Building world recovery timed out`. It also skipped its save cleanup for that load
+  (`enabled building identity is unresolved`).
+- The other half loaded: `raw updated=2`, `recipes placed=2` (workbench and our row), `altar hook: registered`.
+- The message means `GetValidBuilding` found neither its handle nor the rooted object in its slot. Why is unknown. Our Lua
+  only reads altars. The building loader and `WeakObjectHandle.h` are the same in our source copy (`b225c34`) and 1.0.4
+  (`02aee56`), so updating is not expected to help.
+- **Next, one launch:** RuneSchema's `verbose = true`, plus a second copy made from the sawhorse its own docs use. If both
+  are lost, building copies don't work on this setup, and route A stops there.
