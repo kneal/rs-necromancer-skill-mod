@@ -266,3 +266,12 @@ loaded and Prayer untouched. Neal: "everything looked good". **Passes.**
 built on that class) 20 m ahead at the game's own power level, unsaved, and logs its health whenever it changes. Neal then summons,
 scouts, blesses, triples and ruptures. **Pass:** all three explode, the boss loses 180 at level 62, and nothing else is hurt. Also
 watch whether it turns on Neal afterwards.
+
+**Boss combo, run 1 (14:00, level 62, two goblins out):** the Garou King has 810 health at power level 4. Triplicate, then Rupture:
+one goblin exploded for exactly 100 (525 -> 425), 2 others nearby lost nothing. Neal: the boss chased them afterwards, and the
+remaining goblin killed it (+40 XP, the kill credited to our minion). **Not a full pass**: no Last Rites was cast, and only one
+exploded. Found:
+- The goblin that was copied died first, so its copies had no original; Rupture took the other goblin, which had no copies.
+- The log says that goblin was killed by one of our own minions (`..._2147456514 <- your minion`). That breaks SPEC 5 rule 1. Cause
+  unknown; a stray swing is a guess. **To fix.**
+- Scout sent only the newest goblin. Neal: it should send all of them. Changed: every minion and copy goes. **Unprobed.**

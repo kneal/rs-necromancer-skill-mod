@@ -36,7 +36,7 @@ boss, summon it, scout it in, triple it, then rupture all three before they run 
 | Spell | Level | What it does |
 | --- | --- | --- |
 | **Second Chance** | 1 | Tries to raise the nearest fresh corpse within 10 m *(tune)* as your minion, for half the normal time. Works 25% of the time at level 1, rising to 60% at 99 *(tune; Neal raised it from 15% after M2 testing)*. One try per corpse, by anyone in the party: it's used up whether the raise works or not |
-| **Scout** | 15 | Sends a minion to where you're aiming, up to 40 m away *(tune)*, to fight there instead of at your side. It comes back once the fight is over |
+| **Scout** | 15 | Sends all your minions, copies too, to where you're aiming, up to 40 m away *(tune)*, to fight there instead of at your side. They come back once the fight is over |
 | **Last Rites** | 30 | Blesses a minion for 30 s. Each kill it makes in that time adds 15 s to its life, up to double the time it started with |
 | **Clockwork Triplicate** | 45 | Adds two temporary copies of one minion, so three fight. They appear beside it, even after Scout. Copies last 30 s at level 45, rising evenly to 60 s at 99 |
 | **Soul Rupture** | 60 | Detonates a minion and its copies for area damage. A minion from a skull hits harder than a raised corpse. Never hurts players, buildings or your other minions |
@@ -49,8 +49,8 @@ boss, summon it, scout it in, triple it, then rupture all three before they run 
 - **The spell list was chosen with Neal 2026-12-17.** The game's combat skills have 2 to 5 spells each
   (Attack 5, Magic 4, Ranged 2; wiki, December 2026). We have five to learn along the way, one every
   15 levels or so, plus a level 99 reward. Every number on the new spells is *(tune)*.
-- **Targets:** Scout, Last Rites, Triplicate and Rupture all act on your newest minion that isn't a
-  copy, so they chain. Choosing a minion by aiming can come later.
+- **Targets:** Scout sends every minion you have (Neal, 2026-12-21). Last Rites, Triplicate and
+  Rupture act on your newest minion that isn't a copy, so they chain. Choosing a minion by aiming can come later.
 - **Last Rites** also counts kills by the blessed minion's copies. Copies' own time is never extended.
 - **Night of the Living Dead** never raises bosses, and only raises monsters on the roster. Its horde
   doesn't count against the minion cap, but it has a limit of its own, set by what probe P22 shows the

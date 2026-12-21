@@ -404,7 +404,7 @@ def test_only_walkable_ground_counts(mods):
     assert not mods["aim"].walkable(None)
 
 
-def test_scout_acts_on_the_newest_minion_that_is_not_a_copy(lua, mods):
+def test_last_rites_and_rupture_act_on_the_newest_minion_that_is_not_a_copy(lua, mods):
     m = mods["minions"]
     r = m.new()
     target, why = m.newest(r)
@@ -419,6 +419,24 @@ def test_scout_says_why_it_did_nothing(mods):
     assert mods["messages"].noMinion() == "You have no minion to send"
     assert mods["messages"].cantReach() == "Your minion can't get there"
     assert mods["messages"].noRoom("Goblin") == "Goblin couldn't appear here. Try a more open spot"
+
+
+def test_scout_sends_every_minion_and_copy(lua, mods):
+    # Neal, 2026-12-21: "I think scout should apply to all minions spawned".
+    send = lua.eval("""function(minions)
+        local reg = minions.new()
+        minions.add(reg, { handle = "a", monsterId = "goblin_warrior", kind = "summoned" }, 0)
+        minions.add(reg, { handle = "b", monsterId = "goblin_warrior", kind = "summoned" }, 0)
+        minions.add(reg, { handle = "c", monsterId = "goblin_warrior", kind = "copy", parent = "a" }, 0)
+        local asked = {}
+        local sent = minions.sendAll(reg, function(h) table.insert(asked, h); return h ~= "b" end)
+        local names = {}
+        for _, m in ipairs(sent) do table.insert(names, m.handle) end
+        return table.concat(asked, ","), table.concat(names, ",")
+    end""")
+    asked, sent = send(mods["minions"])
+    assert asked == "a,b,c"          # one that can't get there doesn't stop the others
+    assert sent == "a,c"
 
 
 def test_scout_can_never_send_a_minion_past_the_leash(mods):

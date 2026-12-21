@@ -305,43 +305,51 @@ end
 
 function commands.triple() castTriplicate() end    -- test tool: the same thing without the spell or its cooldown
 
--- Scout (SPEC 2, P19): send your newest minion to where you're looking. One order is enough: it fights whatever
--- is there, and the game brings it back to you when the fight is over.
-local scouting = nil         -- { handle, spot, started, nextLog, arrivedAt }, for the log only
+-- Scout (SPEC 2, P19): send all your minions to where you're looking. One order each is enough: they fight whatever
+-- is there, and the game brings them back to you when the fight is over.
+local scouting = {}          -- list of { handle, spot, started, nextLog, arrivedAt }, for the log only
 local SCOUT_LOG_SECONDS = 40
 local function castScout()
-    local target, why = minions.newest(registry)
-    if not target then game.warn(messages.noMinion()); return say("Scout: " .. why) end
+    if #minions.all(registry) == 0 then game.warn(messages.noMinion()); return say("Scout: no minion out") end
     local spot, noSpot = game.lookSpot(config.scoutRangeM)
     if not spot then game.warn(messages.cantReach()); return say("Scout: " .. noSpot) end
-    local result, err = game.walkTo(actors[target.handle], spot)
-    if not result or result == 0 then
-        game.warn(messages.cantReach())
-        return say("Scout: order refused: " .. (result and "no way there" or err))
-    end
+    local sent = minions.sendAll(registry, function(handle)
+        if not game.exists(actors[handle]) then return false end
+        local result, err = game.walkTo(actors[handle], spot)
+        if result and result ~= 0 then return true end
+        say("Scout: order refused: " .. (result and "no way there" or tostring(err)))
+        return false
+    end)
+    if #sent == 0 then return game.warn(messages.cantReach()) end
     game.markSpot(spot)
-    say(string.format("Scout: sent your %s %s (order result %s)", target.kind, target.monsterId, tostring(result)))
-    scouting = { handle = target.handle, spot = spot, started = now, nextLog = now }
+    scouting = {}
+    for _, m in ipairs(sent) do
+        table.insert(scouting, { handle = m.handle, spot = spot, started = now, nextLog = now })
+    end
+    say(string.format("Scout: sent %d of your %d minions", #sent, #minions.all(registry)))
 end
 function commands.scout() castScout() end    -- test tool: the same thing without the spell
 
 local function watchScout()
-    local s = scouting
-    if not s then return end
-    local actor = actors[s.handle]
-    local r = game.exists(actor) and game.walkReport(actor, s.spot) or nil
-    if not r or not minions.get(registry, s.handle) or now - s.started > SCOUT_LOG_SECONDS then
-        scouting = nil
-        return say("scout: " .. (r and "watch finished" or "the minion is gone"))
-    end
-    if not s.arrivedAt and r.toSpotM <= config.scoutArriveM then
-        s.arrivedAt = now
-        say(string.format("scout: ARRIVED after %.1f s", now - s.started))
-    end
-    if now >= s.nextLog then
-        s.nextLog = now + 2
-        say(string.format("scout: %4.1f s, %.1f m from the spot, %.1f m from you, move status %s, friendly %s, follows %s",
-            now - s.started, r.toSpotM, r.toPlayerM, r.status, r.confused, r.follows))
+    for i = #scouting, 1, -1 do
+        local s = scouting[i]
+        local id = tostring(s.handle):match("(%d+)$") or "?"
+        local actor = actors[s.handle]
+        local r = game.exists(actor) and game.walkReport(actor, s.spot) or nil
+        if not r or not minions.get(registry, s.handle) or now - s.started > SCOUT_LOG_SECONDS then
+            table.remove(scouting, i)
+            say(string.format("scout %s: %s", id, r and "watch finished" or "the minion is gone"))
+        else
+            if not s.arrivedAt and r.toSpotM <= config.scoutArriveM then
+                s.arrivedAt = now
+                say(string.format("scout %s: ARRIVED after %.1f s", id, now - s.started))
+            end
+            if now >= s.nextLog then
+                s.nextLog = now + 4
+                say(string.format("scout %s: %4.1f s, %.1f m from the spot, %.1f m from you, move status %s, friendly %s, follows %s",
+                    id, now - s.started, r.toSpotM, r.toPlayerM, r.status, r.confused, r.follows))
+            end
+        end
     end
 end
 

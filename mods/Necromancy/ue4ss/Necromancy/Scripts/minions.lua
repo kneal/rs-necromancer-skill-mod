@@ -50,7 +50,16 @@ function M.tripleTarget(reg)
     return target, nil
 end
 
--- The minion Scout, Last Rites and Rupture act on: your newest that isn't a copy (SPEC 2).
+-- Scout (SPEC 2): asks every minion, copies too, to go; returns those that `order(handle)` says can.
+function M.sendAll(reg, order)
+    local sent = {}
+    for _, m in ipairs(reg.list) do
+        if order(m.handle) then table.insert(sent, m) end
+    end
+    return sent
+end
+
+-- The minion Last Rites and Rupture act on: your newest that isn't a copy (SPEC 2).
 function M.newest(reg)
     for i = #reg.list, 1, -1 do
         if reg.list[i].kind ~= "copy" then return reg.list[i], nil end
