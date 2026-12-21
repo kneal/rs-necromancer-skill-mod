@@ -103,7 +103,7 @@ Read-only `trace` command while Neal used a focused attack potion, a redberry te
 mod. **Risk:** the widget may expect a real potion behind it, and crash or overwrite our values without one. If so, build the
 same look from plain image and text widgets.
 
-### Our own icons (UNPROBED)
+### Our own icons (WORK, 2026-12-21; see what is still open below)
 Neal wants one icon per minion. Each is built from plain widgets with the game's art, ring and text style, and added to the
 same row as the food, drink and potion icons, so no fake potion is needed. Green ring, small Necromancy skull, seconds left.
 It blinks for 2 s when Last Rites adds time.
@@ -120,3 +120,8 @@ up with the game's icons with and without a potion running; reloading and leavin
 row at the right size with the number counting down (screenshot: 27). `LoadAsset` can't find files from our pak, because
 they aren't on the game's asset list, so the picture was empty. Now loaded with `AssetRegistryHelpers:GetAsset`.
 Last Rites in the same run: +15 s for a rat killed at the end of the blessing; two later kills correctly added nothing.
+
+**Run 3 (10:23): passes.** Neal: no white square, and Triplicate worked "with all three getting a timer". Log: one icon for the
+goblin, two more for the copies, and both copies dismissed on time after 30 s.
+- **Still open:** the blink when Last Rites adds time hasn't been confirmed by Neal; lining up beside a running potion or food icon;
+  nothing left behind after leaving the world.

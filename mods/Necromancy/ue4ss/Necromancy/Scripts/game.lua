@@ -351,7 +351,7 @@ function M.timedEffects()
     return out
 end
 
--- ------------------------------------------------------------------ the minion countdown icons (M4). UNPROBED
+-- ------------------------------------------------------------------ the minion countdown icons (M4)
 -- One round icon per minion, added to the game's own row of food, drink and potion icons (bottom left), so they line
 -- up with it. Built from plain widgets, because the game's icon expects a real potion behind it. Names: the row from
 -- the usmap (SurvivalCoreUpkeep.PotionBuffListView), the art and text style from the cooked WBP_HUD_PotionBuffListEntry,
