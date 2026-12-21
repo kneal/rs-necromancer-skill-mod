@@ -155,3 +155,12 @@ monster within 25 m and logs its health a second later.
 ### Icons and Triplicate, run 6 (2026-12-21 10:28)
 Screenshot: three minion icons level with running drink, food and potion icons. Triplicate's copies started at 36 s at about
 level 56, as the new even rise says.
+
+### P21 run 1 (2026-12-21 12:51): one monster can be hurt and killed
+On a spawned hostile goblin, 12 m away. No crash.
+- **`GameplayStatics:ApplyDamage` does nothing here:** it returned 10, but health stayed at 140.
+- **`HealthComponent:SetHealth` works:** 140 -> 130. Neal: the health bar moved, but the goblin "didn't react at all".
+- **`SetHealth` to 0 kills:** dead=true, and our death scan saw it (corpse can be raised). `FatalDamageInfo` named
+  **no killer**, so the spell has to credit the player itself.
+- **Waiting on Neal:** how the death looked, whether the wisp dropped and flew over, any XP.
+- **Not tested:** player, building, second minion and peaceful animals staying unhurt; bosses; whether survivors get angry.
