@@ -6,13 +6,13 @@
 // PersistenceIDs come from `make new-id` and must never change after release.
 // One skull and one soulbearer skull icon serve every monster; the name says which.
 {
-  // Wraith ember: the common drop. Donor: Ectoplasm, a ghostly resource.
+  // Soul wisp: the common drop (called a Wraith Ember until 2026-12-21; ids and file names still say ember). Donor: Ectoplasm, a ghostly resource.
   "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_ember.necromancy_goblin_ember": {
     "$Clone": "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Ectoplasm.ITEM_Resources_Ectoplasm",
     "PersistenceID": "wJwv5YSiDO_cvkqZBEzB3Q",
     "InternalName": "necromancy_goblin_ember",
-    "Name": "Goblin Wraith Ember",
-    "FlavourText": "A smouldering scrap of a goblin's soul. Bind three to a goblin skull at a workbench.",
+    "Name": "Goblin Soul Wisp",
+    "FlavourText": "A drifting scrap of a goblin's soul. Bind three to a goblin skull at a workbench.",
     "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Wraith_Ember.T_Icon_Wraith_Ember"
   },
   // Skull: the rare drop. Donor: an undead bone resource.
@@ -21,7 +21,7 @@
     "PersistenceID": "xZ-GWT2FZWsYP38U8wY5lg",
     "InternalName": "necromancy_goblin_skull",
     "Name": "Goblin Skull",
-    "FlavourText": "Cracked and empty. With enough wraith embers it could hold a goblin's soul again.",
+    "FlavourText": "Cracked and empty. With enough soul wisps it could hold a goblin's soul again.",
     "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Skull.T_Icon_Skull"
   },
   // Soulbearer skull (Neal renamed it from soul-bound, 2026-12-17): the crafted consumable that summons. Donor: a weak potion, for its use animation.

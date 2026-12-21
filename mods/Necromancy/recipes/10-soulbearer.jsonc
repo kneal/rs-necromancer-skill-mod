@@ -1,4 +1,4 @@
-// M3 probe P10: bind a Wraith Ember into a monster's skull to make its Soulbearer skull.
+// M3 probe P10: bind soul wisps ("ember" in the ids) into a monster's skull to make its Soulbearer skull.
 // Run 1 on the Rune Altar (RuneAltar row): placed without error, but the altar's own screen has no way
 // to switch to a new category (Neal, 2026-12-18). Now the workbench (CraftingTable row), whose screen
 // lists categories. RuneSchema docs/reference/loaders/recipes.md: Category layout, a new name is created.
