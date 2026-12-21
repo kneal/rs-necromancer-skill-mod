@@ -294,3 +294,12 @@ Neal on the boss combo: "i'd call this a success at this point. The initial conc
 **Goblins hurting each other, plan:** one of the five minions that died in the boss fights was killed by another of ours (first fight).
 Read-only hit log: when a minion loses health, `hit:` names everyone within 5 m and how each sees the other (`GetAttitude`: 0
 friendly, 1 neutral, 2 hostile). If ours see each other as 2, they pick fights; if 0 or 1, it's stray swings.
+
+**Goblins hurting each other, run 1 (14:14, four minions on the Garou King, no Rupture):** every reading between two of ours is
+`2` (hostile), both ways. Three minions died, all to the King. Two of the seven hits were for 57, the same amount the King lost at a
+time, and the King's clear hits were 82 and 50; at the first 57 the King was 4.8 m away and another of ours 1.1 m away. So those two
+were probably ours; the log can't prove who landed a hit. Neal couldn't tell by eye.
+- Next: `DamageNativeComponent.LastDamageEvent.Instigator` (usmap) should name who landed each hit. **Unprobed.**
+- What sets the attitude is unknown. The mod never sets one between minions; the Confuse effect that makes them ours is the suspect.
+- Fix ideas: make them friendly to each other (preferred, no known way yet), or give back health lost to another of ours. The second
+  can't undo a killing blow.
