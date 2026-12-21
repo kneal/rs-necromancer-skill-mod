@@ -320,6 +320,22 @@ function M.walkableNear(reach, updown, at)
     end)
 end
 
+-- Probe (no room to summon): how many monsters exist against the director's own limit (AiDirector, usmap). Read-only.
+function M.aiCount()
+    local total, dead, near, here = 0, 0, 0, M.playerPosition()
+    for _, ai in ipairs(safe(function() return FindAllOf("DominionAICharacter") end, nil) or {}) do
+        if valid(ai) then
+            total = total + 1
+            if safe(function() return ai.HealthComponent:IsDead() end, false) then dead = dead + 1 end
+            if safe(function() return distanceM(location(ai), here) <= 60 end, false) then near = near + 1 end
+        end
+    end
+    local director = FindFirstOf("AiDirector")
+    local function read(name) return tostring(safe(function() return director[name] end, "?")) end
+    return string.format("%d monsters (%d dead, %d within 60 m), limit %s, spawning on %s", total, dead, near,
+        read("MaxNumberOfAI"), read("bDynamicSpawningEnabled"))
+end
+
 function M.markSpot(spot) return playEffectAt(FX_IN, M.playerPawn(), spot) end
 
 -- Unreal's own walking order; works on a minion (P19 run 2). Inputs are from the installed 5.6 engine source (AIController.h): Dest,

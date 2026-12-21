@@ -173,6 +173,7 @@ local function logGround(when)
             n and string.format("yes, %.1f m away and %.1f m below you", n.metres, n.below) or "no"))
     end
     say("ground: " .. when .. "; " .. table.concat(parts, "; "))
+    say("ground: " .. game.aiCount())
 end
 
 local function runSummons()
