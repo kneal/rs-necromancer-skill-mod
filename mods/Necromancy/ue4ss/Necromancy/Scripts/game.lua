@@ -322,8 +322,33 @@ end
 -- Stops or restarts a minion's AI (UE 5.6 source: AIController.BrainComponent, a BlueprintReadWrite property;
 -- BrainComponent:StopLogic(Reason), RestartLogic() and IsRunning() are BlueprintCallable). Returns whether it is
 -- running afterwards, or nil if it can't be reached. UNPROBED in this game.
+-- The controller's BrainComponent field was empty on a goblin (15:53), so any component that is a BrainComponent
+-- (StateTree and BehaviorTree components both are) is looked for with Actor:K2_GetComponentsByClass (UE 5.6 Actor.h).
+local function brainOf(actor)
+    local ctrl = valid(actor) and safe(function() return actor.Controller end, nil) or nil
+    if not valid(ctrl) then return nil end
+    local brain = safe(function() return ctrl.BrainComponent end, nil)
+    if valid(brain) then return brain end
+    local cls = StaticFindObject("/Script/AIModule.BrainComponent")
+    local found = valid(cls) and safe(function() return ctrl:K2_GetComponentsByClass(cls) end, nil) or nil
+    local first = nil
+    safe(function() found:ForEach(function(_, e) if not first and valid(e:get()) then first = e:get() end end) end)
+    return first
+end
+
+-- Probe: the class of every component on a minion's controller, and which one is its brain.
+function M.controllerParts(actor)
+    local ctrl = valid(actor) and safe(function() return actor.Controller end, nil) or nil
+    if not valid(ctrl) then return "no controller" end
+    local names = {}
+    local cls = StaticFindObject("/Script/Engine.ActorComponent")
+    local all = valid(cls) and safe(function() return ctrl:K2_GetComponentsByClass(cls) end, nil) or nil
+    safe(function() all:ForEach(function(_, e) table.insert(names, M.shortName(safe(function() return e:get():GetClass() end, nil))) end) end)
+    return string.format("%s: [%s]; brain %s", M.shortName(ctrl), table.concat(names, ", "), M.shortName(brainOf(actor)))
+end
+
 function M.setThinking(actor, on)
-    local brain = valid(actor) and safe(function() return actor.Controller.BrainComponent end, nil) or nil
+    local brain = brainOf(actor)
     if not valid(brain) then return nil end
     try(on and "restart AI" or "stop AI", function()
         if on then brain:RestartLogic() else brain:StopLogic("Necromancy: leave the animal alone") end

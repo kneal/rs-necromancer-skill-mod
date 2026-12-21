@@ -640,6 +640,7 @@ function commands.effects()
     for _, m in ipairs(minions.all(registry)) do
         say(string.format("effects: %s %s: %s", m.kind, m.handle:match("(%d+)$") or "?", table.concat(game.effectsOn(actors[m.handle]), "; ")))
     end
+    for _, m in ipairs(minions.all(registry)) do say("effects: controller " .. game.controllerParts(actors[m.handle])) end
     if minions.count(registry) == 0 then say("effects: no minion out") end
 end
 
