@@ -218,3 +218,13 @@ with retoc.
 - Either way: test removing the mod again with an altar placed (P14 had none).
 - Game models that could fit: `SM_Dragons_Arena_Altar_01v1`, `SM_Altar_02v1` to `06v1`, `SM_Coffin_01v1`,
   `SM_Sarcophagus01`, with `SM_Skull_01` or `SM_BonePile_01` on top. Not looked at yet.
+
+### P26 run 1: route A (built 2026-12-20, open)
+`buildings/10-ossuary-altar.jsonc` clones the Rune Altar's entry, `raw/20-ossuary-altar.jsonc` adds the row
+`NecromancyOssuaryAltar`, and the Soulbearer recipe is on both that row and the workbench. `game.lua` changes the row in
+UE4SS's BeginPlay pre-hook, only when `BuildingPieceData.PersistenceID` is `RuneSchema:Necromancy:ossuary_altar`.
+Passed outside the game against a mock altar only.
+- **Test:** `station altar` twice, `items`; build one Ossuary Altar and one Rune Altar; open both; craft; restart; repeat.
+- **Pass when** ours shows only the Soulbearer recipe and crafts it, the Rune Altar is unchanged, and both hold after a
+  restart.
+- **Log:** `altar at start, before/after`, `altar starting`, then `altars` for what each one points at.

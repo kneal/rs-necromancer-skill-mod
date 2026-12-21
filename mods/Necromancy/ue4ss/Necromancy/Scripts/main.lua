@@ -412,6 +412,12 @@ function commands.station(arg)
         say(string.format("station: %s x%d %s", (c.path:match("([^.]+)$")) or "?", c.amount, ok and "given" or ("failed: " .. why)))
     end
 end
+-- Test tool (P26): what each placed altar points at. Read-only.
+function commands.altars()
+    local lines = game.altarLines()
+    say(string.format("altars: %d placed", #lines))
+    for _, l in ipairs(lines) do say("  " .. l) end
+end
 -- M3 probe (P11): list item-use functions to hook. Read-only.
 function commands.probeuse()
     local lines = game.probeFunctions({ "UseItem", "ItemUse", "OnItemUsed", "StartItemUseAnimation", "ConsumeSuccess" })
@@ -591,6 +597,7 @@ local function tick()
     end
 
     ticks = ticks + 1
+    game.checkAltars(config.altar)
     if ticks % 2 == 0 then onDeaths(); try("drops", rollNewDrops) end
     runSummons()
     for _, d in ipairs(minions.due(registry, now, function(h) return game.distanceToPlayer(actors[h]) end)) do
@@ -614,8 +621,9 @@ game.hookRemovals()
 game.hookItemUse()
 game.hookAudioItemUse()
 game.hookCrafts()
+game.hookAltars(config.altar)
 game.watchNotifications()
-say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, axe, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, station [workbench|altar|crate])")
+say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, axe, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, station [workbench|altar|crate], altars)")
 LoopAsync(config.tickMs, function()
     ExecuteInGameThread(function()
         local ok, err = pcall(tick)

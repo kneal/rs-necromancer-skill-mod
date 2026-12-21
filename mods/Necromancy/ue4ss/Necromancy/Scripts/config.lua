@@ -38,6 +38,8 @@ return {
 
     -- How often main.lua runs its upkeep, and how long a summon may take to appear (P4: under 1.5 s).
     tickMs = 250,
+    -- P26: our bench's saved building id (buildings/10-ossuary-altar.jsonc) and crafting row (raw/20-ossuary-altar.jsonc).
+    altar = { pieceId = "RuneSchema:Necromancy:ossuary_altar", row = "NecromancyOssuaryAltar" },
     -- P25: seconds after entering a world before kept XP is compared with the skill (the character must have
     -- finished loading, or a skill still reading 0 would be topped up), and how often XP is kept after that.
     xpCheckDelaySeconds = 10,

@@ -1,0 +1,11 @@
+// M3 probe P26, route A: the Ossuary Altar, a copy of the Rune Altar's build entry. It shares the Rune Altar's actor
+// (so it looks the same for now); game.lua points each placed one at our own crafting row before it starts up.
+// No AddTo: it sits in the build menu wherever the Rune Altar does. No Requirements: same cost as the Rune Altar.
+// The key becomes the saved id RuneSchema:Necromancy:ossuary_altar. Never rename it after release.
+{
+  "ossuary_altar": {
+    "$Clone": "/Game/Gameplay/BaseBuilding/Data/BuildingPieces/Structures/Crafting/BUILDPIECE_CraftingStation_Rune_Altar.BUILDPIECE_CraftingStation_Rune_Altar",
+    "Properties": { "DisplayName": "Ossuary Altar" },
+    "Unlock": true
+  }
+}
