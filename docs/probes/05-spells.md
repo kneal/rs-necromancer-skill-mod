@@ -311,7 +311,7 @@ fire, air, earth and water runes (the game's Tier 8 preset). A `hit:` line with 
 **Unprobed.**
 
 **Who hits whom, run 1 (14:18, two goblins and two copies, player with staff and fire spells):** the `attack:` records work. Every
-one of the seven logged losses on our minions matches a hit by the Garou King (50, 82, 133), as do the killing blows; **no `OUR OWN` hit** this
+one of the six logged losses on our minions matches a hit by the Garou King (50, 82, 133), as do the killing blows; **no `OUR OWN` hit** this
 time. Our goblins hit for 57 or 93. So the 57s seen in the 14:14 fight fit a goblin, but that is still not proven.
 **Fire spells:** 9 fire casts (14:19:18 to 14:19:40), no minion lost health without a matching King hit, so none was hurt by fire. Whether a
 shot ever struck a minion isn't known.
