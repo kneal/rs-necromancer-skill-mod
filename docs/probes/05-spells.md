@@ -196,3 +196,6 @@ that worked. `Request spawn AI failed!` follows about 70 ms later. `FollowerComp
 setting for the spot (usmap), so we can't choose it. Now we ask again every 0.75 s, 8 times in all (about 6 s), before the
 message and refund. **Not known:** whether the same spot can work a moment later, or only once the player moves or turns.
 The log's `appear: ... try N` will tell.
+
+**Neal on run 4:** "The explosion piece worked and no damage to structures but damage to enemy". Buildings: **passes**.
+**Neal on the failed copies:** they were standing on a platform. A minion should land on the platform or on the ground nearby.
