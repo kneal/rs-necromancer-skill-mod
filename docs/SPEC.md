@@ -339,6 +339,55 @@ Second Chance 2 Earth + 1 Nature, Clockwork Triplicate 2 Law + 2 Astral.
 **Skill icon (chosen by Neal 2026-12-17):** `art/icons/T_Skill_Necromancy_eyes.png` and its tag
 `T_Icon_Tag_Skill_Necromancy_eyes.png`, drawn in the game's flat icon style. It ships once P18 passes.
 
+### TL: the test loop (before the rest of M3)
+
+Added by Neal, 2026-12-20. M3 pauses here: Claude should be able to launch the game, load the test character
+and run a scripted test, so Neal isn't needed for every restart and command. Record results in
+`docs/probes/06-test-loop.md`.
+
+**Safety, before anything else**
+- **Only ever load the character `Tester` and the world `Mod Testing`.** Never pick by list position or "last
+  played". Check both names on screen before pressing play, and again from the log or the save's ID once in.
+  If either can't be read or doesn't match, stop, press nothing more and tell Neal.
+- Back up saves before each run, as `make install` does. Afterwards, check that no other character or world
+  file changed.
+- Send input only while the game window is in front. Have a stop key and a time limit per run. Never run while
+  Neal is using the PC, unless he says so.
+- Single-player only. Check Jagex's and Steam's rules on simulated input first. Don't get around any
+  protection that blocks it: if the game refuses input, that is the answer.
+
+**Steps**
+1. **Search** the web and GitHub for tools that do screen control, game input and screen capture on Windows.
+   Include ones Claude can call directly (MCP servers) and plain libraries.
+2. **Compare the top five** in a table: stars, last update, license, and safety (who maintains it, what it can
+   access, whether it sends anything off the PC, known problems, install scripts). Record the date and links.
+   Neal approves the choice before anything is installed.
+3. **Probe input and capture**, smallest first:
+
+| Probe | Pass when |
+| --- | --- |
+| P27 Capture | A screenshot of the running game shows the real picture, not black |
+| P28 Menu input | A simulated key press and a mouse click each work in the main menu |
+| P29 World input | In the world, simulated input can move, open the build menu and use a toolbar item |
+
+4. **Build,** each part working before the next:
+   - **Launch:** start the game, wait for the menu, and notice a crash or a hang.
+   - **Auto-load:** load Tester into Mod Testing under the safety rules above, then wait for our
+     `entered a world` log line.
+   - **Scripted tests:** a script is a list of steps (command, input, wait for a log line, screenshot) that
+     ends in pass or fail with its evidence. Use `command.txt` and the log wherever they can do the job, and
+     simulated input only for what they can't (menus, building, crafting, using items).
+
+**If input is refused (P28 fails):** look for loading a world from Lua or a launch option, keep the
+`command.txt` and log tests, and leave the rest to Neal.
+
+**What still needs Neal:** how things look, feel and sound, and confirming each milestone. A scripted pass is
+evidence, not his confirmation.
+
+**Done when** one command launches the game, loads Tester into Mod Testing, runs a short test with a
+screenshot and a clear pass or fail, and closes the game, three times in a row, with no other save touched.
+First real use: the Ossuary Altar test (P26).
+
 ### M3: soulbearer skulls
 
 Probe first, then build. Record results in `docs/probes/03-items.md`:
@@ -441,6 +490,24 @@ performance. Add a host setting for the party's minion limit, starting at 8, and
 Night of the Living Dead hordes. Write safe-removal steps
 and test them, then run `make dist`. Warn players that removing the mod loses its items even if they
 reinstall (P14). Necromancy levels come back (P25).
+
+### M8: look back, and a game-mod plugin
+
+Added by Neal, 2026-12-20. The last milestone, after release.
+
+1. **Review the whole project:** git history, `docs/probes/`, this spec, `tools/dw.py`, the tests, and Claude's
+   notes and past sessions. List what sped us up, what wasted time and what broke, each with evidence (a
+   commit, a probe or a count), not from memory.
+2. **Pick with Neal** what is worth reusing. Likely candidates, to be checked by the review: probe first and
+   record it, back up then install then compare, commands through a file and results through the log, dry runs
+   outside the game, reading the game's own files instead of guessing, and the test loop above.
+3. **Add a game-mod plugin to `../game-factory`,** next to `unity-game-factory` and `rust-app-factory`, following
+   that repo's layout, tests and version rules. Keep what is true of any game mod apart from what is only true
+   of Dragonwilds, UE4SS and RuneSchema. No game files, saves, personal paths or Jagex art go in it.
+4. Work there on its own branch. Neal reviews and merges.
+
+**Done when** Neal has approved the review, the plugin passes that repo's checks and installs, and it has set
+up one small new mod project from scratch.
 
 ## 9. Names and permissions
 
