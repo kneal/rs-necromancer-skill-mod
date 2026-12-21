@@ -100,7 +100,7 @@ Run 1: **pass**. Neal's own kill: "killed by BP_PlayerCharacter_C_... (Tester)",
 (kill)". Neal also checked a shared fight (he hit it, the minion finished it): credit
 goes to the killing blow, as intended. "I think this works as expected." Note: one `enemy` spawn stood stuck and the minions ignored it; a fresh spawn was fine.
 
-## P12: summon effect (2026-12-18, open)
+## P12: summon effect (2026-12-20, pass)
 Neal's idea: the mounts' materialize effect. Asset list: `/Game/Art/VFX/Library/Spells/Mount/NS_Teleport_Mount_In`
 and `_Out`. `_In` plays where every minion appears (summon, raise, triplicate); `_Out` where one is removed
 (dismissed or expired). Spawned with NiagaraFunctionLibrary:SpawnSystemAtLocation, as DCC does. Unprobed.
@@ -122,6 +122,7 @@ Neal would love monsters rising from the ground, but doesn't expect it to be rea
   then forward -136 right -325; the second effect was logged 1001 cm off. Neal: only the first summon "did it
   properly", the one whose effect played on the goblin as it landed (105 ms after the call).
 - Decision: do that every time. No hiding, no aiming; look every 10 ms so the effect isn't a tick late, as it
-  could be in run 1. To confirm in game.
+  could be in run 1.
+- Run 6 (2026-12-20, pass): three summons, effect 105, 77 and 27 ms after the call. Neal: "super consistent now".
 - A third summon at level 54 was refused by the minion cap (2), as designed.
 - Bug found and fixed (1eeae32): a skull given during the 1.6 s wait (stack 12 -> 11 -> 12) cancelled the summon.
