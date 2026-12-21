@@ -358,3 +358,11 @@ the King, while the first goblin and its last copy were hitting him. **To decide
 **Rupture takes everyone.** Neal, on the choice of target: "would this be simple if we just said rupture works on all summonend minions at
 once". Changed: every minion and copy explodes at once if any of them has an enemy within 6 m. Replaces the orphan rule. The Skills panel text
 changes at the next install. **Unprobed.**
+
+**Aimed Rupture, idea (Neal, 14:46):** cast it like Woodcutting's Splinter: aim a circle, and only the minions inside it explode, lit
+up before the cast. "Rewards good players... and also when we have ranged minions keeps them safe likely."
+**Where a placed spell is aimed: readable (14:51, Splinter, game build 267676).** `maxskill Woodcutting` unlocked Splinter. The cast hook
+read `ModularAbilityActor.TargetInfo` (usmap): `aimed at 48151, 173376, -4125 (scale 1.0, 1.6 m from you)`. Screenshot: a faint ring,
+and the logs touching it glow green at the edges. Splinter's circle (`BP_SpellPlacementVisualizer_Splinter`) only accepts `TreeLog`s
+(sphere overlap in its `ValidateSpellPlacement`), so it can't be reused for minions; Confuse's and Enfeeble's trace one creature and skip
+`AI.Friendly`. Lighting up our minions needs our own cooked circle; RuneSchema takes it as `PlacementActorClass` with `"CastType": "Placed"`.
