@@ -14,6 +14,7 @@ DEST = "/Game/Mods/Necromancy/UI/Icons"
 ICONS = {
     "art/icons/T_Skill_Necromancy_eyes.png": "T_Skill_Necromancy",
     "art/icons/T_Icon_Tag_Skill_Necromancy_eyes.png": "T_Icon_Tag_Skill_Necromancy",
+    "art/icons/T_Icon_SkillTree_Necromancy.png": "T_Icon_SkillTree_Necromancy",
     "art/items/T_Icon_Wraith_Ember.png": "T_Icon_Wraith_Ember",
     "art/items/T_Icon_Skull.png": "T_Icon_Skull",
     "art/items/T_Icon_Soulbound_Skull.png": "T_Icon_Soulbound_Skull",

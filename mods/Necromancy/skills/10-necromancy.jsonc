@@ -20,6 +20,7 @@
       // changes on our copy, so prayers aren't touched. Amount = longerPerLevel in config.lua.
       "MinorPerks": {
         "Effect": "/Prayer/Gameplay/GameplayEffects/GE_Skills_Prayer_MinorPerk.GE_Skills_Prayer_MinorPerk_C",
+        "Image": "/Game/Mods/Necromancy/UI/Icons/T_Icon_SkillTree_Necromancy.T_Icon_SkillTree_Necromancy",
         "Bands": [
           { "To": 99, "Amount": 0.005, "Text": "Longer lasting minions" }
         ]

@@ -555,6 +555,11 @@ function commands.items()
         end
     end
 end
+function commands.rows()                -- probe: the pictures on the open Skills page
+    local rows = game.skillRows()
+    say("rows: " .. #rows .. " on screen")
+    for _, r in ipairs(rows) do say("rows: " .. r) end
+end
 function commands.logs() giveTestItems("logs", 50) end       -- ash logs, to build next to a blast (P21)
 function commands.runes() giveTestItems("runes", 50) end
 -- Test tool (P10): a station's own build cost, read from the game's data, given to you.
@@ -810,7 +815,7 @@ game.hookItemUse()
 game.hookAudioItemUse()
 game.hookCrafts()
 game.watchNotifications()
-say("loaded (M4 spells; commands: status, skill, dismiss, enemy, scout, bless, triple, rupture, hurt [health|kill], buffs, trace, xp <amount>, tough, dragon, weapon, axe, logs, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
+say("loaded (M4 spells; commands: status, skill, dismiss, enemy, scout, bless, triple, rupture, hurt [health|kill], buffs, trace, xp <amount>, tough, dragon, weapon, axe, logs, rows, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
 host.loop(config.tickMs, function()
     local ok, err = pcall(tick)
     if not ok then fail("tick", err) end

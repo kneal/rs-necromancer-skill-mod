@@ -254,3 +254,9 @@ Stronger Souls (10), Second, Third and Fourth Minion (40, 65, 90).
 **Per-level bonuses, run 1 (13:33, level 62):** summoned for 157 s, dismissed 161 s later by the clock (our timer counts ticks and
 runs about 2.5% slow), and the log says `Soul Recovery: one goblin_warrior wisp back` (forced with `luck`). Neal: "yes I did. It
 worked as expected". **Passes.**
+
+**Skills panel rows, run 1 (13:38, level 62):** a row per level and the 30.5% total show, but with Prayer's words, and the borrowed
+effect was still active: UE4SS ignores `nil` for class fields. Fixed by copying an empty class field and setting
+`Data.OverrideTooltipStatName`; after a live reload a row read "0.5% Longer lasting minions" (`rows` command). Prayer's own effect is
+unchanged. Neal: the rows should use a small one-colour symbol like the other skills. Those are `T_Icon_SkillTree_<Skill>` (read
+from the open page with `rows`); ours is `art/icons/necromancy_row_icon.py`. **Not seen in game yet.**

@@ -634,6 +634,19 @@ function M.quietRows(rowText)
     return true
 end
 
+-- Probe: which picture each row of the open Skills page uses (SkillDetailsViewItem, usmap). Read-only.
+function M.skillRows()
+    local out = {}
+    for _, row in ipairs(safe(function() return FindAllOf("SkillDetailsViewItem") end, nil) or {}) do
+        if safe(function() return row:IsVisible() end, false) then
+            table.insert(out, string.format("%s | %s | %s", safe(function() return row.SkillItemLevel:GetText():ToString() end, "?"),
+                safe(function() return row.SkillItemDescription:GetText():ToString() end, "?"),
+                full(safe(function() return row.SkillItemIcon.Brush.ResourceObject end, nil)) or "no picture"))
+        end
+    end
+    return out
+end
+
 function M.quietSpells()
     local base = StaticFindObject(GRAPH_BASE)
     if not valid(base) then fail("quiet spells", "class not found: " .. GRAPH_BASE) return 0 end
