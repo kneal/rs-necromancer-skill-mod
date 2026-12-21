@@ -52,7 +52,8 @@ boss, summon it, scout it in, triple it, then rupture all three before they run 
 - **Targets:** Scout acts on every minion you have, Rupture on every one inside the circle you aim (Neal, 2026-12-21). Last Rites and
   Triplicate act on your newest minion that isn't a copy, so they chain. Choosing a minion by aiming can come later.
 - **Peaceful animals:** minions leave them alone unless one hurts a minion or you (Neal, 2026-12-21).
-  Not built: today they attack them (a goblin killed a kebbit). How to control whom they attack is unknown.
+  Not working yet: three tries failed (2026-12-21: hiding animals from targeting, walk orders, stopping the AI; see
+  probes/05-spells.md). A minion sees animals as hostile and the mod can't change that; planned with our own goblin class in M5.
 - **Last Rites** also counts kills by the blessed minion's copies. Copies' own time is never extended.
 - **Night of the Living Dead** never raises bosses, and only raises monsters on the roster. Its horde
   doesn't count against the minion cap, but it has a limit of its own, set by what probe P22 shows the

@@ -437,3 +437,7 @@ Probe 4 (`effects`): whether the minion's confuse effect has an aggro pulse (`Co
 **Attempt 3, plan (Neal: "yeah try pausing the goblin's brain"):** on a peaceful target, `BrainComponent:StopLogic` (UE 5.6 source,
 AIController.h / BrainComponent.h), walk back to you, `RestartLogic` once within 4 m or after 3 s. If this fails too: stop, note it, plan
 our own goblin class for M5.
+**Attempt 3 (15:52-15:54): failed.** `AI running nil` every time: the goblin controller's `BrainComponent` is empty, and no component of
+class `BrainComponent` was found on it, so the AI couldn't be stopped. The goblin killed a chicken, then two kebbits. **Three attempts
+have failed; stopped here (CLAUDE.md).** The fix left: our own goblin class with its own choice of enemies (M5, with the friends fix).
+The call-off code stays in, harmless, logging each try.
