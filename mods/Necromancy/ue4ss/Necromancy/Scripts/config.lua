@@ -71,6 +71,9 @@ return {
     -- Peaceful animals: minions are called off them unless one attacked you or a minion this recently (tune).
     leavePeacefulAlone = true,
     provokedSeconds = 30,
+    -- A minion called off one has its AI stopped while it walks back: woken within this far of you, or after this long.
+    brainWakeM = 4,
+    brainPauseSeconds = 3,
     -- P25: seconds after entering a world before kept XP is compared with the skill (the character must have
     -- finished loading, or a skill still reading 0 would be topped up), and how often XP is kept after that.
     xpCheckDelaySeconds = 10,

@@ -84,4 +84,10 @@ function M.leaveAlone(seenPeaceful, attackedUsAt, now)
     return attackedUsAt == nil or now - attackedUsAt > config.provokedSeconds
 end
 
+-- Whether a minion called off a peaceful animal may think again: back within brainWakeM of you, after
+-- brainPauseSeconds at most, or when its distance can't be read.
+function M.wakeBrain(stoppedAt, now, metresToYou)
+    return metresToYou == nil or metresToYou <= config.brainWakeM or now - stoppedAt >= config.brainPauseSeconds
+end
+
 return M

@@ -433,3 +433,7 @@ creatures neutral to you within 40 m, and see whether minions still go for them.
 and killed hidden chickens. **Attempt 2 (15:48): calling off didn't work.** When its target was peaceful, the mod gave a walk order back
 to you (`MoveToLocation` accepted, status 2) four times in four seconds; the goblin kept chasing and killed the chicken.
 Probe 4 (`effects`): whether the minion's confuse effect has an aggro pulse (`ConfuseGameplayEffectData.bShouldAgroPulse`).
+**Probe 4 (15:50):** no confuse effect on a minion (only `GE_AIMaxHealthScaling`, `GE_AIHealthScaling`), so no aggro pulse to switch off.
+**Attempt 3, plan (Neal: "yeah try pausing the goblin's brain"):** on a peaceful target, `BrainComponent:StopLogic` (UE 5.6 source,
+AIController.h / BrainComponent.h), walk back to you, `RestartLogic` once within 4 m or after 3 s. If this fails too: stop, note it, plan
+our own goblin class for M5.

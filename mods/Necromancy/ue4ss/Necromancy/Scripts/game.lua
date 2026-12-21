@@ -319,6 +319,18 @@ function M.effectsOn(actor)
     return out
 end
 
+-- Stops or restarts a minion's AI (UE 5.6 source: AIController.BrainComponent, a BlueprintReadWrite property;
+-- BrainComponent:StopLogic(Reason), RestartLogic() and IsRunning() are BlueprintCallable). Returns whether it is
+-- running afterwards, or nil if it can't be reached. UNPROBED in this game.
+function M.setThinking(actor, on)
+    local brain = valid(actor) and safe(function() return actor.Controller.BrainComponent end, nil) or nil
+    if not valid(brain) then return nil end
+    try(on and "restart AI" or "stop AI", function()
+        if on then brain:RestartLogic() else brain:StopLogic("Necromancy: leave the animal alone") end
+    end)
+    return safe(function() return brain:IsRunning() end, nil)
+end
+
 -- What a minion is going for: DominionAiFunctionLibrary:GetAiCurrentTargetActor(actor) (found in the game and read
 -- correctly, peaceful-animals probe 2, 15:44). Returns the actor or nil.
 function M.currentTarget(actor)

@@ -604,20 +604,32 @@ end
 local peacefulSeen = {}      -- creature -> true once seen neutral to you
 local attackedUsAt = {}      -- creature -> when it last hit you or a minion
 local calledOffAt = {}       -- minion -> when it was last called off
+local stoppedAt = {}         -- minion -> when its AI was stopped to call it off
 local function keepPeace()
+    for handle, at in pairs(stoppedAt) do
+        local actor = actors[handle]
+        if not minions.get(registry, handle) or not game.exists(actor) then stoppedAt[handle] = nil
+        elseif rules.wakeBrain(at, now, game.distanceToPlayer(actor)) then
+            stoppedAt[handle] = nil
+            say(string.format("peace: your minion %s thinks again (AI running %s)", handle:match("(%d+)$") or "?",
+                tostring(game.setThinking(actor, true))))
+        end
+    end
     if not config.leavePeacefulAlone or minions.count(registry) == 0 then return end
     for _, m in ipairs(minions.all(registry)) do
         local actor = actors[m.handle]
-        local target = game.exists(actor) and game.currentTarget(actor) or nil
+        local target = game.exists(actor) and not stoppedAt[m.handle] and game.currentTarget(actor) or nil
         local key = target and game.keyOf(target)
         if key and not minions.get(registry, key) then
             if peacefulSeen[key] == nil then peacefulSeen[key] = game.attitudeToPlayer(target) == "1" end
             if rules.leaveAlone(peacefulSeen[key], attackedUsAt[key], now) and now - (calledOffAt[m.handle] or -10) >= 1 then
                 calledOffAt[m.handle] = now
+                local running = game.setThinking(actor, false)
+                if running == false then stoppedAt[m.handle] = now end
                 local here = game.playerPosition()
                 local status = here and game.walkTo(actor, { x = here.X, y = here.Y, z = here.Z })
-                say(string.format("peace: called your %s %s off %s (walk order %s)", m.kind, m.handle:match("(%d+)$") or "?",
-                    (key:match("BP_AI_(.-)_Character") or "a creature") .. " " .. (key:match("(%d+)$") or "?"), tostring(status)))
+                say(string.format("peace: called your %s %s off %s (AI running %s, walk order %s)", m.kind, m.handle:match("(%d+)$") or "?",
+                    (key:match("BP_AI_(.-)_Character") or "a creature") .. " " .. (key:match("(%d+)$") or "?"), tostring(running), tostring(status)))
             end
         end
     end

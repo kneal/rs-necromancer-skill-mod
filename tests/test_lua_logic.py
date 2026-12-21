@@ -629,6 +629,14 @@ def test_minions_leave_peaceful_animals_alone_until_provoked(mods):
     assert not leave(False, None, 100)          # a monster, hostile when first seen
 
 
+def test_a_called_off_minion_thinks_again_once_back_or_after_a_few_seconds(mods):
+    wake = mods["rules"].wakeBrain
+    assert not wake(10, 11, 8)                  # just stopped, still far
+    assert wake(10, 11, 3.5)                    # back beside you
+    assert wake(10, 13, 8)                      # 3 s at most, so it can never stay switched off
+    assert wake(10, 11, None)                   # can't tell where it is: wake it
+
+
 def test_rupture_damage_grows_with_the_monsters_power(mods):
     rules = mods["rules"]
     assert rules.ruptureDamage(2, 1) == 100
