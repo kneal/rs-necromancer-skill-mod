@@ -4,7 +4,7 @@
 local M = {}
 
 -- Everything a reload replaces: every script except main and host.
-M.MODULES = { "app", "config", "corpses", "game", "messages", "minions", "roster", "rules", "souls" }
+M.MODULES = { "aim", "app", "config", "corpses", "game", "messages", "minions", "roster", "rules", "souls" }
 
 local hooked = {}        -- function path -> true. Each is registered with UE4SS once and never removed.
 local current = nil      -- the running copy: { app, hooks = path -> fn }

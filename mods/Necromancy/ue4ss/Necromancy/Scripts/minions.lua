@@ -48,6 +48,14 @@ function M.tripleTarget(reg)
     return target, nil
 end
 
+-- The minion Scout, Last Rites and Rupture act on: your newest that isn't a copy (SPEC 2).
+function M.newest(reg)
+    for i = #reg.list, 1, -1 do
+        if reg.list[i].kind ~= "copy" then return reg.list[i], nil end
+    end
+    return nil, "no minion to send"
+end
+
 -- Minions to dismiss now, as a list of { handle, reason }. distanceM(handle) gives metres to the owner.
 function M.due(reg, now, distanceM)
     local out = {}

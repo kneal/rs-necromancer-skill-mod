@@ -1,0 +1,23 @@
+# Probe 05: the new spells (M4)
+
+Probes P19 to P22 are defined in `docs/SPEC.md`, M4. Only Neal's in-game results count.
+
+## P19 Scout, walking (UNPROBED)
+
+**Question:** does a minion obey a walking order, and does it stay to fight or run straight back?
+
+What we know, and from where:
+- `AIController:MoveToLocation` is Unreal's own walking order (string in the game's exe; inputs from the 5.6 engine). The
+  script checks the real input names in the game before calling it.
+- A minion follows because it is "confused": `DominionAICharacter:ShouldFollowConfuser`. The switch is
+  `bShouldFollowConfuser` on `GE_Confuse` (usmap). `IsConfused` is a separate check, so turning only the follow part off
+  might keep it friendly. That is the next try if orders are ignored.
+- Aiming (`game.lookSpot`) already worked in P23.
+- The leash (`leashM`, 80 m) still applies. Scout reaches 40 m.
+
+Commands, with a minion out and looking at a spot 15 to 30 m away:
+- `scout`: one order, then 40 s of log lines.
+- `scout hold`: the order is repeated every half second until the minion arrives, then it is left alone.
+
+**Pass:** `scout: ARRIVED`, and with enemies near the spot it fights them there.
+**Fail:** `result 0`, or its distance to the spot never drops, or it turns round at once after arriving with enemies near.

@@ -34,6 +34,10 @@ return {
 
     -- How often app.lua runs its upkeep, and how long a summon may take to appear (P4: under 1.5 s).
     tickMs = 250,
+    -- Scout (SPEC 2, probe P19): how far you can send a minion. Keep it well inside leashM.
+    scoutRangeM = 40,
+    -- Close enough to the spot to count as there.
+    scoutArriveM = 3,
     -- P25: seconds after entering a world before kept XP is compared with the skill (the character must have
     -- finished loading, or a skill still reading 0 would be topped up), and how often XP is kept after that.
     xpCheckDelaySeconds = 10,

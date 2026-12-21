@@ -290,6 +290,45 @@ local function castTriplicate()
     end
 end
 
+-- Probe P19: send your newest minion to where you're looking, and log what it really does.
+-- scout: one walking order. scout hold: repeat the order until it arrives, then leave it alone.
+local scouting = nil         -- { handle, spot, hold, started, nextLog, arrivedAt }
+local SCOUT_LOG_SECONDS = 40
+function commands.scout(arg)
+    local target, why = minions.newest(registry)
+    if not target then return say("scout: " .. why) end
+    local spot, noSpot = game.lookSpot(config.scoutRangeM)
+    if not spot then return say("scout: " .. noSpot) end
+    local actor = actors[target.handle]
+    game.markSpot(spot)
+    for _, line in ipairs(game.followEffects(actor)) do say("scout: effect " .. line) end
+    local result, err = game.walkTo(actor, spot)
+    say(string.format("scout: order %s%s", result and "result " .. tostring(result) or "not given: " .. err,
+        arg == "hold" and ", repeating until it arrives" or ""))
+    if result then scouting = { handle = target.handle, spot = spot, hold = arg == "hold", started = now, nextLog = now } end
+end
+
+local function watchScout()
+    local s = scouting
+    if not s then return end
+    local actor = actors[s.handle]
+    local r = game.exists(actor) and game.walkReport(actor, s.spot) or nil
+    if not r or not minions.get(registry, s.handle) or now - s.started > SCOUT_LOG_SECONDS then
+        scouting = nil
+        return say("scout: " .. (r and "watch finished" or "the minion is gone"))
+    end
+    if not s.arrivedAt and r.toSpotM <= config.scoutArriveM then
+        s.arrivedAt = now
+        say(string.format("scout: ARRIVED after %.1f s", now - s.started))
+    end
+    if now >= s.nextLog then
+        s.nextLog = now + 0.5
+        if s.hold and not s.arrivedAt then game.walkTo(actor, s.spot) end
+        say(string.format("scout: %4.1f s, %.1f m from the spot, %.1f m from you, move status %s, friendly %s, follows %s",
+            now - s.started, r.toSpotM, r.toPlayerM, r.status, r.confused, r.follows))
+    end
+end
+
 -- Probe P15/P16: is the skill registered, and at what level and XP.
 function commands.skill()
     local rec, why, names = game.necromancy()
@@ -583,6 +622,7 @@ local function tick()
     ticks = ticks + 1
     if ticks % 2 == 0 then onDeaths(); try("drops", rollNewDrops) end
     runSummons()
+    try("scout", watchScout)
     for _, d in ipairs(minions.due(registry, now, function(h) return game.distanceToPlayer(actors[h]) end)) do
         dismiss(d.handle, d.reason)
     end
@@ -605,7 +645,7 @@ game.hookItemUse()
 game.hookAudioItemUse()
 game.hookCrafts()
 game.watchNotifications()
-say("loaded (M3 items; commands: status, skill, dismiss, enemy, xp <amount>, tough, dragon, weapon, axe, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
+say("loaded (M4 spells; commands: status, skill, dismiss, enemy, scout [hold], xp <amount>, tough, dragon, weapon, axe, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
 host.loop(config.tickMs, function()
     local ok, err = pcall(tick)
     if not ok then fail("tick", err) end

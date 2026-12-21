@@ -1,6 +1,7 @@
 -- The ONLY file that touches Unreal objects or function paths (SPEC 7).
 -- Every call is from an M0 probe (docs/probes/01-minions.md) unless marked UNPROBED.
 local host = require("host")
+local aim = require("aim")
 local M = {}
 
 local TAG = "[Necromancy] "
@@ -200,6 +201,91 @@ end
 function M.appearEffect(actor)
     local p = positionOf(actor)
     return p ~= nil and playEffectAt(FX_IN, actor, p)
+end
+
+-- ------------------------------------------------------------------ Scout: aiming and walking orders (M4 P19)
+-- One line trace against what blocks sight (TraceTypeQuery1 = 0), arguments as in UE4SS's own LineTraceMod;
+-- worked in game in P23. The pawn is the context and is ignored. Returns { x, y, z, normalZ } or nil.
+local function trace(pawn, from, to)
+    local ksl = StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
+    if not valid(ksl) then error("KismetSystemLibrary unavailable") end
+    local none, hit = { R = 0, G = 0, B = 0, A = 0 }, {}
+    local wasHit = ksl:LineTraceSingle(pawn, { X = from.x, Y = from.y, Z = from.z }, { X = to.x, Y = to.y, Z = to.z },
+        0, false, {}, 0, hit, true, none, none, 0.0)
+    if not wasHit then return nil end
+    return { x = hit.ImpactPoint.X, y = hit.ImpactPoint.Y, z = hit.ImpactPoint.Z, normalZ = hit.ImpactNormal.Z }
+end
+
+-- The ground where the player is looking, within rangeMetres: { x, y, z }, or nil and why not.
+function M.lookSpot(rangeMetres)
+    local pawn, pc = M.playerPawn(), M.playerController()
+    local player = positionOf(pawn)
+    if not (player and pc) then return nil, "no player" end
+    local spot, why = nil, "the trace failed"
+    try("look spot", function()
+        local cam = pc.PlayerCameraManager
+        local from, rot = cam:GetCameraLocation(), cam:GetCameraRotation()
+        from = { x = from.X, y = from.Y, z = from.Z }
+        local f, far = aim.forward(rot.Pitch, rot.Yaw), 10000
+        local hit = trace(pawn, from, { x = from.x + f.x * far, y = from.y + f.y * far, z = from.z + f.z * far })
+        local t = aim.target(player, rot.Yaw, hit, rangeMetres)
+        local ground = trace(pawn, { x = t.x, y = t.y, z = t.top }, { x = t.x, y = t.y, z = t.bottom })
+        if not ground then why = "no ground there"
+        elseif not aim.walkable(ground.normalZ) then why = "too steep there"
+        else spot = { x = ground.x, y = ground.y, z = ground.z } end
+    end)
+    return spot, why
+end
+
+function M.markSpot(spot) return playEffectAt(FX_IN, M.playerPawn(), spot) end
+
+-- UNPROBED. Unreal's own walking order, AIController:MoveToLocation (names from the 5.6 engine, checked against
+-- the game before the first call). Returns 0 failed, 1 already there, 2 accepted; or nil and why.
+local MOVE_FN = "/Script/AIModule.AIController:MoveToLocation"
+local MOVE_ARGS = "Dest,AcceptanceRadius,bStopOnOverlap,bUsePathfinding,bProjectDestinationToNavigation,bCanStrafe,FilterClass,bAllowPartialPath"
+local moveChecked = nil
+function M.walkTo(actor, spot)
+    if moveChecked == nil then
+        local names = {}
+        for _, p in ipairs(M.paramsOf(MOVE_FN) or {}) do
+            if p.name ~= "ReturnValue" then table.insert(names, p.name) end
+        end
+        moveChecked = table.concat(names, ",")
+        log("walking order: " .. MOVE_FN .. "(" .. moveChecked .. ")")
+    end
+    if moveChecked ~= MOVE_ARGS then return nil, "MoveToLocation is missing or takes other inputs" end
+    local ctrl = safe(function() return actor.Controller end, nil)
+    if not valid(ctrl) then return nil, "the minion has no controller" end
+    return try("MoveToLocation", function()
+        return ctrl:MoveToLocation({ X = spot.x, Y = spot.y, Z = spot.z }, 100.0, true, true, true, true, nil, true)
+    end), "the call failed"
+end
+
+-- Where a minion is and what it is doing, for the probe log. status: 0 idle, 1 waiting, 2 paused, 3 moving.
+function M.walkReport(actor, spot)
+    local p = positionOf(actor)
+    if not p then return nil end
+    local ctrl = safe(function() return actor.Controller end, nil)
+    return {
+        toSpotM = math.sqrt((p.x - spot.x) ^ 2 + (p.y - spot.y) ^ 2) / 100,
+        toPlayerM = M.distanceToPlayer(actor) or -1,
+        status = tostring(safe(function() return ctrl:GetMoveStatus() end, "?")),
+        confused = tostring(safe(function() return actor:IsConfused() end, "?")),
+        follows = tostring(safe(function() return actor:ShouldFollowConfuser() end, "?")),
+    }
+end
+
+-- Read-only: the effect that makes this monster follow (ConfuseGameplayEffectInstance.ConfusedAICharacter, usmap),
+-- and the follow switch on GE_Confuse. If walking orders are ignored, that switch is the next thing to try.
+function M.followEffects(actor)
+    local out = {}
+    for _, e in ipairs(safe(function() return FindAllOf("ConfuseGameplayEffectInstance") end, nil) or {}) do
+        local who = safe(function() return e.ConfusedAICharacter end, nil)
+        if valid(who) and full(who) == full(actor) then table.insert(out, full(e) or "?") end
+    end
+    local cdo = StaticFindObject("/Game/Gameplay/UtilityMagic/PerkSpells/Confuse/GE_Confuse.Default__GE_Confuse_C")
+    table.insert(out, "GE_Confuse bShouldFollowConfuser=" .. tostring(valid(cdo) and safe(function() return cdo.bShouldFollowConfuser end, "?") or "not found"))
+    return out
 end
 
 -- Wall-clock seconds, for timing finer than a tick (os.clock is elapsed time on Windows).
@@ -632,6 +718,8 @@ local function paramsOf(fnPath)
     end)
     return params
 end
+
+M.paramsOf = paramsOf
 
 -- One line describing the function's parameters, or nil if it does not exist.
 function M.lootDropSignature()
