@@ -366,3 +366,9 @@ read `ModularAbilityActor.TargetInfo` (usmap): `aimed at 48151, 173376, -4125 (s
 and the logs touching it glow green at the edges. Splinter's circle (`BP_SpellPlacementVisualizer_Splinter`) only accepts `TreeLog`s
 (sphere overlap in its `ValidateSpellPlacement`), so it can't be reused for minions; Confuse's and Enfeeble's trace one creature and skip
 `AI.Friendly`. Lighting up our minions needs our own cooked circle; RuneSchema takes it as `PlacementActorClass` with `"CastType": "Placed"`.
+
+**Aimed Rupture, step 1, plan:** `"CastType": "Placed"` with the game's plain circle (`BP_SpellPlacementVisualizer`, nothing lights
+up), 25 m reach. Minions within 4 m of the aimed spot explode (`ruptureCircleM`, tune); none inside gives a warning. Without an aim spot
+it falls back to every minion and logs `no aim spot`. **Unknowns:** whether the Surge-based spell accepts a placed cast; the circle's
+drawn size compared with 4 m. **Pass:** the circle shows, the log says `Soul Rupture: N exploding` for just the minions inside it, and the
+others stay.

@@ -55,6 +55,8 @@ return {
     ruptureRaisedFactor = 0.5,
     copyFactor = 0.4,
     ruptureRadiusM = 6,
+    -- Soul Rupture is aimed like Splinter; minions this close to the middle of the circle explode (tune).
+    ruptureCircleM = 4,
     -- P25: seconds after entering a world before kept XP is compared with the skill (the character must have
     -- finished loading, or a skill still reading 0 would be topped up), and how often XP is kept after that.
     xpCheckDelaySeconds = 10,

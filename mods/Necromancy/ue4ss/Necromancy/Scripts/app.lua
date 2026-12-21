@@ -365,11 +365,21 @@ local function castLastRites()
 end
 function commands.bless() castLastRites() end    -- test tool: the same thing without the spell
 
--- Soul Rupture (SPEC 2, P21): all your minions explode at once. We pick the targets one by one, so players,
+-- Soul Rupture (SPEC 2, P21): the minions inside the circle you aimed explode at once. We pick the targets one by one, so players,
 -- buildings and your other minions can't be hit (SPEC 5 rule 1).
-local function castRupture()
-    local group, why = minions.ruptureGroup(registry)
-    if not group then game.warn(messages.noMinionToRupture()); return say("Soul Rupture: " .. why) end
+local function castRupture(spot)
+    local inside = nil
+    if spot and spot.x then
+        inside = function(handle)
+            local metres = game.metresTo(actors[handle], spot)
+            return metres ~= nil and metres <= config.ruptureCircleM
+        end
+    else say("Soul Rupture: no aim spot; taking every minion") end
+    local group, why = minions.ruptureGroup(registry, inside)
+    if not group then
+        game.warn(why == "no minion in the circle" and messages.noMinionInCircle() or messages.noMinionToRupture())
+        return say("Soul Rupture: " .. why)
+    end
     local blasts, targets = {}, {}
     for _, g in ipairs(group) do
         local keys = {}
@@ -820,7 +830,7 @@ local function tick()
             if cast.spell == game.SPELLS.raise then try("Second Chance", castRaise)
             elseif cast.spell == game.SPELLS.scout then try("Scout", castScout)
             elseif cast.spell == game.SPELLS.lastRites then try("Last Rites", castLastRites)
-            elseif cast.spell == game.SPELLS.rupture then try("Soul Rupture", castRupture)
+            elseif cast.spell == game.SPELLS.rupture then try("Soul Rupture", function() castRupture(cast.spot) end)
             elseif cast.spell == game.SPELLS.triplicate then try("Clockwork Triplicate", castTriplicate)
             else
                 local here, s = game.playerPosition(), cast.spot

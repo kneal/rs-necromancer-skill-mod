@@ -98,6 +98,15 @@ function M.playerPosition()
     return pawn and safe(function() return location(pawn) end, nil)
 end
 
+-- Metres along the ground from an actor to a spot { x, y } in Unreal units, or nil.
+function M.metresTo(actor, spot)
+    if not valid(actor) or not spot or not spot.x then return nil end
+    return safe(function()
+        local p = location(actor)
+        return math.sqrt((p.X - spot.x) ^ 2 + (p.Y - spot.y) ^ 2) / 100
+    end, nil)
+end
+
 -- Metres from the player to an actor handle, or nil.
 function M.distanceToPlayer(actor)
     local here = M.playerPosition()

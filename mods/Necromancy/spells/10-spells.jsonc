@@ -53,7 +53,12 @@
       "Template": "/Game/Gameplay/UtilityMagic/PerkSpells/Surge/USD_Surge.USD_Surge",
       "PersistenceID": "i4Pova32oQbv1KWYnstlkw",
       "NeedsUnlocking": true,
-      "CastType": "Instant",
+      // Aimed like Splinter (Neal, 2026-12-21). A plain circle for now: the game's own, which lights nothing up.
+      "CastType": "Placed",
+      "PlacementActorClass": "/Game/Gameplay/UtilityMagic/BP_SpellPlacementVisualizer.BP_SpellPlacementVisualizer_C",
+      "PlacementAdjustment": "None",
+      "MaxPlacementDistance": 2500.0,
+      "AlwaysPlaceOnSurface": true,
       "Cooldown": 60.0,
       "RuneCost": [
         { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Fire.ITEM_Rune_Fire", "Count": 3 },

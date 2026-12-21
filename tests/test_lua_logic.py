@@ -550,6 +550,19 @@ def test_rupture_takes_every_minion_and_copy(lua, mods):
         ("old", 1), ("new", 1), ("c1", pytest.approx(0.4)), ("c2", pytest.approx(0.4))]
 
 
+def test_an_aimed_rupture_takes_only_the_minions_in_the_circle(lua, mods):
+    # Neal, 2026-12-21: aim it like Splinter; only the minions inside the circle explode.
+    m = mods["minions"]
+    r = m.new()
+    m.add(r, minion(lua, "in"))
+    m.add(r, minion(lua, "out"))
+    m.add(r, minion(lua, "c", kind="copy", parent="out"))
+    inside = lua.eval('function(handle) return handle ~= "out" end')
+    assert [g.handle for g in m.ruptureGroup(r, inside).values()] == ["in", "c"]
+    group, why = m.ruptureGroup(r, lua.eval("function() return false end"))
+    assert group is None and why == "no minion in the circle"
+
+
 def test_a_raised_minion_and_its_copies_hit_softer(lua, mods):
     m = mods["minions"]
     r = m.new()

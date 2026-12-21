@@ -72,15 +72,17 @@ function M.newest(reg)
     return nil, "no minion out"
 end
 
--- Soul Rupture (SPEC 2): every minion and copy, as { handle, monsterId, share of full damage }.
+-- Soul Rupture (SPEC 2): every minion and copy inside the aimed circle (`inside(handle)`; all of them without
+-- one), as { handle, monsterId, share of full damage }.
 local function shareOf(kind) return kind == "raised" and config.ruptureRaisedFactor or 1 end
-function M.ruptureGroup(reg)
+function M.ruptureGroup(reg, inside)
     if #reg.list == 0 then return nil, "no minion out" end
     local out = {}
-    for _, m in ipairs(reg.list) do
+    for _, m in ipairs(reg.list) do if not inside or inside(m.handle) then
         local share = m.kind == "copy" and shareOf(m.parentKind) * config.copyFactor or shareOf(m.kind)
         table.insert(out, { handle = m.handle, monsterId = m.monsterId, share = share })
-    end
+    end end
+    if #out == 0 then return nil, "no minion in the circle" end
     return out
 end
 
