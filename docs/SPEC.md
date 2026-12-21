@@ -375,7 +375,7 @@ toolbar, and XP arrives for the craft, the summon and the minion's kills.
   found casts). The game removes the item itself, so rule 5 becomes: if the spawn fails, give the skull
   back. The donor's own effect (a potion's heal) must be swapped out, as the spells' dash was.
 - **Appear (P12).** A game VFX played where the minion spawns. Find one in the game files.
-- **On-screen warnings (Neal, 2026-12-20; P24, in progress).** When a summon is refused (level too low, minion limit
+- **On-screen warnings (Neal, 2026-12-20; P24, done).** When a summon is refused (level too low, minion limit
   reached), warn the player the way the game does when a tool's level is too low for a tree. Found so far,
   not tried by us:
   - `/Script/Dominion.DominionPlayerController:Client_DisplayTextNotification(NotificationTag, Text)` shows

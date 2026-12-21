@@ -138,7 +138,7 @@ straight down for walkable ground, then `K2_TeleportTo` and the P12 effect.
   The code is in commit `c0c2565`: `aim.lua` with its tests, `game.lookSpot` and `game.standAt`.
 - Not checked: walls, slopes, water, roofs, and whether a moved minion stays and fights there.
 
-## P24: on-screen warnings (2026-12-20, open)
+## P24: on-screen warnings (2026-12-20, pass)
 Refused summons (level too low, minion limit) now also show a message on screen, for skulls and Second Chance,
 through `Client_DisplayTextNotification` with an empty tag, as RuneSchema calls it.
 - **Pass when** `warn` shows "Goblin Warrior needs Necromancy level 10", and a third skull with two minions out
@@ -157,5 +157,6 @@ through `Client_DisplayTextNotification` with an empty tag, as RuneSchema calls 
 - Run 2 (next): `warn 1` to `warn 4` send our text with four tags from that table; `warn fixed` sends the
   game's own axe text as a control. If only `fixed` shows, our text is the problem; if nothing shows, the call is.
 - Run 2 (2026-12-20): `warn fixed` showed the game's own axe warning (Neal: "you need a more powerful axe"), and
-  `warn 1` showed our own text with the same tag. Kept as the default tag. Still to see: the minion limit
-  warning in real play (a third skull with two minions out).
+  `warn 1` showed our own text with the same tag. Kept as the default tag. 
+- Run 3 (2026-12-20, pass): the minion limit warning in real play, a third skull with two minions out. Neal: "it
+  worked". The level warning shares the code but needs a stronger monster to see in play (M5).
