@@ -1,5 +1,6 @@
 -- The ONLY file that touches Unreal objects or function paths (SPEC 7).
 -- Every call is from an M0 probe (docs/probes/01-minions.md) unless marked UNPROBED.
+local host = require("host")
 local M = {}
 
 local TAG = "[Necromancy] "
@@ -377,7 +378,7 @@ local CAST_FN = "/Script/Dominion.PlayerModularAbilityComponent:Multicast_SendPa
 local pendingCasts = {}
 
 function M.hookCasts()
-    local ok, err = pcall(RegisterHook, CAST_FN, function(self)
+    local ok, err = host.hook(CAST_FN, function(self)
         local comp = safe(function() return self:get() end, nil)
         if valid(comp) then table.insert(pendingCasts, comp) end
     end)
@@ -420,7 +421,7 @@ local REMOVE_FN = "/Script/Dominion.InventoryComponent:RemoveItemByData"
 local pendingRemovals = {}
 
 function M.hookRemovals()
-    local ok, err = pcall(RegisterHook, REMOVE_FN, function(self, itemData, count)
+    local ok, err = host.hook(REMOVE_FN, function(self, itemData, count)
         local comp = safe(function() return self:get() end, nil)
         local item = safe(function() return itemData:get() end, nil)
         local n = safe(function() return count:get() end, nil)
@@ -449,7 +450,7 @@ function M.hookConsumes()
     local hooked = 0
     for _, path in ipairs(CONSUME_FNS) do
         if valid(StaticFindObject(path)) then
-            local ok, err = pcall(RegisterHook, path, function(self, controller)
+            local ok, err = host.hook(path, function(self, controller)
                 local item = safe(function() return self:get() end, nil)
                 local pc = safe(function() return controller:get() end, nil)
                 table.insert(pendingConsumes, { item = item, pc = pc, fn = path })
@@ -493,7 +494,7 @@ local function slotContents(inventory, slot)
 end
 
 function M.hookItemUse()
-    local ok, err = pcall(RegisterHook, USE_FN, function(self, inventory, slotIndex)
+    local ok, err = host.hook(USE_FN, function(self, inventory, slotIndex)
         local controller = safe(function() return self:get() end, nil)
         local inv = safe(function() return inventory:get() end, nil)
         local slot = safe(function() return slotIndex:get() end, nil)
@@ -552,7 +553,7 @@ local function hookAudio(fnPath, phase)
         fail("hook item use (audio)", "not found: " .. fnPath)
         return false
     end
-    local ok, err = pcall(RegisterHook, fnPath, function(self, ...)
+    local ok, err = host.hook(fnPath, function(self, ...)
         local args = {}
         for i, p in ipairs({ ... }) do
             local v = safe(function() return p:get() end, nil)
@@ -784,7 +785,7 @@ function M.hookCrafts()
     local parts = {}
     for _, p in ipairs(params) do table.insert(parts, p.name .. ": " .. p.kind .. (p.class and ("<" .. p.class .. ">") or "")) end
     log("craft hook params: (" .. table.concat(parts, ", ") .. ")")
-    local ok, err = pcall(RegisterHook, CRAFT_FN, function(self, result, recipe, count)
+    local ok, err = host.hook(CRAFT_FN, function(self, result, recipe, count)
         table.insert(pendingCrafts, {
             result = tostring(safe(function() return result:get() end, "?")),
             recipe = describe(safe(function() return recipe:get() end, nil)),
@@ -848,7 +849,7 @@ function M.watchNotifications()
         local path = NOTIFY .. name
         if not valid(StaticFindObject(path)) then log("notification watch: not found: " .. path)
         else
-            local ok, err = pcall(RegisterHook, path, function(self, tag)
+            local ok, err = host.hook(path, function(self, tag)
                 log("notification: " .. name .. " tag="
                     .. tostring(safe(function() return tag:get().TagName:ToString() end, "?")))
             end)

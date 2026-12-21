@@ -15,6 +15,7 @@ Adds a 1–99 Necromancy skill: raise what you kill, or harvest and store its so
 Everything also runs as `python tools/dw.py <command>`.
 - `make doctor`, `make schemas`, `make test`, `make validate`
 - `make find-asset Q=MeleeGoblin` finds object paths in the game files
+- `python tools/reload.py` copies Lua changes into the running game and reloads them (not `main.lua` or `host.lua`)
 - `make install` (game closed; backs up saves first), `make play`, `make logs`, `make rollback`
 - `config.ini` is git-ignored, so Orca worktrees don't have it. Set
   `DW_CONFIG=C:\Users\nac19\github\kneal\rs-necromancer-skill-mod\config.ini`

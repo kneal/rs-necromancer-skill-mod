@@ -64,3 +64,18 @@ Orca's `orca computer` is already on this PC and can click, press keys and take 
   RuneSchema's source hides the game's loading screen while it is still looking for the name. So a wrong name may also get in
   the way of loading by hand: turn Quick Launch off, don't leave a bad name in it.
 - **Now:** left on, set to Tester and Mod Testing. For normal play set `enabled = false`, or hold Shift at startup.
+
+## P31 and P32: direct timers, and reloading Lua in the running game (built 2026-12-20, not yet run in game)
+- **Why not UE4SS's `RestartMod`:** RuneSchema runs our script inside its own Lua state, so that would restart RuneSchema.
+- **How ours works:** `main.lua` starts `host.lua`, which stays loaded and owns the hooks and timers. The rest is `app.lua`
+  (the old `main.lua`) and its modules. `reload` loads the files on disk, dismisses minions, then switches over.
+  - Each game function is hooked once. The hook calls whichever copy is current.
+  - If the new files fail to load, the old copy carries on.
+  - It refuses while an item is being used or a summon is running, so a skull can't be lost (SPEC rule 5).
+- **Limits:** Lua only. Items, recipes, skills, spells, `main.lua` and `host.lua` need a restart. Nearby wild monsters may roll
+  their drops a second time after a reload, so don't measure drop rates across one.
+- **Checked outside the game:** unit tests, the dry run, and RuneSchema's real loader with fake game functions (reload, a broken
+  file, then a fixed one).
+- **P31 passes when** a skull still summons with the effect on the monster, `dismiss` works, and there is no `[FAIL]` in the log.
+- **P32 passes when** `python tools/reload.py` logs the new `loaded (...)` text and `reload: done`, the minion disappears, and
+  after it one skull summons one monster and gives its XP once.

@@ -75,10 +75,12 @@ Goblin melee is unlikely to need this. **Test it before any monster with area at
 
 ## 8. Faster, safer testing
 - **Timers:** Summoning reports that a fast `LoopAsync` crashed the game's Lua, because its callback runs on another thread
-  that shares our Lua state. **We use `LoopAsync` twice**, including the fast check after a summon. Our UE4SS has
-  `LoopInGameThreadWithDelay`, which avoids that. No crash of ours has been traced to this.
+  that shares our Lua state. **Correction (same day): we were never exposed to this.** RuneSchema's own loader
+  (`scripts/packages-loader.lua`) already runs `LoopAsync` on the game thread for the scripts it starts. We now call
+  `LoopInGameThreadWithDelay` directly anyway, so a reload can stop its timers.
 - **Hot reload:** Summoning reloads its Lua without a restart during development, after cancelling its old timers
-  (`CancelDelayedAction`). This could save many restarts. Unknown whether it works for a script RuneSchema loads.
+  (`CancelDelayedAction`). UE4SS's own restart can't be used
+  for a script RuneSchema loads, so ours swaps its own files. See P32 in `docs/probes/06-test-loop.md`.
 - **None of them automates launching or input,** so they don't answer the test loop question. Quick Launch (P30) covers the
   launch.
 - **Clash:** Dragon Mounts ships its own copies of the game's main loot table (`DT_LootDropTable`), which our drops are
