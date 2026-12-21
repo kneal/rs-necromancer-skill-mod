@@ -115,3 +115,8 @@ a message.
 
 **Pass:** an icon appears with a minion and goes with it; the number and ring count down; two minions show two icons; it lines
 up with the game's icons with and without a potion running; reloading and leaving the world leave nothing behind.
+
+**Run 2 (10:19): works, but the picture was a white square.** On open ground the goblin appeared, and its icon sat in the
+row at the right size with the number counting down (screenshot: 27). `LoadAsset` can't find files from our pak, because
+they aren't on the game's asset list, so the picture was empty. Now loaded with `AssetRegistryHelpers:GetAsset`.
+Last Rites in the same run: +15 s for a rat killed at the end of the blessing; two later kills correctly added nothing.

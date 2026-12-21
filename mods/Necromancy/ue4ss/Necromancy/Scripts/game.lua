@@ -45,6 +45,17 @@ local function loadObject(path)
     return StaticFindObject(path)
 end
 
+-- For files in OUR pak. LoadAsset only finds what is on the game's asset list, and mod files aren't (the white square,
+-- 2026-12-21). GetAsset loads by name; same call as UE4SS's own BPModLoaderMod.
+local function loadModAsset(path)
+    local obj = StaticFindObject(path)
+    if valid(obj) then return obj end
+    local package, name = path:match("^(.+)%.([^.]+)$")
+    StaticFindObject("/Script/AssetRegistry.Default__AssetRegistryHelpers"):GetAsset({
+        PackageName = FName(package, EFindName.FNAME_Add), AssetName = FName(name, EFindName.FNAME_Add) })
+    return StaticFindObject(path)
+end
+
 local function location(actor)
     local v = actor:K2_GetActorLocation()
     return { X = v.X, Y = v.Y, Z = v.Z }
@@ -386,7 +397,9 @@ local function buildCell(home)
     ring:SetBrushFromMaterial(loadObject(RING))
     cell.ring = ring:GetDynamicMaterial()
     cell.ring:SetVectorParameterValue(FName("Color"), RING_COLOUR)
-    layer(overlay, PICTURE):SetBrushFromTexture(loadObject(MINION_PICTURE), false)
+    local picture, skull = layer(overlay, PICTURE), safe(function() return loadModAsset(MINION_PICTURE) end, nil)
+    if valid(skull) then picture:SetBrushFromTexture(skull, false)
+    else picture:SetVisibility(HIDDEN); fail("countdown icons", "picture not loadable: " .. MINION_PICTURE) end
     cell.text = StaticConstructObject(loadObject("/Game/UI/Common/WBP_DomTextBlock.WBP_DomTextBlock_C"), tree)
     cell.text:SetStyle(loadObject("/Game/UI/Styles/Texts/CUIS_Upkeep_CurrentValue.CUIS_Upkeep_CurrentValue_C"))
     cell.root:AddChildToVerticalBox(cell.text):SetHorizontalAlignment(CENTRE)

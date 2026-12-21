@@ -429,7 +429,9 @@ toolbar, and XP arrives for the craft, the summon and the minion's kills.
   keeps its donor's mesh, icon and behaviour, so pick donors that act right. Wisp and skull clone a
   resource; the soulbearer skull clones a consumable. Our own icons come later, cooked like the skill's.
 - **Drops (P9, done).** A `raw/` `$Append` to the goblin's loot table failed at load. Instead `app.lua` rolls each monster's
-  drops once and adds them with the game's `LootDropComponent:BP_AddAdditionalLootDrop`, so its other loot stays. The
+  drops once and adds them with the game's `LootDropComponent:BP_AddAdditionalLootDrop`, so its other loot stays. **Keep:**
+  wisps and skulls fly to the player, even from a minion's kill, because we name the player in that call
+  (`PlayerToMagnetizeTo`). Neal, 2026-12-21: "Really cool". M7 must decide which player that is in a party. The
   game's own goblin row already drops `ITEM_Resources_Ensouled_Bones_Goblin` (a Prayer item; we don't reuse it).
 - **Recipe (P10, done).** `recipes/` adds the recipe to the **workbench** with `AddTo` (`STATIONS-AND-RECIPES.md`). The Rune
   Altar was tried first, but its screen can't switch to a new category. A real **Ossuary Altar** needs a cooked station
