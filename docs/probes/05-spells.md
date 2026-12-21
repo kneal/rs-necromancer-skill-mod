@@ -240,3 +240,13 @@ it feels honestly surprisingly fluid thus far".
 Minions last 0.5% longer per level above 1 (a goblin at 62: 156 s from a skull, 78 s raised). Soul Recovery: 0.25% per level (about
 15% at 62) for one wisp when a skull minion's time ends; never for raised minions, copies, or a minion that dies, is
 ruptured or is dismissed. Test command: `luck` also makes the next one certain. Log: `Soul Recovery: one ... wisp back`.
+
+## The Skills panel (built 2026-12-21, UNPROBED)
+Neal: our per-level bonuses don't show; Prayer's panel is the example (a "1% increase prayer duration" row per level, the total
+under the icon). RuneSchema `MinorPerks` makes those rows, but each applies a real game effect ending in `_C` to the player. We
+borrow `GE_Skills_Prayer_MinorPerk` and clear `AttributeToModify` on our own copy before the world loads (`quietRows`).
+Also new in the list, without effects of their own: Soul Recovery (shown at 2; it really starts at level 1 with 0.25%),
+Stronger Souls (10), Second, Third and Fourth Minion (40, 65, 90).
+**Pass:** rows read "0.5% longer lasting minions"; the total at 62 reads 30.5%; the log says `quiet rows: ... -> nothing` **before**
+`entered a world`; prayers don't last longer than before.
+**Watch:** the panel may round 0.5%. Only one text fits on the rows, so Soul Recovery is a perk instead.

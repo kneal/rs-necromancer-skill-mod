@@ -598,6 +598,30 @@ local GRAPH_BASE = "/Script/Dominion.AbilityModuleBlueprintGraph"
 local quieted = {}
 
 -- Returns the number of spells changed, plus one log line per spell.
+-- The Skills panel's rows for every level each apply a real game effect to the player. Ours borrows Prayer's for its
+-- percent text; clear the attribute it changes, on our own copy only, so it does nothing (skills/10-necromancy.jsonc).
+-- Must run before the character loads. Fields: SkillData.MinorPerkConfigs[].GameplayEffectDataPerLevel (object)
+-- .AttributeToModify (object), usmap. Returns true when done. UNPROBED.
+function M.quietRows()
+    local skill = StaticFindObject(M.SKILL_PATH)
+    if not valid(skill) then return false end
+    local cleared = 0
+    try("quiet rows", function()
+        skill.MinorPerkConfigs:ForEach(function(_, elem)
+            local effect = elem:get().GameplayEffectDataPerLevel
+            if not (valid(effect) and (full(effect) or ""):find(M.SKILL_PATH, 1, true)) then
+                return fail("quiet rows", "not our own copy; left alone: " .. tostring(full(effect)))
+            end
+            local before = M.shortName(effect.AttributeToModify)
+            effect.AttributeToModify = nil
+            cleared = cleared + 1
+            log(string.format("quiet rows: %s -> %s", before, valid(effect.AttributeToModify) and "STILL SET" or "nothing"))
+        end)
+    end)
+    log("quiet rows: " .. cleared .. " cleared")
+    return true
+end
+
 function M.quietSpells()
     local base = StaticFindObject(GRAPH_BASE)
     if not valid(base) then fail("quiet spells", "class not found: " .. GRAPH_BASE) return 0 end

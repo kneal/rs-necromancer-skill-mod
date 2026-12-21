@@ -16,6 +16,14 @@
         "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy.T_Skill_Necromancy",
         "Tag": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Tag_Skill_Necromancy.T_Icon_Tag_Skill_Necromancy"
       },
+      // A row for every level. The effect is only borrowed for its percent text: game.lua (quietRows) clears what it
+      // changes on our copy, so prayers aren't touched. Amount = longerPerLevel in config.lua.
+      "MinorPerks": {
+        "Effect": "/Prayer/Gameplay/GameplayEffects/GE_Skills_Prayer_MinorPerk.GE_Skills_Prayer_MinorPerk_C",
+        "Bands": [
+          { "To": 99, "Amount": 0.005, "Text": "Longer lasting minions" }
+        ]
+      },
       "Perks": [
         {
           "Id": "SecondChance",
@@ -24,6 +32,20 @@
           "Description": "Unlocks Second Chance: try to raise a fresh corpse as your minion. The higher your level, the more often it works.",
           "Spell": "/Game/RuneSchema/Necromancy/Spells/USD_Raise.USD_Raise",
           "PersistenceID": "WxIpOjRWlZwFaKqt97jahw"
+        },
+        {
+          "Id": "SoulRecovery",
+          "Level": 2,
+          "Name": "Soul Recovery",
+          "Description": "When a minion you summoned from a skull runs out of time, it sometimes leaves a wisp behind. The higher your level, the more often it happens.",
+          "PersistenceID": "pf5_OJuf8ZZdGRRa-ng7Rg"
+        },
+        {
+          "Id": "PowerLevel2",
+          "Level": 10,
+          "Name": "Stronger Souls",
+          "Description": "Raise and summon monsters of power level 2, such as goblin warriors.",
+          "PersistenceID": "_FyVJmmZKIwwAKcLsVgCWw"
         },
         {
           "Id": "Scout",
@@ -42,6 +64,13 @@
           "PersistenceID": "U38W1z19YOozBRnPZvmAWg"
         },
         {
+          "Id": "TwoMinions",
+          "Level": 40,
+          "Name": "Second Minion",
+          "Description": "Have two minions at once. Copies are not counted.",
+          "PersistenceID": "tf0X9wkCUa8eK-vZKY2QDg"
+        },
+        {
           "Id": "Triplicate",
           "Level": 45,
           "Name": "Clockwork Triplicate",
@@ -56,6 +85,20 @@
           "Description": "Unlocks Soul Rupture: detonate your newest minion and its copies, hurting every enemy close to them.",
           "Spell": "/Game/RuneSchema/Necromancy/Spells/USD_Rupture.USD_Rupture",
           "PersistenceID": "9bEavC4A0DpJFsm43_jlmQ"
+        },
+        {
+          "Id": "ThreeMinions",
+          "Level": 65,
+          "Name": "Third Minion",
+          "Description": "Have three minions at once. Copies are not counted.",
+          "PersistenceID": "jJhly_fjIPDCMMeQi6Bqwg"
+        },
+        {
+          "Id": "FourMinions",
+          "Level": 90,
+          "Name": "Fourth Minion",
+          "Description": "Have four minions at once. Copies are not counted.",
+          "PersistenceID": "R50kolYJzQ8xi1EGLOmHrw"
         }
       ]
     }

@@ -431,7 +431,7 @@ def test_every_spell_the_scripts_watch_is_defined_and_unlocked():
     root = Path(__file__).resolve().parents[1] / "mods" / "Necromancy"
     load = lambda p: json.loads(re.sub(r"^\s*//.*$", "", (root / p).read_text(encoding="utf-8"), flags=re.M))
     spells = set(load("spells/10-spells.jsonc")["NewSpells"])
-    perks = {p["Spell"].rsplit("USD_", 1)[1]: p["Level"] for p in load("skills/10-necromancy.jsonc")["NewSkills"]["Necromancy"]["Perks"]}
+    perks = {p["Spell"].rsplit("USD_", 1)[1]: p["Level"] for p in load("skills/10-necromancy.jsonc")["NewSkills"]["Necromancy"]["Perks"] if "Spell" in p}
     lua = (root / "ue4ss/Necromancy/Scripts/game.lua").read_text(encoding="utf-8")
     watched = set(re.findall(r"Necromancy/Spells/USD_\w+\.USD_(\w+)", lua))
     assert spells == set(perks) == watched
@@ -576,3 +576,29 @@ def test_soul_recovery_grows_to_about_a_quarter(mods):
 @pytest.mark.parametrize("kind", ["raised", "copy"])
 def test_soul_recovery_is_only_for_skull_minions(mods, kind):
     assert not mods["rules"].recoversWisp(kind, 99, 0.0)
+
+
+# ---------------------------------------------------------------- what the Skills panel promises (SPEC 3)
+
+def skill_file():
+    import json, re
+    path = Path(__file__).resolve().parents[1] / "mods" / "Necromancy" / "skills" / "10-necromancy.jsonc"
+    return json.loads(re.sub(r"^\s*//.*$", "", path.read_text(encoding="utf-8"), flags=re.M))["NewSkills"]["Necromancy"]
+
+
+def test_the_row_for_every_level_shows_the_real_bonus(mods):
+    bands = skill_file()["MinorPerks"]["Bands"]
+    assert [(b["To"], b["Amount"]) for b in bands] == [(99, mods["config"].longerPerLevel)]
+
+
+def test_minion_slots_and_monster_levels_are_listed_at_their_real_level(mods):
+    perks = {p["Id"]: p["Level"] for p in skill_file()["Perks"]}
+    slots = list(mods["config"].minionCapLevels.values())
+    assert [perks["TwoMinions"], perks["ThreeMinions"], perks["FourMinions"]] == slots[1:]
+    assert perks["PowerLevel2"] == mods["rules"].levelForPower(2)
+
+
+def test_perks_are_in_level_order_with_their_own_ids():
+    perks = skill_file()["Perks"]
+    assert [p["Level"] for p in perks] == sorted(p["Level"] for p in perks)
+    assert len({p["PersistenceID"] for p in perks}) == len(perks)
