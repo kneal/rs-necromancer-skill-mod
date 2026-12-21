@@ -614,10 +614,20 @@ function M.targetInfo(actor)
     if valid(threat) then
         safe(function() threat.DamageInstigators:ForEach(function(_, e) table.insert(hurtBy, M.shortName(e:get())) end) end)
     end
-    return string.format("controller %s, focus %s (attitude to you %s), threat system %s, last pick at %s, hurt by [%s]",
-        M.shortName(ctrl), valid(focus) and M.shortName(focus) or "none", valid(focus) and M.attitudeToPlayer(focus) or "-",
-        valid(threat) and "yes" or "no", tostring(valid(threat) and safe(function() return threat.LastSelectedActorTimestamp end, "?") or "-"),
-        table.concat(hurtBy, ", "))
+    -- Found in the game by the first run (15:42): DominionAiFunctionLibrary:GetAiCurrentTargetActor and
+    -- AiThreatSystem:GetHighestThreatActor. Their parameters aren't known; calls are guarded, and the error is logged.
+    local lib = StaticFindObject("/Script/Dominion.Default__DominionAiFunctionLibrary")
+    local function describe(label, call)
+        local ok, target = pcall(call)
+        if not ok then return label .. " error: " .. tostring(target):sub(1, 80) end
+        if not valid(target) then return label .. " none" end
+        return string.format("%s %s (to you %s; it sees ours %s, ours sees it %s)", label, M.shortName(target),
+            M.attitudeToPlayer(target), tostring(safe(function() return lib:GetAttitude(target, actor) end, "?")),
+            tostring(safe(function() return lib:GetAttitude(actor, target) end, "?")))
+    end
+    local current = describe("target", function() return lib:GetAiCurrentTargetActor(actor) end)
+    local highest = valid(threat) and describe("top threat", function() return threat:GetHighestThreatActor() end) or "no threat system"
+    return string.format("%s; %s; hurt by [%s]", current, highest, table.concat(hurtBy, ", "))
 end
 
 -- Probe (minions hurting each other): the hits each creature within radiusM has on record since the last call, as

@@ -419,3 +419,8 @@ not at the click: chosen at the click, set off after the time of the damage noti
 notify): `takes 140 of 696.0`. Neal: "timing looked better range and selection might be a little buggy but its good enough at this point
 and I'll continue providing feedback during gameplay." Keep the Rupture and outline log lines (circle position, distances, on/off,
 `blast in`) so feedback from play can be checked.
+
+**Peaceful animals, probe 1 (15:42, `targets`):** exist: `DominionAiFunctionLibrary:GetAiCurrentTarget(Actor)`,
+`AiThreatSystem:GetHighestThreatActor`, `AiThreatSystem:GetAllThreatTargets`, `DominionAIController:GetThreatSystem`,
+`AIController:GetFocusActor`. Not found on those classes: `IgnoreActor`, `SetTarget`, `ClearTarget`, `SetFocus`. Focus stays empty mid-fight.
+The goblin killed a runt, then two chickens. Probe 2: read the target both ways, with attitudes.
