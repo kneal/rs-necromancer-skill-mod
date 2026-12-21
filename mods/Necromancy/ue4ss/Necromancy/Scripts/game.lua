@@ -751,7 +751,7 @@ local AIM_FIELDS = { "SpellPlacementMontage", "PlacementAnimationEquipmentRequir
 function M.aimLikeSplinter()
     local from, to = loadObject(SPLINTER), StaticFindObject(M.SPELLS.rupture)
     if not valid(from) or not valid(to) then return fail("aim like Splinter", "spell not found") end
-    local function show(v) return valid(v) and M.shortName(v) or tostring(v) end
+    local function show(v) return type(v) == "userdata" and valid(v) and M.shortName(v) or tostring(v) end
     for _, field in ipairs(AIM_FIELDS) do
         try("aim field " .. field, function()
             local before = show(to[field])
@@ -759,6 +759,26 @@ function M.aimLikeSplinter()
             log(string.format("aim like Splinter: %s %s -> %s", field, before, show(to[field])))
         end)
     end
+    -- The cast itself: Splinter's release animation instead of Surge's, on our own copy of the module only.
+    local castMontage
+    try("read Splinter's cast", function()
+        from.Modules.Modules:ForEach(function(_, elem)
+            local mod = elem:get().Module
+            if valid(mod) and M.shortName(mod:GetClass()) == "AbilityModule_PlayMontage" then castMontage = mod.Montage end
+        end)
+    end)
+    try("set Rupture's cast", function()
+        to.Modules.Modules:ForEach(function(_, elem)
+            local mod = elem:get().Module
+            if not (valid(mod) and M.shortName(mod:GetClass()) == "AbilityModule_PlayMontage") then return end
+            local outer = full(safe(function() return mod:GetOuter() end, nil)) or ""
+            if outer ~= full(to) then return fail("set Rupture's cast", "module belongs to " .. outer .. "; left alone") end
+            if not valid(castMontage) then return fail("set Rupture's cast", "Splinter's cast not found") end
+            local before = show(mod.Montage)
+            mod.Montage = castMontage
+            log(string.format("aim like Splinter: cast %s -> %s", before, show(mod.Montage)))
+        end)
+    end)
     for _, spell in ipairs({ from, to }) do
         local names = {}
         try("list modules", function()
