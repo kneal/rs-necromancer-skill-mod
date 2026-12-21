@@ -290,9 +290,11 @@ function M.timedEffects()
             comp[list]:ForEach(function(_, elem)
                 local e = elem:get()
                 if not valid(e) then return end
-                local data = e.Data
+                -- Data is the effect's class; its settings are on the class's default object.
+                local class = (full(e.Data) or "?"):match("(%S+)$")
+                local data = StaticFindObject((class:gsub("%.([^.]+)$", ".Default__%1")))
                 out["effect " .. (full(e) or "?")] = { what = string.format(
-                    "%s <- %s name='%s' type=%s showInHUD=%s icon=%s durationType=%s duration=%s", M.shortName(e), full(data) or "?",
+                    "%s <- %s name='%s' type=%s showInHUD=%s icon=%s durationType=%s duration=%s", M.shortName(e), class,
                     safe(function() return data.Name:ToString() end, "?"), tostring(safe(function() return data.StatusEffectType end, "?")),
                     tostring(safe(function() return data.bShowInHUD end, "?")), M.shortName(safe(function() return data.Icon end, nil)),
                     tostring(safe(function() return e.InstancedData.DurationType end, "?")),

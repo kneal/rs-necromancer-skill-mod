@@ -356,8 +356,11 @@ local function runTrace()
     local function put(line) t.lines = t.lines + 1; say("trace: " .. line) end
     local found, showLive = game.timedEffects(), now >= t.liveAt
     if showLive then t.liveAt = now + 5 end
+    local first = next(t.seen) == nil         -- what was already there is remembered, not logged (about 50 perks)
     for key, f in pairs(found) do
-        if t.seen[key] ~= f.what then
+        if first and key:find("^effect") then
+            t.seen[key] = f.what
+        elseif t.seen[key] ~= f.what then
             put((t.seen[key] and "changed " or "new ") .. key .. ": " .. f.what .. (f.live and " | " .. f.live or ""))
             t.seen[key] = f.what
         elseif showLive and f.live and f.what:find("visible=true", 1, true) then

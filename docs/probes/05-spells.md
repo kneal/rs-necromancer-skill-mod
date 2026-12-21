@@ -81,3 +81,24 @@ From the asset list and the usmap, 2026-12-21:
 - **First choice:** a status effect of our own that does nothing. `DominionGameplayEffectData` has `Name`, `Icon`, `bShowInHUD`
   and `Data` (which holds the duration, P3c), so the game might draw the icon and timer itself.
 - **Second:** `DA_AbilityDisplay` (`AbilityDisplayDataAsset`), whose entries carry `Name`, `Icon` and `TimeLimitExpireTime`.
+
+### Trace run 1 (2026-12-21 10:12): how the game does it
+Read-only `trace` command while Neal used a focused attack potion, a redberry tea and a roast dinner, plus a screenshot.
+- **Where:** one row in the bottom left corner. Water, food and carry weight, a divider, then a round icon per buff: drink,
+  food, potion. The row is `WBP_HUD_PlayerVitalsBars_C` > `WBP_SurvivalCore_Upkeep`.
+- **Look:** a white picture on a dark circle, a ring round it that empties, and the seconds left below as a plain number
+  (`223`, not minutes). The ring is blue for drink, green for food, white for the potion.
+- **How:** `WBP_HUD_DrinkBuffListEntry_C`, `..FoodBuff..`, `..PotionBuff..`. `DurationText` holds the number, `ItemImage` the
+  picture, and `ProgressBarDynamicMaterial` has one number, `Percent`, from 1 down to 0.
+- **They follow the food, drink and potion components**, not effects in general. `GE_Quenched` has `bShowInHUD=true` and 300 s,
+  but it was the drink widget that showed it. `bShowInHUD` was also true on hidden cooldowns.
+- So the "harmless effect of our own" idea probably won't draw anything by itself, and effects can't be cloned by
+  RuneSchema (its effects loader only names cooked classes).
+- `STATUS_EFFECT_OverEating` used the other list, `WBP_HUD_EffectsDisplayLists_C`, with a title and no number logged.
+- Windstep showed no spell timer widget in the log.
+- **Not tested:** a second potion while the first runs.
+- **Tracing lesson:** an effect's `Data` is a class; its settings are on `Default__<class>`.
+
+**Next to try:** our own copy of one of these round icons beside the row, with the number, picture and `Percent` set by the
+mod. **Risk:** the widget may expect a real potion behind it, and crash or overwrite our values without one. If so, build the
+same look from plain image and text widgets.
