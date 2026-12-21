@@ -178,3 +178,7 @@ within 25 m; a building next to the blast is undamaged (Neal looks).
 died; +20 kill XP; "2 others nearby lost nothing" (the player and one creature the log doesn't name). At 12:59, with nothing in
 reach, the minion stayed. Neal: "I think it looked good".
 - **Still open:** copies, a second minion, a peaceful animal, a building, a boss, sound, casting it from the Spellbook.
+
+**Run 2 (13:03): one goblin, scouted to a full-health goblin.** Asked for 100 of 140; Neal saw the health bar drop, and "it
+actually looks really cool". The player lost nothing. The survivor **did not chase** Neal: the hit doesn't make monsters angry.
+To decide: should survivors turn on the player? No building of Neal's was near, so buildings are still untested.

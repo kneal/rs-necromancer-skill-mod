@@ -292,6 +292,8 @@ local function castTriplicate()
     end
 end
 
+function commands.triple() castTriplicate() end    -- test tool: the same thing without the spell or its cooldown
+
 -- Scout (SPEC 2, P19): send your newest minion to where you're looking. One order is enough: it fights whatever
 -- is there, and the game brings it back to you when the fight is over.
 local scouting = nil         -- { handle, spot, started, nextLog, arrivedAt }, for the log only
@@ -790,7 +792,7 @@ game.hookItemUse()
 game.hookAudioItemUse()
 game.hookCrafts()
 game.watchNotifications()
-say("loaded (M4 spells; commands: status, skill, dismiss, enemy, scout, bless, rupture, hurt [health|kill], buffs, trace, xp <amount>, tough, dragon, weapon, axe, logs, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
+say("loaded (M4 spells; commands: status, skill, dismiss, enemy, scout, bless, triple, rupture, hurt [health|kill], buffs, trace, xp <amount>, tough, dragon, weapon, axe, logs, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
 host.loop(config.tickMs, function()
     local ok, err = pcall(tick)
     if not ok then fail("tick", err) end
