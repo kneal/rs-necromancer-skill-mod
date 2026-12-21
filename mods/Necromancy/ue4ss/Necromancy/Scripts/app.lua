@@ -599,6 +599,30 @@ local function watchTargets()
     end
 end
 
+-- Peaceful animals (SPEC 4): a minion going for a creature that was neutral to you when first seen, and hasn't
+-- attacked you or a minion lately, is ordered back to you. Whether the order beats the chase is UNPROBED.
+local peacefulSeen = {}      -- creature -> true once seen neutral to you
+local attackedUsAt = {}      -- creature -> when it last hit you or a minion
+local calledOffAt = {}       -- minion -> when it was last called off
+local function keepPeace()
+    if not config.leavePeacefulAlone or minions.count(registry) == 0 then return end
+    for _, m in ipairs(minions.all(registry)) do
+        local actor = actors[m.handle]
+        local target = game.exists(actor) and game.currentTarget(actor) or nil
+        local key = target and game.keyOf(target)
+        if key and not minions.get(registry, key) then
+            if peacefulSeen[key] == nil then peacefulSeen[key] = game.attitudeToPlayer(target) == "1" end
+            if rules.leaveAlone(peacefulSeen[key], attackedUsAt[key], now) and now - (calledOffAt[m.handle] or -10) >= 1 then
+                calledOffAt[m.handle] = now
+                local here = game.playerPosition()
+                local status = here and game.walkTo(actor, { x = here.X, y = here.Y, z = here.Z })
+                say(string.format("peace: called your %s %s off %s (walk order %s)", m.kind, m.handle:match("(%d+)$") or "?",
+                    (key:match("BP_AI_(.-)_Character") or "a creature") .. " " .. (key:match("(%d+)$") or "?"), tostring(status)))
+            end
+        end
+    end
+end
+
 -- Probe (peaceful animals): "peace" hides every creature near you that is neutral to you from targeting
 -- (bIsTargetable), every 2 s, so we can see whether minions then leave them alone; "peace off" undoes it.
 local peaceful = nil         -- key -> actor, while the probe runs
@@ -737,6 +761,7 @@ local function watchHits()
             local byOurs, onOurs = minions.get(registry, h.by) ~= nil, minions.get(registry, h.victim) ~= nil
             if byOurs and not onOurs and h.victim then foughtAt[h.victim] = now end
             if onOurs and not byOurs and h.by then foughtAt[h.by] = now end
+            if (onOurs or h.victim == "YOU") and not byOurs and h.by then attackedUsAt[h.by] = now end
             if byOurs and onOurs then
                 local s = strays[h.victim]
                 strays[h.victim] = { amount = (s and s.amount or 0) + (h.amount or 0), until_ = now + 0.5 }
@@ -1046,6 +1071,7 @@ local function tick()
     try("hit watch", watchHits)
     try("target watch", watchTargets)
     try("peace watch", watchPeace)
+    try("keep the peace", keepPeace)
     try("friends watch", watchFriends)
     for _, d in ipairs(minions.due(registry, now, function(h) return game.distanceToPlayer(actors[h]) end)) do
         local m = minions.get(registry, d.handle)

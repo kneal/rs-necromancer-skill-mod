@@ -68,6 +68,9 @@ return {
     outlineMs = 100,
     -- A creature that fought one of your minions this recently counts as an enemy for Rupture (tune).
     foeMemorySeconds = 10,
+    -- Peaceful animals: minions are called off them unless one attacked you or a minion this recently (tune).
+    leavePeacefulAlone = true,
+    provokedSeconds = 30,
     -- P25: seconds after entering a world before kept XP is compared with the skill (the character must have
     -- finished loading, or a skill still reading 0 would be topped up), and how often XP is kept after that.
     xpCheckDelaySeconds = 10,

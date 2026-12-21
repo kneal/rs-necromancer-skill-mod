@@ -620,6 +620,15 @@ def test_rupture_hits_whatever_is_fighting_your_minions(mods):
     assert not foe("0", 99, 100)                # never a friend
 
 
+def test_minions_leave_peaceful_animals_alone_until_provoked(mods):
+    # Neal, 2026-12-21: "leave peaceful animals alone unless they are hurt by them or I am being hurt".
+    leave = mods["rules"].leaveAlone
+    assert leave(True, None, 100)               # seen neutral to you, never attacked us
+    assert not leave(True, 95, 100)             # it attacked you or a minion 5 s ago
+    assert leave(True, 50, 100)                 # long ago: peaceful again
+    assert not leave(False, None, 100)          # a monster, hostile when first seen
+
+
 def test_rupture_damage_grows_with_the_monsters_power(mods):
     rules = mods["rules"]
     assert rules.ruptureDamage(2, 1) == 100

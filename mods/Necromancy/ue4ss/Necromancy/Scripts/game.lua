@@ -293,6 +293,15 @@ function M.setTargetable(actor, on)
     return safe(function() actor.bIsTargetable = on return actor.bIsTargetable == on end, false)
 end
 
+-- What a minion is going for: DominionAiFunctionLibrary:GetAiCurrentTargetActor(actor) (found in the game and read
+-- correctly, peaceful-animals probe 2, 15:44). Returns the actor or nil.
+function M.currentTarget(actor)
+    local lib = StaticFindObject("/Script/Dominion.Default__DominionAiFunctionLibrary")
+    if not (valid(lib) and valid(actor)) then return nil end
+    local target = safe(function() return lib:GetAiCurrentTargetActor(actor) end, nil)
+    return valid(target) and target or nil
+end
+
 -- Living creatures within radiusM of you that are neutral to you (attitude "1"), as { actor, key }.
 function M.neutralsNear(radiusM)
     local out, here = {}, M.playerPosition()

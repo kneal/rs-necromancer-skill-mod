@@ -77,4 +77,11 @@ function M.isFoe(attitude, lastFoughtAt, now)
     return attitude ~= "0" and lastFoughtAt ~= nil and now - lastFoughtAt <= config.foeMemorySeconds
 end
 
+-- Whether minions should leave a creature alone (SPEC 4, Neal 2026-12-21): it was neutral to you when first seen, and
+-- hasn't attacked you or a minion in the last provokedSeconds. A hit turns an animal hostile, so "first seen" counts.
+function M.leaveAlone(seenPeaceful, attackedUsAt, now)
+    if not seenPeaceful then return false end
+    return attackedUsAt == nil or now - attackedUsAt > config.provokedSeconds
+end
+
 return M
