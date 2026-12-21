@@ -128,3 +128,6 @@ goblin, two more for the copies, and both copies dismissed on time after 30 s.
 
 **Run 4 (10:26):** Neal confirmed the blink works and likes it, and that our icon shows beside running food and drink icons,
 but too small. Measured from a screenshot: the game's circles are about 1.33 times ours. Resized from 48 to 64.
+
+**Run 5 (10:27): the size matches.** Screenshot beside running drink and food icons: same circle size and spacing, 2 pixels too
+low (`DROP` changed from 5 to 1, not yet seen). Still open: nothing left behind after leaving the world.
