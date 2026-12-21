@@ -1,0 +1,14 @@
+-- What the player reads on screen. Data only, so wording can change in one place.
+local M = {}
+
+-- level = the Necromancy level that unlocks this monster, or nil if none does.
+function M.tooStrong(monsterName, level)
+    if not level then return monsterName .. " is too strong to summon" end
+    return ("%s needs Necromancy level %d"):format(monsterName, level)
+end
+
+function M.minionLimit(cap)
+    return ("You can only have %d minion%s at your level"):format(cap, cap == 1 and "" or "s")
+end
+
+return M

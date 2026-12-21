@@ -726,6 +726,7 @@ end
 -- DominionRuntimeBlueprintLibrary:TryGiveItemToPlayer(PlayerController, ItemData, Count) -> bool
 -- (M0 runes helper, 2026-12-16). Paths from the game's asset list (make find-asset).
 M.TEST_ITEMS = {
+    axe = { "/Game/Gameplay/Character/Player/Equipment/Held/Hatchet/ITEM_Logging_Axe_Stone.ITEM_Logging_Axe_Stone" },
     weapon = { "/ScornedWilderness/Gameplay/Character/Player/Equipment/Held/Scimitar/ITEM_Scimitar_Rune.ITEM_Scimitar_Rune" },
     runes = {
         "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Earth.ITEM_Rune_Earth",
@@ -805,6 +806,36 @@ function M.giveItem(path, count)
     local ok = try("give item", function() return lib:TryGiveItemToPlayer(pc, item, count) end)
     if ok ~= true then return nil, "the game refused it (bag full?)" end
     return true, nil
+end
+
+-- ------------------------------------------------------------------ on-screen warnings (M3 P24, UNPROBED)
+-- Client_DisplayTextNotification(NotificationTag: GameplayTag, Text: FText), as RuneSchema calls it: on the
+-- player controller, with an empty tag (DragonWildsNpcLoader.cpp). It is a local HUD call when hosting alone.
+local NOTIFY = "/Script/Dominion.DominionPlayerController:Client_Display"
+
+function M.warn(text)
+    local pc = M.playerController()
+    if not pc then return false end
+    return try("warn", function()
+        pc:Client_DisplayTextNotification({ TagName = FName("None") }, FText(text))
+        return true
+    end) == true
+end
+
+-- Probe: which notification does the game itself use, e.g. for an axe too weak for a tree? Logs the
+-- function and its tag only; the text is never read.
+function M.watchNotifications()
+    for _, name in ipairs({ "TextNotification", "FixedTextNotification", "FixedTextNotificationAnd2DSound" }) do
+        local path = NOTIFY .. name
+        if not valid(StaticFindObject(path)) then log("notification watch: not found: " .. path)
+        else
+            local ok, err = pcall(RegisterHook, path, function(self, tag)
+                log("notification: " .. name .. " tag="
+                    .. tostring(safe(function() return tag:get().TagName:ToString() end, "?")))
+            end)
+            log("notification watch " .. name .. ": " .. (ok and "registered" or ("failed: " .. tostring(err))))
+        end
+    end
 end
 
 -- ------------------------------------------------------------------ saves (P7: RSSaves 1.4.0)

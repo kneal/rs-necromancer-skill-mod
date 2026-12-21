@@ -29,6 +29,9 @@ end
 function M.soulSlots(level) return reached(config.soulSlotLevels, level) end
 function M.maxPowerLevel(level) return reached(config.powerLevelLevels, level) end
 
+-- The Necromancy level that unlocks a power level, or nil if none does.
+function M.levelForPower(powerLevel) return config.powerLevelLevels[powerLevel] end
+
 -- Second Chance: the chance grows evenly from level 1 to 99.
 function M.raiseChance(level)
     local t = (math.max(1, math.min(99, level)) - 1) / 98

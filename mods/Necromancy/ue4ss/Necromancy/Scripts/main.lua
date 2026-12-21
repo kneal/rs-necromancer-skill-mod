@@ -10,6 +10,7 @@ local rules = require("rules")
 local corpses = require("corpses")
 local souls = require("souls")
 local minions = require("minions")
+local messages = require("messages")
 local game = require("game")
 local log, fail, try = game.log, game.fail, game.try
 
@@ -180,6 +181,18 @@ function commands.status()
     say("  nearest fresh corpse: " .. (c and c.monsterId or "none in range"))
 end
 
+-- Why this monster can't be summoned right now, for the log, or nil. Also warns the player on screen (P24).
+local function refusal(row, level)
+    if row.powerLevel > rules.maxPowerLevel(level) then
+        game.warn(messages.tooStrong(row.name, rules.levelForPower(row.powerLevel)))
+        return string.format("a %s is too strong for level %d", row.id, level)
+    end
+    local cap = rules.minionCap(level)
+    local can, why = minions.canSummon(registry, cap)
+    if not can then game.warn(messages.minionLimit(cap)); return why end
+    return nil
+end
+
 -- The nearest usable corpse. A body the game has already removed is marked used and skipped.
 local function nearestCorpse()
     local p = game.playerPosition()
@@ -213,11 +226,8 @@ local function castRaise()
     local c, why = nearestCorpse()
     if not c then return say("Second Chance: " .. why) end
     local row = roster.byId(c.monsterId)
-    if row.powerLevel > rules.maxPowerLevel(level) then
-        return say(string.format("Second Chance: a %s is too strong for level %d", c.monsterId, level))
-    end
-    local can, capWhy = minions.canSummon(registry, rules.minionCap(level))
-    if not can then return say("Second Chance: " .. capWhy) end
+    local refused = refusal(row, level)
+    if refused then return say("Second Chance: " .. refused) end
     corpses.claim(corpseState, c.key, "raise")
     local roll = math.random()
     if nextRaiseSure then roll, nextRaiseSure = 0, false; say("luck: this Second Chance always works") end
@@ -270,11 +280,8 @@ local function useSkull(row)
     local level = levelNow()
     if not level then return refundSkull(row, "the Necromancy skill isn't registered") end
     if not row.enabled then return refundSkull(row, "this monster can't be summoned in this version") end
-    if row.powerLevel > rules.maxPowerLevel(level) then
-        return refundSkull(row, string.format("a %s is too strong for level %d", row.id, level))
-    end
-    local can, capWhy = minions.canSummon(registry, rules.minionCap(level))
-    if not can then return refundSkull(row, capWhy) end
+    local refused = refusal(row, level)
+    if refused then return refundSkull(row, refused) end
     enqueue({ row = row, kind = "summoned", seconds = rules.releaseSeconds(row),
         onDone = function() giveXP("summon", row.powerLevel) end,
         onFail = function(reason) refundSkull(row, "the monster did not appear: " .. reason) end })
@@ -343,6 +350,13 @@ local function giveTestItems(kind, count)
 end
 function commands.luck() nextRaiseSure = true; say("luck: your next Second Chance on a body will work") end
 function commands.weapon() giveTestItems("weapon", 1) end
+function commands.axe() giveTestItems("axe", 1) end      -- P24: a stone axe, to try on an oak
+-- Test tool (P24): show the level warning, which a high-level character can't trigger with a goblin.
+function commands.warn()
+    local row = roster.byId("goblin_warrior")
+    local text = messages.tooStrong(row.name, rules.levelForPower(row.powerLevel))
+    say("warn: " .. text .. (game.warn(text) and " (sent)" or " (failed)"))
+end
 -- M3 test tool (P8): 4 embers, 1 skull and 1 soul-bound skull of each enabled monster.
 function commands.items()
     for _, row in ipairs(roster.rows) do
@@ -568,7 +582,8 @@ game.hookRemovals()
 game.hookItemUse()
 game.hookAudioItemUse()
 game.hookCrafts()
-say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, runes, luck, items, probeuse, summondelay <s>, dropall, station [workbench|altar])")
+game.watchNotifications()
+say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, axe, warn, runes, luck, items, probeuse, summondelay <s>, dropall, station [workbench|altar])")
 LoopAsync(config.tickMs, function()
     ExecuteInGameThread(function()
         local ok, err = pcall(tick)

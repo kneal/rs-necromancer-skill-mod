@@ -137,3 +137,15 @@ straight down for walkable ground, then `K2_TeleportTo` and the P12 effect.
 - He sees it as a template for a Scout-like spell (SPEC section 2, "Spell ideas we aren't using", and P20).
   The code is in commit `c0c2565`: `aim.lua` with its tests, `game.lookSpot` and `game.standAt`.
 - Not checked: walls, slopes, water, roofs, and whether a moved minion stays and fights there.
+
+## P24: on-screen warnings (2026-12-20, open)
+Refused summons (level too low, minion limit) now also show a message on screen, for skulls and Second Chance,
+through `Client_DisplayTextNotification` with an empty tag, as RuneSchema calls it.
+- **Pass when** `warn` shows "Goblin Warrior needs Necromancy level 10", and a third skull with two minions out
+  shows "You can only have 2 minions at your level".
+- **To match the game's own warning:** `axe` gives a stone axe; hit an oak with it. The game has a
+  `PH_FirstHitOakTreeWithStoneAxe` hook, so that pair is a known case. Log: `notification: <function> tag=<tag>`.
+  No line means the game shows that warning another way.
+- Other candidate for the tree's symbol: the hit "floaties" (`EFloatiesType` Resisted; symbols in
+  `/Game/Materials/DefaultTextures/T_Damage_Floaties_Types`). They belong to a hit on a target, so they may
+  not suit a summon that never happens.

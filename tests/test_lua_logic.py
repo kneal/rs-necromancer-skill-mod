@@ -21,7 +21,7 @@ def lua():
 @pytest.fixture
 def mods(lua):
     req = lua.eval("function(name) return (require(name)) end")   # Lua 5.4 require returns 2 values
-    return {name: req(name) for name in ("config", "roster", "rules", "corpses", "souls", "minions")}
+    return {name: req(name) for name in ("config", "roster", "rules", "corpses", "souls", "minions", "messages")}
 
 
 def table(lua, **kv):
@@ -333,3 +333,23 @@ def test_drops_row_overrides(lua, mods):
 
 def test_no_items_no_drops(lua, mods):
     assert drops(lua, mods, table(lua, id="x"), 0.0, 0.0) == []
+
+
+# ---------------------------------------------------------------- on-screen warnings (M3 P24)
+
+@pytest.mark.parametrize("pl,level", [(1, 1), (2, 10), (3, 20), (7, 80)])
+def test_level_needed_for_a_power_level(mods, pl, level):
+    assert mods["rules"].levelForPower(pl) == level
+    assert mods["rules"].maxPowerLevel(level) >= pl
+
+
+def test_no_level_is_enough_past_the_table(mods):
+    assert mods["rules"].levelForPower(8) is None
+
+
+def test_warnings_say_what_is_needed(mods):
+    m = mods["messages"]
+    assert m.tooStrong("Goblin Warrior", 10) == "Goblin Warrior needs Necromancy level 10"
+    assert m.tooStrong("Dragon", None) == "Dragon is too strong to summon"
+    assert m.minionLimit(1) == "You can only have 1 minion at your level"
+    assert m.minionLimit(2) == "You can only have 2 minions at your level"
