@@ -303,3 +303,9 @@ were probably ours; the log can't prove who landed a hit. Neal couldn't tell by 
 - What sets the attitude is unknown. The mod never sets one between minions; the Confuse effect that makes them ours is the suspect.
 - Fix ideas: make them friendly to each other (preferred, no known way yet), or give back health lost to another of ours. The second
   can't undo a killing blow.
+
+**Who hits whom, plan:** `LastDamageEvent` sits in an instanced struct, so it isn't read. Instead `attack:` lines come from each creature's
+`AiAttackComponent` records (usmap): damage, and the victim nearest to the recorded spot; `<- OUR OWN` marks one of ours hitting another.
+Neal also asked: can the player stand back and use fire spells without hurting their minions? `staff` gives the Ancestral Staff and 200
+fire, air, earth and water runes (the game's Tier 8 preset). A `hit:` line with no matching `attack:` line points to the player's spell.
+**Unprobed.**

@@ -547,7 +547,16 @@ end
 
 -- Probe (minions hurting each other): when a minion loses health, log how much and who was within reach.
 local lastHealth = {}
+local function whose(key)
+    return (minions.get(registry, key) and "OURS " or "") .. (key:match("BP_AI_(.-)_Character") or key) .. " " .. (key:match("(%d+)$") or "")
+end
 local function watchHits()
+    if minions.count(registry) > 0 then
+        for _, h in ipairs(game.newHits(40)) do
+            say(string.format("attack: %s hit %s for %.0f (%.1f m from the recorded spot)%s", whose(h.by), whose(h.victim), h.amount or -1,
+                h.metres, minions.get(registry, h.by) and minions.get(registry, h.victim) and " <- OUR OWN" or ""))
+        end
+    end
     local seen = {}
     for _, m in ipairs(minions.all(registry)) do
         local actor = actors[m.handle]
@@ -580,6 +589,7 @@ function commands.luck()
 end
 function commands.buffs() giveTestItems("buffs", 2) end
 function commands.weapon() giveTestItems("weapon", 1) end
+function commands.staff() giveTestItems("staff", 1); giveTestItems("staffRunes", 200) end    -- fire spells near our minions
 function commands.dragon() giveTestItems("dragon", 1); giveTestItems("food", 5) end
 function commands.axe() giveTestItems("axe", 1) end      -- P24: a stone axe, to try on an oak
 -- Test tool (P24): show the level warning, which a high-level character can't trigger with a goblin.
@@ -868,7 +878,7 @@ game.hookItemUse()
 game.hookAudioItemUse()
 game.hookCrafts()
 game.watchNotifications()
-say("loaded (M4 spells; commands: status, skill, dismiss, enemy, boss, scout, bless, triple, rupture, hurt [health|kill], buffs, trace, xp <amount>, tough, dragon, weapon, axe, logs, rows, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
+say("loaded (M4 spells; commands: status, skill, dismiss, enemy, boss, scout, bless, triple, rupture, hurt [health|kill], buffs, trace, xp <amount>, tough, dragon, weapon, staff, axe, logs, rows, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
 host.loop(config.tickMs, function()
     local ok, err = pcall(tick)
     if not ok then fail("tick", err) end

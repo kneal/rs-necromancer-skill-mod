@@ -478,6 +478,46 @@ end
 
 function M.keyOf(actor) return full(actor) end
 
+-- Probe (minions hurting each other): the hits each creature within radiusM has on record since the last call, as
+-- { by, amount, victim, metres }. AiAttackComponent.CurrentAttack.DamagedActors and .CachedDamageInfo[].DamagedActors
+-- hold a PointDamageEvent { Amount, VictimLocation, AttackId, ID } (usmap); the victim is whoever stands nearest to
+-- VictimLocation, since its own handle can't be read. Read-only.
+local hitsSeen = {}
+function M.newHits(radiusM)
+    local out, here, all = {}, M.playerPosition(), {}
+    for _, ai in ipairs(here and safe(function() return FindAllOf("DominionAICharacter") end, nil) or {}) do
+        local at = safe(function() return location(ai) end, nil)
+        local key = full(ai)
+        if key and at and distanceM(at, here) <= radiusM then table.insert(all, { actor = ai, key = key, at = at }) end
+    end
+    local seen = {}
+    for _, a in ipairs(all) do
+        local function read(list)
+            list:ForEach(function(_, elem)
+                local e = elem:get().PointDamageEvent
+                local spot = { X = e.VictimLocation.X, Y = e.VictimLocation.Y, Z = e.VictimLocation.Z }
+                local id = string.format("%s|%s|%s|%.0f|%.0f", a.key, tostring(e.AttackId), tostring(e.ID), spot.X, spot.Y)
+                if not hitsSeen[id] and not seen[id] then
+                    local victim, best = "nobody seen", distanceM(here, spot)
+                    if best <= 3 then victim = "YOU" else best = 3 end
+                    for _, b in ipairs(all) do
+                        local d = distanceM(b.at, spot)
+                        if b.key ~= a.key and d < best then victim, best = b.key, d end
+                    end
+                    table.insert(out, { by = a.key, amount = e.Amount, victim = victim, metres = best })
+                end
+                seen[id] = true
+            end)
+        end
+        safe(function() read(a.actor.AiAttackComponent.CurrentAttack.DamagedActors) end, nil)
+        safe(function()
+            a.actor.AiAttackComponent.CachedDamageInfo:ForEach(function(_, outcome) read(outcome:get().DamagedActors) end)
+        end, nil)
+    end
+    hitsSeen = seen
+    return out
+end
+
 -- Probe (minions hurting each other): every living creature within radiusM of `actor`, and how each sees the other
 -- (0 friendly, 1 neutral, 2 hostile). Read-only.
 function M.around(actor, radiusM)
@@ -1165,6 +1205,14 @@ M.TEST_ITEMS = {
         "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_Focused_T3_Attack.ITEM_Consumable_Potion_Focused_T3_Attack",
         "/Game/Gameplay/Items/Consumables/Food/Items/v3/ITEM_Consumable_Tea_Redberry.ITEM_Consumable_Tea_Redberry",
         "/Game/Gameplay/Items/Consumables/Food/Items/v3/ITEM_Consumable_RoastDinner.ITEM_Consumable_RoastDinner",
+    },
+    -- The staff and runes of the same Tier 8 preset.
+    staff = { "/ScornedWilderness/Gameplay/Character/Player/Equipment/Held/Staff/ITEM_Staff_Ancestral.ITEM_Staff_Ancestral" },
+    staffRunes = {
+        "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Fire.ITEM_Rune_Fire",
+        "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Air.ITEM_Rune_Air",
+        "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Earth.ITEM_Rune_Earth",
+        "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Water.ITEM_Rune_Water",
     },
     logs = { "/Game/Gameplay/Items/Resources/Wood/ITEM_Resources_Wood_Ash.ITEM_Resources_Wood_Ash" },
     axe = { "/Game/Gameplay/Character/Player/Equipment/Held/Hatchet/ITEM_Logging_Axe_Stone.ITEM_Logging_Axe_Stone" },
