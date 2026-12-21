@@ -391,8 +391,8 @@ local function castRupture(spot)
         table.insert(blasts, { damage = rules.ruptureDamage(roster.byId(g.monsterId).powerLevel, g.share), targets = keys })
     end
     local hits = minions.blastHits(registry, blasts)
-    if #hits == 0 then game.warn(messages.nothingInBlast()); return say("Soul Rupture: no enemies in reach; your minions stay") end
-    say("Soul Rupture: " .. #group .. " exploding")
+    -- Aimed, so it always goes off, even with no enemy near (Neal, 2026-12-21: "you highlight then boom").
+    say("Soul Rupture: " .. #group .. " exploding, " .. #hits .. " enemies in reach")
     checking = { at = now + 1, before = game.healthSnapshot(25), hit = {} }
     for _, g in ipairs(group) do
         checking.hit[g.handle] = true

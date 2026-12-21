@@ -21,7 +21,6 @@ function M.noMinionToRupture() return "You have no minion to detonate" end
 
 function M.noMinionInCircle() return "None of your minions are inside the circle" end
 
-function M.nothingInBlast() return "No enemies are close enough to your minions" end
 
 function M.noRoom(monsterName) return monsterName .. " couldn't appear here. Try a more open spot" end
 

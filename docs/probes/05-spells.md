@@ -380,3 +380,8 @@ in the circle`). Neal: "we are missing the animation aspect of it activating". F
 **Run 2 (15:03): the cast goes through.** Aiming pose shown; the cast found the goblin inside the circle and, with nothing near it, gave
 `No enemies are close enough to your minions` on screen. No circle is drawn: the base `BP_SpellPlacementVisualizer` shows nothing.
 Next: Cabbage Rain's circle (sphere mesh, a ground trace, no requirement messages in its `ValidateSpellPlacement`). Needs an install.
+
+**Run 3 (15:05): a giant rat fighting our goblin was not hit** (`no enemies in reach`): Rupture only counted creatures hostile to the
+player. Fixed: anything that fought one of our minions in the last 10 s counts too (`foeMemorySeconds`); a peaceful animal nobody fights is
+still left alone. Then Neal: "because of the aiming we should be able to blow it up even without enemies... It's a point click spell you
+highlight then boom." Changed: Rupture always goes off on the minions in the circle. **Unprobed.**
