@@ -197,3 +197,24 @@ being read as 0 XP. Up to 10 s of XP before an exit can be missed by our copy. I
   level 55). After another restart, Neal: "still level 55 and no message this time".
 - This is the second character load after a reinstall where the skill started at 0 (P14 was the first), so the RSSaves
   restore problem repeats, though both were on Tester.
+
+## P26: the Ossuary Altar, our own bench (2026-12-20, desk research only; nothing run in game)
+**Looks possible.** Sources: RuneSchema 1.0.2 docs and source, the game's `.usmap`, and `BP_Crafting_Rune_Altar` unpacked
+with retoc.
+- A bench's recipes come from `CraftingStationComponent.CraftingDataRowHandle` (table + row) on the placed actor. It
+  also has cached copies (`CraftingDataRowCached`, `CachedLabeledRecipes`, `ValidRecipes`).
+- A RuneSchema `$Clone` of a `BuildingPieceData` gets its own name, icon, cost, menu entry and saved identity, but shares
+  the source's actor class, so by itself it opens the source's recipes.
+- **Route A, no new Unreal actor (try first):** `$Clone` the Rune Altar piece, add our own row to
+  `DT_CraftingStationsDataTable` with `raw/`, and have `game.lua` point the row handle at it on placed actors whose
+  `BuildingPieceData` is our clone. A different model would also be set from Lua, using a mesh the game ships.
+  Unknown: whether the placed actor's `BuildingPieceData` is the clone (also after a reload), and whether the handle can
+  be changed before the caches fill. RuneSchema refreshes shop caches with a native function found by fingerprint, for
+  vendors on clients only; Lua can't call it. Never set the handle on the class default: that changes every Rune Altar.
+- **Route B, a cooked actor (RuneSchema's documented way, used by the Coinage mod):** a child of the game's bench
+  Blueprint with our row on its component. Our Unreal project needs stand-ins for `/Script/Dominion` classes (a C++
+  module) and the parent Blueprints at the same paths. UE 5.6, MSVC 14.44 and the Windows SDK are installed here; a
+  module build has not been tried. Stand-ins stay out of git and out of the pak.
+- Either way: test removing the mod again with an altar placed (P14 had none).
+- Game models that could fit: `SM_Dragons_Arena_Altar_01v1`, `SM_Altar_02v1` to `06v1`, `SM_Coffin_01v1`,
+  `SM_Sarcophagus01`, with `SM_Skull_01` or `SM_BonePile_01` on top. Not looked at yet.
