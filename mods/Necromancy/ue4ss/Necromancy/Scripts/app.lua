@@ -365,6 +365,9 @@ local function castLastRites()
 end
 function commands.bless() castLastRites() end    -- test tool: the same thing without the spell
 
+-- When each creature last hit or was hit by one of your minions (Rupture's targets; filled by watchHits).
+local foughtAt = {}
+
 -- Soul Rupture (SPEC 2, P21): the minions inside the circle you aimed explode at once. We pick the targets one by one, so players,
 -- buildings and your other minions can't be hit (SPEC 5 rule 1).
 local function castRupture(spot)
@@ -601,7 +604,6 @@ end
 -- a stray swing took is given back. Also logs every hit on them and who was within reach.
 local lastHealth = {}
 local strays = {}            -- victim -> { amount, until_ }: the loss can show a tick after the hit
-local foughtAt = {}          -- creature -> when it last hit or was hit by one of your minions (Rupture's targets)
 local function whose(key)
     return (minions.get(registry, key) and "OURS " or "") .. (key:match("BP_AI_(.-)_Character") or key) .. " " .. (key:match("(%d+)$") or "")
 end
