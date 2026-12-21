@@ -108,6 +108,15 @@ Neal would love monsters rising from the ground, but doesn't expect it to be rea
 - Run 1: effects show. Neal: the disappear "looks really good"; the appear started after the goblin existed.
 - Run 2: take the follower at once, hide it (SetActorHiddenInGame), reveal after 0.5 s (`appeardelay`).
   Neal: it appears, disappears during the effect, then reappears; 0.5 s is fine if it only appeared once.
-  Next: hide it as it is created (NotifyOnNewObject on roster classes, bHidden) while a summon is pending.
+- Run 3 (2026-12-20): hide it as it is created (NotifyOnNewObject on roster classes, bHidden). Still appears,
+  vanishes, reappears.
+- Run 4 (2026-12-20): also look every 10 ms and log each step. Same result, and the log shows why:
+  `spawn watch hits=1, hidden at birth=1`, then `hidden already=false` when we took the follower 136 ms and
+  60 ms after ToggleFollower. The spawn undoes the hide before `FollowerComponent.Follower` is set.
+- Neal chose effect first, no hiding (2026-12-20). The effect plays where the monster is expected and the
+  monster is called 0.5 s later (`appearLeadSeconds`, `appeardelay`). We don't know how the game picks the
+  spot, so each landing is measured relative to the player and used for the next effect. The first summon
+  after a launch has no measurement yet, so its effect still plays when the monster lands.
+  Log: `landing: ... from the character: ...; from the camera: ...; effect missed by N cm`. Unprobed.
 - A third summon at level 54 was refused by the minion cap (2), as designed.
 - Bug found and fixed (1eeae32): a skull given during the 1.6 s wait (stack 12 -> 11 -> 12) cancelled the summon.

@@ -10,6 +10,7 @@ local rules = require("rules")
 local corpses = require("corpses")
 local souls = require("souls")
 local minions = require("minions")
+local placement = require("placement")
 local game = require("game")
 local log, fail, try = game.log, game.fail, game.try
 
@@ -35,7 +36,8 @@ local toRoll = {}                -- monsters waiting for their drop roll: key ->
 local dropAll = false            -- dropall test command: every monster rolls both drops
 local actors = {}            -- minion handle -> actor
 local queue = {}             -- summons waiting to run, one at a time (one follower slot)
-local active = nil           -- the summon in progress
+local starting = nil         -- the summon whose effect is playing; its monster comes at starting.at
+local active = nil           -- the summon in progress: called, waiting for its monster
 
 local function say(msg) log(msg) end
 
@@ -95,7 +97,7 @@ end
 
 local function resetWorld()
     corpseState, corpseActors = corpses.new(), {}
-    registry, actors, queue, active = minions.new(), {}, {}, nil
+    registry, actors, queue, starting, active = minions.new(), {}, {}, nil, nil
     guid, soulState, revision = nil, nil, 0
     game.forgetDeaths()
     toRoll = {}
@@ -105,32 +107,35 @@ end
 -- A summon is { row, kind, seconds, parent, onDone(handle) , onFail(reason) }. They run one at a time.
 local function enqueue(s) table.insert(queue, s) end
 
--- P12: a new minion is hidden while the appear effect builds, then revealed (Neal: the goblin popped in
--- before the effect). reveals: { actor, at }.
-local reveals = {}
-local appearDelay = nil          -- appeardelay command override; nil = config.appearRevealSeconds
-local strays = {}                -- monsters hidden at birth that weren't ours: un-hide them
-local function runReveals()
-    for _, obj in ipairs(game.takeBornHidden()) do table.insert(strays, obj) end
-    for i = #strays, 1, -1 do
-        local key = game.exists(strays[i]) and game.keyOf(strays[i]) or nil
-        if not key then table.remove(strays, i)
-        elseif minions.get(registry, key) then table.remove(strays, i)        -- ours: its reveal handles it
-        elseif not active then game.setHidden(strays[i], false); table.remove(strays, i) end
+-- P12: the effect starts first and the monster spawns into it. Hiding a spawned monster until the effect
+-- peaked never worked: the game un-hides it before we can take it (3 runs, 03-items.md). The game picks
+-- the landing spot, so each landing is measured and used for the next effect.
+local effectLead = nil           -- appeardelay command override; nil = config.appearLeadSeconds
+local landing = nil              -- last measured landing, as a placement offset; nil until one is seen
+local function lead() return effectLead or config.appearLeadSeconds end
+
+local function describeOffset(o)
+    return string.format("forward %d right %d up %d", math.floor(o.forward + 0.5), math.floor(o.right + 0.5),
+        math.floor(o.up + 0.5))
+end
+
+-- Logs where the monster landed (cm) and remembers it. Plays the effect here if none has played yet.
+local function measureLanding(s, actor)
+    local pos = game.positionOf(actor)
+    if not pos then return end
+    if not s.effectSpot then game.appearEffectAt(pos) end
+    if not s.place then return end
+    local o = placement.offset(s.place, pos)
+    local v = s.place
+    local view = v.viewYaw and placement.offset({ x = v.x, y = v.y, z = v.z, yaw = v.viewYaw }, pos)
+    local miss = "no effect spot yet"
+    if s.effectSpot then
+        local dx, dy = pos.x - s.effectSpot.x, pos.y - s.effectSpot.y
+        miss = string.format("effect missed by %d cm", math.floor(math.sqrt(dx * dx + dy * dy) + 0.5))
     end
-    for i = #reveals, 1, -1 do
-        local r = reveals[i]
-        if not game.exists(r.actor) then table.remove(reveals, i)
-        elseif game.clock() >= r.at then
-            game.setHidden(r.actor, false)
-            table.remove(reveals, i)
-            say(string.format("appear: revealed %d ms after it was taken; the game un-hid it %d time(s) before that",
-                math.floor((game.clock() - r.taken) * 1000), r.unhidden))
-        elseif not game.isHidden(r.actor) then      -- the game showed it early: hide it again
-            r.unhidden = r.unhidden + 1
-            game.setHidden(r.actor, true)
-        end
-    end
+    say(string.format("landing: %d ms after the call; from the character: %s; from the camera: %s; %s",
+        math.floor((game.clock() - s.called) * 1000), describeOffset(o), view and describeOffset(view) or "?", miss))
+    landing = o
 end
 
 -- Takes the active summon's monster if it has appeared. Returns true when it has.
@@ -139,27 +144,38 @@ local function takeActive()
     if not actor then return false end
     local handle = game.keyOf(actor)
     actors[handle] = actor
-    local wasHidden = game.isHidden(actor)
-    game.forceHidden(actor)                                              -- P12
-    game.appearEffect(actor)
-    local clock = game.clock()
-    table.insert(reveals, { actor = actor, taken = clock, unhidden = 0,
-        at = clock + (appearDelay or config.appearRevealSeconds) })
-    local born, stuck = game.births()
-    say(string.format("appear: taken %d ms after the summon call; hidden already=%s; spawn watch hits=%d, hidden at birth=%d",
-        math.floor((clock - active.clock) * 1000), tostring(wasHidden), born, stuck))
+    measureLanding(active, actor)
     minions.add(registry, { handle = handle, kind = active.kind, monsterId = active.row.id,
         expiresAt = now + active.seconds, parent = active.parent })
     say(string.format("summoned %s %s for %d s (friendly=%s)", active.kind, active.row.id, active.seconds,
         tostring(game.attitudeToPlayer(actor) == "0")))
     if active.onDone then active.onDone(handle) end
     active = nil
-    game.expectSummon(false)
     return true
 end
 
--- While a summon is pending or a minion is waiting for its reveal, look every few ms instead of every
--- tick: at 250 ms the goblin could stand in plain view before we took and hid it (P12, run 3).
+-- The effect has had its lead: call the monster.
+local function callMonster()
+    local s = starting
+    starting = nil
+    s.place = game.playerPlace()
+    s.called = game.clock()
+    local comp, err = game.startSummon(s.row)
+    if not comp then
+        if s.onFail then s.onFail(err) end
+        return
+    end
+    s.comp, s.started = comp, now
+    active = s
+    takeActive()
+end
+
+local function step()
+    if starting and game.clock() >= starting.at then callMonster() end
+    if active then takeActive() end
+end
+
+-- A tick (250 ms) is too coarse for the lead, so while a summon runs, step every few ms.
 local watching = false
 local function watchClosely()
     if watching then return end
@@ -167,41 +183,29 @@ local function watchClosely()
     LoopAsync(config.summonWatchMs, function()
         if not watching then return true end
         ExecuteInGameThread(function()
-            try("summon watch", function()
-                if active then takeActive() end
-                runReveals()
-            end)
-            if not active and #reveals == 0 then watching = false end
+            try("summon step", step)
+            if not (starting or active) then watching = false end
         end)
         return false
     end)
 end
 
 local function runSummons()
-    runReveals()
-    if active then
-        if takeActive() then return
-        elseif now - active.started > config.summonTimeoutSeconds then
-            local s = active
-            active = nil
-            game.expectSummon(false)
-            if s.onFail then s.onFail("the monster did not appear") end
-        end
-        return
+    if active and now - active.started > config.summonTimeoutSeconds then
+        local s = active
+        active = nil
+        if s.onFail then s.onFail("the monster did not appear") end
     end
+    if active or starting then return end
     local s = table.remove(queue, 1)
     if not s then return end
-    game.expectSummon(true)                  -- P12: hide it as it is created
-    s.clock = game.clock()
-    local comp, err = game.startSummon(s.row)
-    if not comp then
-        game.expectSummon(false)
-        if s.onFail then s.onFail(err) end
-        return
+    local place = landing and game.playerPlace()
+    if place then
+        s.effectSpot = placement.spot(place, landing)
+        game.appearEffectAt(s.effectSpot)
     end
-    s.comp, s.started = comp, now
-    active = s
-    takeActive()          -- P12: the follower may already exist; take it now, before it is drawn
+    s.at = game.clock() + lead()
+    starting = s
     watchClosely()
 end
 
@@ -365,12 +369,12 @@ function commands.dropall()
     say("dropall: " .. (dropAll and "on, every new monster drops an ember and its skull" or "off, normal chances"))
 end
 
--- Test command (P12): try how long a new minion stays hidden while its effect builds, until restart.
+-- Test command (P12): try how long the effect plays before its monster spawns, until restart.
 function commands.appeardelay(arg)
     local s = tonumber(arg)
-    if not s or s < 0 or s > 3 then return say("appeardelay: give seconds 0-3, e.g. appeardelay 0.75") end
-    appearDelay = s
-    say(string.format("appeardelay: new minions appear %.2f s into their effect", s))
+    if not s or s < 0 or s > 1.5 then return say("appeardelay: give seconds 0-1.5, e.g. appeardelay 0.75") end
+    effectLead = s
+    say(string.format("appeardelay: the effect starts %.2f s before the monster", s))
 end
 
 -- Test command: try a crush delay live (seconds), until the game restarts. Tune config.lua from it.
@@ -588,7 +592,8 @@ local function tick()
         -- Remember the skull leaving as soon as it is seen: a skull picked up during the wait refills
         -- the stack (Neal's run: 12 -> 11 -> 12) and must not cancel the summon.
         if path ~= u.item or count < u.count then u.consumed = true end
-        if u.consumed and now - u.started >= delay then
+        -- The effect starts lead() before the monster, which should land on the crush.
+        if u.consumed and now - u.started >= delay - lead() then
             table.remove(skullUses, i)
             try("soulbearer skull", function() useSkull(u.row) end)
         elseif now - u.started > math.max(config.skullUseWaitSeconds, delay + 1) then
@@ -621,11 +626,6 @@ game.hookRemovals()
 game.hookItemUse()
 game.hookAudioItemUse()
 game.hookCrafts()
-do
-    local classes = {}
-    for _, row in ipairs(roster.rows) do if row.enabled then table.insert(classes, row.class) end end
-    game.watchSpawns(classes)
-end
 say("loaded (M2 skill; commands: status, skill, harvest, release [slot], dismiss, enemy, xp <amount>, weapon, runes, luck, items, probeuse, summondelay <s>, dropall, station [workbench|altar], appeardelay <s>)")
 LoopAsync(config.tickMs, function()
     ExecuteInGameThread(function()

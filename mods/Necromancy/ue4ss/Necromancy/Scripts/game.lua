@@ -175,78 +175,49 @@ end
 local FX_IN = "/Game/Art/VFX/Library/Spells/Mount/NS_Teleport_Mount_In.NS_Teleport_Mount_In"
 local FX_OUT = "/Game/Art/VFX/Library/Spells/Mount/NS_Teleport_Mount_Out.NS_Teleport_Mount_Out"
 
-local function playEffect(path, actor)
-    if not valid(actor) then return false end
+-- p = { x, y, z } in the world; ctx = any actor in it.
+local function playEffectAt(path, ctx, p)
+    if not valid(ctx) then return false end
     return try("effect " .. path, function()
         local lib = StaticFindObject("/Script/Niagara.Default__NiagaraFunctionLibrary")
         local fx = loadObject(path)
         if not (valid(lib) and valid(fx)) then error("Niagara library or " .. path .. " unavailable") end
-        local p = location(actor)
-        lib:SpawnSystemAtLocation(actor, fx, { X = p.X, Y = p.Y, Z = p.Z }, { Pitch = 0, Yaw = 0, Roll = 0 },
+        lib:SpawnSystemAtLocation(ctx, fx, { X = p.x, Y = p.y, Z = p.z }, { Pitch = 0, Yaw = 0, Roll = 0 },
             { X = 1, Y = 1, Z = 1 }, true, true, 0, false)
         return true
     end) == true
 end
 
-function M.appearEffect(actor) return playEffect(FX_IN, actor) end
-
--- Run 1 of hide-then-reveal: the game drew the goblin for a frame before we could hide it, so Neal saw
--- appear, vanish, appear. Now each roster class is watched with UE4SS NotifyOnNewObject (as RSSaves'
--- SkipIntro does) and, only while one of our summons is pending, a new one is hidden as it is created
--- (AActor.bHidden, engine) before it is ever drawn. main.lua reveals ours on time and un-hides any
--- other monster caught in that window.
-local expectingSummon = false
-local bornHidden = {}
-local births = { count = 0, stuck = 0 }   -- for the log: watch hits in this summon, and how many read back hidden
-
-function M.watchSpawns(classes)
-    for _, cls in ipairs(classes) do
-        local ok, err = pcall(NotifyOnNewObject, cls, function(obj)
-            if not expectingSummon then return end
-            pcall(function() obj.bHidden = true end)
-            births.count = births.count + 1
-            if M.isHidden(obj) then births.stuck = births.stuck + 1 end
-            table.insert(bornHidden, obj)
-        end)
-        log("spawn watch " .. cls .. ": " .. (ok and "registered" or ("failed: " .. tostring(err))))
-    end
+-- An actor's position as { x, y, z }, or nil.
+function M.positionOf(actor)
+    if not valid(actor) then return nil end
+    local p = safe(function() return location(actor) end, nil)
+    return p and { x = p.X, y = p.Y, z = p.Z } or nil
 end
 
-function M.expectSummon(on)
-    expectingSummon = on and true or false
-    if expectingSummon then births = { count = 0, stuck = 0 } end
-end
+-- The appear effect at a spot in the world.
+function M.appearEffectAt(spot) return playEffectAt(FX_IN, M.playerPawn(), spot) end
 
-function M.births() return births.count, births.stuck end
-
-function M.isHidden(actor)
-    return safe(function() return actor.bHidden end, nil) == true
+-- The player as { x, y, z, yaw (character), viewYaw (camera) }: which yaw the game's follower spawn
+-- uses is not known yet, so P12 logs both.
+function M.playerPlace()
+    local pawn, pc = M.playerPawn(), M.playerController()
+    local p = M.positionOf(pawn)
+    if not p then return nil end
+    p.yaw = safe(function() return pawn:K2_GetActorRotation().Yaw end, nil)
+    p.viewYaw = safe(function() return pc:GetControlRotation().Yaw end, nil)
+    if not p.yaw then return nil end
+    return p
 end
 
 -- Wall-clock seconds, for timing finer than a tick (os.clock is elapsed time on Windows).
 function M.clock() return os.clock() end
 
--- Monsters hidden at birth since the last call.
-function M.takeBornHidden() local out = bornHidden; bornHidden = {}; return out end
-
--- AActor:SetActorHiddenInGame (engine). Used to keep a new minion unseen while its effect builds.
-function M.setHidden(actor, hidden)
-    if not valid(actor) then return false end
-    return try("SetActorHiddenInGame", function() actor:SetActorHiddenInGame(hidden); return true end) == true
-end
-
--- SetActorHiddenInGame does nothing when bHidden already has that value (engine), so an actor whose
--- bHidden was only written directly could still be drawn. Going through false first makes it take effect;
--- both calls happen in one frame, so nothing is drawn in between.
-function M.forceHidden(actor)
-    M.setHidden(actor, false)
-    return M.setHidden(actor, true)
-end
-
 -- Removes a minion without a death (P4b: K2_DestroyActor; toggling the follower off counts as a death).
 function M.destroy(actor)
     if not valid(actor) then return false end
-    playEffect(FX_OUT, actor)
+    local p = M.positionOf(actor)
+    if p then playEffectAt(FX_OUT, actor, p) end
     return try("destroy minion", function() actor:K2_DestroyActor(); return true end) == true
 end
 

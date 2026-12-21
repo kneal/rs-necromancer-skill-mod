@@ -366,6 +366,17 @@ toolbar, and XP arrives for the craft, the summon and the minion's kills.
   found casts). The game removes the item itself, so rule 5 becomes: if the spawn fails, give the skull
   back. The donor's own effect (a potion's heal) must be swapped out, as the spells' dash was.
 - **Appear (P12).** A game VFX played where the minion spawns. Find one in the game files.
+- **On-screen warnings (Neal, 2026-12-20; to do).** When a summon is refused (level too low, minion limit
+  reached), warn the player the way the game does when a tool's level is too low for a tree. Found so far,
+  not tried by us:
+  - `/Script/Dominion.DominionPlayerController:Client_DisplayTextNotification(NotificationTag, Text)` shows
+    our own text. RuneSchema calls it with an empty tag for quest and event messages
+    (`DragonWildsNpcLoader.cpp`), so it is the first thing to probe.
+  - The game's own refusals pair a gameplay tag with fixed text: `LowPowerLevelNotification`
+    (`AbilityModule_NetFishing`), `PlayerTooLowLevelNotificationTag` (`AgilityCourseStarter`), both from the
+    usmap. `/Game/UI/Notifications/FTN_Generic` is probably the tag-to-text table (unread).
+  - Still unknown: which one the axe-on-a-tree warning uses, and where its symbol comes from. Probe: hook the
+    `Client_Display*Notification` functions and have Neal hit a tree that is too hard for the axe.
 - **Kill credit (P13).** Unknown: who dealt the killing blow. Try the death poll plus the victim's last
   damage instigator.
 - **Removal (P14).** RuneSchema's orphan cleanup handles our items when the mod is gone; test on a backup.
