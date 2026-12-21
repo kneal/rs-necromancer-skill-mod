@@ -360,7 +360,7 @@ local BUFF_ART = "/Game/Art/UI/HUD/Survival_Core/Buffs/"
 local RING = "/Game/Materials/UI/ProgressBars/MI_CurvedProgressBar_BuffIcons.MI_CurvedProgressBar_BuffIcons"
 local MINION_PICTURE = "/Game/Mods/Necromancy/UI/Icons/T_Icon_Tag_Skill_Necromancy.T_Icon_Tag_Skill_Necromancy"
 local RING_COLOUR = { R = 0.10, G = 0.85, B = 0.25, A = 1 }          -- necromancy green
-local CIRCLE, PICTURE = 48, 30                                       -- sizes from Neal's screenshot (2026-12-21)
+local CIRCLE, PICTURE, DROP = 64, 44, 5                              -- measured against the game's icons (2026-12-21)
 local HIDDEN, SHOWN = 1, 3                                           -- ESlateVisibility: Collapsed, HitTestInvisible
 local CENTRE = 2                                                     -- EHorizontalAlignment / EVerticalAlignment
 local upkeep, cells, countdownBroken = nil, {}, false
@@ -404,7 +404,7 @@ local function buildCell(home)
     cell.text:SetStyle(loadObject("/Game/UI/Styles/Texts/CUIS_Upkeep_CurrentValue.CUIS_Upkeep_CurrentValue_C"))
     cell.root:AddChildToVerticalBox(cell.text):SetHorizontalAlignment(CENTRE)
     local slot = row:AddChildToHorizontalBox(cell.root)
-    slot:SetPadding({ Left = 7, Top = 0, Right = 7, Bottom = 0 })
+    slot:SetPadding({ Left = 0, Top = DROP, Right = 0, Bottom = 0 })
     slot:SetVerticalAlignment(CENTRE)
     log("countdown: icon added to " .. full(row))
     return cell

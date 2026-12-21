@@ -478,8 +478,7 @@ results in `docs/probes/05-spells.md`:
 - **If P19 and P20 both fail,** Heel takes Scout's place at level 15. Tell Neal first.
 - **Last Rites** needs P13 (M3) to say *which* minion made the kill, not only that one of ours did. The
   mod already controls minion timers, so adding time needs no probe.
-- **Triplicate's time** is now an even rise from 30 s at level 45 to 60 s at 99. Replace the jump at
-  level 75 that M2 built (`triplicateLongFromLevel` in `config.lua`, and `rules.lua`), tests first.
+- **Triplicate's time** rises evenly from 30 s at level 45 to 60 s at 99. **Built 2026-12-21.**
 - **Per-level bonuses** (section 3): longer life and Soul Recovery are built here too. Both are rules in
   `rules.lua`, tested outside the game. Showing them as rows in the Skills panel needs RuneSchema's
   `MinorPerks`, which wants a real game effect behind each row, so look for a harmless one.

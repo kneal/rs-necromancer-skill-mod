@@ -10,10 +10,9 @@ return {
     -- SPEC 4: raised corpses last half as long as the same monster summoned from a skull.
     raiseFactor = 0.5,
 
-    -- SPEC 2 and 3: Triplicate lasts 30 s, or 60 s from level 75. Two copies, so three fight.
-    triplicateSeconds = 30,
-    triplicateSecondsLong = 60,
-    triplicateLongFromLevel = 75,
+    -- SPEC 2: Triplicate's copies last 30 s at level 45, rising evenly to 60 s at 99. Two copies, so three fight.
+    triplicateSecondsAt45 = 30,
+    triplicateSecondsAt99 = 60,
     copies = 2,
 
     -- SPEC 2 (decided 2026-12-17): Second Chance works 25% of the time at level 1, rising evenly to 60% at 99.

@@ -125,3 +125,6 @@ Last Rites in the same run: +15 s for a rat killed at the end of the blessing; t
 goblin, two more for the copies, and both copies dismissed on time after 30 s.
 - **Still open:** the blink when Last Rites adds time hasn't been confirmed by Neal; lining up beside a running potion or food icon;
   nothing left behind after leaving the world.
+
+**Run 4 (10:26):** Neal confirmed the blink works and likes it, and that our icon shows beside running food and drink icons,
+but too small. Measured from a screenshot: the game's circles are about 1.33 times ours. Resized from 48 to 64.

@@ -13,8 +13,8 @@ function M.raiseSeconds(row)
 end
 
 function M.triplicateSeconds(level)
-    if level >= config.triplicateLongFromLevel then return config.triplicateSecondsLong end
-    return config.triplicateSeconds
+    local share = math.max(0, math.min(1, (level - 45) / (99 - 45)))
+    return config.triplicateSecondsAt45 + share * (config.triplicateSecondsAt99 - config.triplicateSecondsAt45)
 end
 
 -- How many of the listed thresholds `level` has reached.

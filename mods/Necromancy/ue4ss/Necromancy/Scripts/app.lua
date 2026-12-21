@@ -142,7 +142,7 @@ local function takeActive()
     say(string.format("appear: effect %d ms after the call", math.floor((game.clock() - active.called) * 1000)))
     minions.add(registry, { handle = handle, kind = active.kind, monsterId = active.row.id,
         startedAt = now, seconds = active.seconds, expiresAt = now + active.seconds, parent = active.parent })
-    say(string.format("summoned %s %s for %d s (friendly=%s)", active.kind, active.row.id, active.seconds,
+    say(string.format("summoned %s %s for %.0f s (friendly=%s)", active.kind, active.row.id, active.seconds,
         tostring(game.attitudeToPlayer(actor) == "0")))
     if active.onDone then active.onDone(handle) end
     active = nil

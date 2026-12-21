@@ -60,9 +60,9 @@ def test_raised_corpses_last_half_as_long(lua, mods):
     assert mods["rules"].raiseSeconds(table(lua, powerLevel=4)) == 120
 
 
-@pytest.mark.parametrize("level,seconds", [(45, 30), (74, 30), (75, 60), (99, 60)])
+@pytest.mark.parametrize("level,seconds", [(1, 30), (45, 30), (72, 45), (99, 60)])
 def test_triplicate_seconds(mods, level, seconds):
-    assert mods["rules"].triplicateSeconds(level) == seconds
+    assert mods["rules"].triplicateSeconds(level) == pytest.approx(seconds)
 
 
 @pytest.mark.parametrize("level,cap", [(1, 1), (39, 1), (40, 2), (65, 3), (89, 3), (90, 4), (99, 4)])
