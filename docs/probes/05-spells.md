@@ -173,3 +173,8 @@ within 6 m of itself. Per power level: 50 from a skull minion, half that from a 
 Test command: `rupture`. A second later the log lists any other creature nearby, or the player, that lost health.
 **Pass:** enemies lose the listed health; "others nearby lost nothing" with the player, a second minion and a peaceful animal
 within 25 m; a building next to the blast is undamaged (Neal looks).
+
+**Run 1 (2026-12-21 13:00): works with one goblin.** Test command, not the Spellbook. A giant rat with 43 health took 100 and
+died; +20 kill XP; "2 others nearby lost nothing" (the player and one creature the log doesn't name). At 12:59, with nothing in
+reach, the minion stayed. Neal: "I think it looked good".
+- **Still open:** copies, a second minion, a peaceful animal, a building, a boss, sound, casting it from the Spellbook.
