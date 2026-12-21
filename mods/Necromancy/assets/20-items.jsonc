@@ -12,7 +12,7 @@
     "PersistenceID": "wJwv5YSiDO_cvkqZBEzB3Q",
     "InternalName": "necromancy_goblin_ember",
     "Name": "Goblin Wraith Ember",
-    "FlavourText": "A smouldering scrap of a goblin's soul. Bind several to a goblin skull at a Rune Altar.",
+    "FlavourText": "A smouldering scrap of a goblin's soul. Bind three to a goblin skull at a workbench.",
     "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Wraith_Ember.T_Icon_Wraith_Ember"
   },
   // Skull: the rare drop. Donor: an undead bone resource.
