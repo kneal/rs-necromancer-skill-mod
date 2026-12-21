@@ -57,6 +57,8 @@ return {
     ruptureRadiusM = 6,
     -- Soul Rupture is aimed like Splinter; minions this close to the middle of the circle explode (tune).
     ruptureCircleM = 5,
+    -- How often the outline on minions inside Rupture's circle is updated while aiming.
+    outlineMs = 100,
     -- A creature that fought one of your minions this recently counts as an enemy for Rupture (tune).
     foeMemorySeconds = 10,
     -- P25: seconds after entering a world before kept XP is compared with the skill (the character must have

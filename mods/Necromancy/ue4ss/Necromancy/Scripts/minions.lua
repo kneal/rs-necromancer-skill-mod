@@ -72,6 +72,16 @@ function M.newest(reg)
     return nil, "no minion out"
 end
 
+-- The minions within radiusM of the aimed circle, as a set of handles. metresOf(handle) gives nil when unknown.
+function M.inCircle(reg, metresOf, radiusM)
+    local out = {}
+    for _, m in ipairs(reg.list) do
+        local metres = metresOf(m.handle)
+        if metres ~= nil and metres <= radiusM then out[m.handle] = true end
+    end
+    return out
+end
+
 -- Soul Rupture (SPEC 2): every minion and copy inside the aimed circle (`inside(handle)`; all of them without
 -- one), as { handle, monsterId, share of full damage }.
 local function shareOf(kind) return kind == "raised" and config.ruptureRaisedFactor or 1 end

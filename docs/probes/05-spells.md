@@ -391,3 +391,9 @@ together, and reproduces the error on the old code.
 **Run 5 (15:14): PASS, aimed Rupture explodes.** Cabbage Rain's dome shows (screenshot). Aimed "inside the goblin": the spot was 2.7 m from
 it; `1 exploding, 0 enemies in reach`, `rupture check: 1 others nearby lost nothing`. Circle widened 4 -> 5 m, since a spot on the goblin
 reads 2.7 m away. Neal: wants a bigger circle or the highlighting before using it in combat.
+
+**Outline, plan (Neal: "we need that highlighting still in combat you'll never aim this easily"):** no editor work. Every 100 ms while
+a minion is out, the mod looks for Cabbage Rain's circle actor (`BP_SpellPlacementVisualizer_CabbageRain_C`) and puts the game's
+`MI_ValidSpellTargetOverlay` on each minion within 5 m of it (`MeshComponent:SetOverlayMaterial`; the name is in the exe, not probed);
+off again when it leaves or you stop aiming. The cast uses the same `minions.inCircle`. **Pass:** the goblin glows green while the dome
+is on it, `outline: aiming at ...` in the log, and the glow goes when the dome moves off or the cast ends.

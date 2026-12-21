@@ -365,6 +365,28 @@ local function castLastRites()
 end
 function commands.bless() castLastRites() end    -- test tool: the same thing without the spell
 
+-- Rupture's outline: while you aim, the minions inside the circle glow green (Neal, 2026-12-21). These are
+-- exactly the ones the cast takes, since both use minions.inCircle with the same radius.
+local lit = {}               -- handle -> true while outlined
+local aimLogged = false
+local function updateOutline()
+    local spot = minions.count(registry) > 0 and game.aimCircle(now) or nil
+    local want = spot and minions.inCircle(registry, function(h) return game.metresTo(actors[h], spot) end, config.ruptureCircleM) or {}
+    for handle in pairs(want) do
+        if not lit[handle] and game.outline(actors[handle], true) then lit[handle] = true end
+    end
+    for handle in pairs(lit) do
+        if not want[handle] then game.outline(actors[handle], false); lit[handle] = nil end
+    end
+    if spot and not aimLogged then
+        local n = 0
+        for _ in pairs(want) do n = n + 1 end
+        say(string.format("outline: aiming at %.0f, %.0f, %d of your minions inside", spot.x, spot.y, n))
+    end
+    aimLogged = spot ~= nil
+end
+host.loop(config.outlineMs, function() try("outline", updateOutline) end)
+
 -- When each creature last hit or was hit by one of your minions (Rupture's targets; filled by watchHits).
 local foughtAt = {}
 
@@ -373,12 +395,14 @@ local foughtAt = {}
 local function castRupture(spot)
     local inside = nil
     if spot and spot.x then
-        inside = function(handle)
+        local metresOf = function(handle)
             local metres = game.metresTo(actors[handle], spot)
             say(string.format("Soul Rupture: your %s is %s m from where you aimed (circle %s m)", handle:match("(%d+)$") or "?",
                 metres and string.format("%.1f", metres) or "?", config.ruptureCircleM))
-            return metres ~= nil and metres <= config.ruptureCircleM
+            return metres
         end
+        local set = minions.inCircle(registry, metresOf, config.ruptureCircleM)
+        inside = function(handle) return set[handle] == true end
     else say("Soul Rupture: no aim spot; taking every minion") end
     local group, why = minions.ruptureGroup(registry, inside)
     if not group then

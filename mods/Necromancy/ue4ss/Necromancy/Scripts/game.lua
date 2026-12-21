@@ -98,6 +98,37 @@ function M.playerPosition()
     return pawn and safe(function() return location(pawn) end, nil)
 end
 
+-- ------------------------------------------------------------------ Rupture's aim circle and outline
+-- While aiming Rupture the game shows Cabbage Rain's circle (spells/10-spells.jsonc), an actor of this class
+-- (BP_SpellPlacementVisualizer_CabbageRain, game files). Nobody else uses that spell here yet; UNPROBED.
+local CIRCLE_CLASS = "BP_SpellPlacementVisualizer_CabbageRain_C"
+local OUTLINE = "/Game/Materials/Overlay/MI_ValidSpellTargetOverlay.MI_ValidSpellTargetOverlay"   -- game files
+local circle = nil
+local circleLookAt = 0
+
+-- Where the aim circle is now, as { x, y, z }, or nil when you aren't aiming. Looks for a new circle at most
+-- every half second, since finding one walks every object.
+function M.aimCircle(now)
+    if not valid(circle) and now >= circleLookAt then
+        circleLookAt = now + 0.5
+        circle = safe(function() return FindFirstOf(CIRCLE_CLASS) end, nil)
+    end
+    if not valid(circle) then circle = nil return nil end
+    local hidden = safe(function() return circle.bHidden end, nil)
+    if hidden then return nil end
+    local p = safe(function() return location(circle) end, nil)
+    return p and { x = p.X, y = p.Y, z = p.Z } or nil
+end
+
+-- Puts the game's green "valid target" outline on a creature, or takes it off. UNPROBED: MeshComponent's
+-- SetOverlayMaterial (UE 5.6 engine; the name is in the game's exe; usmap MeshComponent.OverlayMaterial).
+function M.outline(actor, on)
+    if not valid(actor) then return false end
+    local material = on and loadObject(OUTLINE) or nil
+    if on and not valid(material) then return fail("outline", "material not found: " .. OUTLINE) end
+    return try("outline", function() actor.Mesh:SetOverlayMaterial(material) end)
+end
+
 -- Metres along the ground from an actor to a spot { x, y } in Unreal units, or nil.
 function M.metresTo(actor, spot)
     if not valid(actor) or not spot or not spot.x then return nil end

@@ -563,6 +563,18 @@ def test_an_aimed_rupture_takes_only_the_minions_in_the_circle(lua, mods):
     assert group is None and why == "no minion in the circle"
 
 
+def test_the_outline_lights_up_exactly_the_minions_rupture_would_take(lua, mods):
+    m = mods["minions"]
+    r = m.new()
+    for h in ("near", "edge", "far", "lost"):
+        m.add(r, minion(lua, h))
+    metres = lua.eval('function(h) return ({ near = 1, edge = 5, far = 5.1 })[h] end')   # "lost": position unknown
+    lit = m.inCircle(r, metres, 5)
+    assert sorted(lit.keys()) == ["edge", "near"]
+    inside = lua.eval("function(lit) return function(h) return lit[h] == true end end")(lit)
+    assert [g.handle for g in m.ruptureGroup(r, inside).values()] == ["near", "edge"]
+
+
 def test_a_raised_minion_and_its_copies_hit_softer(lua, mods):
     m = mods["minions"]
     r = m.new()
