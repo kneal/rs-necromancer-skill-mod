@@ -161,7 +161,7 @@ through `Client_DisplayTextNotification` with an empty tag, as RuneSchema calls 
 - Run 3 (2026-12-20, pass): the minion limit warning in real play, a third skull with two minions out. Neal: "it
   worked". The level warning shares the code but needs a stronger monster to see in play (M5).
 
-## P14: removing the mod (2026-12-20, pass)
+## P14: removing the mod (2026-12-20, removal passes; reinstalling loses progress)
 Setup: Tester in Mod Testing, with our three items in a crate (`station crate`), embers and skulls in the bag, both spells
 on the wheel, Necromancy at 62062 XP. `dw.py uninstall Necromancy` with RuneSchema and RSSaves left in, then a normal load.
 - **Neal:** "the game had no reference to our skill but all my normal stuff still existed".
@@ -173,4 +173,14 @@ on the wheel, Necromancy at 62062 XP. `dw.py uninstall Necromancy` with RuneSche
   `kept-progress` (recipe, spells, wheel slots). RuneSchema's docs say lost items do not come back, so check on reinstall.
   Nothing similar was found for the crate's contents.
 - Not tested: removing RSSaves or RuneSchema as well, saving with a minion out, or multiplayer.
-- **Next:** reinstall without restoring the backup and see what returns.
+
+### Reinstalling (one run, 2026-12-20): Necromancy progress and items are lost
+- RuneSchema 1.0.2, RSSaves 1.4.0. Mod installed again, no backup restored, Tester loaded.
+- **Neal:** "everything came back like a fresh install. No items, no levels".
+- At world entry (21:26:14) `Tester.json` on disk had everything back: 62062 XP, both stacks in their slots, both spells
+  on the wheel (`Save cleanup | ... saves updated=1`). At 21:27:38 the running game had level 1, 0 XP (`skill`).
+- After a normal exit the file had 0 XP and no items, and the `kept-*` sections were gone, so nothing can retry.
+- **Likely, not proven:** RSSaves restores the file after the game has read the character, and the game's next save
+  overwrites it. That is RSSaves' code, not ours. Check on a second character before reporting it.
+- Our own RSSaves section `kneal.necromancy` survived removal and reinstall. Storing the XP there and giving it back at
+  world entry would protect the skill level without relying on RSSaves' restore. Items would still be lost.

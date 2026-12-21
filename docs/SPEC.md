@@ -439,7 +439,8 @@ An original NPC teaches the skill: a vain talking cat who expects an audience, w
 Test with a second player and a dedicated server: corpse claims, kill credit, disconnects and
 performance. Add a host setting for the party's minion limit, starting at 8, and a separate one for
 Night of the Living Dead hordes. Write safe-removal steps
-and test them, then run `make dist`.
+and test them, then run `make dist`. Warn players that removing the mod loses Necromancy levels and items even if they
+reinstall (P14), unless that is fixed first.
 
 ## 9. Names and permissions
 
