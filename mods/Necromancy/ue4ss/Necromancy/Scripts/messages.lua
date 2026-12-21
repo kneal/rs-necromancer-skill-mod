@@ -17,6 +17,8 @@ function M.noMinion() return "You have no minion to send" end
 
 function M.noMinionToBless() return "You have no minion to bless" end
 
+function M.noRoom(monsterName) return monsterName .. " couldn't appear here. Try a more open spot" end
+
 function M.cantReach() return "Your minion can't get there" end
 
 return M

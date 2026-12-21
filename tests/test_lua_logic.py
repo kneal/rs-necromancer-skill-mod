@@ -418,6 +418,7 @@ def test_scout_acts_on_the_newest_minion_that_is_not_a_copy(lua, mods):
 def test_scout_says_why_it_did_nothing(mods):
     assert mods["messages"].noMinion() == "You have no minion to send"
     assert mods["messages"].cantReach() == "Your minion can't get there"
+    assert mods["messages"].noRoom("Goblin") == "Goblin couldn't appear here. Try a more open spot"
 
 
 def test_scout_can_never_send_a_minion_past_the_leash(mods):

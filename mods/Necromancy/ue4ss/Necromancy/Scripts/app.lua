@@ -247,7 +247,7 @@ local function castRaise()
     end
     enqueue({ row = row, kind = "raised", seconds = rules.raiseSeconds(row),
         onDone = function() giveXP("raise", row.powerLevel) end,
-        onFail = function(reason) say("Second Chance: the corpse rose but the monster did not appear: " .. reason) end })
+        onFail = function(reason) game.warn(messages.noRoom(row.name)); say("Second Chance: the corpse rose but the monster did not appear: " .. reason) end })
 end
 
 -- ---------------------------------------------------------------- soulbearer skulls (M3: P11)
@@ -274,7 +274,7 @@ local function useSkull(row)
     if refused then return refundSkull(row, refused) end
     enqueue({ row = row, kind = "summoned", seconds = rules.summonSeconds(row),
         onDone = function() giveXP("summon", row.powerLevel) end,
-        onFail = function(reason) refundSkull(row, "the monster did not appear: " .. reason) end })
+        onFail = function(reason) game.warn(messages.noRoom(row.name)); refundSkull(row, reason) end })
 end
 
 -- Clockwork Triplicate (SPEC 2): two temporary copies of your newest minion.

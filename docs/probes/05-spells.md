@@ -108,5 +108,10 @@ Neal wants one icon per minion. Each is built from plain widgets with the game's
 same row as the food, drink and potion icons, so no fake potion is needed. Green ring, small Necromancy skull, seconds left.
 It blinks for 2 s when Last Rites adds time.
 
+**Run 1 (10:18): the icons weren't reached.** The skull was used and no goblin came. The game's own log (RSDragonwilds.log)
+says `LogFollowerComponent: OnFollowerSpawned() : Request spawn at location failed`, so the game found no place for it. Neal
+kept the skull. Cause not proven; a screenshot minutes earlier shows a sloped bank beside a waterfall. The player now sees
+a message.
+
 **Pass:** an icon appears with a minion and goes with it; the number and ring count down; two minions show two icons; it lines
 up with the game's icons with and without a potion running; reloading and leaving the world leave nothing behind.
