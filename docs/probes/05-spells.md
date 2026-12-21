@@ -45,6 +45,14 @@ Commands, with a minion out and looking at a spot 15 to 30 m away:
   It was still 28 m from Neal when the log stopped at 40 s.
 - So the order needs no repeating, and P20 (teleport) isn't needed. `scout hold` was never used and is removed.
 
-## Scout, the spell (UNPROBED)
+## Scout, the spell (PASSED 2026-12-21)
 Cast from the Spellbook: Surge clone, 2 air and 1 nature rune, 10 s cooldown *(tune)*, level 15. The icon is a stand-in from
 the game. **Check:** a character already past level 15 gets it, runes are taken, no dash, the goblin goes, the messages show.
+
+### Run 1 (2026-12-21 09:56 to 10:00): passes
+- Tester, already level 55, has the spell, so adding one below a character's level works. Neal: "everything is working
+  as expected".
+- Log: with no minion out, "no minion to send" and its message. Then four casts on one goblin, all accepted: 36 to 44 m
+  away, arriving in 9 to 12 s. The fourth, cast 2 s after it arrived, sent it straight on to a new spot.
+- No enemies died in these casts. Fighting at the spot was seen in P19 run 3, which used the same order.
+- **Still open:** our own icon, and runes are spent even when there is no minion to send.
