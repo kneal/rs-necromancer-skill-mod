@@ -490,6 +490,20 @@ function commands.xp(arg)
     say(after and string.format("xp: +%d, now %d XP, level %s", amount, after, tostring(levelNow())) or ("xp: " .. err))
 end
 
+-- Test tool: raise one skill to the test level, e.g. "maxskill Woodcutting" to unlock Splinter. Never lowers a skill.
+function commands.maxskill(arg)
+    local want = (arg or ""):lower()
+    if want == "" then return say("maxskill: give a skill name, e.g. maxskill Woodcutting") end
+    for _, s in ipairs(game.skills()) do
+        if tostring(s.name):lower() == want then
+            if type(s.xp) ~= "number" or s.xp >= config.test.combatXP then return say("maxskill: " .. s.name .. " is already level " .. tostring(s.level)) end
+            local after, err = game.awardSkillXP(s.path, config.test.combatXP - s.xp)
+            return say(string.format("maxskill: %s was level %s, %s", s.name, tostring(s.level), after and ("now " .. after .. " XP") or err))
+        end
+    end
+    say("maxskill: no skill called " .. arg)
+end
+
 -- Test tool: more health and higher combat skills, so farming goes faster. Skills are never lowered.
 function commands.tough()
     local wanted = {}
