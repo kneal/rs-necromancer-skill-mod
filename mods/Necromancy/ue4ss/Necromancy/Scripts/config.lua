@@ -58,7 +58,7 @@ return {
     -- Soul Rupture is aimed like Splinter: the dome is drawn this far from its middle, and a minion counts as inside
     -- within that plus ruptureBodyM for its body, since the game puts a goblin standing on the dome's edge further out
     -- (Neal's screenshot, 15:25). Both (tune).
-    ruptureCircleM = 4,   -- Neal, 2026-12-21: 5 m "waaaay to big lets try 4m"
+    ruptureCircleM = 3.5, -- Neal, 2026-12-21: 5 m "waaaay to big", 4 m "much better", now 3.5
     ruptureBodyM = 0.5,
     -- How often the outline on minions inside Rupture's circle is updated while aiming.
     outlineMs = 100,
