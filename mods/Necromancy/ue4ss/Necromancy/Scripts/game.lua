@@ -109,11 +109,21 @@ local circleLookAt = 0
 -- Where the aim circle is now, as { x, y, z }, or nil when you aren't aiming. The game keeps spare circles around,
 -- one at 0, 0, 0 (15:18), so only a shown circle within 30 m of you counts. Looks for a new one at most every half
 -- second, since that walks every object.
+-- The dome drawn is the circle's BodySphere, an engine Sphere mesh 100 units across (game files:
+-- BP_SpellPlacementVisualizer_CabbageRain has BodySphere and /Engine/BasicShapes/Sphere), so its own position and
+-- scale give the circle you see; radiusM is nil if the sphere can't be read. UNPROBED.
 local function usable(c)
     if not valid(c) or safe(function() return c.bHidden end, true) then return nil end
-    local p, here = safe(function() return location(c) end, nil), M.playerPosition()
-    if not (p and here) or distanceM(p, here) > 30 then return nil end
-    return { x = p.X, y = p.Y, z = p.Z }
+    local sphere = safe(function() return c.BodySphere end, nil)
+    local p = valid(sphere) and safe(function() return sphere:K2_GetComponentLocation() end, nil)
+        or safe(function() return c:K2_GetActorLocation() end, nil)
+    local here = M.playerPosition()
+    if not (p and here) then return nil end
+    p = { X = p.X, Y = p.Y, Z = p.Z }
+    if distanceM(p, here) > 30 then return nil end
+    local scale = valid(sphere) and safe(function() return sphere:K2_GetComponentScale().X end, nil) or nil
+    return { x = p.X, y = p.Y, z = p.Z, radiusM = type(scale) == "number" and scale * 0.5 or nil,
+        fromSphere = valid(sphere) }
 end
 function M.aimCircle(now)
     local spot = usable(circle)
@@ -139,12 +149,12 @@ function M.outline(actor, on)
         local material = loadObject(OUTLINE)
         if not valid(material) then return fail("outline", "material not found: " .. OUTLINE) end
         if before[key] == nil then before[key] = actor.Mesh.OverlayMaterial end
-        return try("outline", function() actor.Mesh:SetOverlayMaterial(material) end)
+        return try("outline", function() actor.Mesh:SetOverlayMaterial(material) return true end) == true
     end
     local old = before[key]
     before[key] = nil
     if old == nil then return false end
-    local ok = try("outline off", function() actor.Mesh:SetOverlayMaterial(old) end)
+    local ok = try("outline off", function() actor.Mesh:SetOverlayMaterial(old) return true end) == true
     local still = safe(function() return M.shortName(actor.Mesh.OverlayMaterial) end, "?")
     if still == "MI_ValidSpellTargetOverlay" then fail("outline off", "still outlined") end
     return ok

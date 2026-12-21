@@ -370,19 +370,22 @@ function commands.bless() castLastRites() end    -- test tool: the same thing wi
 local lit = {}               -- handle -> true while outlined
 local aimLogged = false
 local lastSpot = nil         -- probe: where the circle was last logged
+local shown = { set = {}, at = -1 }   -- what glowed the last time the circle was seen; the cast takes exactly that
 local function updateOutline()
     local spot = minions.count(registry) > 0 and game.aimCircle(now) or nil
-    local want = spot and minions.inCircle(registry, function(h) return game.metresTo(actors[h], spot) end, config.ruptureCircleM) or {}
+    local want = spot and minions.inCircle(registry, function(h) return game.metresTo(actors[h], spot) end,
+        spot.radiusM or config.ruptureCircleM) or {}
     if spot and (not lastSpot or math.abs(spot.x - lastSpot.x) + math.abs(spot.y - lastSpot.y) > 100) then
         local parts = {}
         for _, m in ipairs(minions.all(registry)) do
             local metres = game.metresTo(actors[m.handle], spot)
             table.insert(parts, (m.handle:match("(%d+)$") or "?") .. " " .. (metres and string.format("%.1f m", metres) or "?"))
         end
-        say(string.format("outline: circle at %.0f, %.0f; %s", spot.x, spot.y, table.concat(parts, ", ")))
+        say(string.format("outline: circle at %.0f, %.0f, radius %s m (%s); %s", spot.x, spot.y,
+            spot.radiusM and string.format("%.1f", spot.radiusM) or "?", spot.fromSphere and "sphere" or "actor", table.concat(parts, ", ")))
         lastSpot = spot
     end
-    if not spot then lastSpot = nil end
+    if not spot then lastSpot = nil else shown = { set = want, at = now } end
     for handle in pairs(want) do
         if not lit[handle] then
             local ok = game.outline(actors[handle], true)
@@ -413,7 +416,11 @@ local foughtAt = {}
 -- buildings and your other minions can't be hit (SPEC 5 rule 1).
 local function castRupture(spot)
     local inside = nil
-    if spot and spot.x then
+    if now - shown.at <= 1 then
+        local chosen = shown.set
+        say("Soul Rupture: taking the minions that glowed")
+        inside = function(handle) return chosen[handle] == true end
+    elseif spot and spot.x then
         local metresOf = function(handle)
             local metres = game.metresTo(actors[handle], spot)
             say(string.format("Soul Rupture: your %s is %s m from where you aimed (circle %s m)", handle:match("(%d+)$") or "?",
