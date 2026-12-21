@@ -478,6 +478,23 @@ end
 
 function M.keyOf(actor) return full(actor) end
 
+-- Probe (minions hurting each other): every living creature within radiusM of `actor`, and how each sees the other
+-- (0 friendly, 1 neutral, 2 hostile). Read-only.
+function M.around(actor, radiusM)
+    local out, here = {}, safe(function() return location(actor) end, nil)
+    local lib, me = StaticFindObject("/Script/Dominion.Default__DominionAiFunctionLibrary"), full(actor)
+    for _, ai in ipairs(here and valid(lib) and safe(function() return FindAllOf("DominionAICharacter") end, nil) or {}) do
+        local key = full(ai)
+        local metres = safe(function() return distanceM(location(ai), here) end, nil)
+        if key and key ~= me and metres and metres <= radiusM and safe(function() return ai.HealthComponent:IsDead() end, true) == false then
+            table.insert(out, { key = key, metres = metres,
+                seesMe = tostring(safe(function() return lib:GetAttitude(ai, actor) end, "?")),
+                iSee = tostring(safe(function() return lib:GetAttitude(actor, ai) end, "?")) })
+        end
+    end
+    return out
+end
+
 -- ------------------------------------------------------------------ test helper: a hostile monster (P2)
 -- Deferred spawn with bSkipSpudStore and PowerLevel set before it finishes, so it is never saved.
 function M.spawnHostile(row, metres)

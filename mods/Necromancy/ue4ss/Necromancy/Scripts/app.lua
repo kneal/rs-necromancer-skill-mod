@@ -545,6 +545,28 @@ local function watchBoss()
     if game.isDead(boss.actor) then boss = nil; say("boss: dead") end
 end
 
+-- Probe (minions hurting each other): when a minion loses health, log how much and who was within reach.
+local lastHealth = {}
+local function watchHits()
+    local seen = {}
+    for _, m in ipairs(minions.all(registry)) do
+        local actor = actors[m.handle]
+        local health = game.exists(actor) and game.healthOf(actor) or nil
+        local before = lastHealth[m.handle]
+        if health and before and health < before then
+            local near = {}
+            for _, a in ipairs(game.around(actor, 5)) do
+                table.insert(near, string.format("%s %s %.1f m (sees it %s, seen %s)", minions.get(registry, a.key) and "OURS" or "other",
+                    (a.key:match("BP_AI_(.-)_Character") or "creature") .. " " .. (a.key:match("(%d+)$") or "?"), a.metres, a.seesMe, a.iSee))
+            end
+            say(string.format("hit: your %s %s lost %.0f, %.0f left; near: %s", m.kind, m.handle:match("(%d+)$") or "?", before - health,
+                health, #near > 0 and table.concat(near, "; ") or "nobody"))
+        end
+        seen[m.handle] = health
+    end
+    lastHealth = seen
+end
+
 -- Test tools: "weapon" gives a rune scimitar, "runes" gives 50 of each rune our spells use.
 local function giveTestItems(kind, count)
     for _, path in ipairs(game.TEST_ITEMS[kind]) do
@@ -812,6 +834,7 @@ local function tick()
     try("hurt", watchHurt)
     try("rupture check", checkRupture)
     try("boss watch", watchBoss)
+    try("hit watch", watchHits)
     for _, d in ipairs(minions.due(registry, now, function(h) return game.distanceToPlayer(actors[h]) end)) do
         local m = minions.get(registry, d.handle)
         dismiss(d.handle, d.reason)

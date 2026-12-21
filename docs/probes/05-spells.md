@@ -290,3 +290,7 @@ thought the blast killed another goblin: the second one died 9 s later, killed b
 boss passes.** Last Rites wasn't cast in this run; it was in run 2.
 
 Neal on the boss combo: "i'd call this a success at this point. The initial concept is working as we'd want". **Boss combo passes.**
+
+**Goblins hurting each other, plan:** one of the five minions that died in the boss fights was killed by another of ours (first fight).
+Read-only hit log: when a minion loses health, `hit:` names everyone within 5 m and how each sees the other (`GetAttitude`: 0
+friendly, 1 neutral, 2 hostile). If ours see each other as 2, they pick fights; if 0 or 1, it's stray swings.
