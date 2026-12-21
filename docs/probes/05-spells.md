@@ -252,5 +252,5 @@ Stronger Souls (10), Second, Third and Fourth Minion (40, 65, 90).
 **Watch:** the panel may round 0.5%. Only one text fits on the rows, so Soul Recovery is a perk instead.
 
 **Per-level bonuses, run 1 (13:33, level 62):** summoned for 157 s, dismissed 161 s later by the clock (our timer counts ticks and
-runs about 2.5% slow), and the log says `Soul Recovery: one goblin_warrior wisp back` (forced with `luck`). Waiting on Neal to say
-the wisp arrived.
+runs about 2.5% slow), and the log says `Soul Recovery: one goblin_warrior wisp back` (forced with `luck`). Neal: "yes I did. It
+worked as expected". **Passes.**
