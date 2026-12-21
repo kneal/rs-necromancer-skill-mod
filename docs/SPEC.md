@@ -12,7 +12,7 @@ live in data files, never in code.
 
 ## 1. The loop
 
-1. **Kill.** Monsters drop a **Soul Wisp** of their kind (called a Soul Wisp until
+1. **Kill.** Monsters drop a **Soul Wisp** of their kind (called a Wraith Ember until
    2026-12-21; ids and code still say "ember") as normal loot: almost every kill for easy
    monsters, less often for harder ones. Rarely they also drop a **skull** of their kind.
 2. **Craft.** At an **Ossuary Altar**, combine wisps and one skull of the same monster into a
