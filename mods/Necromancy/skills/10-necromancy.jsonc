@@ -48,6 +48,14 @@
           "Description": "Unlocks Clockwork Triplicate: add two temporary copies of your newest minion.",
           "Spell": "/Game/RuneSchema/Necromancy/Spells/USD_Triplicate.USD_Triplicate",
           "PersistenceID": "w-wn1zBGjmkVlni3o3_dYg"
+        },
+        {
+          "Id": "Rupture",
+          "Level": 60,
+          "Name": "Soul Rupture",
+          "Description": "Unlocks Soul Rupture: detonate your newest minion and its copies, hurting every enemy close to them.",
+          "Spell": "/Game/RuneSchema/Necromancy/Spells/USD_Rupture.USD_Rupture",
+          "PersistenceID": "9bEavC4A0DpJFsm43_jlmQ"
         }
       ]
     }

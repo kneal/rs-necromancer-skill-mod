@@ -164,3 +164,12 @@ On a spawned hostile goblin, 12 m away. No crash.
   **no killer**, so the spell has to credit the player itself.
 - **Waiting on Neal:** how the death looked, whether the wisp dropped and flew over, any XP.
 - **Not tested:** player, building, second minion and peaceful animals staying unhurt; bosses; whether survivors get angry.
+- **Neal on run 1:** it looked like it hovered, then fell, made a dying expression and slowly disappeared. No XP.
+
+### P21: the spell (built 2026-12-21, UNPROBED)
+Soul Rupture: level 60, 3 fire + 1 astral rune, 60 s. Your newest minion and its copies explode; each hits hostile monsters
+within 6 m of itself. Per power level: 50 from a skull minion, half that from a raised one, 40% of the original from a copy
+(goblin and two copies: 100 + 40 + 40). Kills give Necromancy kill XP from us. Nothing in reach: the minion stays, with a message.
+Test command: `rupture`. A second later the log lists any other creature nearby, or the player, that lost health.
+**Pass:** enemies lose the listed health; "others nearby lost nothing" with the player, a second minion and a peaceful animal
+within 25 m; a building next to the blast is undamaged (Neal looks).

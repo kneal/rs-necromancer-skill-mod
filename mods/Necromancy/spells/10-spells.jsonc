@@ -48,6 +48,19 @@
       ],
       "Icon": "/Game/Art/UI/Icons/Icons_0_10_02/T_Icon_Spectral_Book.T_Icon_Spectral_Book"
     },
+    "Rupture": {
+      "Name": "Soul Rupture",
+      "Template": "/Game/Gameplay/UtilityMagic/PerkSpells/Surge/USD_Surge.USD_Surge",
+      "PersistenceID": "i4Pova32oQbv1KWYnstlkw",
+      "NeedsUnlocking": true,
+      "CastType": "Instant",
+      "Cooldown": 60.0,
+      "RuneCost": [
+        { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Fire.ITEM_Rune_Fire", "Count": 3 },
+        { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Astral.ITEM_Rune_Astral", "Count": 1 }
+      ],
+      "Icon": "/Game/Art/UI/Icons/Chinchompa_undeadShovel_ZombieAxe/T_Icon_Spectral_chinchompa_Cape.T_Icon_Spectral_chinchompa_Cape"
+    },
     "Triplicate": {
       "Name": "Clockwork Triplicate",
       "Template": "/Game/Gameplay/UtilityMagic/PerkSpells/Surge/USD_Surge.USD_Surge",

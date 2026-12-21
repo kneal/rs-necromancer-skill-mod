@@ -56,6 +56,36 @@ function M.newest(reg)
     return nil, "no minion out"
 end
 
+-- Soul Rupture (SPEC 2): your newest minion and its own copies, as { handle, monsterId, share of full damage }.
+function M.ruptureGroup(reg)
+    local target, why = M.newest(reg)
+    if not target then return nil, why end
+    local share = target.kind == "raised" and config.ruptureRaisedFactor or 1
+    local out = { { handle = target.handle, monsterId = target.monsterId, share = share } }
+    for _, m in ipairs(reg.list) do
+        if m.kind == "copy" and m.parent == target.handle then
+            table.insert(out, { handle = m.handle, monsterId = m.monsterId, share = share * config.copyFactor })
+        end
+    end
+    return out
+end
+
+-- Adds up overlapping blasts, each { damage, targets = { key, ... } }, into { key, damage } per monster. Your own
+-- minions are never in the result (SPEC 5 rule 1).
+function M.blastHits(reg, blasts)
+    local out, byKey = {}, {}
+    for _, b in ipairs(blasts) do
+        for _, key in ipairs(b.targets) do
+            if byKey[key] then byKey[key].damage = byKey[key].damage + b.damage
+            elseif not M.get(reg, key) then
+                byKey[key] = { key = key, damage = b.damage }
+                table.insert(out, byKey[key])
+            end
+        end
+    end
+    return out
+end
+
 -- Last Rites (SPEC 2).
 function M.bless(reg, handle, now)
     local m = M.get(reg, handle)

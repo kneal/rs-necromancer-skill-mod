@@ -1,5 +1,5 @@
 -- Necromancy M2: a real skill (SPEC 8). Wiring only: game.lua touches Unreal, the other modules decide.
--- Second Chance, Scout, Last Rites and Clockwork Triplicate are cast from the Spellbook; this file sees the cast and acts.
+-- Second Chance, Scout, Last Rites, Clockwork Triplicate and Soul Rupture are cast from the Spellbook; this file sees the cast and acts.
 -- Debug commands come from command.txt in this package's folder: "<number> <command> [argument]".
 -- A new number runs the command once. Commands: status, skill, dismiss,
 -- and the test tools enemy, xp <amount>, weapon, runes, luck, items and reload.
@@ -36,6 +36,8 @@ local registry = minions.new()
 local toRoll = {}                -- monsters waiting for their drop roll: key -> { actor, class, at }
 local dropAll = false            -- dropall test command: every monster rolls both drops
 local actors = {}            -- minion handle -> actor
+local ruptured = {}          -- monster key -> true: our blast killed it, so its death gives kill XP
+local checking = nil         -- { at, before, hit }: the safety check a second later, for the log
 local queue = {}             -- summons waiting to run, one at a time (one follower slot)
 local active = nil           -- the summon in progress: called, waiting for its monster
 
@@ -125,7 +127,7 @@ local function resetWorld()
     registry, actors, queue, active = minions.new(), {}, {}, nil
     guid, soulState, revision = nil, nil, 0
     game.forgetDeaths()
-    toRoll = {}
+    toRoll, ruptured, checking = {}, {}, nil
 end
 
 -- ---------------------------------------------------------------- summons
@@ -340,6 +342,55 @@ local function castLastRites()
         config.blessSeconds, math.floor(target.expiresAt - now)))
 end
 function commands.bless() castLastRites() end    -- test tool: the same thing without the spell
+
+-- Soul Rupture (SPEC 2, P21): your newest minion and its copies explode. We pick the targets one by one, so players,
+-- buildings and your other minions can't be hit (SPEC 5 rule 1).
+local function castRupture()
+    local group, why = minions.ruptureGroup(registry)
+    if not group then game.warn(messages.noMinionToRupture()); return say("Soul Rupture: " .. why) end
+    local blasts, targets = {}, {}
+    for _, g in ipairs(group) do
+        local keys = {}
+        for _, h in ipairs(game.exists(actors[g.handle]) and game.hostilesNear(config.ruptureRadiusM, actors[g.handle]) or {}) do
+            targets[h.key] = h.actor
+            table.insert(keys, h.key)
+        end
+        table.insert(blasts, { damage = rules.ruptureDamage(roster.byId(g.monsterId).powerLevel, g.share), targets = keys })
+    end
+    local hits = minions.blastHits(registry, blasts)
+    if #hits == 0 then game.warn(messages.nothingInBlast()); return say("Soul Rupture: no enemies in reach; your minion stays") end
+    checking = { at = now + 1, before = game.healthSnapshot(25), hit = {} }
+    for _, g in ipairs(group) do
+        checking.hit[g.handle] = true
+        game.ruptureEffect(actors[g.handle])
+        dismiss(g.handle, "Soul Rupture")
+    end
+    for _, h in ipairs(hits) do
+        local before = game.healthOf(targets[h.key])
+        checking.hit[h.key] = true
+        if type(before) == "number" and before <= h.damage then ruptured[h.key] = true end
+        local ok, err = game.hurt(targets[h.key], h.damage, "health")
+        if not ok then ruptured[h.key] = nil end
+        say(string.format("Soul Rupture: %s takes %.0f of %s health%s", h.key:match("([^.]+)$"), h.damage, tostring(before),
+            ok and "" or (": FAILED, " .. tostring(err))))
+    end
+end
+function commands.rupture() castRupture() end    -- test tool: the same thing without the spell
+
+local function checkRupture()
+    if not checking or now < checking.at then return end
+    local c = checking
+    checking = nil
+    local safeCount = 0
+    for key, b in pairs(c.before) do
+        if not c.hit[key] then
+            local after = game.exists(b.actor) and game.healthOf(b.actor) or nil
+            if after and b.health and after >= b.health then safeCount = safeCount + 1
+            else say(string.format("rupture check: %s (attitude %s) went %s -> %s", b.name, b.attitude, tostring(b.health), tostring(after))) end
+        end
+    end
+    say(string.format("rupture check: %d others nearby lost nothing", safeCount))
+end
 
 -- Probe (M4 countdown): "buffs" gives a potion, a drink and a meal; "trace" logs what the game shows while they run.
 local tracing = nil          -- { ends, seen = key -> what, liveAt }
@@ -575,7 +626,8 @@ local function onDeaths()
         say(string.format("death: %s killed by %s (%s)%s", (d.class:match("([^/.]+)$")) or "?",
             d.killer and (d.killer:match("([^.%s]+)$") or d.killer) or "nobody known", tostring(d.killerText),
             killerMinion and " <- your minion" or ""))                                                 -- probe log
-        if killerMinion and not mine and d.powerLevel then giveXP("kill", d.powerLevel) end
+        if (killerMinion or ruptured[d.key]) and not mine and d.powerLevel then giveXP("kill", d.powerLevel) end
+        ruptured[d.key] = nil
         if killerMinion and not mine then
             local added, blessed = minions.killed(registry, d.killer, now)
             if added then
@@ -629,6 +681,7 @@ local function tick()
             if cast.spell == game.SPELLS.raise then try("Second Chance", castRaise)
             elseif cast.spell == game.SPELLS.scout then try("Scout", castScout)
             elseif cast.spell == game.SPELLS.lastRites then try("Last Rites", castLastRites)
+            elseif cast.spell == game.SPELLS.rupture then try("Soul Rupture", castRupture)
             elseif cast.spell == game.SPELLS.triplicate then try("Clockwork Triplicate", castTriplicate)
             else say("cast seen: " .. cast.spell) end
         end
@@ -704,6 +757,7 @@ local function tick()
     try("scout", watchScout)
     try("trace", runTrace)
     try("hurt", watchHurt)
+    try("rupture check", checkRupture)
     for _, d in ipairs(minions.due(registry, now, function(h) return game.distanceToPlayer(actors[h]) end)) do
         dismiss(d.handle, d.reason)
     end
@@ -735,7 +789,7 @@ game.hookItemUse()
 game.hookAudioItemUse()
 game.hookCrafts()
 game.watchNotifications()
-say("loaded (M4 spells; commands: status, skill, dismiss, enemy, scout, bless, hurt [health|kill], buffs, trace, xp <amount>, tough, dragon, weapon, axe, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
+say("loaded (M4 spells; commands: status, skill, dismiss, enemy, scout, bless, rupture, hurt [health|kill], buffs, trace, xp <amount>, tough, dragon, weapon, axe, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
 host.loop(config.tickMs, function()
     local ok, err = pcall(tick)
     if not ok then fail("tick", err) end

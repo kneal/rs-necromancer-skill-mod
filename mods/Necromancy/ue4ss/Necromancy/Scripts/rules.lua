@@ -43,6 +43,10 @@ function M.raiseSucceeds(level, roll) return roll < M.raiseChance(level) end
 function M.xp(action, powerLevel)
     return (config.xpPerPowerLevel[action] or 0) * powerLevel
 end
+
+-- Soul Rupture: what one exploding minion does to each monster in reach. `share` comes from minions.ruptureGroup.
+function M.ruptureDamage(powerLevel, share) return config.ruptureDamagePerPowerLevel * powerLevel * share end
+
 function M.minionCap(level) return reached(config.minionCapLevels, level) end
 
 -- M3 P9: what a monster will drop, rolled once when it is first seen (rolls are 0 <= r < 1).

@@ -435,7 +435,7 @@ def test_every_spell_the_scripts_watch_is_defined_and_unlocked():
     lua = (root / "ue4ss/Necromancy/Scripts/game.lua").read_text(encoding="utf-8")
     watched = set(re.findall(r"Necromancy/Spells/USD_\w+\.USD_(\w+)", lua))
     assert spells == set(perks) == watched
-    assert perks["Scout"] == 15 and perks["LastRites"] == 30
+    assert perks["Scout"] == 15 and perks["LastRites"] == 30 and perks["Rupture"] == 60
 
 
 # ---------------------------------------------------------------- Last Rites (SPEC 2)
@@ -515,3 +515,46 @@ def test_added_time_fills_the_ring_and_makes_it_flash_for_a_moment(lua, mods):
     row = m.countdowns(r, 5.0)[1]
     assert (row.left, row.percent, row.flash) == (130, 1, True)   # more than its starting time: a full ring
     assert not m.countdowns(r, 5.0 + cfg.countdownFlashSeconds + 0.1)[1].flash
+
+
+# ---------------------------------------------------------------- Soul Rupture (SPEC 2 and 5 rule 1)
+
+def test_rupture_takes_the_newest_minion_and_only_its_own_copies(lua, mods):
+    m = mods["minions"]
+    r = m.new()
+    m.add(r, minion(lua, "old"))
+    m.add(r, minion(lua, "new"))
+    m.add(r, minion(lua, "c1", kind="copy", parent="new"))
+    m.add(r, minion(lua, "c2", kind="copy", parent="old"))
+    group = list(m.ruptureGroup(r).values())
+    assert [(g.handle, g.share) for g in group] == [("new", 1), ("c1", pytest.approx(0.4))]
+
+
+def test_a_raised_minion_and_its_copies_hit_softer(lua, mods):
+    m = mods["minions"]
+    r = m.new()
+    m.add(r, minion(lua, "g", kind="raised"))
+    m.add(r, minion(lua, "c", kind="copy", parent="g"))
+    assert [g.share for g in m.ruptureGroup(r).values()] == [0.5, pytest.approx(0.2)]
+
+
+def test_rupture_without_a_minion_does_nothing(lua, mods):
+    m = mods["minions"]
+    r = m.new()
+    assert m.ruptureGroup(r)[0] is None
+    m.add(r, minion(lua, "c", kind="copy", parent="gone"))
+    assert m.ruptureGroup(r)[0] is None
+
+
+def test_rupture_damage_grows_with_the_monsters_power(mods):
+    rules = mods["rules"]
+    assert rules.ruptureDamage(2, 1) == 100
+    assert rules.ruptureDamage(4, 0.5) == 100
+
+
+def test_overlapping_blasts_add_up_and_never_hit_your_minions(lua, mods):
+    m = mods["minions"]
+    r = m.new()
+    m.add(r, minion(lua, "mine"))
+    blasts = lua.eval('{ { damage = 100, targets = { "a", "mine", "b" } }, { damage = 40, targets = { "b" } } }')
+    assert [(h.key, h.damage) for h in m.blastHits(r, blasts).values()] == [("a", 100), ("b", 140)]

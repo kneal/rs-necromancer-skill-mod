@@ -256,6 +256,13 @@ function M.blessEffect(actor)
     return p ~= nil and playEffectAt(FX_BLESS, actor, p)
 end
 
+-- UNPROBED. Soul Rupture: the chinchompa's own explosion (asset list). A picture only: it does no damage.
+local FX_RUPTURE = "/Game/Art/VFX/Library/Character/Chinchompa/Explosion/NS_Chinchompa_Explosion.NS_Chinchompa_Explosion"
+function M.ruptureEffect(actor)
+    local p = positionOf(actor)
+    return p ~= nil and playEffectAt(FX_RUPTURE, actor, p)
+end
+
 function M.markSpot(spot) return playEffectAt(FX_IN, M.playerPawn(), spot) end
 
 -- Unreal's own walking order; works on a minion (P19 run 2). Inputs are from the installed 5.6 engine source (AIController.h): Dest,
@@ -574,6 +581,7 @@ M.SPELLS = {
     raise = "/Game/RuneSchema/Necromancy/Spells/USD_Raise.USD_Raise",
     scout = "/Game/RuneSchema/Necromancy/Spells/USD_Scout.USD_Scout",
     lastRites = "/Game/RuneSchema/Necromancy/Spells/USD_LastRites.USD_LastRites",
+    rupture = "/Game/RuneSchema/Necromancy/Spells/USD_Rupture.USD_Rupture",
     triplicate = "/Game/RuneSchema/Necromancy/Spells/USD_Triplicate.USD_Triplicate",
 }
 
@@ -920,17 +928,32 @@ function M.boostHealth(maximum)
     return safe(function() return health:GetAuthoritativeHealth() end, nil), after, before
 end
 
--- ------------------------------------------------------------------ hurting one monster (M4 P21). UNPROBED
--- Living monsters hostile to the player within radiusM, nearest first: { actor, key, metres }. Players and buildings
+-- ------------------------------------------------------------------ hurting one monster (M4 P21)
+-- Living monsters hostile to the player within radiusM of `from` (an actor; nil = the player), nearest first: { actor, key, metres }. Players and buildings
 -- are never in this list. Attitude 2 = hostile (seen in P3c); an unreadable attitude is left out.
-function M.hostilesNear(radiusM)
+function M.hostilesNear(radiusM, from)
     local out, here = {}, M.playerPosition()
+    if from then here = safe(function() return location(from) end, nil) end
     for _, ai in ipairs(here and safe(function() return FindAllOf("DominionAICharacter") end, nil) or {}) do
         local metres = safe(function() return distanceM(location(ai), here) end, nil)
         if metres and metres <= radiusM and safe(function() return ai.HealthComponent:IsDead() end, nil) == false
             and M.attitudeToPlayer(ai) == "2" then table.insert(out, { actor = ai, key = full(ai), metres = metres }) end
     end
     table.sort(out, function(a, b) return a.metres < b.metres end)
+    return out
+end
+
+-- P21 safety check, for the probe log: the health of the player and of every living creature nearby.
+function M.healthSnapshot(radiusM)
+    local out, here = {}, M.playerPosition()
+    local pawn = M.playerPawn()
+    if not (here and pawn) then return out end
+    out[full(pawn)] = { actor = pawn, name = "YOU", health = M.healthOf(pawn), attitude = "you" }
+    for _, ai in ipairs(safe(function() return FindAllOf("DominionAICharacter") end, nil) or {}) do
+        if safe(function() return distanceM(location(ai), here) <= radiusM and not ai.HealthComponent:IsDead() end, false) then
+            out[full(ai)] = { actor = ai, name = full(ai):match("([^.]+)$"), health = M.healthOf(ai), attitude = M.attitudeToPlayer(ai) }
+        end
+    end
     return out
 end
 
@@ -1074,6 +1097,7 @@ M.TEST_ITEMS = {
     runes = {
         "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Air.ITEM_Rune_Air",
         "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Earth.ITEM_Rune_Earth",
+        "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Fire.ITEM_Rune_Fire",
         "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Nature.ITEM_Rune_Nature",
         "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Law.ITEM_Rune_Law",
         "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Astral.ITEM_Rune_Astral",

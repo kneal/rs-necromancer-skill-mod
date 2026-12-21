@@ -44,6 +44,12 @@ return {
     blessMaxFactor = 2,
     -- How long a minion's countdown icon blinks when Last Rites adds time.
     countdownFlashSeconds = 2,
+    -- SPEC 2: Soul Rupture. Damage is per power level for a minion from a skull; a raised corpse does half, and a
+    -- copy 40% of its original. Each blast reaches this far from its minion. All (tune).
+    ruptureDamagePerPowerLevel = 50,
+    ruptureRaisedFactor = 0.5,
+    copyFactor = 0.4,
+    ruptureRadiusM = 6,
     -- P25: seconds after entering a world before kept XP is compared with the skill (the character must have
     -- finished loading, or a skill still reading 0 would be topped up), and how often XP is kept after that.
     xpCheckDelaySeconds = 10,
