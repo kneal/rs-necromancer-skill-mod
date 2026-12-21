@@ -58,7 +58,8 @@
       "CastType": "Placed",
       "PlacementActorClass": "/Game/Gameplay/UtilityMagic/PerkSpells/CabbageRain/BP_SpellPlacementVisualizer_CabbageRain.BP_SpellPlacementVisualizer_CabbageRain_C",
       "PlacementAdjustment": "None",
-      "MaxPlacementDistance": 2500.0,
+      // 2 m more than first tried (Neal, 2026-12-21); game.lua sets the same live.
+      "MaxPlacementDistance": 2700.0,
       "AlwaysPlaceOnSurface": true,
       "Cooldown": 60.0,
       "RuneCost": [

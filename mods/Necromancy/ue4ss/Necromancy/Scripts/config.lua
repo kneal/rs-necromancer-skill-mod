@@ -62,6 +62,8 @@ return {
     ruptureBodyM = 0.5,
     -- A minion that glowed this recently before the cast still explodes.
     ruptureGraceSeconds = 0.5,
+    -- When the blast goes off after the click, if Splinter's cast timing can't be read (tune).
+    ruptureDelaySeconds = 0.7,
     -- How often the outline on minions inside Rupture's circle is updated while aiming.
     outlineMs = 100,
     -- A creature that fought one of your minions this recently counts as an enemy for Rupture (tune).

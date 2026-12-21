@@ -817,12 +817,21 @@ end
 -- most casts never went through (14:56). Copies Splinter's aiming fields onto it (usmap: UtilitySpellData), and logs
 -- both spells' modules. UNPROBED.
 local SPLINTER = "/Game/Gameplay/UtilityMagic/PerkSpells/Splinter/USD_Splinter.USD_Splinter"
+M.RUPTURE_REACH = 2700           -- matches MaxPlacementDistance in spells/10-spells.jsonc
+M.ruptureBlastAt = nil           -- seconds into the cast when the blast goes off, read from Splinter
 local AIM_FIELDS = { "SpellPlacementMontage", "PlacementAnimationEquipmentRequirements", "CameraTraceDistance",
     "CameraTraceIgnoreDistance", "bUseCustomLineTraceForPlacement" }
 function M.aimLikeSplinter()
     local from, to = loadObject(SPLINTER), StaticFindObject(M.SPELLS.rupture)
     if not valid(from) or not valid(to) then return fail("aim like Splinter", "spell not found") end
     local function show(v) return type(v) == "userdata" and valid(v) and M.shortName(v) or tostring(v) end
+    -- Reach: Neal wanted 2 m more (15:33). From the camera, in Unreal units (usmap UtilitySpellData).
+    try("aim reach", function()
+        local before = to.MaxPlacementDistanceFromCamera
+        to.bOverrideMaxPlacementDistanceFromCamera = true
+        to.MaxPlacementDistanceFromCamera = M.RUPTURE_REACH
+        log(string.format("aim like Splinter: reach %s -> %s", tostring(before), tostring(to.MaxPlacementDistanceFromCamera)))
+    end)
     for _, field in ipairs(AIM_FIELDS) do
         try("aim field " .. field, function()
             local before = show(to[field])
@@ -848,6 +857,21 @@ function M.aimLikeSplinter()
             local before = show(mod.Montage)
             mod.Montage = castMontage
             log(string.format("aim like Splinter: cast %s -> %s", before, show(mod.Montage)))
+            -- When Splinter's logs pop: its cast's damage notify (usmap AnimSequenceBase.Notifies: AnimNotifyEvent,
+            -- AnimLinkableElement.LinkValue = the notify's time in the montage). UNPROBED.
+            local length = safe(function() return castMontage.SequenceLength end, nil)
+            local notes = {}
+            safe(function()
+                castMontage.Notifies:ForEach(function(_, e)
+                    local n = e:get()
+                    local name = safe(function() return M.shortName(n.Notify) end, "?")
+                    local at = safe(function() return n.LinkValue end, nil)
+                    table.insert(notes, string.format("%s at %s", name, tostring(at)))
+                    if M.ruptureBlastAt == nil and name:find("AttackDamagePoint") and type(at) == "number" then M.ruptureBlastAt = at end
+                end)
+            end)
+            log(string.format("aim like Splinter: cast lasts %s s; notifies: %s; blast at %s s", tostring(length),
+                #notes > 0 and table.concat(notes, ", ") or "none read", tostring(M.ruptureBlastAt)))
         end)
     end)
     for _, spell in ipairs({ from, to }) do

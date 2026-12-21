@@ -409,3 +409,8 @@ on `BodySphere` works). 5 m was "waaaay to big"; now 4 m.
 **Run 6 (15:29): PASS** at 4 m; the blast finished a runt fighting our goblin (`takes 100 of 3.0 health`). Neal: 4 m "much better", now
 3.5 m. **Run 7 (15:30):** the goblin at the edge went off 0.14 s before the cast arrived, so it was left out ("I thought he was in").
 Now a minion that glowed in the last 0.5 s before the circle went away still explodes (`ruptureGraceSeconds`). **Unprobed.**
+
+**Run 8 (15:32, Garou King): PASS.** Three glowed (a goblin and its copies), went off 0.1-0.2 s before the cast arrived, and all three
+exploded thanks to the grace: `takes 180 of 696.0`. The goblin outside the dome stayed and fought. Neal: "that went really well". Two
+changes asked: 2 m more reach (now 27 m, set live and in the data), and the blast at the cast animation's hit, as Splinter's logs pop,
+not at the click: chosen at the click, set off after the time of the damage notify in Splinter's cast (fallback 0.7 s). **Unprobed.**

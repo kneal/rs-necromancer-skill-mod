@@ -419,6 +419,7 @@ local foughtAt = {}
 
 -- Soul Rupture (SPEC 2, P21): the minions inside the circle you aimed explode at once. We pick the targets one by one, so players,
 -- buildings and your other minions can't be hit (SPEC 5 rule 1).
+local detonate
 local function castRupture(spot)
     local inside = nil
     local t = game.clock()
@@ -442,6 +443,24 @@ local function castRupture(spot)
         game.warn(why == "no minion in the circle" and messages.noMinionInCircle() or messages.noMinionToRupture())
         return say("Soul Rupture: " .. why)
     end
+    -- Chosen at the click, set off when the cast animation hits, as Splinter's logs pop (Neal, 15:33: "not right
+    -- when you click that feels awkward").
+    local delay = game.ruptureBlastAt or config.ruptureDelaySeconds
+    say(string.format("Soul Rupture: %d chosen; blast in %.2f s", #group, delay))
+    local fired = false
+    host.loop(math.max(1, math.floor(delay * 1000)), function()
+        if fired then return true end
+        fired = true
+        try("Soul Rupture blast", function() detonate(group) end)
+        return true
+    end)
+end
+
+-- Sets off the minions chosen by castRupture that are still out.
+detonate = function(chosen)
+    local group = {}
+    for _, g in ipairs(chosen) do if minions.get(registry, g.handle) then table.insert(group, g) end end
+    if #group == 0 then return say("Soul Rupture: the chosen minions are gone") end
     local blasts, targets = {}, {}
     for _, g in ipairs(group) do
         local keys = {}
