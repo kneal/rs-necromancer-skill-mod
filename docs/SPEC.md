@@ -489,6 +489,11 @@ results in `docs/probes/05-spells.md`:
   drinks and potions show, one per minion. When Last Rites adds time it should blink or visibly gain the 15 s: without that, Neal
   couldn't tell the spell had done anything. Leads in `docs/probes/05-spells.md`; the fallback is a panel of our own
   (`docs/reference/other-mods.md` section 6).
+- **No room to summon** (Neal, 2026-12-21, beside a waterfall): the game sometimes finds no place for a minion. Today the
+  player sees a message and keeps the skull, which is the least we accept. **Better:** pick a good spot ourselves, with no
+  message. Ideas, untested: try again a few times before giving up; or find out how the game picks the spot and offer it
+  others around the player. The ground check built for Scout (`game.lookSpot`) can test a spot. Second Chance still spends
+  the corpse and runes when this happens; fix that too.
 - **Our own spell icons:** every spell uses a stand-in from the game today. Draw one for each, in the style of the
   skill's icon.
 - **Night of the Living Dead** is built last, once P22 passes. It only comes into its own with M5's
