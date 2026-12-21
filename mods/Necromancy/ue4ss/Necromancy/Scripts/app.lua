@@ -369,14 +369,33 @@ function commands.bless() castLastRites() end    -- test tool: the same thing wi
 -- exactly the ones the cast takes, since both use minions.inCircle with the same radius.
 local lit = {}               -- handle -> true while outlined
 local aimLogged = false
+local lastSpot = nil         -- probe: where the circle was last logged
 local function updateOutline()
     local spot = minions.count(registry) > 0 and game.aimCircle(now) or nil
     local want = spot and minions.inCircle(registry, function(h) return game.metresTo(actors[h], spot) end, config.ruptureCircleM) or {}
+    if spot and (not lastSpot or math.abs(spot.x - lastSpot.x) + math.abs(spot.y - lastSpot.y) > 100) then
+        local parts = {}
+        for _, m in ipairs(minions.all(registry)) do
+            local metres = game.metresTo(actors[m.handle], spot)
+            table.insert(parts, (m.handle:match("(%d+)$") or "?") .. " " .. (metres and string.format("%.1f m", metres) or "?"))
+        end
+        say(string.format("outline: circle at %.0f, %.0f; %s", spot.x, spot.y, table.concat(parts, ", ")))
+        lastSpot = spot
+    end
+    if not spot then lastSpot = nil end
     for handle in pairs(want) do
-        if not lit[handle] and game.outline(actors[handle], true) then lit[handle] = true end
+        if not lit[handle] then
+            local ok = game.outline(actors[handle], true)
+            say("outline: on " .. (handle:match("(%d+)$") or "?") .. (ok and "" or " FAILED"))
+            if ok then lit[handle] = true end
+        end
     end
     for handle in pairs(lit) do
-        if not want[handle] then game.outline(actors[handle], false); lit[handle] = nil end
+        if not want[handle] then
+            local ok = game.outline(actors[handle], false)
+            say("outline: off " .. (handle:match("(%d+)$") or "?") .. (ok and "" or " FAILED"))
+            lit[handle] = nil
+        end
     end
     if spot and not aimLogged then
         local n = 0
