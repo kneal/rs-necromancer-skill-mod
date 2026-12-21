@@ -275,3 +275,11 @@ exploded. Found:
 - The log says that goblin was killed by one of our own minions (`..._2147456514 <- your minion`). That breaks SPEC 5 rule 1. Cause
   unknown; a stray swing is a guess. **To fix.**
 - Scout sent only the newest goblin. Neal: it should send all of them. Changed: every minion and copy goes. **Unprobed.**
+
+**Scout sends everyone, run 1 (14:06):** `sent 4 of your 4 minions` (two goblins, two copies). Three were logged arriving in 7 to 8 s;
+the fourth got within 7 m and joined the fight. Neal: "that worked all ran into battle". **Passes.**
+
+**Boss combo, run 2 (same fight):** Triplicate, Scout, Last Rites and Rupture were all used on the Garou King, and Tester killed it.
+Rupture took exactly 100 (246 -> 146), 2 others nearby lost nothing. Again only one goblin exploded: one copy was killed by the boss at
+33 s, the other ran out of its 39 s, 10 s before Rupture. Both minions that died were killed by the boss, none by ours.
+**Left:** a triple blast on the boss (cast Rupture soon after Triplicate).
