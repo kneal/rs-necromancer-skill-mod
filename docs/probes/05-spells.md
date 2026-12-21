@@ -385,3 +385,9 @@ Next: Cabbage Rain's circle (sphere mesh, a ground trace, no requirement message
 player. Fixed: anything that fought one of our minions in the last 10 s counts too (`foeMemorySeconds`); a peaceful animal nobody fights is
 still left alone. Then Neal: "because of the aiming we should be able to blow it up even without enemies... It's a point click spell you
 highlight then boom." Changed: Rupture always goes off on the minions in the circle. **Unprobed.**
+
+**Run 4 (15:11): Rupture failed with a creature near** (`foughtAt` declared after use). Fixed; the dry run now has a minion and a creature
+together, and reproduces the error on the old code.
+**Run 5 (15:14): PASS, aimed Rupture explodes.** Cabbage Rain's dome shows (screenshot). Aimed "inside the goblin": the spot was 2.7 m from
+it; `1 exploding, 0 enemies in reach`, `rupture check: 1 others nearby lost nothing`. Circle widened 4 -> 5 m, since a spot on the goblin
+reads 2.7 m away. Neal: wants a bigger circle or the highlighting before using it in combat.
