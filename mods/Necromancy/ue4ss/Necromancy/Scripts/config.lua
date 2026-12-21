@@ -43,6 +43,8 @@ return {
     blessSeconds = 30,
     blessKillSeconds = 15,
     blessMaxFactor = 2,
+    -- How long a minion's countdown icon blinks when Last Rites adds time.
+    countdownFlashSeconds = 2,
     -- P25: seconds after entering a world before kept XP is compared with the skill (the character must have
     -- finished loading, or a skill still reading 0 would be topped up), and how often XP is kept after that.
     xpCheckDelaySeconds = 10,

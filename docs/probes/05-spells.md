@@ -102,3 +102,11 @@ Read-only `trace` command while Neal used a focused attack potion, a redberry te
 **Next to try:** our own copy of one of these round icons beside the row, with the number, picture and `Percent` set by the
 mod. **Risk:** the widget may expect a real potion behind it, and crash or overwrite our values without one. If so, build the
 same look from plain image and text widgets.
+
+### Our own icons (UNPROBED)
+Neal wants one icon per minion. Each is built from plain widgets with the game's art, ring and text style, and added to the
+same row as the food, drink and potion icons, so no fake potion is needed. Green ring, small Necromancy skull, seconds left.
+It blinks for 2 s when Last Rites adds time.
+
+**Pass:** an icon appears with a minion and goes with it; the number and ring count down; two minions show two icons; it lines
+up with the game's icons with and without a potion running; reloading and leaving the world leave nothing behind.

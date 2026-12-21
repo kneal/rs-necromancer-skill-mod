@@ -688,6 +688,7 @@ local function tick()
             say(string.format("your %s %s is gone", m.kind, m.monsterId))
         end
     end
+    game.showCountdowns(minions.countdowns(registry, now), ticks % 2 == 0)
     if minions.count(registry) > 0 and game.isDead(game.playerPawn()) then
         dismissAll("you died")                                  -- SPEC 5 rule 6
     end
@@ -723,5 +724,5 @@ return {
         if active or #queue > 0 or #skullUses > 0 then return "a summon is in progress" end
     end,
     -- Minions belong to this copy, so they can't outlive it (SPEC 5 rule 2).
-    stop = function() stopped = true; dismissAll("reloading") end,
+    stop = function() stopped = true; dismissAll("reloading"); game.removeCountdowns() end,
 }

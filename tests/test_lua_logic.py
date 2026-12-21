@@ -486,3 +486,31 @@ def test_kills_by_strangers_are_ignored(lua, mods):
     m.bless(r, "g", 0.0)
     assert m.killed(r, "someone else", 1.0) is None
     assert mods["messages"].noMinionToBless() == "You have no minion to bless"
+
+
+# ---------------------------------------------------------------- the countdown icons (M4)
+
+def test_every_minion_has_a_countdown_oldest_first(lua, mods):
+    m = mods["minions"]
+    r = blessed(lua, m)
+    m.add(r, minion(lua, "c", kind="copy", expires=40.0, startedAt=10.0, seconds=30.0, parent="g"))
+    rows = list(m.countdowns(r, 30.0).values())
+    assert [(x.left, x.percent) for x in rows] == [(90, pytest.approx(0.75)), (10, pytest.approx(1 / 3))]
+
+
+def test_a_countdown_rounds_up_and_never_goes_below_zero(lua, mods):
+    m = mods["minions"]
+    r = blessed(lua, m)
+    assert m.countdowns(r, 119.5)[1].left == 1
+    assert (m.countdowns(r, 125.0)[1].left, m.countdowns(r, 125.0)[1].percent) == (0, 0)
+
+
+def test_added_time_fills_the_ring_and_makes_it_flash_for_a_moment(lua, mods):
+    m, cfg = mods["minions"], mods["config"]
+    r = blessed(lua, m)
+    m.bless(r, "g", 0.0)
+    assert not m.countdowns(r, 5.0)[1].flash
+    m.killed(r, "g", 5.0)
+    row = m.countdowns(r, 5.0)[1]
+    assert (row.left, row.percent, row.flash) == (130, 1, True)   # more than its starting time: a full ring
+    assert not m.countdowns(r, 5.0 + cfg.countdownFlashSeconds + 0.1)[1].flash

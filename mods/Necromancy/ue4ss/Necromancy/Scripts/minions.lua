@@ -71,7 +71,19 @@ function M.killed(reg, handle, now)
     local latest = m.startedAt + m.seconds * config.blessMaxFactor
     local added = math.max(0, math.min(config.blessKillSeconds, latest - m.expiresAt))
     m.expiresAt = m.expiresAt + added
+    if added > 0 then m.flashUntil = now + config.countdownFlashSeconds end
     return added, m.handle
+end
+
+-- What the countdown icons show, one per minion, oldest first: { left = whole seconds, percent = 0 to 1, flash }.
+function M.countdowns(reg, now)
+    local out = {}
+    for _, m in ipairs(reg.list) do
+        local left = math.max(0, m.expiresAt - now)
+        table.insert(out, { left = math.ceil(left), percent = math.min(1, left / m.seconds),
+            flash = m.flashUntil ~= nil and now <= m.flashUntil })
+    end
+    return out
 end
 
 -- Minions to dismiss now, as a list of { handle, reason }. distanceM(handle) gives metres to the owner.

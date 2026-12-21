@@ -340,6 +340,96 @@ function M.timedEffects()
     return out
 end
 
+-- ------------------------------------------------------------------ the minion countdown icons (M4). UNPROBED
+-- One round icon per minion, added to the game's own row of food, drink and potion icons (bottom left), so they line
+-- up with it. Built from plain widgets, because the game's icon expects a real potion behind it. Names: the row from
+-- the usmap (SurvivalCoreUpkeep.PotionBuffListView), the art and text style from the cooked WBP_HUD_PotionBuffListEntry,
+-- the ring's Percent and Color from its material (M_CurvedProgressBar_OLD).
+local BUFF_ART = "/Game/Art/UI/HUD/Survival_Core/Buffs/"
+local RING = "/Game/Materials/UI/ProgressBars/MI_CurvedProgressBar_BuffIcons.MI_CurvedProgressBar_BuffIcons"
+local MINION_PICTURE = "/Game/Mods/Necromancy/UI/Icons/T_Icon_Tag_Skill_Necromancy.T_Icon_Tag_Skill_Necromancy"
+local RING_COLOUR = { R = 0.10, G = 0.85, B = 0.25, A = 1 }          -- necromancy green
+local CIRCLE, PICTURE = 48, 30                                       -- sizes from Neal's screenshot (2026-12-21)
+local HIDDEN, SHOWN = 1, 3                                           -- ESlateVisibility: Collapsed, HitTestInvisible
+local CENTRE = 2                                                     -- EHorizontalAlignment / EVerticalAlignment
+local upkeep, cells, countdownBroken = nil, {}, false
+
+local function findUpkeep()
+    if valid(upkeep) then return upkeep end
+    upkeep, cells = nil, {}
+    for _, w in ipairs(FindAllOf("SurvivalCoreUpkeep") or {}) do
+        -- The live one, not the class's template.
+        if (full(w) or ""):find("/Engine/Transient", 1, true) and valid(w.PotionBuffListView)
+            and valid(w.PotionBuffListView:GetParent()) then upkeep = w end
+    end
+    return upkeep
+end
+
+local function buildCell(home)
+    local tree, row = home.WidgetTree, home.PotionBuffListView:GetParent()
+    if not (full(row) or ""):find("^HorizontalBox ") then error("the icon row is not a HorizontalBox: " .. tostring(full(row))) end
+    local function make(class) return StaticConstructObject(StaticFindObject("/Script/UMG." .. class), tree) end
+    local function layer(overlay, size)
+        local box, image = make("SizeBox"), make("Image")
+        box:SetWidthOverride(size); box:SetHeightOverride(size)
+        box:AddChild(image)
+        local slot = overlay:AddChildToOverlay(box)
+        slot:SetHorizontalAlignment(CENTRE); slot:SetVerticalAlignment(CENTRE)
+        return image
+    end
+    local cell = { root = make("VerticalBox") }
+    local overlay = make("Overlay")
+    cell.root:AddChildToVerticalBox(overlay):SetHorizontalAlignment(CENTRE)
+    layer(overlay, CIRCLE):SetBrushFromTexture(loadObject(BUFF_ART .. "T_Icon_Buffs_Bg.T_Icon_Buffs_Bg"), false)
+    layer(overlay, CIRCLE):SetBrushFromTexture(loadObject(BUFF_ART .. "T_Icon_Buffs_FillBar_Bg.T_Icon_Buffs_FillBar_Bg"), false)
+    local ring = layer(overlay, CIRCLE)
+    ring:SetBrushFromMaterial(loadObject(RING))
+    cell.ring = ring:GetDynamicMaterial()
+    cell.ring:SetVectorParameterValue(FName("Color"), RING_COLOUR)
+    layer(overlay, PICTURE):SetBrushFromTexture(loadObject(MINION_PICTURE), false)
+    cell.text = StaticConstructObject(loadObject("/Game/UI/Common/WBP_DomTextBlock.WBP_DomTextBlock_C"), tree)
+    cell.text:SetStyle(loadObject("/Game/UI/Styles/Texts/CUIS_Upkeep_CurrentValue.CUIS_Upkeep_CurrentValue_C"))
+    cell.root:AddChildToVerticalBox(cell.text):SetHorizontalAlignment(CENTRE)
+    local slot = row:AddChildToHorizontalBox(cell.root)
+    slot:SetPadding({ Left = 7, Top = 0, Right = 7, Bottom = 0 })
+    slot:SetVerticalAlignment(CENTRE)
+    log("countdown: icon added to " .. full(row))
+    return cell
+end
+
+-- rows = minions.countdowns(); dim = the off half of a blink. An error turns the icons off until the next reload.
+function M.showCountdowns(rows, dim)
+    if countdownBroken or (#rows == 0 and #cells == 0) then return end
+    local ok, err = pcall(function()
+        local home = findUpkeep()
+        if not home then return end
+        for i = 1, math.max(#rows, #cells) do
+            local row, cell = rows[i], cells[i]
+            if row and not (cell and valid(cell.root)) then cell = buildCell(home); cells[i] = cell end
+            if row then
+                if cell.shown ~= true then cell.root:SetVisibility(SHOWN); cell.shown = true end
+                if cell.left ~= row.left then
+                    cell.text:SetText(FText(tostring(row.left))); cell.left = row.left
+                    cell.ring:SetScalarParameterValue(FName("Percent"), row.percent)
+                end
+                local opacity = row.flash and dim and 0.25 or 1
+                if cell.opacity ~= opacity then cell.root:SetRenderOpacity(opacity); cell.opacity = opacity end
+            elseif cell.shown and valid(cell.root) then
+                cell.root:SetVisibility(HIDDEN); cell.shown = false
+            end
+        end
+    end)
+    if not ok then countdownBroken = true; fail("countdown icons (off until reload)", err) end
+end
+
+-- A reload builds its own, so this copy's must go.
+function M.removeCountdowns()
+    for _, cell in ipairs(cells) do
+        if valid(cell.root) then safe(function() cell.root:RemoveFromParent() end) end
+    end
+    cells = {}
+end
+
 -- Wall-clock seconds, for timing finer than a tick (os.clock is elapsed time on Windows).
 function M.clock() return os.clock() end
 
