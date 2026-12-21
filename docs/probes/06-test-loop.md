@@ -54,5 +54,13 @@ Orca's `orca computer` is already on this PC and can click, press keys and take 
   `entered a world` at 22:15:36.0, about 13 seconds later.
 - The log shows Tester's ID `FFC0A5AF45E17D86EDEB908CF1BB0137`, 62062 XP kept. No loader errors.
 - All 8 character and world save files had the same checksums as before launch, checked while still in the world.
-- **Still open:** the log doesn't name the world, so confirm after quitting that only Tester and Mod Testing changed.
-  Then the made-up name test: it must stay at the menu.
+- After quitting, only `Tester.json` and `Mod Testing.sav` had changed, so it was the right world.
+
+### P30 run 2: a made-up name loads nothing (2026-12-20 22:18). P30 passes.
+- `characterName = "NoSuchCharacter"`. Neal: it stayed at the title screen until they pressed something, then reached the main
+  menu and "attempted to load but never could so it just ran forever". They quit with the menu's exit button.
+- Our log never said `entered a world`, the game's log shows no world load, and all 8 save files were unchanged.
+- **Not settled:** the menu was open about 20 seconds (22:20:12 to 22:20:32), and neither log explains the endless loading.
+  RuneSchema's source hides the game's loading screen while it is still looking for the name. So a wrong name may also get in
+  the way of loading by hand: turn Quick Launch off, don't leave a bad name in it.
+- **Now:** left on, set to Tester and Mod Testing. For normal play set `enabled = false`, or hold Shift at startup.

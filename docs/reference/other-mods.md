@@ -79,15 +79,15 @@ Goblin melee is unlikely to need this. **Test it before any monster with area at
   `LoopInGameThreadWithDelay`, which avoids that. No crash of ours has been traced to this.
 - **Hot reload:** Summoning reloads its Lua without a restart during development, after cancelling its old timers
   (`CancelDelayedAction`). This could save many restarts. Unknown whether it works for a script RuneSchema loads.
-- **None of them automates launching or input,** so they don't answer the test loop question. Quick Launch (P30) is
-  still the next test.
+- **None of them automates launching or input,** so they don't answer the test loop question. Quick Launch (P30) covers the
+  launch.
 - **Clash:** Dragon Mounts ships its own copies of the game's main loot table (`DT_LootDropTable`), which our drops are
   added to, and of `WBP_SpellBookScreen`. Test with it before release.
 
 ## Probes to run, in order
 | Probe | Question | Pass when |
 |---|---|---|
-| P30 | Quick Launch (already planned) | The game opens Tester in Mod Testing by itself |
+| P30 | Quick Launch: **passed 2026-12-20** | The game opens Tester in Mod Testing by itself |
 | P31 | Replace both `LoopAsync` timers | Summoning, dismissing and XP work as before |
 | P32 | Hot reload | A changed Lua message appears without a restart, and each command still runs once |
 | P33 | Packaged bench | It is in the build menu, shows only our recipe, crafts it, and holds after a restart |
