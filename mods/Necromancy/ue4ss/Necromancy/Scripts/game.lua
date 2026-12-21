@@ -239,21 +239,12 @@ end
 
 function M.markSpot(spot) return playEffectAt(FX_IN, M.playerPawn(), spot) end
 
--- UNPROBED. Unreal's own walking order, AIController:MoveToLocation (names from the 5.6 engine, checked against
--- the game before the first call). Returns 0 failed, 1 already there, 2 accepted; or nil and why.
-local MOVE_FN = "/Script/AIModule.AIController:MoveToLocation"
-local MOVE_ARGS = "Dest,AcceptanceRadius,bStopOnOverlap,bUsePathfinding,bProjectDestinationToNavigation,bCanStrafe,FilterClass,bAllowPartialPath"
-local moveChecked = nil
+-- UNPROBED. Unreal's own walking order. Inputs are from the installed 5.6 engine source (AIController.h): Dest,
+-- AcceptanceRadius, bStopOnOverlap, bUsePathfinding, bProjectDestinationToNavigation, bCanStrafe, FilterClass,
+-- bAllowPartialPath. Don't list them with paramsOf: that crashed the game inside UE4SS (P19 run 1).
+-- Returns 0 failed, 1 already there, 2 accepted; or nil and why.
 function M.walkTo(actor, spot)
-    if moveChecked == nil then
-        local names = {}
-        for _, p in ipairs(M.paramsOf(MOVE_FN) or {}) do
-            if p.name ~= "ReturnValue" then table.insert(names, p.name) end
-        end
-        moveChecked = table.concat(names, ",")
-        log("walking order: " .. MOVE_FN .. "(" .. moveChecked .. ")")
-    end
-    if moveChecked ~= MOVE_ARGS then return nil, "MoveToLocation is missing or takes other inputs" end
+    if not valid(StaticFindObject("/Script/AIModule.AIController:MoveToLocation")) then return nil, "MoveToLocation not found" end
     local ctrl = safe(function() return actor.Controller end, nil)
     if not valid(ctrl) then return nil, "the minion has no controller" end
     return try("MoveToLocation", function()
@@ -702,6 +693,7 @@ local LOOT_COMPONENT = "/Script/Dominion.LootDropComponent"
 local LOOT_ADD_FN = LOOT_COMPONENT .. ":BP_AddAdditionalLootDrop"
 local lootParams = nil
 
+-- WARNING: crashed the game on AIController:MoveToLocation (P19 run 1). Use only on the functions already listed here.
 local function paramsOf(fnPath)
     local fn = StaticFindObject(fnPath)
     if not valid(fn) then return nil end
@@ -718,8 +710,6 @@ local function paramsOf(fnPath)
     end)
     return params
 end
-
-M.paramsOf = paramsOf
 
 -- One line describing the function's parameters, or nil if it does not exist.
 function M.lootDropSignature()

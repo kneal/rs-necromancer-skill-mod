@@ -7,8 +7,8 @@ Probes P19 to P22 are defined in `docs/SPEC.md`, M4. Only Neal's in-game results
 **Question:** does a minion obey a walking order, and does it stay to fight or run straight back?
 
 What we know, and from where:
-- `AIController:MoveToLocation` is Unreal's own walking order (string in the game's exe; inputs from the 5.6 engine). The
-  script checks the real input names in the game before calling it.
+- `AIController:MoveToLocation` is Unreal's own walking order (string in the game's exe; inputs from
+  `AIController.h` in the installed 5.6 engine).
 - A minion follows because it is "confused": `DominionAICharacter:ShouldFollowConfuser`. The switch is
   `bShouldFollowConfuser` on `GE_Confuse` (usmap). `IsConfused` is a separate check, so turning only the follow part off
   might keep it friendly. That is the next try if orders are ignored.
@@ -21,3 +21,11 @@ Commands, with a minion out and looking at a spot 15 to 30 m away:
 
 **Pass:** `scout: ARRIVED`, and with enemies near the spot it fights them there.
 **Fail:** `result 0`, or its distance to the spot never drops, or it turns round at once after arriving with enemies near.
+
+### Run 1 (2026-12-21 08:04): the game crashed before the order was given
+- Last line: `scout: effect GE_Confuse bShouldFollowConfuser=not found`. The dump shows an access violation in `UE4SS.dll`
+  0.4 ms later. The next step was `paramsOf` listing the inputs of `MoveToLocation`; the line it logs never appeared.
+- `paramsOf` had worked on other functions. Which input broke it is not known. It is no longer used here.
+- Says nothing about walking: no order reached the goblin.
+- `GE_Confuse`'s default object was not found, and no `ConfuseGameplayEffectInstance` matched the goblin. The backup
+  plan (turning the follow switch off) needs another way to reach it.
