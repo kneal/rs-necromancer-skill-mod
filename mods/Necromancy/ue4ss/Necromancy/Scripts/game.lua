@@ -263,6 +263,23 @@ function M.ruptureEffect(actor)
     return p ~= nil and playEffectAt(FX_RUPTURE, actor, p)
 end
 
+-- UNPROBED. The nearest spot a monster can walk on (Unreal's navmesh) within `reach` metres sideways and `updown`
+-- metres up or down of the player, as { x, y, z, metres, below }; or nil. Inputs from NavigationSystem.h, 5.6.
+function M.walkableNear(reach, updown)
+    local pawn = M.playerPawn()
+    local lib = StaticFindObject("/Script/NavigationSystem.Default__NavigationSystemV1")
+    if not (pawn and valid(lib)) then return nil end
+    return try("navmesh", function()
+        local p, out = location(pawn), {}
+        local found = lib:K2_ProjectPointToNavigation(pawn, { X = p.X, Y = p.Y, Z = p.Z }, out, nil, nil,
+            { X = reach * 100, Y = reach * 100, Z = updown * 100 })
+        if not found then return nil end
+        if not out.X then error("found a spot but could not read it") end
+        return { x = out.X, y = out.Y, z = out.Z, below = (p.Z - out.Z) / 100,
+            metres = math.sqrt((p.X - out.X) ^ 2 + (p.Y - out.Y) ^ 2) / 100 }
+    end)
+end
+
 function M.markSpot(spot) return playEffectAt(FX_IN, M.playerPawn(), spot) end
 
 -- Unreal's own walking order; works on a minion (P19 run 2). Inputs are from the installed 5.6 engine source (AIController.h): Dest,

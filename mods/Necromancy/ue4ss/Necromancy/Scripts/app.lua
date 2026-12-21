@@ -163,6 +163,17 @@ local function watchClosely()
     end)
 end
 
+-- Probe (no room to summon): does it fail where the player isn't on ground a monster can walk on?
+local function logGround(when)
+    local parts = {}
+    for _, r in ipairs({ { 0.5, 1.5 }, { 5, 5 }, { 15, 10 } }) do
+        local n = game.walkableNear(r[1], r[2])
+        table.insert(parts, string.format("within %g m: %s", r[1],
+            n and string.format("yes, %.1f m away and %.1f m below you", n.metres, n.below) or "no"))
+    end
+    say("ground: " .. when .. "; " .. table.concat(parts, "; "))
+end
+
 local function runSummons()
     if active then
         if not takeActive() and now - active.started >= config.summonRetrySeconds then
@@ -172,6 +183,7 @@ local function runSummons()
                 if game.startSummon(s.row) then return end
             end
             active = nil
+            logGround("no room after " .. s.tries .. " tries")
             if s.onFail then s.onFail("the monster did not appear") end
         end
         return
@@ -186,6 +198,7 @@ local function runSummons()
     end
     s.comp, s.started, s.tries = comp, now, 1
     active = s
+    logGround("summoning")
     if not takeActive() then watchClosely() end
 end
 
@@ -545,6 +558,7 @@ function commands.items()
         end
     end
 end
+function commands.ground() logGround("asked") end                 -- is this spot walkable for monsters?
 function commands.logs() giveTestItems("logs", 50) end       -- ash logs, to build next to a blast (P21)
 function commands.runes() giveTestItems("runes", 50) end
 -- Test tool (P10): a station's own build cost, read from the game's data, given to you.
@@ -796,7 +810,7 @@ game.hookItemUse()
 game.hookAudioItemUse()
 game.hookCrafts()
 game.watchNotifications()
-say("loaded (M4 spells; commands: status, skill, dismiss, enemy, scout, bless, triple, rupture, hurt [health|kill], buffs, trace, xp <amount>, tough, dragon, weapon, axe, logs, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
+say("loaded (M4 spells; commands: status, skill, dismiss, enemy, scout, bless, triple, rupture, hurt [health|kill], buffs, trace, xp <amount>, tough, dragon, weapon, axe, logs, ground, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
 host.loop(config.tickMs, function()
     local ok, err = pcall(tick)
     if not ok then fail("tick", err) end
