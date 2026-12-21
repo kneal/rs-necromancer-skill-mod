@@ -112,9 +112,18 @@ local circleLookAt = 0
 -- The dome drawn is the circle's BodySphere, an engine Sphere mesh 100 units across (game files:
 -- BP_SpellPlacementVisualizer_CabbageRain has BodySphere and /Engine/BasicShapes/Sphere), so its own position and
 -- scale give the circle you see; radiusM is nil if the sphere can't be read. UNPROBED.
-local function usable(c)
+-- Cabbage Rain's dome is 0.9 m across from its middle (15:24), too small to aim with in a fight, so ours is drawn at
+-- radiusM (SceneComponent:SetWorldScale3D; the mesh is 100 units across, so scale = diameter in metres). UNPROBED.
+local function usable(c, radiusM)
     if not valid(c) or safe(function() return c.bHidden end, true) then return nil end
     local sphere = safe(function() return c.BodySphere end, nil)
+    if radiusM and valid(sphere) then
+        local want = radiusM * 2
+        local have = safe(function() return sphere:K2_GetComponentScale().X end, nil)
+        if type(have) == "number" and math.abs(have - want) > 0.05 then
+            try("size the circle", function() sphere:SetWorldScale3D({ X = want, Y = want, Z = want }) end)
+        end
+    end
     local p = valid(sphere) and safe(function() return sphere:K2_GetComponentLocation() end, nil)
         or safe(function() return c:K2_GetActorLocation() end, nil)
     local here = M.playerPosition()
@@ -125,14 +134,14 @@ local function usable(c)
     return { x = p.X, y = p.Y, z = p.Z, radiusM = type(scale) == "number" and scale * 0.5 or nil,
         fromSphere = valid(sphere) }
 end
-function M.aimCircle(now)
-    local spot = usable(circle)
+function M.aimCircle(now, radiusM)
+    local spot = usable(circle, radiusM)
     if spot then return spot end
     circle = nil
     if now < circleLookAt then return nil end
     circleLookAt = now + 0.5
     for _, c in ipairs(safe(function() return FindAllOf(CIRCLE_CLASS) end, nil) or {}) do
-        spot = usable(c)
+        spot = usable(c, radiusM)
         if spot then circle = c return spot end
     end
     return nil

@@ -397,3 +397,8 @@ a minion is out, the mod looks for Cabbage Rain's circle actor (`BP_SpellPlaceme
 `MI_ValidSpellTargetOverlay` on each minion within 5 m of it (`MeshComponent:SetOverlayMaterial`; the name is in the exe, not probed);
 off again when it leaves or you stop aiming. The cast uses the same `minions.inCircle`. **Pass:** the goblin glows green while the dome
 is on it, `outline: aiming at ...` in the log, and the glow goes when the dome moves off or the cast ends.
+
+**Outline, runs 1-4 (15:17-15:25):** the outline goes on (green glow, screenshot). It stayed on because `game.outline` returned nil, so
+the mod never knew it was lit and never took it off (fixed). A spare circle sits at 0,0,0 (fixed: only a shown circle within 30 m).
+The drawn dome is `BodySphere`, scale 1.8 = 0.9 m radius; with the dome visibly at the goblin's feet the goblin read 1.9-3.1 m from its
+middle (it trails the aim, and the goblin's body). Now: the dome is scaled to 3 m, and a minion counts within 3.5 m. **Unprobed.**

@@ -372,9 +372,9 @@ local aimLogged = false
 local lastSpot = nil         -- probe: where the circle was last logged
 local shown = { set = {}, at = -1 }   -- what glowed the last time the circle was seen; the cast takes exactly that
 local function updateOutline()
-    local spot = minions.count(registry) > 0 and game.aimCircle(now) or nil
+    local spot = minions.count(registry) > 0 and game.aimCircle(now, config.ruptureCircleM) or nil
     local want = spot and minions.inCircle(registry, function(h) return game.metresTo(actors[h], spot) end,
-        spot.radiusM or config.ruptureCircleM) or {}
+        (spot.radiusM or config.ruptureCircleM) + config.ruptureBodyM) or {}
     if spot and (not lastSpot or math.abs(spot.x - lastSpot.x) + math.abs(spot.y - lastSpot.y) > 100) then
         local parts = {}
         for _, m in ipairs(minions.all(registry)) do
@@ -427,7 +427,7 @@ local function castRupture(spot)
                 metres and string.format("%.1f", metres) or "?", config.ruptureCircleM))
             return metres
         end
-        local set = minions.inCircle(registry, metresOf, config.ruptureCircleM)
+        local set = minions.inCircle(registry, metresOf, config.ruptureCircleM + config.ruptureBodyM)
         inside = function(handle) return set[handle] == true end
     else say("Soul Rupture: no aim spot; taking every minion") end
     local group, why = minions.ruptureGroup(registry, inside)
