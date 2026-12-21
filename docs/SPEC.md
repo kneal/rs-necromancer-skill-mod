@@ -139,7 +139,7 @@ the normal combat way.
 | Boss | Velgar, Imaru, Kalphite queen | Decide in M5 | | | 1 min |
 
 All of it *(tune)*. **Built so far (2026-12-20) differs:** the goblin drops an ember 50% and a skull 10% of the time, and
-a soulbearer skull costs 1 of each. M3's full run decides which numbers stay. A first goblin skull takes about 5 kills on average; embers are the
+a soulbearer skull costs 3 embers and 1 skull (Neal, 2026-12-20, after 19 kills gave 13 embers and 2 skulls). M3's full run decides which numbers stay. A first goblin skull takes about 5 kills on average; embers are the
 slower part, so spare skulls pile up. **Neal, 2026-12-17: spare skulls are fine for now.**
 
 - **Raised corpses** last half as long as the same monster summoned from a skull.
