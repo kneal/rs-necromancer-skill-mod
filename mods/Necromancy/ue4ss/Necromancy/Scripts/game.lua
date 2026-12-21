@@ -739,6 +739,8 @@ M.TEST_ITEMS = {
 -- Test tool: a building's own cost, read from its BuildingPieceData.Requirements
 -- (Array<ResourceRequirement {Amount, ItemData}>, usmap). Returns { {path, amount}, ... } or nil, why.
 M.TEST_BUILDINGS = {
+    -- P14: storage a new character already has unlocked (Tester's save, 2026-12-20); the chests are not.
+    crate = "/Game/Gameplay/BaseBuilding/Data/BuildingPieces/Furniture/Storage/BUILDPIECE_Interior_Crate.BUILDPIECE_Interior_Crate",
     altar = "/Game/Gameplay/BaseBuilding/Data/BuildingPieces/Structures/Crafting/BUILDPIECE_CraftingStation_Rune_Altar.BUILDPIECE_CraftingStation_Rune_Altar",
     -- The basic workbench, taken to be the CraftingTable station by its name (asset list). Unprobed.
     workbench = "/Game/Gameplay/BaseBuilding/Data/BuildingPieces/Structures/Crafting/BUILDPIECE_CraftingStation_Basic.BUILDPIECE_CraftingStation_Basic",
