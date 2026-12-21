@@ -375,6 +375,8 @@ local function castRupture(spot)
     if spot and spot.x then
         inside = function(handle)
             local metres = game.metresTo(actors[handle], spot)
+            say(string.format("Soul Rupture: your %s is %s m from where you aimed (circle %s m)", handle:match("(%d+)$") or "?",
+                metres and string.format("%.1f", metres) or "?", config.ruptureCircleM))
             return metres ~= nil and metres <= config.ruptureCircleM
         end
     else say("Soul Rupture: no aim spot; taking every minion") end
