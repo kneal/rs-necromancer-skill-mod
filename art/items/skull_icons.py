@@ -267,7 +267,7 @@ def main():
     split = 0.70 * np.clip(1 - chunked(cracks, local.astype(np.float32)) / 0.022, 0, 1) * (z > 0.05)
     inner = np.maximum(np.maximum(np.maximum(eye, crown), nose).reshape(size, size) * np.clip(inside * 1.4, 0, 1), split.reshape(size, size) * cover)
     spill = np.clip(blur(inner, 8 * k) * 1.5, 0, 1) * cover * (1 - inner)
-    fire, fire_a = flame_layer(size, cx=0.50, base=0.66, height=0.64, width=0.74, seed=5, threads=0)
+    fire, fire_a = flame_layer(size, cx=0.50, base=0.74, height=0.76, width=0.80)
     img = np.zeros((size, size, 4))
     img = over(img, ramp_rgb(0.36), np.clip(blur(cover, 13 * k) * 0.80, 0, 1) * 0.60)
     img = over(img, fire, fire_a)

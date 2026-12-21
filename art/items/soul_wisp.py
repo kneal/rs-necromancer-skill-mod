@@ -1,11 +1,11 @@
-"""Wraith Ember item icon: a soul as a wisp of flame, drawn in code (original art).
+"""Wraith Ember item icon: a soul as a wisp of green essence, drawn in code (original art).
 
-Neal, 2026-12-20: the first ember (a glass orb) felt like an object; it should be wispy and glowing. So there is no
-solid shape here: many thin strands of light rise from a round, bright base, sway and split into tips, with loose
-threads curling up out of them and sparks drifting off. Strands are added together, so they burn white where they cross.
+Neal, 2026-12-20/21: not an object, and not a pattern. So: soft smoke rising from a narrow point, and a few glowing
+cords that each take their own path through it, weaving over and under one another, opening into loops and thinning
+out at the top. The cords are placed by hand (CORDS) because anything generated evenly soon looks like a comb.
 
-Usage: python art/items/soul_wisp.py [out_dir]
-Writes T_Icon_Wraith_Ember.png.
+Usage: python art/items/soul_wisp.py [out_dir]     (needs numpy and Pillow)
+Writes T_Icon_Wraith_Ember.png. skull_icons.py uses the same essence behind the Soulbearer skull.
 """
 import os
 import sys
@@ -16,11 +16,21 @@ from PIL import Image, ImageDraw, ImageFilter
 # Green, chosen by Neal 2026-12-21. Dark edge -> body -> bright -> core.
 STOPS = [(0.0, (0.0, 0.14, 0.05)), (0.30, (0.03, 0.47, 0.13)), (0.56, (0.18, 0.90, 0.24)), (0.80, (0.66, 1.0, 0.42)), (1.0, (0.95, 1.0, 0.84))]
 
+# (thickness, brightness, [(x from -1 to 1, height from 0 to 1), ...]) drawn back to front
+CORDS = [
+    (0.45, 0.60, [(-0.05, 0.08), (-0.50, 0.17), (-0.92, 0.33), (-0.80, 0.44), (-0.98, 0.53), (-0.84, 0.60)]),
+    (0.62, 0.74, [(0.06, 0.03), (0.30, 0.12), (0.74, 0.24), (0.70, 0.40), (0.22, 0.50), (0.06, 0.62), (0.34, 0.74), (0.30, 0.84)]),
+    (0.40, 0.62, [(0.12, 0.10), (0.52, 0.16), (0.94, 0.36), (0.80, 0.50), (0.98, 0.62)]),
+    (0.85, 0.86, [(0.00, 0.00), (-0.40, 0.11), (-0.70, 0.27), (-0.44, 0.42), (0.10, 0.52), (0.16, 0.68), (-0.22, 0.80), (-0.10, 0.92), (0.16, 1.00)]),
+    (0.50, 0.76, [(0.00, 0.10), (0.34, 0.22), (0.10, 0.36), (-0.42, 0.44), (-0.60, 0.58), (-0.34, 0.70), (-0.46, 0.80)]),
+    (0.66, 0.92, [(-0.04, 0.04), (-0.10, 0.18), (0.30, 0.29), (0.52, 0.45), (0.38, 0.57), (-0.14, 0.64), (-0.16, 0.76), (0.12, 0.86)]),
+    (0.42, 0.70, [(-0.20, 0.10), (-0.36, 0.24), (-0.12, 0.31), (0.02, 0.42), (-0.24, 0.54), (0.04, 0.72)]),
+]
+
 
 def RAMP(v):
-    stops = STOPS
-    xs = [s[0] for s in stops]
-    return np.stack([np.interp(v, xs, [s[1][i] for s in stops]) for i in range(3)], -1)
+    xs = [s[0] for s in STOPS]
+    return np.stack([np.interp(v, xs, [s[1][i] for s in STOPS]) for i in range(3)], -1)
 
 
 def ramp_rgb(v):
@@ -31,83 +41,97 @@ def _blur(im, r):
     return np.asarray(im.filter(ImageFilter.GaussianBlur(r)), float) / 255
 
 
-def flame_layer(size, cx=0.5, base=0.92, height=0.84, width=0.52, seed=3, strands=95, threads=3):
-    """Colour and alpha of a wisp. Positions are fractions of the icon."""
-    rng = np.random.default_rng(seed)
-    total, body = np.zeros((size, size)), np.zeros((size, size))
-    n = 90
+def _curve(points, n=70):
+    """A smooth line through the points (Catmull-Rom)."""
+    p = np.array(points, float)
+    p = np.vstack([2 * p[0] - p[1], p, 2 * p[-1] - p[-2]])
+    t = np.linspace(0, 1, n, endpoint=False)[:, None]
+    out = [0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t ** 2 + (3 * b - a - 3 * c + d) * t ** 3)
+           for a, b, c, d in zip(p, p[1:], p[2:], p[3:])]
+    return np.vstack(out)
 
-    def outline(t):     # half width of the wisp at height t: a round belly drawn up into a tip
-        low = np.sqrt(np.clip(1 - ((t - 0.27) / 0.27) ** 2, 0, 1))
-        high = np.clip(1 - (t - 0.27) / 0.73, 0, 1) ** 0.85
-        return np.where(t < 0.27, low, high)
 
-    def path(s, end, flick, wob):
-        t = np.linspace(0, end, n)
-        u = t / end
-        x = cx + s * width * 0.5 * outline(t) + 0.085 * height * np.sin(t * 6.0 + 0.4) * t ** 0.7
-        x = x + flick * width * np.clip(u - 0.45, 0, 1) ** 1.8 + wob * width * np.sin(u * 7 + s * 5) * u
-        return x, base - height * t, u
+def _noise(rng, size, cells):
+    """Soft noise in several sizes, stretched upwards like smoke."""
+    total, weight = np.zeros((size, size)), 0
+    for o in range(4):
+        cx, cy = cells * 2 ** o, max(2, int(cells * 2 ** o * 0.55))
+        im = Image.fromarray((rng.random((cy, cx)) * 255).astype(np.uint8)).resize((size, size), Image.BICUBIC)
+        total += np.asarray(im, float) / 255 * 0.55 ** o
+        weight += 0.55 ** o
+    return total / weight
 
-    # soft body first, then many thin strands of light over it
-    tongues = ((-0.72, 0.62, -0.42), (-0.38, 0.82, -0.20), (0.0, 1.0, 0.10), (0.36, 0.76, 0.34), (0.74, 0.54, 0.46))
-    for s0, end, flick in tongues:
-        im = Image.new("L", (size, size), 0)
-        d = ImageDraw.Draw(im)
-        xl, yl, u = path(s0 - 0.36, end, flick, 0)
-        xr, _, _ = path(s0 + 0.36, end, flick, 0)
-        mid, close = (xl + xr) / 2, np.clip((1 - u) * 1.7, 0, 1) ** 0.8      # each tongue closes to a point
-        xl, xr = mid + (xl - mid) * close, mid + (xr - mid) * close
-        d.polygon([(a * size, b * size) for a, b in zip(xl, yl)] + [(a * size, b * size) for a, b in zip(xr[::-1], yl[::-1])], fill=255)
-        body = np.maximum(body, _blur(im, size * 0.012))
-    for i in range(strands):
-        s0, end, flick = tongues[i % len(tongues)]
-        x, y, u = path(s0 + rng.uniform(-0.34, 0.34), end * rng.uniform(0.70, 1.03), flick * rng.uniform(0.7, 1.25), rng.uniform(-0.03, 0.03))
-        w = size * rng.uniform(0.004, 0.015) * (height / 0.74)
-        im = Image.new("L", (size, size), 0)
-        d = ImageDraw.Draw(im)
-        first = rng.integers(0, n // 3)
-        for a in range(first, n - 1):
-            v = (a - first) / (n - first)
-            r = max(0.5, w * np.sin(np.pi * v) ** 0.8)
-            for f in (0, 0.5):
-                px, py = (x[a] * (1 - f) + x[a + 1] * f) * size, (y[a] * (1 - f) + y[a + 1] * f) * size
-                d.ellipse([px - r, py - r, px + r, py + r], fill=int(255 * (1 - 0.35 * u[a])))
-        total += _blur(im, size * 0.0025) * rng.uniform(0.18, 0.60)
-    # loose threads of light, winding round each other as they climb out of the flame
-    loose = np.zeros((size, size))
-    for i in range(threads):
-        # each has its own start, reach, sway and lean, so they never form a pattern
-        lean, turns, reach, amp, phase = ((0.05, 7.2, 1.04, 0.15, 0.2), (-0.30, 5.1, 0.90, 0.13, 2.4), (0.34, 5.9, 0.84, 0.12, 4.4))[i % 3]
-        t = np.linspace(0.34, reach, 260)
-        u = (t - 0.34) / (reach - 0.34)
-        x = cx + width * (0.05 + lean * u ** 1.3 + amp * np.sin(u ** 0.85 * turns + phase) * (0.45 + 0.75 * u) + 0.03 * np.sin(u * 17 + i))
-        y = base - height * t + 0.03 * height * np.sin(u * 9 + i * 2)
-        im = Image.new("L", (size, size), 0)
-        d = ImageDraw.Draw(im)
-        for a in range(259):
-            r = size * 0.0062 * (1 - 0.75 * u[a])
-            d.ellipse([x[a] * size - r, y[a] * size - r, x[a] * size + r, y[a] * size + r], fill=int(255 * (1 - 0.45 * u[a])))
-        loose = np.maximum(loose, np.clip(_blur(im, size * 0.0018) + 0.7 * _blur(im, size * 0.009), 0, 1))
-    yy, xx = np.mgrid[0:size, 0:size] / size
-    core = np.exp(-(((xx - cx) / (width * 0.27)) ** 2 + ((yy - (base - height * 0.25)) / (height * 0.24)) ** 2))
-    heat = np.clip(0.20 * body + 0.62 * total + 0.38 * core * body, 0, 1)
-    alpha0 = np.clip(np.maximum(body * (0.50 + 0.5 * np.clip(total, 0, 1)), total * 1.6), 0, 1)
-    halo = np.asarray(Image.fromarray((np.clip(body, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(size * 0.045)), float) / 255
-    alpha = np.maximum(alpha0, halo * 0.50)
-    # sparks
+
+def _line(size, xy, radii, values=None):
     im = Image.new("L", (size, size), 0)
     d = ImageDraw.Draw(im)
-    for _ in range(11):
-        a = rng.uniform(0.1, 0.95)
-        x = (cx + rng.choice([-1, 1]) * width * rng.uniform(0.34, 0.66)) * size
-        y = (base - height * a) * size
-        r = size * rng.uniform(0.004, 0.011)
-        d.ellipse([x - r, y - r, x + r, y + r], fill=255)
-    dots = np.clip(_blur(im, size * 0.0022) + 0.9 * _blur(im, size * 0.010), 0, 1)
-    heat = np.maximum(np.maximum(heat, dots * 0.92), loose * 0.78)
-    alpha = np.maximum(np.maximum(alpha, dots), loose * 0.95)
-    return RAMP(heat), alpha
+    for i, ((x, y), r) in enumerate(zip(xy, radii)):
+        d.ellipse([x - r, y - r, x + r, y + r], fill=int(255 if values is None else values[i]))
+    return im
+
+
+def flame_layer(size, cx=0.5, base=0.95, height=0.90, width=0.62, seed=7, hairs=26):
+    """Colour and alpha of the essence. Positions are fractions of the icon."""
+    rng = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:size, 0:size] / size
+    h = (base - yy) / height                                      # 0 at the foot, 1 at the top
+    hw = width / 2
+
+    # smoke: a leaf shape, pushed about by noise so its edge is ragged and it thins as it rises
+    wx, wy = _noise(rng, size, 5) - 0.5, _noise(rng, size, 5) - 0.5
+    hh = h + 0.22 * wy
+    side = (xx - cx) / hw + 1.9 * wx * np.clip(h * 1.6, 0, 1)
+    leaf = 1.12 * np.sin(np.pi * np.clip((hh + 0.02) / 0.92, 0, 1) ** 0.60) ** 0.85
+    smoke = np.clip((leaf - np.abs(side)) * 1.9, 0, 1) * np.clip(h * 14 + 0.2, 0, 1)
+    ix = np.clip(((xx + 0.16 * wx) * size).astype(int), 0, size - 1)
+    iy = np.clip(((yy + 0.10 * wy) * size).astype(int), 0, size - 1)
+    curl = np.clip((_noise(rng, size, 9)[iy, ix] - 0.36) * 3.6, 0, 1)
+    smoke = smoke * (0.34 + 0.66 * curl) * np.clip(1.45 - 1.05 * h, 0, 1)
+    glow = np.exp(-(((xx - cx) / (hw * 0.55)) ** 2 + ((h - 0.17) / 0.17) ** 2))         # brightest near the foot
+    heat = np.clip(0.12 + 0.52 * smoke + 0.40 * glow * smoke, 0, 1)
+    alpha = np.clip(smoke * 1.35, 0, 1) * 0.92
+
+    def put(points):
+        c = _curve(points)
+        return np.stack([(cx + c[:, 0] * hw) * size, (base - c[:, 1] * height) * size], 1), np.linspace(0, 1, len(c))
+
+    unit = size * 0.0185 * height / 0.90
+    light = np.zeros((size, size))
+    # fine hairs of light, each a loose copy of one of the cords
+    for i in range(hairs):
+        pts = np.array(CORDS[i % len(CORDS)][2]) + rng.normal(0, 1, (len(CORDS[i % len(CORDS)][2]), 2)) * (0.17, 0.035)
+        pts[:, 0] *= rng.uniform(0.5, 1.12)
+        xy, u = put(pts[rng.integers(0, 2):len(pts) - rng.integers(0, 3)])
+        light = np.maximum(light, _blur(_line(size, xy, unit * 0.17 * np.sin(np.pi * u) ** 0.5 + 0.3), size * 0.0014) * rng.uniform(0.35, 0.8))
+    heat = np.maximum(heat, light * 0.66)
+    alpha = np.maximum(alpha, light * 0.8)
+
+    # the cords, back to front: each darkens what it passes over, so they read as intertwined
+    bloom = np.zeros((size, size))
+    for thick, bright, pts in CORDS:
+        xy, u = put(pts)
+        r = unit * thick * (0.30 + 0.70 * np.sin(np.pi * np.clip(u * 0.80 + 0.14, 0, 1)) ** 1.1) * (1 - 0.62 * u ** 2.2)
+        r = r * (1 + 0.16 * np.sin(u * 23 + thick * 40))
+        fade = 255 * (1 - 0.50 * u ** 3)
+        body = _blur(_line(size, xy, r, fade), size * 0.0030)
+        gap = _blur(_line(size, xy, r * 1.9), size * 0.0045)
+        core = _blur(_line(size, xy, np.maximum(r * 0.42, 0.5), fade), size * 0.0022)
+        heat = heat * (1 - 0.45 * gap * np.clip(alpha, 0, 1))
+        heat = heat * (1 - body) + np.clip(bright * 0.80 + 0.32 * core, 0, 1) * body
+        alpha = np.maximum(alpha, body)
+        bloom = np.maximum(bloom, body)
+    im = Image.fromarray((np.clip(np.maximum(bloom, smoke * 0.7), 0, 1) * 255).astype(np.uint8))
+    halo = np.clip(_blur(im, size * 0.030) * 0.75, 0, 1)
+    heat = np.clip(heat + 0.10 * _blur(im, size * 0.010), 0, 1)
+    out_a = np.maximum(alpha, halo * 0.60)
+    heat = np.where(alpha < halo * 0.60, np.maximum(heat, 0.24), heat)
+
+    # a few motes of light drifting off
+    motes = np.zeros((size, size))
+    for x, y, r in ((-0.98, 0.80, 0.9), (-0.72, 0.88, 0.55), (0.62, 0.93, 0.7), (1.05, 0.52, 0.55), (-1.12, 0.46, 0.6), (0.98, 0.88, 0.4)):
+        dot = _line(size, [((cx + x * hw) * size, (base - y * height) * size)], [unit * 0.55 * r])
+        motes = np.maximum(motes, np.clip(_blur(dot, size * 0.0025) + 0.8 * _blur(dot, size * 0.010), 0, 1))
+    return RAMP(np.maximum(heat, motes * 0.90)), np.clip(np.maximum(out_a, motes), 0, 1)
 
 
 def main():
