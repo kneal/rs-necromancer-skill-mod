@@ -283,3 +283,8 @@ the fourth got within 7 m and joined the fight. Neal: "that worked all ran into 
 Rupture took exactly 100 (246 -> 146), 2 others nearby lost nothing. Again only one goblin exploded: one copy was killed by the boss at
 33 s, the other ran out of its 39 s, 10 s before Rupture. Both minions that died were killed by the boss, none by ours.
 **Left:** a triple blast on the boss (cast Rupture soon after Triplicate).
+
+**Boss combo, run 3 (14:09, `triple` command used while the spell was on cooldown):** Rupture 11 s after the copies appeared. All
+three exploded and the Garou King took 180 at once (639 -> 459); 3 others nearby lost nothing. Neal: "they all exploded". Neal
+thought the blast killed another goblin: the second one died 9 s later, killed by the Garou King per the log. **The triple blast on a
+boss passes.** Last Rites wasn't cast in this run; it was in run 2.
