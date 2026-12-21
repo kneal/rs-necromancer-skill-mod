@@ -23,6 +23,9 @@ function M.nothingInBlast() return "No enemies are close enough to your minion" 
 
 function M.noRoom(monsterName) return monsterName .. " couldn't appear here. Try a more open spot" end
 
+-- The Skills panel puts the percent in front of it. Same words as MinorPerks in skills/10-necromancy.jsonc (tested).
+function M.levelBonus() return "Longer lasting minions" end
+
 function M.cantReach() return "Your minion can't get there" end
 
 return M

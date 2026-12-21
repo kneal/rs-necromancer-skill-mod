@@ -680,7 +680,7 @@ local function tick()
         if stopped then return end            -- the reload command replaced this copy
     end
 
-    if not rowsQuiet then rowsQuiet = game.quietRows() end        -- before the world, so before the character
+    if not rowsQuiet then rowsQuiet = game.quietRows(messages.levelBonus()) end        -- before the world, so before the character
     local key = game.worldKey()
     if key ~= worldKey then
         if worldKey then dismissAll("you left the world") end   -- SPEC 5 rule 6

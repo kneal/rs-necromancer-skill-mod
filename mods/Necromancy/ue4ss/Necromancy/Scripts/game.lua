@@ -602,7 +602,7 @@ local quieted = {}
 -- percent text; clear the attribute it changes, on our own copy only, so it does nothing (skills/10-necromancy.jsonc).
 -- Must run before the character loads. Fields: SkillData.MinorPerkConfigs[].GameplayEffectDataPerLevel (object)
 -- .AttributeToModify (object), usmap. Returns true when done. UNPROBED.
-function M.quietRows()
+function M.quietRows(rowText)
     local skill = StaticFindObject(M.SKILL_PATH)
     if not valid(skill) then return false end
     local cleared = 0
@@ -613,12 +613,24 @@ function M.quietRows()
                 return fail("quiet rows", "not our own copy; left alone: " .. tostring(full(effect)))
             end
             local before = M.shortName(effect.AttributeToModify)
-            effect.AttributeToModify = nil
+            -- A class field: UE4SS ignores nil for those (LuaUObject.cpp, push_classproperty), so copy an empty one.
+            local empty = effect.ActivationCurrentValueAttribute
+            if not valid(effect.AttributeToModify) then log("quiet rows: already clear")
+            elseif valid(empty) then fail("quiet rows", "no empty field to copy")
+            else effect.AttributeToModify = empty end
+            effect.Data.OverrideTooltipStatName = FText(rowText)      -- the panel shows this, not the band's Text
+            if valid(effect.AttributeToModify) then return fail("quiet rows", before .. " is still set") end
             cleared = cleared + 1
-            log(string.format("quiet rows: %s -> %s", before, valid(effect.AttributeToModify) and "STILL SET" or "nothing"))
+            log(string.format("quiet rows: %s -> nothing, text '%s'", before, effect.Data.OverrideTooltipStatName:ToString()))
         end)
     end)
     log("quiet rows: " .. cleared .. " cleared")
+    -- Prayer's own copy must be untouched.
+    local prayer = StaticFindObject("/Prayer/Gameplay/GameplayEffects/GE_Skills_Prayer_MinorPerk.Default__GE_Skills_Prayer_MinorPerk_C")
+    if valid(prayer) then
+        log(string.format("quiet rows: Prayer itself changes %s, text '%s'", M.shortName(prayer.AttributeToModify),
+            safe(function() return prayer.Data.OverrideTooltipStatName:ToString() end, "?")))
+    end
     return true
 end
 

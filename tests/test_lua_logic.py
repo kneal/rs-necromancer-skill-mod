@@ -589,6 +589,7 @@ def skill_file():
 def test_the_row_for_every_level_shows_the_real_bonus(mods):
     bands = skill_file()["MinorPerks"]["Bands"]
     assert [(b["To"], b["Amount"]) for b in bands] == [(99, mods["config"].longerPerLevel)]
+    assert {b["Text"] for b in bands} == {mods["messages"].levelBonus()}
 
 
 def test_minion_slots_and_monster_levels_are_listed_at_their_real_level(mods):
