@@ -502,6 +502,13 @@ from the [wiki list](https://dragonwilds.runescape.wiki/w/Monsters). Bosses last
 A monster is enabled only when it spawns, follows, fights, uses its area attacks safely, dies, times
 out and leaves nothing after reload. Some won't work. Leave those `enabled = false` with a reason.
 
+**Telling minions apart on their countdown icons** (Neal, 2026-12-21; decide with the roster, once M4's icons work). A rat
+and a goblin must look different, and so must a sword goblin and a bow goblin, without drawing a picture for every
+monster. Suggested, not decided: the icon is already built in layers, so draw one small picture per **family** (goblin,
+rat, skeleton) and one small **badge** per fighting style (sword, bow, shield, staff), and let the mod stack them. Ten
+families and four badges make 40 icons from 14 drawings. The same pieces could serve the skull items and the bench's
+"extra ingredient picks the minion" idea (section 4). Also decide then how a copy looks different from its original.
+
 ### M6: the quest
 
 An original NPC teaches the skill: a vain talking cat who expects an audience, with a new ritual every
