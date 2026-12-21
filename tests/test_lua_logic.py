@@ -207,6 +207,40 @@ def test_pending_reservations_are_not_saved(mods):
     assert so.count(back) == 1                 # a crash mid-release must not lose the soul
 
 
+# ---------------------------------------------------------------- XP kept in our own save section (M3 P25)
+
+def test_xp_is_remembered_and_survives_a_save(mods):
+    so = mods["souls"]
+    s = so.new()
+    assert so.rememberXP(s, 62062)
+    back, err = so.decode(so.encode(s))
+    assert err is None and back.xp == 62062
+
+
+def test_only_a_higher_xp_is_remembered(mods):
+    so = mods["souls"]
+    s = so.new()
+    so.rememberXP(s, 500)
+    assert not so.rememberXP(s, 500)
+    assert not so.rememberXP(s, 0)             # a wiped skill must not wipe our copy
+    assert s.xp == 500
+
+
+def test_lost_xp_is_the_difference_and_never_negative(mods):
+    so = mods["souls"]
+    s = so.new()
+    assert so.lostXP(s, 0) == 0                # a new character
+    so.rememberXP(s, 62062)
+    assert so.lostXP(s, 0) == 62062
+    assert so.lostXP(s, 62000) == 62
+    assert so.lostXP(s, 70000) == 0
+
+
+def test_a_save_from_before_xp_was_kept_still_loads(mods):
+    state, err = mods["souls"].decode("schema=1\nfragment=goblin_warrior=2\n")
+    assert err is None and state.xp == 0
+
+
 # ---------------------------------------------------------------- minions: timers, leash, cap, copies
 
 def minion(lua, handle, kind="released", expires=120.0, **extra):

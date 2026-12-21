@@ -184,3 +184,11 @@ on the wheel, Necromancy at 62062 XP. `dw.py uninstall Necromancy` with RuneSche
   overwrites it. That is RSSaves' code, not ours. Check on a second character before reporting it.
 - Our own RSSaves section `kneal.necromancy` survived removal and reinstall. Storing the XP there and giving it back at
   world entry would protect the skill level without relying on RSSaves' restore. Items would still be lost.
+
+## P25: Necromancy XP survives removing and reinstalling the mod (2026-12-20, open)
+The highest XP seen is kept in our RSSaves section (`xp=` line, checked every 10 s). 10 s after entering a world, if the skill
+has less, the difference is given back once and a message shows. The wait keeps a character that is still loading from
+being read as 0 XP. Up to 10 s of XP before an exit can be missed by our copy. Items are not covered.
+- **Test:** `xp 62062`, wait 15 s, exit; uninstall, load, exit; reinstall, load, wait 15 s.
+- **Pass when** Necromancy is back at level 54 with "Your Necromancy level 54 has been restored", and stays after a restart.
+- **Log:** `souls loaded ... 62062 XP kept`, then `restored 62062 Necromancy XP: the skill had 0, now 62062`.

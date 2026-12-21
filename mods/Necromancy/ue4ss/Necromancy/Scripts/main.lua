@@ -78,7 +78,7 @@ local function loadSouls()
         return false
     end
     guid = g
-    say(string.format("souls loaded for %s: %d soul(s), revision %d", g, souls.count(soulState), revision))
+    say(string.format("souls loaded for %s: %d soul(s), %d XP kept, revision %d", g, souls.count(soulState), soulState.xp, revision))
     return true
 end
 
@@ -94,7 +94,32 @@ local function dismissAll(reason)
     for _, m in ipairs({ table.unpack(minions.all(registry)) }) do dismiss(m.handle, reason) end
 end
 
+-- P25: gives back XP the skill lost (the mod was removed and installed again), then keeps our copy current.
+local xpCheckAt = nil            -- when to compare next; nil until the souls are loaded
+local xpChecked = false          -- the first compare in this world is done
+local function guardXP()
+    if not (guid and soulState) then return end
+    if not xpCheckAt then xpCheckAt = now + config.xpCheckDelaySeconds end
+    if now < xpCheckAt then return end
+    xpCheckAt = now + config.xpKeepSeconds
+    local rec = game.necromancy()
+    if not (rec and type(rec.xp) == "number") then return end
+    if not xpChecked then
+        local lost = souls.lostXP(soulState, rec.xp)
+        if lost > 0 then
+            local after, err = game.awardXP(lost)
+            if not after then return fail("restore XP", err) end      -- tried again next time
+            say(string.format("restored %d Necromancy XP: the skill had %d, now %d", lost, rec.xp, after))
+            game.warn(messages.xpRestored(levelNow() or 1))
+        end
+        xpChecked = true
+        return
+    end
+    if souls.rememberXP(soulState, rec.xp) then save() end
+end
+
 local function resetWorld()
+    xpCheckAt, xpChecked = nil, false
     corpseState, corpseActors = corpses.new(), {}
     registry, actors, queue, active = minions.new(), {}, {}, nil
     guid, soulState, revision = nil, nil, 0
@@ -491,6 +516,7 @@ local function tick()
     end
     if not worldKey then return end
     if not guid and game.isHost() then loadSouls() end
+    guardXP()
 
     for _, cast in ipairs(game.takeCasts()) do
         if cast.mine then

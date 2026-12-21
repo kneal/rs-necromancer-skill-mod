@@ -7,6 +7,8 @@ function M.tooStrong(monsterName, level)
     return ("%s needs Necromancy level %d"):format(monsterName, level)
 end
 
+function M.xpRestored(level) return ("Your Necromancy level %d has been restored"):format(level) end
+
 function M.minionLimit(cap)
     return ("You can only have %d minion%s at your level"):format(cap, cap == 1 and "" or "s")
 end

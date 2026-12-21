@@ -38,6 +38,10 @@ return {
 
     -- How often main.lua runs its upkeep, and how long a summon may take to appear (P4: under 1.5 s).
     tickMs = 250,
+    -- P25: seconds after entering a world before kept XP is compared with the skill (the character must have
+    -- finished loading, or a skill still reading 0 would be topped up), and how often XP is kept after that.
+    xpCheckDelaySeconds = 10,
+    xpKeepSeconds = 10,
     summonWatchMs = 10,        -- how often to look for a summoned monster (P12)
     summonTimeoutSeconds = 5,
     -- M3: how long after a Soulbearer skull's use starts to wait for it to leave the slot (the use

@@ -7,7 +7,7 @@ local M = {}
 M.SCHEMA = 1
 
 function M.new()
-    return { souls = {}, fragments = {}, releases = {}, pending = {} }
+    return { souls = {}, fragments = {}, releases = {}, pending = {}, xp = 0 }
 end
 
 function M.count(state) return #state.souls end
@@ -49,9 +49,22 @@ function M.commit(state, token)
     return true
 end
 
+-- ------------------------------------------------------------------ kept XP (P25)
+-- Removing the mod and installing it again wipes the skill's XP, but not this section (P14). So the
+-- highest XP seen is kept here, and what the skill is missing is given back.
+
+-- Returns true if it is a new highest.
+function M.rememberXP(state, xp)
+    if xp <= state.xp then return false end
+    state.xp = math.floor(xp)
+    return true
+end
+
+function M.lostXP(state, xp) return math.max(0, state.xp - xp) end
+
 -- ------------------------------------------------------------------ save format
 -- Plain lines, one fact each, so a removed monster's id is kept as text:
---   schema=1 / soul=<id> (in slot order) / fragment=<id>=<n> / release=<id>=<n>
+--   schema=1 / soul=<id> (in slot order) / fragment=<id>=<n> / release=<id>=<n> / xp=<n>
 local ID = "^[%w_%-]+$"
 
 local function sortedKeys(t)
@@ -66,6 +79,7 @@ function M.encode(state)
     for _, id in ipairs(state.souls) do table.insert(lines, "soul=" .. id) end
     for _, id in ipairs(sortedKeys(state.fragments)) do table.insert(lines, ("fragment=%s=%d"):format(id, state.fragments[id])) end
     for _, id in ipairs(sortedKeys(state.releases)) do table.insert(lines, ("release=%s=%d"):format(id, state.releases[id])) end
+    if state.xp > 0 then table.insert(lines, ("xp=%d"):format(state.xp)) end
     return table.concat(lines, "\n") .. "\n"
 end
 
@@ -78,6 +92,8 @@ function M.decode(text)
             local n = tonumber(value)
             if not n then return nil, "unreadable save line: " .. line end
             if n > M.SCHEMA then return nil, "incompatible schema " .. value end
+        elseif key == "xp" and value:match("^%d+$") then
+            state.xp = math.tointeger(tonumber(value))
         elseif key == "soul" and value:match(ID) then
             table.insert(state.souls, value)
         elseif (key == "fragment" or key == "release") and value:match("^[%w_%-]+=%d+$") then
