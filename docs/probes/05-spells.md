@@ -204,3 +204,11 @@ The log's `appear: ... try N` will tell.
 player's feet were on walkable ground, so a missing navmesh under the player is **not** the cause, and asking again in the
 same place doesn't help. Next (UNPROBED): `AiDirector.PendingAdhocSpawnRequests[].SpawnInfo.SpawnLocation` holds the landing
 spot. Log what the game picked, and point each retry at another walkable spot 3 m around the player (`spawn spot:` lines).
+
+**No room, runs 2 and 3 (13:13, same platform): still nothing, two more causes ruled out.** Stopped here after three tries
+(CLAUDE.md rule).
+- Steering never ran: `PendingAdhocSpawnRequests` has no new entry right after `ToggleFollower` (reading it didn't crash).
+- Not a monster limit: 32 of `MaxNumberOfAI` 200, dynamic spawning on.
+- **Not known:** whether the platform itself is the cause. The same spot hasn't been compared with open ground a few steps away.
+- **Next ideas:** (a) for one frame, stand the player on open ground nearby, call `ToggleFollower`, and put them straight back;
+  (b) spawn the goblin ourselves, as `enemy` does, and find how the game makes it friendly (P3c failed at that).
