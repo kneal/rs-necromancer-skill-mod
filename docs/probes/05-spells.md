@@ -340,3 +340,9 @@ cooked creature classes searched, only it and the Black Knight Titan override it
 hits. So the mod can't answer for them without a goblin class of our own (cooking; kept as a later option).
 **Backup, plan:** when an `OUR OWN` hit is recorded, give the victim back what it lost, never more than it lost. A killing blow can't be
 undone. **Pass:** a `stray hit: gave back` line follows each `OUR OWN` line on a survivor, and its next health reading is up. **Unprobed.**
+
+**Stray hits given back, run 1 (14:38, two goblins and two copies on the Garou King): works in the log.** 14:38:25 one of ours hit the
+King and a copy in one swing; the copy went 140 -> 83, and 2 ms after the loss was logged `stray hit: gave back 57 ..., now 140`. The King's
+hits (50, 50, 133) were not given back. The only minion lost was killed by the King. Waiting on Neal's view.
+- Weak spot: two victims standing close can both be matched to the same recorded spot (14:38:18: the King's two hits were both put on one
+  goblin). The give-back can't exceed what the named one really lost, but a stray hit could go unreturned.
