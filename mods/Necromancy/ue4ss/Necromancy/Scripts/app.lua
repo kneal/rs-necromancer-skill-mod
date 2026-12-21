@@ -1,5 +1,5 @@
 -- Necromancy M2: a real skill (SPEC 8). Wiring only: game.lua touches Unreal, the other modules decide.
--- Second Chance and Clockwork Triplicate are cast from the Spellbook; this file sees the cast and acts.
+-- Second Chance, Scout and Clockwork Triplicate are cast from the Spellbook; this file sees the cast and acts.
 -- Debug commands come from command.txt in this package's folder: "<number> <command> [argument]".
 -- A new number runs the command once. Commands: status, skill, dismiss,
 -- and the test tools enemy, xp <amount>, weapon, runes, luck, items and reload.
@@ -290,23 +290,25 @@ local function castTriplicate()
     end
 end
 
--- Probe P19: send your newest minion to where you're looking, and log what it really does.
--- scout: one walking order. scout hold: repeat the order until it arrives, then leave it alone.
-local scouting = nil         -- { handle, spot, hold, started, nextLog, arrivedAt }
+-- Scout (SPEC 2, P19): send your newest minion to where you're looking. One order is enough: it fights whatever
+-- is there, and the game brings it back to you when the fight is over.
+local scouting = nil         -- { handle, spot, started, nextLog, arrivedAt }, for the log only
 local SCOUT_LOG_SECONDS = 40
-function commands.scout(arg)
+local function castScout()
     local target, why = minions.newest(registry)
-    if not target then return say("scout: " .. why) end
+    if not target then game.warn(messages.noMinion()); return say("Scout: " .. why) end
     local spot, noSpot = game.lookSpot(config.scoutRangeM)
-    if not spot then return say("scout: " .. noSpot) end
-    local actor = actors[target.handle]
+    if not spot then game.warn(messages.cantReach()); return say("Scout: " .. noSpot) end
+    local result, err = game.walkTo(actors[target.handle], spot)
+    if not result or result == 0 then
+        game.warn(messages.cantReach())
+        return say("Scout: order refused: " .. (result and "no way there" or err))
+    end
     game.markSpot(spot)
-    for _, line in ipairs(game.followEffects(actor)) do say("scout: effect " .. line) end
-    local result, err = game.walkTo(actor, spot)
-    say(string.format("scout: order %s%s", result and "result " .. tostring(result) or "not given: " .. err,
-        arg == "hold" and ", repeating until it arrives" or ""))
-    if result then scouting = { handle = target.handle, spot = spot, hold = arg == "hold", started = now, nextLog = now } end
+    say(string.format("Scout: sent your %s %s (order result %s)", target.kind, target.monsterId, tostring(result)))
+    scouting = { handle = target.handle, spot = spot, started = now, nextLog = now }
 end
+function commands.scout() castScout() end    -- test tool: the same thing without the spell
 
 local function watchScout()
     local s = scouting
@@ -322,8 +324,7 @@ local function watchScout()
         say(string.format("scout: ARRIVED after %.1f s", now - s.started))
     end
     if now >= s.nextLog then
-        s.nextLog = now + 0.5
-        if s.hold and not s.arrivedAt then game.walkTo(actor, s.spot) end
+        s.nextLog = now + 2
         say(string.format("scout: %4.1f s, %.1f m from the spot, %.1f m from you, move status %s, friendly %s, follows %s",
             now - s.started, r.toSpotM, r.toPlayerM, r.status, r.confused, r.follows))
     end
@@ -550,6 +551,7 @@ local function tick()
     for _, cast in ipairs(game.takeCasts()) do
         if cast.mine then
             if cast.spell == game.SPELLS.raise then try("Second Chance", castRaise)
+            elseif cast.spell == game.SPELLS.scout then try("Scout", castScout)
             elseif cast.spell == game.SPELLS.triplicate then try("Clockwork Triplicate", castTriplicate)
             else say("cast seen: " .. cast.spell) end
         end
@@ -645,7 +647,7 @@ game.hookItemUse()
 game.hookAudioItemUse()
 game.hookCrafts()
 game.watchNotifications()
-say("loaded (M4 spells; commands: status, skill, dismiss, enemy, scout [hold], xp <amount>, tough, dragon, weapon, axe, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
+say("loaded (M4 spells; commands: status, skill, dismiss, enemy, scout, xp <amount>, tough, dragon, weapon, axe, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
 host.loop(config.tickMs, function()
     local ok, err = pcall(tick)
     if not ok then fail("tick", err) end

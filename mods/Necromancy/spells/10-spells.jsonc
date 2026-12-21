@@ -22,6 +22,19 @@
       ],
       "Icon": "/Game/Art/UI/Icons/Chinchompa_undeadShovel_ZombieAxe/T_Icon_Spectral_Chinchompa_Skull.T_Icon_Spectral_Chinchompa_Skull"
     },
+    "Scout": {
+      "Name": "Scout",
+      "Template": "/Game/Gameplay/UtilityMagic/PerkSpells/Surge/USD_Surge.USD_Surge",
+      "PersistenceID": "Jsnh6zTKfablePEloGet9Q",
+      "NeedsUnlocking": true,
+      "CastType": "Instant",
+      "Cooldown": 10.0,
+      "RuneCost": [
+        { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Air.ITEM_Rune_Air", "Count": 2 },
+        { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Nature.ITEM_Rune_Nature", "Count": 1 }
+      ],
+      "Icon": "/Game/Art/UI/Icons/Icons_0_10_02/T_Icon_Spectral_Noggin.T_Icon_Spectral_Noggin"
+    },
     "Triplicate": {
       "Name": "Clockwork Triplicate",
       "Template": "/Game/Gameplay/UtilityMagic/PerkSpells/Surge/USD_Surge.USD_Surge",

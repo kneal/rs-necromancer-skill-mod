@@ -266,19 +266,6 @@ function M.walkReport(actor, spot)
     }
 end
 
--- Read-only: the effect that makes this monster follow (ConfuseGameplayEffectInstance.ConfusedAICharacter, usmap),
--- and the follow switch on GE_Confuse. If walking orders are ignored, that switch is the next thing to try.
-function M.followEffects(actor)
-    local out = {}
-    for _, e in ipairs(safe(function() return FindAllOf("ConfuseGameplayEffectInstance") end, nil) or {}) do
-        local who = safe(function() return e.ConfusedAICharacter end, nil)
-        if valid(who) and full(who) == full(actor) then table.insert(out, full(e) or "?") end
-    end
-    local cdo = StaticFindObject("/Game/Gameplay/UtilityMagic/PerkSpells/Confuse/GE_Confuse.Default__GE_Confuse_C")
-    table.insert(out, "GE_Confuse bShouldFollowConfuser=" .. tostring(valid(cdo) and safe(function() return cdo.bShouldFollowConfuser end, "?") or "not found"))
-    return out
-end
-
 -- Wall-clock seconds, for timing finer than a tick (os.clock is elapsed time on Windows).
 function M.clock() return os.clock() end
 
@@ -408,6 +395,7 @@ end
 -- (docs/reference/loaders/spells.md). UNPROBED until P17 passes.
 M.SPELLS = {
     raise = "/Game/RuneSchema/Necromancy/Spells/USD_Raise.USD_Raise",
+    scout = "/Game/RuneSchema/Necromancy/Spells/USD_Scout.USD_Scout",
     triplicate = "/Game/RuneSchema/Necromancy/Spells/USD_Triplicate.USD_Triplicate",
 }
 
@@ -864,6 +852,7 @@ M.TEST_ITEMS = {
     axe = { "/Game/Gameplay/Character/Player/Equipment/Held/Hatchet/ITEM_Logging_Axe_Stone.ITEM_Logging_Axe_Stone" },
     weapon = { "/ScornedWilderness/Gameplay/Character/Player/Equipment/Held/Scimitar/ITEM_Scimitar_Rune.ITEM_Scimitar_Rune" },
     runes = {
+        "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Air.ITEM_Rune_Air",
         "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Earth.ITEM_Rune_Earth",
         "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Nature.ITEM_Rune_Nature",
         "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Law.ITEM_Rune_Law",

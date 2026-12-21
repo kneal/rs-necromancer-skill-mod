@@ -413,3 +413,25 @@ def test_scout_acts_on_the_newest_minion_that_is_not_a_copy(lua, mods):
     m.add(r, minion(lua, "new", kind="raised"))
     m.add(r, minion(lua, "copy", kind="copy"))
     assert m.newest(r)[0].handle == "new"
+
+
+def test_scout_says_why_it_did_nothing(mods):
+    assert mods["messages"].noMinion() == "You have no minion to send"
+    assert mods["messages"].cantReach() == "Your minion can't get there"
+
+
+def test_scout_can_never_send_a_minion_past_the_leash(mods):
+    # The leash is measured from the player, so a minion at full scout range must be well inside it.
+    assert mods["config"].scoutRangeM < mods["config"].leashM
+
+
+def test_every_spell_the_scripts_watch_is_defined_and_unlocked():
+    import json, re
+    root = Path(__file__).resolve().parents[1] / "mods" / "Necromancy"
+    load = lambda p: json.loads(re.sub(r"^\s*//.*$", "", (root / p).read_text(encoding="utf-8"), flags=re.M))
+    spells = set(load("spells/10-spells.jsonc")["NewSpells"])
+    perks = {p["Spell"].rsplit("USD_", 1)[1]: p["Level"] for p in load("skills/10-necromancy.jsonc")["NewSkills"]["Necromancy"]["Perks"]}
+    lua = (root / "ue4ss/Necromancy/Scripts/game.lua").read_text(encoding="utf-8")
+    watched = set(re.findall(r"Necromancy/Spells/USD_\w+\.USD_(\w+)", lua))
+    assert spells == set(perks) == watched
+    assert perks["Scout"] == 15

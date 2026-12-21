@@ -13,4 +13,8 @@ function M.minionLimit(cap)
     return ("You can only have %d minion%s at your level"):format(cap, cap == 1 and "" or "s")
 end
 
+function M.noMinion() return "You have no minion to send" end
+
+function M.cantReach() return "Your minion can't get there" end
+
 return M

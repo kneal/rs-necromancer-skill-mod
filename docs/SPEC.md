@@ -36,7 +36,7 @@ boss, summon it, scout it in, triple it, then rupture all three before they run 
 | Spell | Level | What it does |
 | --- | --- | --- |
 | **Second Chance** | 1 | Tries to raise the nearest fresh corpse within 10 m *(tune)* as your minion, for half the normal time. Works 25% of the time at level 1, rising to 60% at 99 *(tune; Neal raised it from 15% after M2 testing)*. One try per corpse, by anyone in the party: it's used up whether the raise works or not |
-| **Scout** | 15 | Sends a minion to where you're aiming, to fight there instead of at your side. Not proven yet: see M4 |
+| **Scout** | 15 | Sends a minion to where you're aiming, up to 40 m away *(tune)*, to fight there instead of at your side. It comes back once the fight is over |
 | **Last Rites** | 30 | Blesses a minion for 30 s. Each kill it makes in that time adds 15 s to its life, up to double the time it started with |
 | **Clockwork Triplicate** | 45 | Adds two temporary copies of one minion, so three fight. They appear beside it, even after Scout. Copies last 30 s at level 45, rising evenly to 60 s at 99 |
 | **Soul Rupture** | 60 | Detonates a minion and its copies for area damage. A minion from a skull hits harder than a raised corpse. Never hurts players, buildings or your other minions |
@@ -468,8 +468,8 @@ results in `docs/probes/05-spells.md`:
 
 | Probe | Pass when |
 | --- | --- |
-| P19 Scout, walking | A minion walks to a point we choose and fights there, instead of running straight back. **Unknown:** minions use the game's follower AI, which may ignore orders |
-| P20 Scout, teleport | Only if P19 fails: the minion is moved to that point instead, and stays to fight. Aiming and moving already worked on skulls (P23, code in commit `c0c2565`); whether it stays there to fight is untested |
+| P19 Scout, walking. **Passed 2026-12-21** | A minion walks to a point we choose and fights there, instead of running straight back. One order is enough: it fights there and returns when the enemies are dead |
+| P20 Scout, teleport. **Not needed** | Only if P19 fails: the minion is moved to that point instead, and stays to fight. Aiming and moving already worked on skulls (P23, code in commit `c0c2565`); whether it stays there to fight is untested |
 | P21 Rupture | A detonation damages enemies in an area, and never players, buildings or other minions. Health and damage changes are unproven: P3c failed to apply an effect to a monster |
 | P22 Crowd | Friendly goblins are added a few at a time until something breaks or slows down. P4 only proved three. The result sets the horde limit |
 

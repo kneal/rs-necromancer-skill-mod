@@ -26,6 +26,14 @@
           "PersistenceID": "WxIpOjRWlZwFaKqt97jahw"
         },
         {
+          "Id": "Scout",
+          "Level": 15,
+          "Name": "Scout",
+          "Description": "Unlocks Scout: send your newest minion to where you're aiming, to fight there. It comes back when the fight is over.",
+          "Spell": "/Game/RuneSchema/Necromancy/Spells/USD_Scout.USD_Scout",
+          "PersistenceID": "4OGg2cC3JxgubETd9eA8Pw"
+        },
+        {
           "Id": "Triplicate",
           "Level": 45,
           "Name": "Clockwork Triplicate",

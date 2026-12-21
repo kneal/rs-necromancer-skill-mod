@@ -2,7 +2,7 @@
 
 Probes P19 to P22 are defined in `docs/SPEC.md`, M4. Only Neal's in-game results count.
 
-## P19 Scout, walking (walking works; fighting there not tested yet)
+## P19 Scout, walking (PASSED 2026-12-21)
 
 **Question:** does a minion obey a walking order, and does it stay to fight or run straight back?
 
@@ -37,3 +37,14 @@ Commands, with a minion out and looking at a spot 15 to 30 m away:
 - `IsConfused` and `ShouldFollowConfuser` stayed true throughout, so it was still friendly and following.
 - So one order overrides following, but only until about 2 s after it arrives.
 - **Next:** the same with enemies at the spot. Does it stay and fight?
+
+### Run 3 (2026-12-21 08:10): it fights there. P19 passes.
+- One `scout` order, 28.8 m, with enemies near the spot. Neal: "it charges in to kill enemies and kills them all once
+  all enemies are dead and the aggro is gone it comes back to me".
+- Log: arrived after 8 s, stood 2 s, moved off, then killed a giant rat (16 s) and a goblin archer (26 s), +20 XP each.
+  It was still 28 m from Neal when the log stopped at 40 s.
+- So the order needs no repeating, and P20 (teleport) isn't needed. `scout hold` was never used and is removed.
+
+## Scout, the spell (UNPROBED)
+Cast from the Spellbook: Surge clone, 2 air and 1 nature rune, 10 s cooldown *(tune)*, level 15. The icon is a stand-in from
+the game. **Check:** a character already past level 15 gets it, runes are taken, no dash, the goblin goes, the messages show.
