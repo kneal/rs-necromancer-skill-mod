@@ -38,6 +38,11 @@ return {
     scoutRangeM = 40,
     -- Close enough to the spot to count as there.
     scoutArriveM = 3,
+    -- SPEC 2: Last Rites blesses a minion for this long; each kill in that time adds this much life, up to
+    -- this many times the time it started with (tune).
+    blessSeconds = 30,
+    blessKillSeconds = 15,
+    blessMaxFactor = 2,
     -- P25: seconds after entering a world before kept XP is compared with the skill (the character must have
     -- finished loading, or a skill still reading 0 would be topped up), and how often XP is kept after that.
     xpCheckDelaySeconds = 10,

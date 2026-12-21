@@ -1,5 +1,5 @@
 -- Living minions: timers, leash, cap and copies (SPEC 2, 3, 5). Pure Lua, no game calls.
--- A minion is { handle, kind = "raised" | "summoned" | "copy", monsterId, expiresAt, parent }.
+-- A minion is { handle, kind = "raised" | "summoned" | "copy", monsterId, startedAt, seconds, expiresAt, parent, blessedUntil }.
 local config = require("config")
 
 local M = {}
@@ -53,7 +53,25 @@ function M.newest(reg)
     for i = #reg.list, 1, -1 do
         if reg.list[i].kind ~= "copy" then return reg.list[i], nil end
     end
-    return nil, "no minion to send"
+    return nil, "no minion out"
+end
+
+-- Last Rites (SPEC 2).
+function M.bless(reg, handle, now)
+    local m = M.get(reg, handle)
+    if m then m.blessedUntil = now + config.blessSeconds end
+end
+
+-- A minion made a kill. Returns the seconds Last Rites added and the handle that got them (0 = already at its
+-- longest), or nil if no blessing applies. A copy's kill counts for its original; a copy's own time never grows.
+function M.killed(reg, handle, now)
+    local m = M.get(reg, handle)
+    if m and m.kind == "copy" then m = M.get(reg, m.parent) end
+    if not (m and m.blessedUntil and now <= m.blessedUntil) then return nil end
+    local latest = m.startedAt + m.seconds * config.blessMaxFactor
+    local added = math.max(0, math.min(config.blessKillSeconds, latest - m.expiresAt))
+    m.expiresAt = m.expiresAt + added
+    return added, m.handle
 end
 
 -- Minions to dismiss now, as a list of { handle, reason }. distanceM(handle) gives metres to the owner.

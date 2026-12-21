@@ -1,5 +1,5 @@
 -- Necromancy M2: a real skill (SPEC 8). Wiring only: game.lua touches Unreal, the other modules decide.
--- Second Chance, Scout and Clockwork Triplicate are cast from the Spellbook; this file sees the cast and acts.
+-- Second Chance, Scout, Last Rites and Clockwork Triplicate are cast from the Spellbook; this file sees the cast and acts.
 -- Debug commands come from command.txt in this package's folder: "<number> <command> [argument]".
 -- A new number runs the command once. Commands: status, skill, dismiss,
 -- and the test tools enemy, xp <amount>, weapon, runes, luck, items and reload.
@@ -141,7 +141,7 @@ local function takeActive()
     game.appearEffect(actor)     -- P12: on the monster, the moment it lands
     say(string.format("appear: effect %d ms after the call", math.floor((game.clock() - active.called) * 1000)))
     minions.add(registry, { handle = handle, kind = active.kind, monsterId = active.row.id,
-        expiresAt = now + active.seconds, parent = active.parent })
+        startedAt = now, seconds = active.seconds, expiresAt = now + active.seconds, parent = active.parent })
     say(string.format("summoned %s %s for %d s (friendly=%s)", active.kind, active.row.id, active.seconds,
         tostring(game.attitudeToPlayer(actor) == "0")))
     if active.onDone then active.onDone(handle) end
@@ -330,6 +330,17 @@ local function watchScout()
     end
 end
 
+-- Last Rites (SPEC 2): for 30 s, each kill your newest minion makes adds to its life. onDeaths does the adding.
+local function castLastRites()
+    local target, why = minions.newest(registry)
+    if not target then game.warn(messages.noMinionToBless()); return say("Last Rites: " .. why) end
+    minions.bless(registry, target.handle, now)
+    game.blessEffect(actors[target.handle])
+    say(string.format("Last Rites: blessed your %s %s for %d s; it has %d s left", target.kind, target.monsterId,
+        config.blessSeconds, math.floor(target.expiresAt - now)))
+end
+function commands.bless() castLastRites() end    -- test tool: the same thing without the spell
+
 -- Probe P15/P16: is the skill registered, and at what level and XP.
 function commands.skill()
     local rec, why, names = game.necromancy()
@@ -508,6 +519,14 @@ local function onDeaths()
             d.killer and (d.killer:match("([^.%s]+)$") or d.killer) or "nobody known", tostring(d.killerText),
             killerMinion and " <- your minion" or ""))                                                 -- probe log
         if killerMinion and not mine and d.powerLevel then giveXP("kill", d.powerLevel) end
+        if killerMinion and not mine then
+            local added, blessed = minions.killed(registry, d.killer, now)
+            if added then
+                if added > 0 then game.blessEffect(actors[blessed]) end
+                say(string.format("Last Rites: +%d s, your minion now has %d s left%s", added,
+                    math.floor(minions.get(registry, blessed).expiresAt - now), added == 0 and " (at its longest)" or ""))
+            end
+        end
         local row = roster.byClass(d.class)
         local added = corpses.add(corpseState, { key = d.key, monsterId = row and row.enabled and row.id or nil,
             powerLevel = d.powerLevel, x = d.x, y = d.y, z = d.z, time = now, fromMinion = mine ~= nil })
@@ -552,6 +571,7 @@ local function tick()
         if cast.mine then
             if cast.spell == game.SPELLS.raise then try("Second Chance", castRaise)
             elseif cast.spell == game.SPELLS.scout then try("Scout", castScout)
+            elseif cast.spell == game.SPELLS.lastRites then try("Last Rites", castLastRites)
             elseif cast.spell == game.SPELLS.triplicate then try("Clockwork Triplicate", castTriplicate)
             else say("cast seen: " .. cast.spell) end
         end
@@ -638,6 +658,14 @@ local function tick()
     if minions.count(registry) > 0 and game.isDead(game.playerPawn()) then
         dismissAll("you died")                                  -- SPEC 5 rule 6
     end
+    if ticks % 40 == 0 then                                      -- probe log: does a long life stay friendly?
+        for _, m in ipairs(minions.all(registry)) do
+            if m.blessedUntil then
+                say(string.format("Last Rites: %s is %d s old, %d s left, friendly=%s", m.monsterId, math.floor(now - m.startedAt),
+                    math.floor(m.expiresAt - now), tostring(game.attitudeToPlayer(actors[m.handle]) == "0")))
+            end
+        end
+    end
     if ticks % 240 == 0 then corpses.prune(corpseState, now) end
 end
 
@@ -647,7 +675,7 @@ game.hookItemUse()
 game.hookAudioItemUse()
 game.hookCrafts()
 game.watchNotifications()
-say("loaded (M4 spells; commands: status, skill, dismiss, enemy, scout, xp <amount>, tough, dragon, weapon, axe, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
+say("loaded (M4 spells; commands: status, skill, dismiss, enemy, scout, bless, xp <amount>, tough, dragon, weapon, axe, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
 host.loop(config.tickMs, function()
     local ok, err = pcall(tick)
     if not ok then fail("tick", err) end

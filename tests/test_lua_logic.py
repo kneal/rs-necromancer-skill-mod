@@ -408,7 +408,7 @@ def test_scout_acts_on_the_newest_minion_that_is_not_a_copy(lua, mods):
     m = mods["minions"]
     r = m.new()
     target, why = m.newest(r)
-    assert target is None and why == "no minion to send"
+    assert target is None and why == "no minion out"
     m.add(r, minion(lua, "old"))
     m.add(r, minion(lua, "new", kind="raised"))
     m.add(r, minion(lua, "copy", kind="copy"))
@@ -434,4 +434,55 @@ def test_every_spell_the_scripts_watch_is_defined_and_unlocked():
     lua = (root / "ue4ss/Necromancy/Scripts/game.lua").read_text(encoding="utf-8")
     watched = set(re.findall(r"Necromancy/Spells/USD_\w+\.USD_(\w+)", lua))
     assert spells == set(perks) == watched
-    assert perks["Scout"] == 15
+    assert perks["Scout"] == 15 and perks["LastRites"] == 30
+
+
+# ---------------------------------------------------------------- Last Rites (SPEC 2)
+
+def blessed(lua, m, seconds=120.0):
+    r = m.new()
+    m.add(r, minion(lua, "g", expires=seconds, startedAt=0.0, seconds=seconds))
+    return r
+
+
+def test_a_kill_adds_time_only_while_blessed(lua, mods):
+    m = mods["minions"]
+    r = blessed(lua, m)
+    assert m.killed(r, "g", 5.0) is None                          # not blessed yet
+    m.bless(r, "g", 10.0)
+    assert m.killed(r, "g", 20.0) == (15, "g")
+    assert m.get(r, "g").expiresAt == 135
+    assert m.killed(r, "g", 40.0) == (15, "g")                    # the last moment of 30 s
+    assert m.killed(r, "g", 40.1) is None
+    assert m.get(r, "g").expiresAt == 150
+
+
+def test_last_rites_never_more_than_doubles_a_minions_time(lua, mods):
+    m = mods["minions"]
+    r = blessed(lua, m, seconds=20.0)
+    m.bless(r, "g", 0.0)
+    assert m.killed(r, "g", 1.0) == (15, "g")
+    assert m.killed(r, "g", 2.0) == (5, "g")
+    assert m.killed(r, "g", 3.0) == (0, "g")
+    m.bless(r, "g", 4.0)                                          # casting again doesn't lift the limit
+    assert m.killed(r, "g", 5.0) == (0, "g")
+    assert m.get(r, "g").expiresAt == 40
+
+
+def test_a_copys_kill_extends_the_original_and_never_the_copy(lua, mods):
+    m = mods["minions"]
+    r = blessed(lua, m)
+    m.add(r, minion(lua, "c", kind="copy", expires=50.0, startedAt=0.0, seconds=30.0, parent="g"))
+    m.bless(r, "g", 0.0)
+    assert m.killed(r, "c", 1.0) == (15, "g")
+    assert m.get(r, "g").expiresAt == 135 and m.get(r, "c").expiresAt == 50
+    m.remove(r, "g")
+    assert m.killed(r, "c", 2.0) is None
+
+
+def test_kills_by_strangers_are_ignored(lua, mods):
+    m = mods["minions"]
+    r = blessed(lua, m)
+    m.bless(r, "g", 0.0)
+    assert m.killed(r, "someone else", 1.0) is None
+    assert mods["messages"].noMinionToBless() == "You have no minion to bless"

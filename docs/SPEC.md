@@ -483,6 +483,11 @@ results in `docs/probes/05-spells.md`:
   `MinorPerks`, which wants a real game effect behind each row, so look for a harmless one.
 - **Aiming** may need a placed or aimed cast (RuneSchema's `CastType`). Our spells are instant Surge
   clones today, so check that runes and cooldowns still work after changing it.
+- **Minion countdown** (Neal, 2026-12-21): an icon with the time left, beside the health bar, like the one food,
+  drinks and potions show. Wanted once the spells work. The game's own icon list is still to be found; the fallback is
+  a panel of our own (`docs/reference/other-mods.md` section 6).
+- **Our own spell icons:** every spell uses a stand-in from the game today. Draw one for each, in the style of the
+  skill's icon.
 - **Night of the Living Dead** is built last, once P22 passes. It only comes into its own with M5's
   roster, so test it again there.
 

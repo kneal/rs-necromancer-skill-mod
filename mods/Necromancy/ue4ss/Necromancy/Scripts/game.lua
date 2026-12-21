@@ -237,6 +237,14 @@ function M.lookSpot(rangeMetres)
     return spot, why
 end
 
+-- UNPROBED. Last Rites: one of the game's own prayer effects (asset list), on the minion, when it is blessed and
+-- each time a kill gives it more time.
+local FX_BLESS = "/Game/Art/VFX/Library/Character/StatusEffect/Prayer/NS_VFX_PrayerActivate_Reanimate.NS_VFX_PrayerActivate_Reanimate"
+function M.blessEffect(actor)
+    local p = positionOf(actor)
+    return p ~= nil and playEffectAt(FX_BLESS, actor, p)
+end
+
 function M.markSpot(spot) return playEffectAt(FX_IN, M.playerPawn(), spot) end
 
 -- Unreal's own walking order; works on a minion (P19 run 2). Inputs are from the installed 5.6 engine source (AIController.h): Dest,
@@ -396,6 +404,7 @@ end
 M.SPELLS = {
     raise = "/Game/RuneSchema/Necromancy/Spells/USD_Raise.USD_Raise",
     scout = "/Game/RuneSchema/Necromancy/Spells/USD_Scout.USD_Scout",
+    lastRites = "/Game/RuneSchema/Necromancy/Spells/USD_LastRites.USD_LastRites",
     triplicate = "/Game/RuneSchema/Necromancy/Spells/USD_Triplicate.USD_Triplicate",
 }
 

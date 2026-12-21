@@ -56,3 +56,13 @@ the game. **Check:** a character already past level 15 gets it, runes are taken,
   away, arriving in 9 to 12 s. The fourth, cast 2 s after it arrived, sent it straight on to a new spot.
 - No enemies died in these casts. Fighting at the spot was seen in P19 run 3, which used the same order.
 - **Still open:** our own icon, and runes are spent even when there is no minion to send.
+
+## Last Rites, the spell (UNPROBED)
+Level 30, Surge clone, 2 nature and 1 law rune, 60 s cooldown *(tune)*. Blesses the newest minion for 30 s; each kill adds
+15 s, up to double its starting time. The effect is the game's `NS_VFX_PrayerActivate_Reanimate`, unseen by us so far.
+
+**Pass:** the effect shows on the goblin and ends by itself; a kill within 30 s logs `Last Rites: +15 s`; a kill after that
+adds nothing; the goblin really outlives its 2 minutes.
+
+**Watch:** the follower asset's `FollowerLifetime` is 90 s. A goblin was still friendly and following 98 s after its summon
+(Scout run 1), but none has been seen near the 4 minutes Last Rites allows. The log prints `friendly=` every 10 s.

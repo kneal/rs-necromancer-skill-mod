@@ -35,6 +35,19 @@
       ],
       "Icon": "/Game/Art/UI/Icons/Icons_0_10_02/T_Icon_Spectral_Noggin.T_Icon_Spectral_Noggin"
     },
+    "LastRites": {
+      "Name": "Last Rites",
+      "Template": "/Game/Gameplay/UtilityMagic/PerkSpells/Surge/USD_Surge.USD_Surge",
+      "PersistenceID": "UmdQBmuJl7wI-GX-d9MS3A",
+      "NeedsUnlocking": true,
+      "CastType": "Instant",
+      "Cooldown": 60.0,
+      "RuneCost": [
+        { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Nature.ITEM_Rune_Nature", "Count": 2 },
+        { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Law.ITEM_Rune_Law", "Count": 1 }
+      ],
+      "Icon": "/Game/Art/UI/Icons/Icons_0_10_02/T_Icon_Spectral_Book.T_Icon_Spectral_Book"
+    },
     "Triplicate": {
       "Name": "Clockwork Triplicate",
       "Template": "/Game/Gameplay/UtilityMagic/PerkSpells/Surge/USD_Surge.USD_Surge",

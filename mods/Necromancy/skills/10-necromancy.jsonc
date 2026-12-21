@@ -34,6 +34,14 @@
           "PersistenceID": "4OGg2cC3JxgubETd9eA8Pw"
         },
         {
+          "Id": "LastRites",
+          "Level": 30,
+          "Name": "Last Rites",
+          "Description": "Unlocks Last Rites: bless your newest minion for 30 seconds. Each kill it makes in that time lets it stay longer.",
+          "Spell": "/Game/RuneSchema/Necromancy/Spells/USD_LastRites.USD_LastRites",
+          "PersistenceID": "U38W1z19YOozBRnPZvmAWg"
+        },
+        {
           "Id": "Triplicate",
           "Level": 45,
           "Name": "Clockwork Triplicate",
