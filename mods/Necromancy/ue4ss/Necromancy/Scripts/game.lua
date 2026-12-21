@@ -492,7 +492,10 @@ function M.spawnHostile(row, metres)
     local gs = StaticFindObject("/Script/Engine.Default__GameplayStatics")
     local actor = try("spawn", function() return gs:BeginDeferredActorSpawnFromClass(pawn, cls, transform, 2, nil, 1) end)
     if not valid(actor) then return nil, "spawn failed" end
-    try("spawn settings", function() actor.PowerLevel = row.powerLevel; actor.bSkipSpudStore = true end)
+    try("spawn settings", function()
+        actor.bSkipSpudStore = true
+        if row.powerLevel then actor.PowerLevel = row.powerLevel end      -- none given: the game's own (bosses)
+    end)
     local done = try("finish spawn", function() return gs:FinishSpawningActor(actor, transform, 1) end)
     if not valid(done) then return nil, "finish spawn failed" end
     try("controller", function() if not valid(done.Controller) then done:SpawnDefaultController() end end)
@@ -1124,6 +1127,11 @@ end
 -- ------------------------------------------------------------------ test tools: items
 -- DominionRuntimeBlueprintLibrary:TryGiveItemToPlayer(PlayerController, ItemData, Count) -> bool
 -- (M0 runes helper, 2026-12-16). Paths from the game's asset list (make find-asset).
+-- Test boss (M4): the Garou King. Path from the game files (all-assets, 2026-12-21); its Prayer soul is
+-- /Game/Gameplay/AI/Ensouled/GarouKing/BP_AI_ThaneBeast_MiniBoss_Ensouled_Character, built on this class.
+M.TEST_BOSS = { class = "/Game/Gameplay/AI/BeastFaction/ThaneBeast/MiniBossVariant/BP_AI_ThaneBeast_MiniBoss_Character.BP_AI_ThaneBeast_MiniBoss_Character_C" }
+function M.powerLevelOf(actor) return safe(function() return actor.PowerLevel end, nil) end
+
 M.TEST_ITEMS = {
     -- The dragon pieces of the game's own best gear preset, /Game/Gameplay/GearPresets/DT_GearPreset_Tier8.
     dragon = {

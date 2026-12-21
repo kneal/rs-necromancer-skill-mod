@@ -261,3 +261,8 @@ effect was still active: UE4SS ignores `nil` for class fields. Fixed by copying 
 unchanged. Neal: the rows should use a small one-colour symbol like the other skills. Those are `T_Icon_SkillTree_<Skill>` (read
 from the open page with `rows`); ours is `art/icons/necromancy_row_icon.py`. After a clean start (13:44) the log shows our copy cleared before the world
 loaded and Prayer untouched. Neal: "everything looked good". **Passes.**
+
+**Boss combo, plan:** `boss` spawns the Garou King (`BP_AI_ThaneBeast_MiniBoss_Character`, from the game files; its Prayer soul is
+built on that class) 20 m ahead at the game's own power level, unsaved, and logs its health whenever it changes. Neal then summons,
+scouts, blesses, triples and ruptures. **Pass:** all three explode, the boss loses 180 at level 62, and nothing else is hurt. Also
+watch whether it turns on Neal afterwards.

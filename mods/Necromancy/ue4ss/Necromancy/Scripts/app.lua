@@ -517,6 +517,26 @@ function commands.enemy()
     say(actor and "a hostile goblin_warrior appeared 12 m ahead" or ("enemy: " .. err))
 end
 
+-- Test tool (M4): "boss" spawns the Garou King and logs its health as it drops.
+local boss = nil             -- { actor, health, next }
+function commands.boss()
+    local actor, err = game.spawnHostile(game.TEST_BOSS, 20)
+    if not actor then return say("boss: " .. err) end
+    boss = { actor = actor, next = now + 1 }
+    say("boss: the Garou King appeared 20 m ahead")
+end
+local function watchBoss()
+    if not boss or now < boss.next then return end
+    boss.next = now + 1
+    if not game.exists(boss.actor) then boss = nil; return say("boss: gone") end
+    local health, most = game.healthOf(boss.actor)
+    if health == boss.health then return end
+    say(string.format("boss: health %s of %s, power level %s, attitude %s", tostring(health), tostring(most),
+        tostring(game.powerLevelOf(boss.actor)), tostring(game.attitudeToPlayer(boss.actor))))
+    boss.health = health
+    if game.isDead(boss.actor) then boss = nil; say("boss: dead") end
+end
+
 -- Test tools: "weapon" gives a rune scimitar, "runes" gives 50 of each rune our spells use.
 local function giveTestItems(kind, count)
     for _, path in ipairs(game.TEST_ITEMS[kind]) do
@@ -690,6 +710,7 @@ local function tick()
     if key ~= worldKey then
         if worldKey then dismissAll("you left the world") end   -- SPEC 5 rule 6
         resetWorld()
+        boss = nil
         worldKey = key
         if key then
             say("entered a world"); game.quietSpells()
@@ -782,6 +803,7 @@ local function tick()
     try("trace", runTrace)
     try("hurt", watchHurt)
     try("rupture check", checkRupture)
+    try("boss watch", watchBoss)
     for _, d in ipairs(minions.due(registry, now, function(h) return game.distanceToPlayer(actors[h]) end)) do
         local m = minions.get(registry, d.handle)
         dismiss(d.handle, d.reason)
@@ -815,7 +837,7 @@ game.hookItemUse()
 game.hookAudioItemUse()
 game.hookCrafts()
 game.watchNotifications()
-say("loaded (M4 spells; commands: status, skill, dismiss, enemy, scout, bless, triple, rupture, hurt [health|kill], buffs, trace, xp <amount>, tough, dragon, weapon, axe, logs, rows, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
+say("loaded (M4 spells; commands: status, skill, dismiss, enemy, boss, scout, bless, triple, rupture, hurt [health|kill], buffs, trace, xp <amount>, tough, dragon, weapon, axe, logs, rows, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
 host.loop(config.tickMs, function()
     local ok, err = pcall(tick)
     if not ok then fail("tick", err) end
