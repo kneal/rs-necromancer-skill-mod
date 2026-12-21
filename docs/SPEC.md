@@ -421,15 +421,12 @@ toolbar, and XP arrives for the craft, the summon and the minion's kills.
   `/Game/RuneSchema/Necromancy/Items/<InternalName>` (RuneSchema `modders/item-clones.md`). A clone
   keeps its donor's mesh, icon and behaviour, so pick donors that act right. Ember and skull clone a
   resource; the soulbearer skull clones a consumable. Our own icons come later, cooked like the skill's.
-- **Drops (P9).** A `raw/` `$Append` to `DT_LootDropTable:MeleeGoblin`'s `Resources` array keeps the
-  goblin's other loot (`modders/creature-drops.md`). The game's own goblin row already drops
-  `ITEM_Resources_Ensouled_Bones_Goblin` (a Prayer item; we don't reuse it). `DropChance`'s unit is
-  unknown: read the goblin row's existing values first, then check by counting real kills.
-- **Recipe (P10).** `recipes/` adds a recipe to a native station with `AddTo` (`STATIONS-AND-RECIPES.md`).
-  First home: the game's **Rune Altar** (`BUILDPIECE_CraftingStation_Rune_Altar`, in
-  `DT_CraftingStationsDataTable`). A building `$Clone` only renames the menu entry: the recipe list
-  lives on the cooked station actor. So a real **Ossuary Altar** needs a cooked station actor in our
-  `unreal/` project, and it comes after the loop works.
+- **Drops (P9, done).** A `raw/` `$Append` to the goblin's loot table failed at load. Instead `app.lua` rolls each monster's
+  drops once and adds them with the game's `LootDropComponent:BP_AddAdditionalLootDrop`, so its other loot stays. The
+  game's own goblin row already drops `ITEM_Resources_Ensouled_Bones_Goblin` (a Prayer item; we don't reuse it).
+- **Recipe (P10, done).** `recipes/` adds the recipe to the **workbench** with `AddTo` (`STATIONS-AND-RECIPES.md`). The Rune
+  Altar was tried first, but its screen can't switch to a new category. A real **Ossuary Altar** needs a cooked station
+  actor in our `unreal/` project, and it comes after M3.
 - **Use (P11).** Unknown: find what the game calls when a consumable is used (usmap and hooks, as P6
   found casts). The game removes the item itself, so rule 5 becomes: if the spawn fails, give the skull
   back. The donor's own effect (a potion's heal) must be swapped out, as the spells' dash was.
