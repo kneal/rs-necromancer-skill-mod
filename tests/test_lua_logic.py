@@ -225,6 +225,23 @@ def test_only_a_real_minion_can_be_tripled(lua, mods):
     assert m.tripleTarget(r) == (None, "already tripled")
 
 
+def test_a_horde_minion_is_not_counted_copied_or_blessed(lua, mods):
+    # SPEC 2: Night of the Living Dead's horde doesn't count against the cap, can't be copied or extended.
+    m = mods["minions"]
+    r = m.new()
+    m.add(r, minion(lua, "a"))
+    m.add(r, minion(lua, "h1", kind="horde"))
+    m.add(r, minion(lua, "h2", kind="horde"))
+    assert m.canSummon(r, 2) == (True, None)
+    target, why = m.tripleTarget(r)
+    assert target.handle == "a" and why is None
+    assert m.newest(r)[0].handle == "a"
+    r2 = m.new()
+    m.add(r2, minion(lua, "h", kind="horde"))
+    assert m.tripleTarget(r2) == (None, "no minion to copy")
+    assert m.newest(r2) == (None, "no minion out")
+
+
 def test_remove_and_list(lua, mods):
     m = mods["minions"]
     r = m.new()
@@ -704,3 +721,11 @@ def test_a_stray_hit_is_given_back_but_never_more_than_was_lost(mods):
     assert give(50, 0) == 0
     assert give(0, 57) == 0
     assert give(-5, 57) == 0
+
+
+def test_frame_stats_give_average_fps_and_the_worst_frame(lua, mods):
+    # P22 Crowd: frame times sampled for a second become one log line.
+    stats = mods["rules"].frameStats
+    fps, worst = stats(lua.table(0.02, 0.02, 0.02, 0.04))
+    assert round(fps) == 40 and round(worst * 1000) == 40
+    assert stats(lua.table()) == (None, None)

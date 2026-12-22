@@ -71,6 +71,10 @@ return {
     -- Peaceful animals: minions are called off them unless one attacked you or a minion this recently (tune).
     leavePeacefulAlone = true,
     provokedSeconds = 30,
+    -- Probe P22 Crowd (test tool): goblins added per "crowd", how long they stay, how often the frame rate is logged.
+    crowdStep = 5,
+    crowdSeconds = 240,
+    crowdReportSeconds = 3,
     -- A minion called off one has its AI stopped while it walks back: woken within this far of you, or after this long.
     brainWakeM = 4,
     brainPauseSeconds = 3,

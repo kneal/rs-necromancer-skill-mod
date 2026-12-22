@@ -724,6 +724,39 @@ function commands.enemy()
     say(actor and "a hostile goblin_warrior appeared 12 m ahead" or ("enemy: " .. err))
 end
 
+-- Probe P22 Crowd: "crowd N" adds N friendly goblins as a horde (not counted against the cap), and from then on
+-- logs the frame rate every few seconds; "crowd 0" only measures; "crowd off" stops measuring ("dismiss" clears them).
+local frames = nil           -- { deltas, next } while measuring
+local function hordeCount()
+    local n = 0
+    for _, m in ipairs(minions.all(registry)) do if m.kind == "horde" then n = n + 1 end end
+    return n
+end
+function commands.crowd(arg)
+    if arg == "off" then frames = nil; return say("crowd: measuring stopped") end
+    local n = tonumber(arg) or config.crowdStep
+    local row = roster.byId("goblin_warrior")
+    for i = 1, n do
+        enqueue({ row = row, kind = "horde", seconds = config.crowdSeconds,
+            onFail = function(reason) say("crowd: goblin " .. i .. " failed: " .. reason) end })
+    end
+    say(string.format("crowd: adding %d goblins, %d horde out now", n, hordeCount()))
+    if frames then return end
+    frames = { deltas = {}, next = now + config.crowdReportSeconds }
+    host.loop(1, function()
+        if not frames then return true end
+        local d = game.frameSeconds()
+        if d then table.insert(frames.deltas, d) end
+    end)
+end
+local function reportFrames()
+    if not frames or now < frames.next then return end
+    local fps, worst = rules.frameStats(frames.deltas)
+    say(string.format("crowd: %d minions out (%d horde), %s fps, worst frame %s ms, %d samples", minions.count(registry),
+        hordeCount(), fps and string.format("%.0f", fps) or "?", worst and string.format("%.0f", worst * 1000) or "?", #frames.deltas))
+    frames.deltas, frames.next = {}, now + config.crowdReportSeconds
+end
+
 -- Test tool (M4): "boss" spawns the Garou King and logs its health as it drops.
 local boss = nil             -- { actor, health, next }
 function commands.boss()
@@ -1089,6 +1122,7 @@ local function tick()
     try("hurt", watchHurt)
     try("rupture check", checkRupture)
     try("boss watch", watchBoss)
+    try("crowd", reportFrames)
     try("hit watch", watchHits)
     try("target watch", watchTargets)
     try("peace watch", watchPeace)

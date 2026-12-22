@@ -649,6 +649,15 @@ end
 -- Wall-clock seconds, for timing finer than a tick (os.clock is elapsed time on Windows).
 function M.clock() return os.clock() end
 
+-- P22 Crowd: the last frame's length in seconds, GameplayStatics::GetWorldDeltaSeconds(WorldContextObject)
+-- (UE 5.6 source, Kismet/GameplayStatics.h:1236; BlueprintPure, so callable here). nil if it can't be read.
+function M.frameSeconds()
+    local lib, pawn = StaticFindObject("/Script/Engine.Default__GameplayStatics"), M.playerPawn()
+    if not (valid(lib) and pawn) then return nil end
+    local d = safe(function() return lib:GetWorldDeltaSeconds(pawn) end, nil)
+    return type(d) == "number" and d > 0 and d or nil
+end
+
 -- Removes a minion without a death (P4b: K2_DestroyActor; toggling the follower off counts as a death).
 function M.destroy(actor)
     if not valid(actor) then return false end

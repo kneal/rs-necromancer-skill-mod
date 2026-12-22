@@ -1,5 +1,5 @@
 -- Living minions: timers, leash, cap and copies (SPEC 2, 3, 5). Pure Lua, no game calls.
--- A minion is { handle, kind = "raised" | "summoned" | "copy", monsterId, startedAt, seconds, expiresAt, parent, blessedUntil }.
+-- A minion is { handle, kind = "raised" | "summoned" | "copy" | "horde", monsterId, startedAt, seconds, expiresAt, parent, blessedUntil }.
 local config = require("config")
 
 local M = {}
@@ -33,11 +33,12 @@ function M.count(reg) return #reg.list end
 
 function M.all(reg) return reg.list end
 
--- Copies don't count against the cap (SPEC 3).
+-- Copies and the horde don't count against the cap (SPEC 2, 3).
+local function counted(m) return m.kind ~= "copy" and m.kind ~= "horde" end
 function M.canSummon(reg, cap)
     local n = 0
     for _, m in ipairs(reg.list) do
-        if m.kind ~= "copy" then n = n + 1 end
+        if counted(m) then n = n + 1 end
     end
     if n >= cap then return false, ("minion limit reached (%d)"):format(cap) end
     return true, nil
@@ -49,7 +50,7 @@ function M.tripleTarget(reg)
     local target = nil
     for _, m in ipairs(reg.list) do
         if m.kind == "copy" then return nil, "already tripled" end
-        target = m
+        if m.kind ~= "horde" then target = m end      -- the horde can't be copied (SPEC 2)
     end
     if not target then return nil, "no minion to copy" end
     return target, nil
@@ -64,10 +65,10 @@ function M.sendAll(reg, order)
     return sent
 end
 
--- The minion Last Rites acts on: your newest that isn't a copy (SPEC 2).
+-- The minion Last Rites acts on: your newest that isn't a copy or one of the horde (SPEC 2).
 function M.newest(reg)
     for i = #reg.list, 1, -1 do
-        if reg.list[i].kind ~= "copy" then return reg.list[i], nil end
+        if counted(reg.list[i]) then return reg.list[i], nil end
     end
     return nil, "no minion out"
 end

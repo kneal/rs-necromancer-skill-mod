@@ -90,4 +90,12 @@ function M.wakeBrain(stoppedAt, now, metresToYou)
     return metresToYou == nil or metresToYou <= config.brainWakeM or now - stoppedAt >= config.brainPauseSeconds
 end
 
+-- P22 Crowd: frame times (seconds) sampled over a while -> average frames per second and the longest frame.
+function M.frameStats(deltas)
+    if #deltas == 0 then return nil, nil end
+    local sum, worst = 0, 0
+    for _, d in ipairs(deltas) do sum, worst = sum + d, math.max(worst, d) end
+    return #deltas / sum, worst
+end
+
 return M
