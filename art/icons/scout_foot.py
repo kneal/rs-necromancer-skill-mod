@@ -41,36 +41,38 @@ def bone(p, a, b, r, knob=1.2):
     return d
 
 
-# (start, end, radius, depth): back to front. Read off the reference: shin slanting down and back from the knee,
-# heel lifted behind, foot nearly upright onto toes bent flat on the ground.
+# (start, end, radius, depth, knob): back to front. Proportions from Neal's references (2026-12-21, three running
+# skeletons): the foot is long and slender, about a third of the shin; the heel is only a small knob behind the ankle.
 LONG = [
-    ((150, 24), (110, 92), 0.040, -0.10),     # fibula, the thin shin bone, behind
-    ((138, 16), (98, 84), 0.086, 0.0),        # tibia
-    ((88, 128), (91, 160), 0.058, 0.08),      # the foot's long bones, from the mid-foot down
-    ((102, 128), (107, 158), 0.054, 0.0),
-    ((115, 126), (122, 154), 0.048, -0.08),
-    ((93, 168), (112, 180), 0.050, 0.08),     # toes, bent forward onto the ground
-    ((110, 165), (127, 173), 0.045, 0.0),
-    ((125, 160), (140, 165), 0.040, -0.08),
+    ((160, 16), (86, 116), 0.030, -0.08, 1.3),    # fibula, the thin shin bone, behind
+    ((150, 8), (78, 108), 0.058, 0.0, 1.3),       # tibia
+    ((98, 138), (134, 162), 0.030, 0.06, 1.15),   # the foot's long bones, fanned a little
+    ((99, 142), (136, 167), 0.032, 0.0, 1.15),
+    ((98, 147), (133, 172), 0.028, -0.06, 1.15),
+    ((137, 164), (155, 172), 0.022, 0.06, 1.1),   # toes, flexed a little at the ground
+    ((139, 169), (158, 177), 0.024, 0.0, 1.1),
+    ((136, 174), (152, 181), 0.020, -0.06, 1.1),
 ]
 
 
 def foot(p):
     d = None
-    for (a, b, r, z) in LONG:
-        e = bone(p, at(*a, z), at(*b, z), r)
+    for (a, b, r, z, kn) in LONG:
+        e = bone(p, at(*a, z), at(*b, z), r, knob=kn)
         d = e if d is None else np.minimum(d, e)
-    # The tarsals packed into one knobbly mass: ankle under the shin, heel lifted behind, mid-foot below.
-    talus = ellipsoid(p, at(100, 100), (0.15, 0.12, 0.13))
-    heel = join(capsule(p, at(58, 92), at(92, 108), 0.085, 0.10), ellipsoid(p, at(52, 90), (0.09, 0.09, 0.10)), 0.04)
-    mid = ellipsoid(p, at(104, 114), (0.18, 0.10, 0.14))
-    tarsals = join(join(talus, heel, 0.035), mid, 0.03)
-    q = p + 0.08 * (np.stack([noise(p + 5, 6), noise(p + 15, 6), noise(p + 25, 6)], 1) - 0.5)
-    for a, b in (((70, 104, 0.12), (96, 98, 0.13)), ((84, 108, 0.13), (122, 110, 0.13))):     # seams between them
-        tarsals = cut(tarsals, capsule(q, at(*a), at(*b), 0.010, 0.010), 0.008)
+    # Ankle, a small heel knob behind it, and the small bones between ankle and foot, packed close.
+    # one tapering wedge from the ankle to the foot's long bones, as the references draw it
+    talus = ellipsoid(p, at(78, 118), (0.085, 0.070, 0.080))
+    heel = ellipsoid(p, at(68, 122), (0.060, 0.052, 0.062))
+    wedge = capsule(p, at(80, 124), at(100, 142), 0.075, 0.050)
+    tarsals = join(join(talus, heel, 0.04), wedge, 0.03)
+    q0 = p + 0.05 * (np.stack([noise(p + 9, 8), noise(p + 19, 8), noise(p + 29, 8)], 1) - 0.5)
+    tarsals = cut(tarsals, capsule(q0, at(86, 120, 0.08), at(80, 136, 0.07), 0.008, 0.008), 0.006)   # seams
+    tarsals = cut(tarsals, capsule(q0, at(96, 130, 0.07), at(88, 146, 0.06), 0.008, 0.008), 0.006)
+    q = p + 0.06 * (np.stack([noise(p + 5, 6), noise(p + 15, 6), noise(p + 25, 6)], 1) - 0.5)
     d = np.minimum(d, tarsals)
-    c = at(122, 44, 0.09)                                                        # a split in the shin
-    d = cut(d, capsule(q, c, c + np.array([0.10, -0.03, 0.0], np.float32), 0.012, 0.005), 0.01)
+    c = at(118, 52, 0.06)                                                        # a split in the shin
+    d = cut(d, capsule(q, c, c + np.array([0.08, -0.02, 0.0], np.float32), 0.010, 0.004), 0.008)
     return d
 
 
@@ -146,7 +148,7 @@ def streaks(size, rgb):
     k = size / 200
     m = Image.new("L", (size, size), 0)
     d = ImageDraw.Draw(m)
-    for x1, x2, y, w in ((6, 62, 58, 8), (0, 44, 86, 10), (4, 30, 116, 8), (10, 70, 156, 7)):
+    for x1, x2, y, w in ((40, 100, 52, 7), (18, 66, 86, 8), (0, 44, 122, 9), (30, 80, 150, 6)):
         d.polygon([(x1 * k, y * k), (x2 * k, (y - w / 2) * k), ((x2 + w * 0.4) * k, y * k), (x2 * k, (y + w / 2) * k)], fill=255)
     a = np.asarray(m, float) / 255
     out = np.zeros((size, size, 4))
