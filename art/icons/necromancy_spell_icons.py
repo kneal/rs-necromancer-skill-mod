@@ -242,6 +242,52 @@ def angry_skull(k, cx, cy, horns=False, solid=False):
     return union(m, head)
 
 
+def grave_patch(cx, cy, w, h, hole_x):
+    """A flat oval of grave dirt seen from the front, cracks running out from where something breaks through."""
+    m = mask()
+    d = ImageDraw.Draw(m)
+    d.ellipse([s(cx - w / 2), s(cy - h / 2), s(cx + w / 2), s(cy + h / 2)], fill=255)
+    for ang, ln in ((180, 0.42), (200, 0.3), (160, 0.34), (0, 0.4), (20, 0.26), (-20, 0.3)):
+        a = math.radians(ang)
+        x1, y1 = hole_x + math.cos(a) * w * ln, cy + math.sin(a) * h * ln * 2.2
+        mx, my = (hole_x + x1) / 2 + 3, (cy + y1) / 2 - 2
+        d.line(pts([(hole_x, cy), (mx, my), (x1, y1)]), fill=0, width=s(2.4), joint="curve")
+    return m
+
+
+def lip(cx, cy, w, h):
+    """The front rim of earth heaped where an arm breaks through, drawn over the arm's base."""
+    m = mask()
+    d = ImageDraw.Draw(m)
+    d.ellipse([s(cx - w / 2), s(cy - h / 2), s(cx + w / 2), s(cy + h / 2)], fill=255)
+    d.rectangle([0, 0, W, s(cy - h * 0.1)], fill=0)
+    for dx in (-w * 0.42, w * 0.38):
+        d.ellipse([s(cx + dx - 5), s(cy - h * 0.25), s(cx + dx + 5), s(cy + h * 0.25)], fill=255)
+    return m
+
+
+def bat_wing(root_x, root_y, span, rise, mirror=False):
+    """A bat's wing spreading from the shoulder: a long leading edge, a scalloped trailing edge, bones cut in."""
+    f = -1 if mirror else 1
+    def at(x, y):
+        return (root_x + x * f, root_y + y)
+    tip = (span, -rise)
+    fingers = [(span * 0.95, -rise * 0.15), (span * 0.72, rise * 0.35), (span * 0.42, rise * 0.55)]
+    poly = [at(0, -8), at(span * 0.45, -rise * 0.95), at(*tip)]
+    prev = tip
+    for fx, fy in fingers:                       # each scallop bows up between two finger tips
+        mx, my = (prev[0] + fx) / 2, (prev[1] + fy) / 2 - rise * 0.18
+        poly += [at(mx, my), at(fx, fy)]
+        prev = (fx, fy)
+    poly += [at(span * 0.18, rise * 0.2), at(0, 10)]
+    m = mask()
+    d = ImageDraw.Draw(m)
+    d.polygon(pts(poly), fill=255)
+    for fx, fy in fingers:
+        d.line(pts([at(span * 0.45, -rise * 0.8), at(fx * 0.9 + span * 0.045, fy * 0.9 - rise * 0.08)]), fill=0, width=s(2.2))
+    return m
+
+
 def union(*ms):
     out = mask()
     for m in ms:
@@ -252,22 +298,21 @@ def union(*ms):
 # ---------------------------------------------------------------- the six spells
 def second_chance():
     # A rotting hand bursting out of a fresh grave beside its headstone: try to raise a fresh corpse.
-    stone = gravestone(18, 40, 96, 162)
-    earth = burst_earth(100, 140, 196, 22, seed=3)
-    h = zombie_hand(134, 146, k=1.25, tilt=6)
-    art = over(over(stone, h), earth)                     # the earth in front, so the arm comes up out of it
-    art = ImageChops.lighter(art, debris([(94, 118, 5, -120), (176, 112, 6, -60), (164, 92, 4, -75)], seed=4))
+    stone = gravestone(18, 40, 96, 166)
+    patch = grave_patch(104, 170, 188, 30, hole_x=136)
+    h = zombie_hand(136, 150, k=1.25, tilt=6)
+    h = ImageChops.subtract(h, Image.new("L", (W, W), 0).point(lambda v: 0))      # (keeps h a fresh copy)
+    ImageDraw.Draw(h).rectangle([0, s(172), W, W], fill=0)                        # the arm ends in the hole
+    art = over(over(over(patch, stone), h), lip(136, 172, 46, 16))
+    art = ImageChops.lighter(art, debris([(108, 128, 4.5, -120), (170, 120, 5, -60), (160, 98, 3.5, -75)], seed=4))
     return art
 
 
 def scout():
-    # The skull rushing forward on speed lines: send every minion where you aim.
-    sk = skull(0.72, 112, 100)
-    lines = union(streak(10, 70, 72, 9), streak(2, 66, 100, 11), streak(14, 70, 128, 9))
-    art = over(lines, sk, solid=skull(0.72, 112, 100, solid=True))
-    d = ImageDraw.Draw(art)
-    for x in (166, 186):
-        d.line(pts([(x - 9, 82), (x + 2, 100), (x - 9, 118)]), fill=255, width=s(7), joint="curve")
+    # A horned demon skull on spread bat wings, sent out ahead of you: send every minion where you aim.
+    wings = union(bat_wing(80, 98, 78, 58, mirror=True), bat_wing(120, 98, 78, 58))
+    head = angry_skull(0.56, 100, 104, horns=True)
+    art = over(wings, head, solid=angry_skull(0.56, 100, 104, horns=True, solid=True))
     return art
 
 
@@ -315,11 +360,10 @@ def cog(cx, cy, r_out, r_in, hole, teeth=10):
 
 
 def clockwork_triplicate():
-    # Three skulls before a cog: two clockwork copies of your newest minion.
-    gear = cog(100, 74, 66, 54, 30, teeth=12)
+    # Three screaming skulls, the horned one in front: two copies of your newest minion (Neal dropped the cog).
     left, right = angry_skull(0.46, 48, 122), angry_skull(0.46, 152, 122)
     sides = union(angry_skull(0.46, 48, 122, solid=True), angry_skull(0.46, 152, 122, solid=True))
-    art = over(over(gear, union(left, right), solid=sides), angry_skull(0.6, 100, 108, horns=True),
+    art = over(union(left, right), angry_skull(0.6, 100, 108, horns=True),
                solid=angry_skull(0.6, 100, 108, horns=True, solid=True))
     return art
 
@@ -365,7 +409,7 @@ SPELLS = {
 }
 
 
-DARKER = {"SecondChance", "ClockworkTriplicate", "NightOfTheLivingDead"}
+DARKER = {"SecondChance", "Scout", "ClockworkTriplicate", "NightOfTheLivingDead"}
 
 
 def render(shape, dark=False):
