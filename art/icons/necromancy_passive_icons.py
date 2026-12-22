@@ -102,7 +102,7 @@ def four_minions():
     return skulls([(0.4, 62, 70), (0.4, 138, 70), (0.46, 46, 130), (0.46, 154, 130)])
 
 
-EMBER = "green"      # which Soul Recovery Neal picks: "green" (the item's own colour) or "silver"
+EMBER = "silver"     # Neal, 2026-12-21: silver, like every other icon on the page (he first tried green)
 
 PASSIVES = {
     "SoulRecovery": soul_recovery,
