@@ -26,6 +26,10 @@ import necromancy_skill_icon as base  # noqa: E402  the skull, the shading and t
 s, pts, mask, W = base.s, base.pts, base.mask, base.W
 SILVER_LIGHT = (196, 195, 196)
 SILVER_DARK = (150, 149, 150)
+# Darker steel for the grimmer spells (Neal, 2026-12-21: Second Chance, Clockwork Triplicate and Night of the
+# Living Dead "darker toned"); still light enough to read on the spellbook's dark panel.
+STEEL_LIGHT = (156, 152, 158)
+STEEL_DARK = (98, 94, 102)
 SIZE = 292
 
 
@@ -124,6 +128,120 @@ def mound(cx, top, w, h):
     return m
 
 
+def zombie_hand(cx, base_y, k=1.0, tilt=0.0, mirror=False):
+    """A rotting hand and forearm bursting up, fingers clawed; tears in the flesh cut out."""
+    m = mask()
+    d = ImageDraw.Draw(m)
+    f = -1 if mirror else 1
+    def at(x, y):
+        x *= f
+        a = math.radians(tilt)
+        return (cx + (x * math.cos(a) - y * math.sin(a)) * k, base_y + (x * math.sin(a) + y * math.cos(a)) * k)
+    d.polygon(pts([at(-12, 24), at(-11, -24), at(-15, -34), at(-15, -50), at(14, -52), at(16, -36),
+                   at(11, -24), at(13, 24)]), fill=255)                              # forearm, wrist and palm
+    def claw(x, y, angle, lengths, widths, bend):
+        a = math.radians(angle)
+        px, py = x, y
+        for i, (ln, w) in enumerate(zip(lengths, widths)):
+            nx, ny = px + math.sin(a) * ln, py - math.cos(a) * ln
+            d.line(pts([at(px, py), at(nx, ny)]), fill=255, width=s(w * k))
+            ex, ey = at(nx, ny)
+            d.ellipse([s(ex - w * k / 2), s(ey - w * k / 2), s(ex + w * k / 2), s(ey + w * k / 2)], fill=255)
+            px, py, a = nx, ny, a + math.radians(bend)
+        tip = (px + math.sin(a) * 5, py - math.cos(a) * 5)                            # the nail
+        d.polygon(pts([at(px - 2, py), at(*tip), at(px + 2, py)]), fill=255)
+    claw(-11, -50, -22, (14, 11, 8), (6.5, 5.5, 4.5), 28)
+    claw(-4, -52, -6, (17, 12, 9), (6.5, 5.5, 4.5), 30)
+    claw(4, -52, 8, (16, 12, 9), (6.5, 5.5, 4.5), 30)
+    claw(11, -50, 26, (12, 10, 7), (6, 5, 4), 30)
+    claw(-14, -38, -70, (12, 10), (6.5, 5.5), 40)                                     # thumb
+    for (x0, y0), (x1, y1) in (((-11, -6), (-2, 2)), ((4, 10), (12, 4)), ((-6, -18), (2, -14))):
+        d.line(pts([at(x0, y0), at(x1, y1)]), fill=0, width=s(2.2 * k))             # tears in the flesh
+    d.polygon(pts([at(-12, 2), at(-7, 8), at(-12, 12)]), fill=0)                       # a bite out of the edge
+    return m
+
+
+def burst_earth(cx, top, w, h, seed=1, cracks=True):
+    """Ground breaking open: a jagged-rimmed heap with cracks cut in it."""
+    rnd = __import__("random").Random(seed)
+    m = mask()
+    d = ImageDraw.Draw(m)
+    rim = [(cx - w / 2, top + h)]
+    n = 14
+    for i in range(1, n):
+        x = cx - w / 2 + w * i / n
+        bump = math.sin(math.pi * i / n) * h
+        rim.append((x, top + h - bump - (rnd.uniform(0, 5) if i % 2 else -rnd.uniform(0, 3))))
+    rim += [(cx + w / 2, top + h), (cx + w / 2, 200), (cx - w / 2, 200)]
+    d.polygon(pts(rim), fill=255)
+    d.rectangle([0, s(top + h + 6), W, W], fill=0)
+    if cracks:
+        for x0 in (-0.32, -0.1, 0.16, 0.34):
+            x = cx + w * x0
+            d.line(pts([(x, top + h + 6), (x + rnd.uniform(-5, 5), top + h - 2), (x + rnd.uniform(-6, 6), top + h * 0.35)]),
+                   fill=0, width=s(2), joint="curve")
+    return m
+
+
+def rock(cx, cy, r, seed):
+    rnd = __import__("random").Random(seed)
+    m = mask()
+    poly = [(cx + math.cos(a) * r * rnd.uniform(0.7, 1.1), cy + math.sin(a) * r * rnd.uniform(0.7, 1.1))
+            for a in [i * math.pi * 2 / 6 + rnd.uniform(-0.3, 0.3) for i in range(6)]]
+    ImageDraw.Draw(m).polygon(pts(poly), fill=255)
+    return m
+
+
+def debris(spots, seed=0):
+    """Clods thrown up by something bursting out, with a short streak under each."""
+    out = mask()
+    for i, (cx, cy, r, ang) in enumerate(spots):
+        out = ImageChops.lighter(out, rock(cx, cy, r, seed + i))
+        a = math.radians(ang)
+        out = ImageChops.lighter(out, shard(cx - math.cos(a) * (r + 9), cy - math.sin(a) * (r + 9), ang + 180, r + 6, r * 0.7))
+    return out
+
+
+def gravestone(x0, y0, x1, y1, text="RIP"):
+    """A round-topped headstone, lettering and a crack cut in."""
+    from PIL import ImageFont
+    m = mask()
+    d = ImageDraw.Draw(m)
+    r = (x1 - x0) / 2
+    d.ellipse([s(x0), s(y0), s(x1), s(y0 + 2 * r)], fill=255)
+    d.rectangle([s(x0), s(y0 + r), s(x1), s(y1)], fill=255)
+    try:
+        font = ImageFont.truetype("arialbd.ttf", s(r * 0.62))
+    except OSError:
+        font = ImageFont.load_default()
+    d.text((s((x0 + x1) / 2), s(y0 + r * 1.05)), text, fill=0, font=font, anchor="mm")
+    d.line(pts([(x1 - r * 0.4, y0 + r * 0.25), (x1 - r * 0.6, y0 + r * 0.6), (x1 - r * 0.35, y0 + r * 0.85)]), fill=0, width=s(2))
+    return m
+
+
+def angry_skull(k, cx, cy, horns=False, solid=False):
+    """The skull screaming: a dropped jaw below a dark gap, slanted brow cuts, optional horns."""
+    def tf(x, y):
+        return (cx + (x - 100) * k, cy + (y - 85) * k)
+    m = mask()
+    d = ImageDraw.Draw(m)
+    d.polygon(pts([tf(62, 152), tf(138, 152), tf(132, 178), tf(112, 186), tf(88, 186), tf(68, 178)]), fill=255)   # jaw
+    if not solid:
+        for x in range(76, 125, 12):                                                   # lower teeth
+            d.rectangle(pts([tf(x, 150), tf(x + 9, 162)]), fill=255)
+        d.rectangle(pts([tf(70, 162), tf(130, 165)]), fill=0)
+    if horns:
+        for sx in (1, -1):                                                            # curved horns, sweeping out and up
+            h = [(62, 44), (44, 34), (30, 18), (22, -4), (24, -28), (32, -8), (42, 12), (56, 24), (70, 32)]
+            d.polygon(pts([tf(100 + (x - 100) * sx, y) for x, y in h]), fill=255)
+    head = skull(k, cx, cy, solid=solid)
+    if not solid:
+        dh = ImageDraw.Draw(head)
+        dh.line(pts([tf(52, 66), tf(92, 82)]), fill=0, width=s(5 * k))                # angry brows
+        dh.line(pts([tf(148, 66), tf(108, 82)]), fill=0, width=s(5 * k))
+    return union(m, head)
+
+
 def union(*ms):
     out = mask()
     for m in ms:
@@ -133,14 +251,12 @@ def union(*ms):
 
 # ---------------------------------------------------------------- the six spells
 def second_chance():
-    # A hand bursting up out of the earth: try to raise a fresh corpse.
-    earth = mound(100, 150, 150, 22)
-    h = hand(100, 158, k=1.3)
-    art = over(earth, h)
-    for cx, cy, r in ((44, 60, 11), (156, 70, 9), (150, 34, 6), (56, 118, 5)):
-        art = ImageChops.lighter(art, star(cx, cy, r))
-    for cx, cy, a in ((40, 146, 200), (162, 146, -20), (52, 132, 230), (150, 132, -50)):
-        art = ImageChops.lighter(art, shard(cx, cy, a, 12, 5))
+    # A rotting hand bursting out of a fresh grave beside its headstone: try to raise a fresh corpse.
+    stone = gravestone(18, 40, 96, 162)
+    earth = burst_earth(100, 140, 196, 22, seed=3)
+    h = zombie_hand(134, 146, k=1.25, tilt=6)
+    art = over(over(stone, h), earth)                     # the earth in front, so the arm comes up out of it
+    art = ImageChops.lighter(art, debris([(94, 118, 5, -120), (176, 112, 6, -60), (164, 92, 4, -75)], seed=4))
     return art
 
 
@@ -156,19 +272,31 @@ def scout():
 
 
 def last_rites():
-    # The skull under a halo, with rays: bless your newest minion.
-    sk = skull(0.78, 100, 118)
-    halo = mask()
-    d = ImageDraw.Draw(halo)
-    d.ellipse([s(52), s(22), s(148), s(50)], fill=255)
-    d.ellipse([s(64), s(29), s(136), s(43)], fill=0)
-    art = over(halo, sk, solid=skull(0.78, 100, 118, solid=True))
-    for a in (-150, -120, -90, -60, -30):
-        r0, r1 = 58, 72
-        x, y = 100 + math.cos(math.radians(a)) * 0, 36
-        art = ImageChops.lighter(art, shard(100 + math.cos(math.radians(a)) * r0 * 0.9,
-                                            44 + math.sin(math.radians(a)) * r0 * 0.45, a, 14, 5))
-    for cx, cy, r in ((30, 90, 8), (170, 96, 9), (162, 150, 5)):
+    # A blessing cross with a round medal at its heart (after a St Benedict crucifix): bless your newest minion.
+    m = mask()
+    d = ImageDraw.Draw(m)
+    d.rectangle([s(89), s(10), s(111), s(190)], fill=255)                         # upright
+    d.rectangle([s(40), s(58), s(160), s(80)], fill=255)                          # arms
+    for x, y in ((100, 10), (40, 69), (160, 69), (100, 190)):                     # ornate ends
+        for dx, dy in ((0, 0),):
+            d.ellipse([s(x - 13), s(y - 13), s(x + 13), s(y + 13)], fill=255)
+    for x, y in ((100, 10), (40, 69), (160, 69), (100, 190)):
+        d.ellipse([s(x - 5), s(y - 5), s(x + 5), s(y + 5)], fill=0)
+    d.ellipse([s(68), s(37), s(132), s(101)], fill=255)                           # the medal
+    d.ellipse([s(74), s(43), s(126), s(95)], fill=0)
+    d.ellipse([s(78), s(47), s(122), s(91)], fill=255)
+    d.rectangle([s(97), s(52), s(103), s(86)], fill=0)                            # the small cross on it
+    d.rectangle([s(85), s(63), s(115), s(69)], fill=0)
+    for i in range(16):                                                           # the medal's beaded ring
+        a = 2 * math.pi * i / 16
+        x, y = 100 + math.cos(a) * 29, 69 + math.sin(a) * 29
+        d.ellipse([s(x - 1.6), s(y - 1.6), s(x + 1.6), s(y + 1.6)], fill=0)
+    d.line(pts([(100, 104), (100, 176)]), fill=0, width=s(3))                     # a groove down the upright
+    art = m
+    for a in (-150, -115, -65, -30, 30, 150):
+        art = ImageChops.lighter(art, shard(100 + math.cos(math.radians(a)) * 58, 69 + math.sin(math.radians(a)) * 58,
+                                            a, 14, 5))
+    for cx, cy, r in ((28, 130, 8), (172, 136, 9), (160, 168, 5)):
         art = ImageChops.lighter(art, star(cx, cy, r))
     return art
 
@@ -189,9 +317,10 @@ def cog(cx, cy, r_out, r_in, hole, teeth=10):
 def clockwork_triplicate():
     # Three skulls before a cog: two clockwork copies of your newest minion.
     gear = cog(100, 74, 66, 54, 30, teeth=12)
-    left, right = skull(0.5, 52, 132), skull(0.5, 148, 132)
-    sides = union(skull(0.5, 52, 132, solid=True), skull(0.5, 148, 132, solid=True))
-    art = over(over(gear, union(left, right), solid=sides), skull(0.64, 100, 118), solid=skull(0.64, 100, 118, solid=True))
+    left, right = angry_skull(0.46, 48, 122), angry_skull(0.46, 152, 122)
+    sides = union(angry_skull(0.46, 48, 122, solid=True), angry_skull(0.46, 152, 122, solid=True))
+    art = over(over(gear, union(left, right), solid=sides), angry_skull(0.6, 100, 108, horns=True),
+               solid=angry_skull(0.6, 100, 108, horns=True, solid=True))
     return art
 
 
@@ -214,15 +343,15 @@ def night_of_the_living_dead():
     # A crescent moon over hands rising from the earth: every corpse around you rises at once.
     moon = mask()
     d = ImageDraw.Draw(moon)
-    d.ellipse([s(118), s(10), s(182), s(74)], fill=255)
-    d.ellipse([s(104), s(2), s(162), s(60)], fill=0)
-    earth = mound(100, 160, 196, 18)
-    hands = union(hand(52, 168, k=0.82, tilt=-14), hand(150, 170, k=0.78, tilt=12))
-    middle = hand(98, 164, k=1.05)
-    art = over(over(earth, hands), middle)
+    d.ellipse([s(122), s(4), s(186), s(68)], fill=255)
+    d.ellipse([s(108), s(-4), s(166), s(54)], fill=0)
+    earth = burst_earth(100, 150, 200, 24, seed=7)
+    back = union(zombie_hand(42, 158, k=0.8, tilt=-18, mirror=True), zombie_hand(160, 160, k=0.76, tilt=16))
+    front = zombie_hand(100, 152, k=1.04, tilt=-2)
+    art = over(over(over(back, front), earth), mask())
+    art = ImageChops.lighter(art, debris([(16, 118, 5, -110), (70, 104, 6, -100), (132, 100, 5, -80),
+                                          (186, 122, 5, -70), (100, 80, 3.5, -90)], seed=9))
     art = ImageChops.lighter(art, moon)
-    for cx, cy, r in ((30, 30, 7), (84, 22, 5)):
-        art = ImageChops.lighter(art, star(cx, cy, r))
     return art
 
 
@@ -236,8 +365,12 @@ SPELLS = {
 }
 
 
-def render(shape):
-    return base.grain(base.two_tone(shape, SILVER_LIGHT, SILVER_DARK))
+DARKER = {"SecondChance", "ClockworkTriplicate", "NightOfTheLivingDead"}
+
+
+def render(shape, dark=False):
+    light, shade = (STEEL_LIGHT, STEEL_DARK) if dark else (SILVER_LIGHT, SILVER_DARK)
+    return base.grain(base.two_tone(shape, light, shade))
 
 
 def preview(out, made, ref_dir):
@@ -263,7 +396,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     made = []
     for name, draw in SPELLS.items():
-        icon = base.finish(render(draw()), (SIZE, SIZE), halo=False, pad=0.08)
+        icon = base.finish(render(draw(), dark=name in DARKER), (SIZE, SIZE), halo=False, pad=0.08)
         icon.save(os.path.join(out, f"T_Skill_Necromancy_{name}.png"))
         made.append(icon)
     preview(out, made, sys.argv[2] if len(sys.argv) > 2 else None)
