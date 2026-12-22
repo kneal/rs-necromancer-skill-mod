@@ -6,8 +6,8 @@ it like it's moving", built from "the bone designs ... we did early": the item i
 Its shape helpers and noise are reused from there; the lighting is the same, the scene is new.
 
 Usage: python art/icons/scout_foot.py [out_dir] [size]      (needs numpy and Pillow; size 256 is a quick draft)
-Writes T_Skill_Necromancy_Scout.png (steel, like the other spell icons) and T_Skill_Necromancy_Scout_bone.png
-(the items' tan bone), 292x292.
+Writes T_Skill_Necromancy_Scout.png, 292x292, in steel (Neal chose it over the items' tan bone, 2026-12-21;
+FINISH["bone"] still renders that).
 """
 import os
 import sys
@@ -179,7 +179,7 @@ def main():
     size = int(sys.argv[2]) if len(sys.argv) > 2 else 584
     os.makedirs(out, exist_ok=True)
     sh, hit = render(size)
-    for finish, name in (("steel", "T_Skill_Necromancy_Scout.png"), ("bone", "T_Skill_Necromancy_Scout_bone.png")):
+    for finish, name in (("steel", "T_Skill_Necromancy_Scout.png"),):        # Neal chose steel over tan bone
         f = colour(sh, hit, finish, size)
         mid = FINISH[finish][0] * 0.72
         finish_icon(compose(f, streaks(size, mid)), size).save(os.path.join(out, name))

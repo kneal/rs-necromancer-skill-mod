@@ -288,6 +288,44 @@ def bat_wing(root_x, root_y, span, rise, mirror=False):
     return m
 
 
+def bone(p0, p1, w, knob=1.4, knob1=None):
+    """One long bone from p0 to p1, w wide, with a knuckle at each end."""
+    m = mask()
+    d = ImageDraw.Draw(m)
+    d.line(pts([p0, p1]), fill=255, width=s(w))
+    for (x, y), kn in ((p0, knob), (p1, knob if knob1 is None else knob1)):
+        r = w * kn / 2
+        d.ellipse([s(x - r), s(y - r), s(x + r), s(y + r)], fill=255)
+    return m
+
+
+def blob(points):
+    m = mask()
+    ImageDraw.Draw(m).polygon(pts(points), fill=255)
+    return m
+
+
+def skeleton_foot():
+    """The trailing leg of a running skeleton, pushing off (after Neal's reference photo, 2026-12-21): the shin
+    slanting down and back from the knee, the heel lifted, the foot pointing nearly straight down onto bent toes.
+    Every bone is its own shape, laid back to front with a thin gap so they read apart."""
+    parts = [
+        bone((140, 14), (96, 92), 16, knob=1.45),             # shin (tibia), cut short
+        bone((154, 22), (110, 98), 7, knob=1.6),              # the thin second shin bone (fibula), behind
+        blob([(80, 92), (108, 88), (118, 106), (108, 124), (84, 122)]),        # ankle
+        blob([(84, 96), (62, 80), (44, 84), (40, 102), (58, 118), (84, 120)]),  # heel, lifted behind
+        blob([(86, 126), (114, 124), (118, 140), (88, 144)]),                  # mid-foot
+        bone((90, 148), (94, 170), 9), bone((102, 147), (108, 168), 8.5), bone((113, 145), (122, 163), 8),  # foot bones
+        bone((96, 179), (112, 190), 9, knob1=1.15), bone((110, 176), (126, 184), 8, knob1=1.15),
+        bone((124, 171), (138, 176), 7, knob1=1.15),                           # toes, short and thick, on the ground
+    ]
+    order = [1, 0, 3, 2, 4, 5, 6, 7, 8, 9, 10]
+    art = mask()
+    for n in order:
+        art = over(art, parts[n], gap=1.8)
+    return art
+
+
 def union(*ms):
     out = mask()
     for m in ms:
@@ -309,11 +347,11 @@ def second_chance():
 
 
 def scout():
-    # A horned demon skull on spread bat wings, sent out ahead of you: send every minion where you aim.
-    wings = union(bat_wing(80, 98, 78, 58, mirror=True), bat_wing(120, 98, 78, 58))
-    head = angry_skull(0.56, 100, 104, horns=True)
-    art = over(wings, head, solid=angry_skull(0.56, 100, 104, horns=True, solid=True))
-    return art
+    # A running skeleton foot with speed streaks: send every minion where you aim.
+    # (Neal, 2026-12-21: "just a skeleton foot looking like it's running ... with streaks coming off it".)
+    foot = skeleton_foot()
+    lines = union(streak(6, 66, 62, 9), streak(0, 52, 90, 11), streak(8, 34, 118, 8), streak(14, 54, 160, 7))
+    return over(lines, foot)
 
 
 def last_rites():
@@ -401,7 +439,7 @@ def night_of_the_living_dead():
 
 SPELLS = {
     "SecondChance": second_chance,
-    "Scout": scout,
+    # Scout is modelled in 3D by scout_foot.py (Neal chose it, silver, 2026-12-21).
     "LastRites": last_rites,
     "ClockworkTriplicate": clockwork_triplicate,
     "SoulRupture": soul_rupture,
