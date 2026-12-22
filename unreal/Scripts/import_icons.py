@@ -25,6 +25,12 @@ ICONS = {
     "art/icons/spells/T_Skill_Necromancy_SoulRupture.png": "T_Skill_Necromancy_SoulRupture",
     "art/icons/spells/T_Skill_Necromancy_ClockworkTriplicate.png": "T_Skill_Necromancy_ClockworkTriplicate",
     "art/icons/spells/T_Skill_Necromancy_NightOfTheLivingDead.png": "T_Skill_Necromancy_NightOfTheLivingDead",
+    # the passive perks' unlock pictures (art/icons/necromancy_passive_icons.py)
+    "art/icons/spells/T_Skill_Necromancy_SoulRecovery.png": "T_Skill_Necromancy_SoulRecovery",
+    "art/icons/spells/T_Skill_Necromancy_StrongerSouls.png": "T_Skill_Necromancy_StrongerSouls",
+    "art/icons/spells/T_Skill_Necromancy_SecondMinion.png": "T_Skill_Necromancy_SecondMinion",
+    "art/icons/spells/T_Skill_Necromancy_ThirdMinion.png": "T_Skill_Necromancy_ThirdMinion",
+    "art/icons/spells/T_Skill_Necromancy_FourthMinion.png": "T_Skill_Necromancy_FourthMinion",
 }
 
 tasks = []

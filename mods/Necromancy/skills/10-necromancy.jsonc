@@ -40,6 +40,7 @@
           "Level": 2,
           "Name": "Soul Recovery",
           "Description": "When a minion you summoned from a skull runs out of time, it sometimes leaves a wisp behind. The higher your level, the more often it happens.",
+          "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_SoulRecovery.T_Skill_Necromancy_SoulRecovery",
           "PersistenceID": "pf5_OJuf8ZZdGRRa-ng7Rg"
         },
         {
@@ -47,6 +48,7 @@
           "Level": 10,
           "Name": "Stronger Souls",
           "Description": "Raise and summon monsters of power level 2, such as goblin warriors.",
+          "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_StrongerSouls.T_Skill_Necromancy_StrongerSouls",
           "PersistenceID": "_FyVJmmZKIwwAKcLsVgCWw"
         },
         {
@@ -72,6 +74,7 @@
           "Level": 40,
           "Name": "Second Minion",
           "Description": "Have two minions at once. Copies are not counted.",
+          "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_SecondMinion.T_Skill_Necromancy_SecondMinion",
           "PersistenceID": "tf0X9wkCUa8eK-vZKY2QDg"
         },
         {
@@ -97,6 +100,7 @@
           "Level": 65,
           "Name": "Third Minion",
           "Description": "Have three minions at once. Copies are not counted.",
+          "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_ThirdMinion.T_Skill_Necromancy_ThirdMinion",
           "PersistenceID": "jJhly_fjIPDCMMeQi6Bqwg"
         },
         {
@@ -104,6 +108,7 @@
           "Level": 90,
           "Name": "Fourth Minion",
           "Description": "Have four minions at once. Copies are not counted.",
+          "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_FourthMinion.T_Skill_Necromancy_FourthMinion",
           "PersistenceID": "R50kolYJzQ8xi1EGLOmHrw"
         }
       ]
