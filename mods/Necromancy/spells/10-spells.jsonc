@@ -20,7 +20,8 @@
         { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Earth.ITEM_Rune_Earth", "Count": 2 },
         { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Nature.ITEM_Rune_Nature", "Count": 1 }
       ],
-      "Icon": "/Game/Art/UI/Icons/Chinchompa_undeadShovel_ZombieAxe/T_Icon_Spectral_Chinchompa_Skull.T_Icon_Spectral_Chinchompa_Skull"
+      "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_SecondChance.T_Skill_Necromancy_SecondChance",
+      "TagIcon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Tag_Skill_Necromancy.T_Icon_Tag_Skill_Necromancy"
     },
     "Scout": {
       "Name": "Scout",
@@ -33,7 +34,8 @@
         { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Air.ITEM_Rune_Air", "Count": 2 },
         { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Nature.ITEM_Rune_Nature", "Count": 1 }
       ],
-      "Icon": "/Game/Art/UI/Icons/Icons_0_10_02/T_Icon_Spectral_Noggin.T_Icon_Spectral_Noggin"
+      "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_Scout.T_Skill_Necromancy_Scout",
+      "TagIcon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Tag_Skill_Necromancy.T_Icon_Tag_Skill_Necromancy"
     },
     "LastRites": {
       "Name": "Last Rites",
@@ -46,7 +48,8 @@
         { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Nature.ITEM_Rune_Nature", "Count": 2 },
         { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Law.ITEM_Rune_Law", "Count": 1 }
       ],
-      "Icon": "/Game/Art/UI/Icons/Icons_0_10_02/T_Icon_Spectral_Book.T_Icon_Spectral_Book"
+      "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_LastRites.T_Skill_Necromancy_LastRites",
+      "TagIcon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Tag_Skill_Necromancy.T_Icon_Tag_Skill_Necromancy"
     },
     "Rupture": {
       "Name": "Soul Rupture",
@@ -66,7 +69,8 @@
         { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Fire.ITEM_Rune_Fire", "Count": 3 },
         { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Astral.ITEM_Rune_Astral", "Count": 1 }
       ],
-      "Icon": "/Game/Art/UI/Icons/Chinchompa_undeadShovel_ZombieAxe/T_Icon_Spectral_chinchompa_Cape.T_Icon_Spectral_chinchompa_Cape"
+      "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_SoulRupture.T_Skill_Necromancy_SoulRupture",
+      "TagIcon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Tag_Skill_Necromancy.T_Icon_Tag_Skill_Necromancy"
     },
     "Triplicate": {
       "Name": "Clockwork Triplicate",
@@ -79,7 +83,8 @@
         { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Law.ITEM_Rune_Law", "Count": 2 },
         { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Astral.ITEM_Rune_Astral", "Count": 2 }
       ],
-      "Icon": "/Game/Art/UI/Icons/Chinchompa_undeadShovel_ZombieAxe/T_Icon_Spectral_Chinchompa_Skull.T_Icon_Spectral_Chinchompa_Skull"
+      "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_ClockworkTriplicate.T_Skill_Necromancy_ClockworkTriplicate",
+      "TagIcon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Tag_Skill_Necromancy.T_Icon_Tag_Skill_Necromancy"
     }
   }
 }

@@ -1,4 +1,4 @@
-"""Import the Necromancy skill icons (art/icons/) and item icons (art/items/) as UI textures under /Game/Mods/Necromancy/UI/Icons.
+"""Import the Necromancy skill and spell icons (art/icons/) and item icons (art/items/) as UI textures under /Game/Mods/Necromancy/UI/Icons.
 
 Run headless:  UnrealEditor-Cmd.exe unreal/RSDragonwilds.uproject -run=pythonscript -script=<this file>
 (or `python tools/dw.py level import_icons.py` in the full editor).
@@ -18,6 +18,13 @@ ICONS = {
     "art/items/T_Icon_Wraith_Ember.png": "T_Icon_Wraith_Ember",
     "art/items/T_Icon_Skull.png": "T_Icon_Skull",
     "art/items/T_Icon_Soulbound_Skull.png": "T_Icon_Soulbound_Skull",
+    # spell icons (Neal, 2026-12-21; drawn by art/icons/necromancy_spell_icons.py and scout_foot.py)
+    "art/icons/spells/T_Skill_Necromancy_SecondChance.png": "T_Skill_Necromancy_SecondChance",
+    "art/icons/spells/T_Skill_Necromancy_Scout.png": "T_Skill_Necromancy_Scout",
+    "art/icons/spells/T_Skill_Necromancy_LastRites.png": "T_Skill_Necromancy_LastRites",
+    "art/icons/spells/T_Skill_Necromancy_SoulRupture.png": "T_Skill_Necromancy_SoulRupture",
+    "art/icons/spells/T_Skill_Necromancy_ClockworkTriplicate.png": "T_Skill_Necromancy_ClockworkTriplicate",
+    "art/icons/spells/T_Skill_Necromancy_NightOfTheLivingDead.png": "T_Skill_Necromancy_NightOfTheLivingDead",
 }
 
 tasks = []

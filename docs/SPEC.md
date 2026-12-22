@@ -496,8 +496,11 @@ results in `docs/probes/05-spells.md`:
   message. It happens on player-built platforms. Retrying and summoning from open ground nearby both failed (probe notes 05);
   the idea left is spawning the minion ourselves and making it friendly. Second Chance still spends
   the corpse and runes when this happens; fix that too.
-- **Our own spell icons:** every spell uses a stand-in from the game today. Draw one for each, in the style of the
-  skill's icon.
+- **Our own spell icons** (Neal chose them 2026-12-21; cooked, not yet seen in game): flat silver silhouettes in the
+  game's spell-icon style (`art/icons/necromancy_spell_icons.py`): Second Chance a zombie hand out of a grave, Last
+  Rites a blessing cross, Clockwork Triplicate three screaming skulls, Soul Rupture the cracked skull bursting, Night of
+  the Living Dead hands erupting under the moon. Scout is a running skeleton foot, modelled in 3D in silver like the
+  item icons' bones (`art/icons/scout_foot.py`). Every spell's badge (`TagIcon`) is our skull.
 - **Night of the Living Dead** is built last, once P22 passes. It only comes into its own with M5's
   roster, so test it again there.
 
