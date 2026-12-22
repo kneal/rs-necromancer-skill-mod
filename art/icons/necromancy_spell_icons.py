@@ -31,6 +31,9 @@ SILVER_DARK = (150, 149, 150)
 STEEL_LIGHT = (156, 152, 158)
 STEEL_DARK = (98, 94, 102)
 SIZE = 292
+# The game's spell icons' longest side fills ~72% of the 292 square, centred (12 measured 2026-12-21); ours filled 86%
+# and looked oversized in the spellbook (Neal).
+PAD = 0.14
 
 
 # ---------------------------------------------------------------- building blocks (design units, 200 x 200)
@@ -478,7 +481,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     made = []
     for name, draw in SPELLS.items():
-        icon = base.finish(render(draw(), dark=name in DARKER), (SIZE, SIZE), halo=False, pad=0.08)
+        icon = base.finish(render(draw(), dark=name in DARKER), (SIZE, SIZE), halo=False, pad=PAD)
         icon.save(os.path.join(out, f"T_Skill_Necromancy_{name}.png"))
         made.append(icon)
     preview(out, made, sys.argv[2] if len(sys.argv) > 2 else None)

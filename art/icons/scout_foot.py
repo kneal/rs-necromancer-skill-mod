@@ -45,8 +45,8 @@ def bone(p, a, b, r, knob=1.2):
 # close up: a big rounded heel at the back, the shin coming in on top (and running off the icon), a broad wedge
 # stepping down underneath where the lower bones show, one taper down to the toe. (start, end, radius, depth, knob)
 LONG = [
-    ((128, 66), (206, 4), 0.050, -0.12, 1.4),     # fibula, behind
-    ((116, 58), (200, -12), 0.100, 0.0, 1.25),    # tibia
+    ((128, 66), (192, 18), 0.050, -0.12, 1.4),    # fibula, behind
+    ((116, 58), (184, 4), 0.100, 0.0, 1.25),      # tibia, its knee end inside the frame
 ]
 
 
@@ -161,10 +161,17 @@ def compose(foot_img, streak_img):
     return np.concatenate([rgb, a], 2)
 
 
+FILL = 0.72      # longest side, as a share of the square: the game's spell icons' (see necromancy_spell_icons.PAD)
+
+
 def finish_icon(img, size):
-    """Downsample to 292 and add the soft drop shadow the other icons have."""
-    im = Image.fromarray((np.clip(img, 0, 1) * 255).round().astype(np.uint8), "RGBA")
-    im = im.convert("RGBa").resize((SIZE, SIZE), Image.LANCZOS).convert("RGBA")
+    """Fit the drawing to FILL of a 292 square, centred, and add the soft drop shadow the other icons have."""
+    big = Image.fromarray((np.clip(img, 0, 1) * 255).round().astype(np.uint8), "RGBA")
+    big = big.crop(big.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox())
+    k = SIZE * FILL / max(big.size)
+    small = big.convert("RGBa").resize((max(1, round(big.width * k)), max(1, round(big.height * k))), Image.LANCZOS).convert("RGBA")
+    im = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    im.alpha_composite(small, ((SIZE - small.width) // 2, (SIZE - small.height) // 2))
     shadow = Image.new("L", (SIZE, SIZE), 0)
     shadow.paste(im.getchannel("A"), (4, 6))
     shadow = shadow.filter(ImageFilter.GaussianBlur(3)).point(lambda v: int(v * 0.6))
