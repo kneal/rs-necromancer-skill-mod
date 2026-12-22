@@ -46,12 +46,6 @@ def bone(p, a, b, r, knob=1.2):
 LONG = [
     ((160, 16), (86, 116), 0.030, -0.08, 1.3),    # fibula, the thin shin bone, behind
     ((150, 8), (78, 108), 0.058, 0.0, 1.3),       # tibia
-    ((98, 138), (134, 162), 0.030, 0.06, 1.15),   # the foot's long bones, fanned a little
-    ((99, 142), (136, 167), 0.032, 0.0, 1.15),
-    ((98, 147), (133, 172), 0.028, -0.06, 1.15),
-    ((137, 164), (155, 172), 0.022, 0.06, 1.1),   # toes, flexed a little at the ground
-    ((139, 169), (158, 177), 0.024, 0.0, 1.1),
-    ((136, 174), (152, 181), 0.020, -0.06, 1.1),
 ]
 
 
@@ -60,17 +54,22 @@ def foot(p):
     for (a, b, r, z, kn) in LONG:
         e = bone(p, at(*a, z), at(*b, z), r, knob=kn)
         d = e if d is None else np.minimum(d, e)
-    # Ankle, a small heel knob behind it, and the small bones between ankle and foot, packed close.
-    # one tapering wedge from the ankle to the foot's long bones, as the references draw it
-    talus = ellipsoid(p, at(78, 118), (0.085, 0.070, 0.080))
-    heel = ellipsoid(p, at(68, 122), (0.060, 0.052, 0.062))
-    wedge = capsule(p, at(80, 124), at(100, 142), 0.075, 0.050)
-    tarsals = join(join(talus, heel, 0.04), wedge, 0.03)
-    q0 = p + 0.05 * (np.stack([noise(p + 9, 8), noise(p + 19, 8), noise(p + 29, 8)], 1) - 0.5)
-    tarsals = cut(tarsals, capsule(q0, at(86, 120, 0.08), at(80, 136, 0.07), 0.008, 0.008), 0.006)   # seams
-    tarsals = cut(tarsals, capsule(q0, at(96, 130, 0.07), at(88, 146, 0.06), 0.008, 0.008), 0.006)
-    q = p + 0.06 * (np.stack([noise(p + 5, 6), noise(p + 15, 6), noise(p + 25, 6)], 1) - 0.5)
-    d = np.minimum(d, tarsals)
+    # Neal, 2026-12-21: "a full connected foot", as in his VectorStock reference: one solid tapering shape from a
+    # heel bump behind the ankle down to the toes, the bones showing only as shallow grooves.
+    talus = ellipsoid(p, at(80, 118), (0.085, 0.070, 0.080))
+    heel = ellipsoid(p, at(64, 126), (0.068, 0.058, 0.066))
+    arch = capsule(p, at(78, 128), at(104, 158), 0.098, 0.074)
+    front = capsule(p, at(104, 158), at(124, 182), 0.074, 0.046)
+    toes = capsule(p, at(124, 182), at(132, 194), 0.046, 0.026)
+    sole = join(join(join(join(talus, heel, 0.045), arch, 0.05), front, 0.04), toes, 0.03)
+    q = p + 0.04 * (np.stack([noise(p + 9, 8), noise(p + 19, 8), noise(p + 29, 8)], 1) - 0.5)
+    for off in (-0.028, 0.0, 0.028):                                             # grooves between the foot's bones
+        o = np.array([-0.55 * off, -0.8 * off, 0.0], np.float32)
+        o = np.array([-0.75 * off * 1.6, 0.55 * off * 1.6, 0.0], np.float32)
+        sole = cut(sole, capsule(q, at(96, 146, 0.085) + o, at(128, 190, 0.04) + o, 0.006, 0.004), 0.006)
+    sole = cut(sole, capsule(q, at(112, 180, 0.07), at(128, 172, 0.06), 0.006, 0.006), 0.006)   # where the toes bend
+    sole = cut(sole, capsule(q, at(90, 122, 0.085), at(84, 138, 0.075), 0.007, 0.007), 0.006)  # ankle seam
+    d = np.minimum(d, sole)
     c = at(118, 52, 0.06)                                                        # a split in the shin
     d = cut(d, capsule(q, c, c + np.array([0.08, -0.02, 0.0], np.float32), 0.010, 0.004), 0.008)
     return d
