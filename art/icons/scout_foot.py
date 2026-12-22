@@ -41,11 +41,12 @@ def bone(p, a, b, r, knob=1.2):
     return d
 
 
-# (start, end, radius, depth, knob): back to front. Proportions from Neal's references (2026-12-21, three running
-# skeletons): the foot is long and slender, about a third of the shin; the heel is only a small knob behind the ankle.
+# Neal, 2026-12-21, on his VectorStock reference: the foot "has depth and isn't just a straight bone". Its back foot,
+# close up: a big rounded heel at the back, the shin coming in on top (and running off the icon), a broad wedge
+# stepping down underneath where the lower bones show, one taper down to the toe. (start, end, radius, depth, knob)
 LONG = [
-    ((160, 16), (86, 116), 0.030, -0.08, 1.3),    # fibula, the thin shin bone, behind
-    ((150, 8), (78, 108), 0.058, 0.0, 1.3),       # tibia
+    ((128, 66), (206, 4), 0.050, -0.12, 1.4),     # fibula, behind
+    ((116, 58), (200, -12), 0.100, 0.0, 1.25),    # tibia
 ]
 
 
@@ -54,24 +55,21 @@ def foot(p):
     for (a, b, r, z, kn) in LONG:
         e = bone(p, at(*a, z), at(*b, z), r, knob=kn)
         d = e if d is None else np.minimum(d, e)
-    # Neal, 2026-12-21: "a full connected foot", as in his VectorStock reference: one solid tapering shape from a
-    # heel bump behind the ankle down to the toes, the bones showing only as shallow grooves.
-    talus = ellipsoid(p, at(80, 118), (0.085, 0.070, 0.080))
-    heel = ellipsoid(p, at(64, 126), (0.068, 0.058, 0.066))
-    arch = capsule(p, at(78, 128), at(104, 158), 0.098, 0.074)
-    front = capsule(p, at(104, 158), at(124, 182), 0.074, 0.046)
-    toes = capsule(p, at(124, 182), at(132, 194), 0.046, 0.026)
-    sole = join(join(join(join(talus, heel, 0.045), arch, 0.05), front, 0.04), toes, 0.03)
+    heel = ellipsoid(p, at(80, 54), (0.23, 0.19, 0.18))
+    talus = ellipsoid(p, at(112, 62), (0.15, 0.12, 0.14))
+    body = capsule(p, at(90, 70), at(104, 150), 0.21, 0.10)
+    tip = capsule(p, at(104, 150), at(114, 194), 0.11, 0.032)
+    top = join(join(join(heel, talus, 0.06), body, 0.12), tip, 0.06)
+    under = capsule(p, at(80, 94, -0.06), at(96, 158, -0.05), 0.15, 0.06)          # the lower bones, stepping out
     q = p + 0.04 * (np.stack([noise(p + 9, 8), noise(p + 19, 8), noise(p + 29, 8)], 1) - 0.5)
-    for off in (-0.028, 0.0, 0.028):                                             # grooves between the foot's bones
-        o = np.array([-0.55 * off, -0.8 * off, 0.0], np.float32)
-        o = np.array([-0.75 * off * 1.6, 0.55 * off * 1.6, 0.0], np.float32)
-        sole = cut(sole, capsule(q, at(96, 146, 0.085) + o, at(128, 190, 0.04) + o, 0.006, 0.004), 0.006)
-    sole = cut(sole, capsule(q, at(112, 180, 0.07), at(128, 172, 0.06), 0.006, 0.006), 0.006)   # where the toes bend
-    sole = cut(sole, capsule(q, at(90, 122, 0.085), at(84, 138, 0.075), 0.007, 0.007), 0.006)  # ankle seam
+    top = cut(top, ellipsoid(q, at(64, 100, 0.04), (0.09, 0.06, 0.30)), 0.02)       # a notch under the heel
+    top = cut(top, ellipsoid(q, at(82, 136, 0.04), (0.07, 0.05, 0.30)), 0.02)       # a step further down
+    sole = join(top, under, 0.015)
+    for a, b in (((92, 82, 0.20), (120, 96, 0.13)), ((98, 120, 0.15), (112, 150, 0.09))):   # seams on top
+        sole = cut(sole, capsule(q, at(*a), at(*b), 0.008, 0.006), 0.006)
     d = np.minimum(d, sole)
-    c = at(118, 52, 0.06)                                                        # a split in the shin
-    d = cut(d, capsule(q, c, c + np.array([0.08, -0.02, 0.0], np.float32), 0.010, 0.004), 0.008)
+    c = at(160, 20, 0.09)                                                        # a split in the shin
+    d = cut(d, capsule(q, c, c + np.array([0.10, -0.03, 0.0], np.float32), 0.012, 0.005), 0.01)
     return d
 
 
@@ -147,7 +145,7 @@ def streaks(size, rgb):
     k = size / 200
     m = Image.new("L", (size, size), 0)
     d = ImageDraw.Draw(m)
-    for x1, x2, y, w in ((40, 100, 52, 7), (18, 66, 86, 8), (0, 44, 122, 9), (30, 80, 150, 6)):
+    for x1, x2, y, w in ((0, 36, 44, 9), (4, 42, 82, 10), (10, 52, 124, 8), (30, 76, 164, 7)):
         d.polygon([(x1 * k, y * k), (x2 * k, (y - w / 2) * k), ((x2 + w * 0.4) * k, y * k), (x2 * k, (y + w / 2) * k)], fill=255)
     a = np.asarray(m, float) / 255
     out = np.zeros((size, size, 4))
