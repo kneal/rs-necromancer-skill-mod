@@ -62,3 +62,16 @@ Source: `DT_EnemyLootDropTable`, `DT_LootDropTable` and their Dowdun Reach copie
   `Corpse_Fur` (Zogres only), `Skin_Dragon_<Green|Blue|Red>_Lesser` and `Bones_Dragon` (every dragon),
   `Alpha_Wolf_Skin` (elite wolf), `Abyssal_Ashes`. Goblins and Garou have nothing unique besides their pack.
 - `Currency_SoulFragment` (the game's own currency) drops 100% from undead, 20 from a Zogre, 40–50 from a green dragon.
+
+## The game's Dark Altar, seen in game (2026-12-23, Tester, Mod Testing)
+
+Test tools `prayer` (Prayer to 99), `bones` (5 of each family's ensouled remains) and `altar` (spawns
+`BP_Reanimation_Altar` 4 m ahead) let Neal use the Dark Altar without the quest or the trip.
+
+- The spawned altar sits on the ground and works: "The Dark Altar — E Reanimate". The summoning area is a purple ring
+  about 4 m in front of it; remains must lie in it (`UI.Notification.Prayer.ReanimationAltar.MissingEnsouledItem` until
+  they do).
+- Neal: the monster's arrival looks about the same as our summon. The reanimated monster **glows the colour of the
+  circle**, which Neal loved.
+- **A dragon can be spawned and fights on open ground at power level 6**, outside its own arena. So a dragon as a
+  minion is worth a real test (still unknown: following, flying, breath near players).
