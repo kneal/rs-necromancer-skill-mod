@@ -1297,37 +1297,34 @@ local rowsQuiet = false
 -- "selftest" runs every scenario below; "selftest <name>" runs one. Stand in open ground at full health: it summons,
 -- fights and dismisses by itself and logs "selftest: PASS|FAIL <check>: <detail>", then a summary. Only checks the log
 -- can judge; how things look is still Neal's. Uses the same summon, Triplicate and dismiss code as play.
-local run_ = nil             -- { co, wakeAt, passes, fails, name }
+-- No coroutines: UE4SS refuses game calls (even print) from a coroutine's Lua state (15:11). So a scenario is a list
+-- of steps: a function (may return seconds to wait), or { until_ = fn(c), timeout = s } to wait for something.
+local run_ = nil             -- { steps, i, wakeAt, waitStart, c, passes, fails, failed, name, started }
 local function check(name, ok, detail)
     if ok then run_.passes = run_.passes + 1 else run_.fails = run_.fails + 1; table.insert(run_.failed, name) end
     say(string.format("selftest: %s %s%s", ok and "PASS" or "FAIL", name, detail and (": " .. detail) or ""))
-end
-local function wait(seconds) coroutine.yield(seconds) end
--- Waits until cond() is true or `seconds` pass; true if it came true.
-local function waitFor(seconds, cond)
-    local untilT = now + seconds
-    while now < untilT do
-        if cond() then return true end
-        wait(0.25)
-    end
-    return cond() and true or false
 end
 local function freshStats()
     return { ownHits = 0, ownDamage = 0, oursHitYou = 0, othersHitYou = 0, enemyHits = 0, oursHits = 0, giveBacks = 0,
         minionDeaths = 0, ownKills = 0, lateRemoved = 0 }
 end
-local function summonFor(id, kind, seconds, extra)
-    local row = roster.byId(id)
-    local r = {}
-    local s = { row = row, kind = kind or "skull", seconds = seconds or 120,
-        onDone = function(h) r.handle = h end, onFail = function(why) r.fail = why end }
-    for k, v in pairs(extra or {}) do s[k] = v end
-    enqueue(s)
-    waitFor(config.summonTimeoutSeconds + 3, function() return r.handle or r.fail end)
-    return r.handle, r.fail or (not r.handle and "nothing happened") or nil
+local function append(list, more) for _, step in ipairs(more) do table.insert(list, step) end return list end
+-- Summons `id` into c[key] = { handle | fail }.
+local function summonSteps(key, id, seconds, extra)
+    return {
+        function(c)
+            local r = {}
+            c[key] = r
+            local s_ = { row = roster.byId(id), kind = "skull", seconds = seconds or 120,
+                onDone = function(h) r.handle = h end, onFail = function(why) r.fail = why end }
+            for k, v in pairs(extra or {}) do s_[k] = v end
+            enqueue(s_)
+        end,
+        { until_ = function(c) return c[key].handle or c[key].fail end, timeout = config.summonTimeoutSeconds + 3 },
+    }
 end
 local function checkSummoned(label, handle, fail)
-    check(label .. " appears", handle ~= nil, fail or (handle and game.shortName(actors[handle])))
+    check(label .. " appears", handle ~= nil, fail or (handle and game.shortName(actors[handle])) or "nothing happened")
     if not handle then return end
     local n = summonNotes[handle] or {}
     check(label .. " is friendly", n.friendly == true)
@@ -1342,127 +1339,139 @@ local function copiesOf(handle)
     for _, m in ipairs(minions.all(registry)) do if m.kind == "copy" and m.parent == handle then table.insert(out, m.handle) end end
     return out
 end
-local function ourHandles()
-    local out = {}
-    for _, m in ipairs(minions.all(registry)) do table.insert(out, m.handle) end
-    return out
-end
+local function dismissStep() return function() dismissAll("selftest") end end
 
 local scenarios = {}
+function scenarios.summon()
+    return append(append(append({ dismissStep() }, summonSteps("g", "goblin_warrior")), {
+        function(c) checkSummoned("goblin", c.g.handle, c.g.fail) end }), append(summonSteps("d", "dragon_green"), {
+        function(c)
+            checkSummoned("hatchling", c.d.handle, c.d.fail)
+            check("goblin and hatchling out together", (c.g.handle and c.d.handle and minions.get(registry, c.g.handle)
+                and minions.get(registry, c.d.handle)) and true or false)
+        end }))
+end
+function scenarios.triple()
+    return append(scenarios.summon(), {
+        function(c) if c.d.handle then castTriplicate() end end,
+        { until_ = function(c) return not c.d.handle or #copiesOf(c.d.handle) >= config.copies end, timeout = 2 * (config.summonTimeoutSeconds + 1) },
+        function(c)
+            local copies = c.d.handle and copiesOf(c.d.handle) or {}
+            check("Triplicate makes " .. config.copies .. " copies", #copies == config.copies, #copies .. " made")
+            for i, h in ipairs(copies) do checkSummoned("copy " .. i, h, nil) end
+        end,
+    })
+end
+local function enemiesDead()
+    for _, a in ipairs(lastEnemies) do if game.exists(a) and not game.isDead(a) then return false end end
+    return true
+end
+function scenarios.guard()
+    return append(scenarios.triple(), {
+        function()
+            st = freshStats()
+            commands.enemies("3")
+            check("3 enemies appear", #lastEnemies == 3, #lastEnemies .. " appeared")
+        end,
+        { until_ = enemiesDead, timeout = 45 },
+        function()
+            local s_, dead = st, enemiesDead()
+            check("our minions kill the enemies", dead, dead and "all dead" or "some still alive after 45 s")
+            check("our minions land hits on enemies", s_.oursHits > 0, s_.oursHits .. " hits")
+            check("own hits do no damage", s_.ownDamage == 0, string.format("%d own hit(s), %.0f damage", s_.ownHits, s_.ownDamage))
+            check("no health had to be given back", s_.giveBacks == 0, s_.giveBacks .. " give-back(s)")
+            check("no minion killed by another", s_.ownKills == 0, s_.minionDeaths .. " minion death(s), " .. s_.ownKills .. " by ours")
+            check("our minions never hit you", s_.oursHitYou == 0, s_.oursHitYou .. " hit(s)")
+            say(string.format("selftest: info: enemies hit our minions %d time(s) and you %d time(s)", s_.enemyHits, s_.othersHitYou))
+            if s_.ownHits == 0 then say("selftest: info: no own hit happened, so the guard wasn't tested this time") end
+        end,
+    })
+end
+function scenarios.cleanup()
+    return {
+        function(c)
+            c.kept = {}
+            for _, m in ipairs(minions.all(registry)) do c.kept[m.handle] = actors[m.handle] end
+            say(string.format("selftest: info: dismissing %d minion(s)", minions.count(registry)))
+            dismissAll("selftest")
+            return 1
+        end,
+        function(c)
+            local left = 0
+            for _, a in pairs(c.kept) do if game.exists(a) then left = left + 1 end end
+            check("dismiss empties the list", minions.count(registry) == 0, minions.count(registry) .. " left")
+            check("dismiss removes every body", left == 0, left .. " still in the world")
+        end,
+    }
+end
+function scenarios.late()
+    return append(append({ dismissStep(), function(c) c.before = st.lateRemoved end },
+        summonSteps("l", "goblin_warrior", 120, { giveUpAtOnce = true })), {
+        function(c) check("given-up summon is not adopted", c.l.handle == nil, c.l.fail) end,
+        { until_ = function(c) return st.lateRemoved > c.before end, timeout = 5 },
+        function(c)
+            local removed = st.lateRemoved > c.before
+            check("a summon landing late is removed", removed, removed and "removed" or "none removed in 5 s")
+            check("no minion left behind", minions.count(registry) == 0, minions.count(registry) .. " minion(s)")
+        end,
+    })
+end
+function scenarios.expiry()
+    return append(append({ dismissStep() }, summonSteps("e", "goblin_warrior", 3)), {
+        function(c) check("short-lived goblin appears", c.e.handle ~= nil, c.e.fail); c.actor = c.e.handle and actors[c.e.handle] end,
+        { until_ = function(c) return not c.e.handle or not minions.get(registry, c.e.handle) end, timeout = 8 },
+        function() return 1 end,
+        function(c)
+            if not c.e.handle then return end
+            check("it leaves the list when its time is up", not minions.get(registry, c.e.handle))
+            check("its body is removed", not game.exists(c.actor))
+        end,
+    })
+end
 -- A full run: guard (which summons and triples first, checking both), then cleanup, late and expiry. ~1 minute.
 local order = { "guard", "cleanup", "late", "expiry" }
-local known = { summon = true, triple = true, guard = true, cleanup = true, late = true, expiry = true }
-
-function scenarios.summon()
-    dismissAll("selftest")
-    local g, gf = summonFor("goblin_warrior")
-    checkSummoned("goblin", g, gf)
-    local d, df = summonFor("dragon_green")
-    checkSummoned("hatchling", d, df)
-    check("goblin and hatchling out together", g and d and minions.get(registry, g) and minions.get(registry, d) and true or false)
-    return d
-end
-
-function scenarios.triple(hatchling)
-    hatchling = hatchling or scenarios.summon()
-    if not hatchling then return check("triple", false, "no hatchling to copy") end
-    castTriplicate()
-    waitFor(2 * (config.summonTimeoutSeconds + 1), function() return #copiesOf(hatchling) >= config.copies end)
-    local copies = copiesOf(hatchling)
-    check("Triplicate makes " .. config.copies .. " copies", #copies == config.copies, #copies .. " made")
-    for i, h in ipairs(copies) do checkSummoned("copy " .. i, h, nil) end
-end
-
-function scenarios.guard()
-    scenarios.triple(nil)
-    st = freshStats()
-    commands.enemies("3")
-    local foes = lastEnemies
-    check("3 enemies appear", #foes == 3, #foes .. " appeared")
-    local allDead = waitFor(45, function()
-        for _, a in ipairs(foes) do if game.exists(a) and not game.isDead(a) then return false end end
-        return true
-    end)
-    local s_ = st
-    check("our minions kill the enemies", allDead, allDead and "all dead" or "some still alive after 45 s")
-    check("our minions land hits on enemies", s_.oursHits > 0, s_.oursHits .. " hits")
-    check("own hits do no damage", s_.ownDamage == 0, string.format("%d own hit(s), %.0f damage", s_.ownHits, s_.ownDamage))
-    check("no health had to be given back", s_.giveBacks == 0, s_.giveBacks .. " give-back(s)")
-    check("no minion killed by another", s_.ownKills == 0, s_.minionDeaths .. " minion death(s), " .. s_.ownKills .. " by ours")
-    check("our minions never hit you", s_.oursHitYou == 0, s_.oursHitYou .. " hit(s)")
-    say(string.format("selftest: info: enemies hit our minions %d time(s) and you %d time(s)", s_.enemyHits, s_.othersHitYou))
-    if s_.ownHits == 0 then say("selftest: info: no own hit happened, so the guard wasn't tested this time") end
-end
-
-function scenarios.cleanup()
-    if minions.count(registry) == 0 then scenarios.summon() end
-    local kept = {}
-    for _, h in ipairs(ourHandles()) do kept[h] = actors[h] end
-    dismissAll("selftest")
-    wait(1)
-    local left = 0
-    for _, a in pairs(kept) do if game.exists(a) then left = left + 1 end end
-    check("dismiss empties the list", minions.count(registry) == 0, minions.count(registry) .. " left")
-    check("dismiss removes every body", left == 0, left .. " still in the world")
-end
-
-function scenarios.late()
-    dismissAll("selftest")
-    st = st or freshStats()
-    local before = st.lateRemoved
-    local h, fail = summonFor("goblin_warrior", "skull", 120, { giveUpAtOnce = true })
-    check("given-up summon is not adopted", h == nil, fail)
-    local removed = waitFor(5, function() return st.lateRemoved > before end)
-    check("a summon landing late is removed", removed, removed and "removed" or "none removed in 5 s")
-    check("no minion left behind", minions.count(registry) == 0, minions.count(registry) .. " minion(s)")
-end
-
-function scenarios.expiry()
-    dismissAll("selftest")
-    local h, fail = summonFor("goblin_warrior", "skull", 3)
-    check("short-lived goblin appears", h ~= nil, fail)
-    if not h then return end
-    local actor = actors[h]
-    local gone = waitFor(8, function() return not minions.get(registry, h) end)
-    wait(1)
-    check("it leaves the list when its time is up", gone)
-    check("its body is removed", not game.exists(actor))
-end
 
 function commands.selftest(arg)
     if run_ then return say("selftest: already running " .. run_.name) end
     local names = arg and { arg } or order
+    local steps = {}
     for _, n in ipairs(names) do
-        if not known[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry)") end
+        if not scenarios[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry)") end
+        table.insert(steps, function() say("selftest: --- " .. n); st = freshStats() end)
+        append(steps, scenarios[n]())
     end
-    run_ = { name = table.concat(names, ", "), passes = 0, fails = 0, failed = {}, wakeAt = now, started = now }
-    run_.co = coroutine.create(function()
-        for _, n in ipairs(names) do
-            say("selftest: --- " .. n)
-            st = freshStats()
-            scenarios[n]()
-        end
-        dismissAll("selftest")
-    end)
+    table.insert(steps, dismissStep())
+    run_ = { name = table.concat(names, ", "), steps = steps, i = 1, wakeAt = now, c = {}, passes = 0, fails = 0, failed = {}, started = now }
     say("selftest: running " .. run_.name .. "; stay back from the fight")
 end
 function commands.stopselftest()
     if not run_ then return say("selftest: not running") end
-    run_.co = nil
+    run_.i = #run_.steps + 1
     say("selftest: stopped")
 end
-local function runSelftest()
-    if not run_ or now < run_.wakeAt then return end
-    local ok, waitS = false, nil
-    if run_.co then ok, waitS = coroutine.resume(run_.co) end
-    if run_.co and ok and coroutine.status(run_.co) ~= "dead" then
-        run_.wakeAt = now + (waitS or 0.25)
-        return
-    end
-    if run_.co and not ok then check("selftest ran without errors", false, tostring(waitS)) end
+local function finishSelftest()
     say(string.format("selftest: done in %.0f s: %d passed, %d failed%s", now - run_.started, run_.passes, run_.fails,
         run_.fails > 0 and (" (" .. table.concat(run_.failed, "; ") .. ")") or ""))
     run_, st = nil, nil
+end
+local function runSelftest()
+    if not run_ or now < run_.wakeAt then return end
+    while run_.i <= #run_.steps do
+        local step = run_.steps[run_.i]
+        if type(step) == "table" then
+            run_.waitStart = run_.waitStart or now
+            local ok, done = pcall(step.until_, run_.c)
+            if not ok then check("selftest step ran", false, tostring(done)); run_.i = #run_.steps + 1; break end
+            if not done and now - run_.waitStart < step.timeout then return end
+            run_.waitStart, run_.i = nil, run_.i + 1
+        else
+            local ok, waitS = pcall(step, run_.c)
+            run_.i = run_.i + 1
+            if not ok then check("selftest step ran", false, tostring(waitS)); run_.i = #run_.steps + 1; break end
+            if type(waitS) == "number" then run_.wakeAt = now + waitS; return end
+        end
+    end
+    finishSelftest()
 end
 
 local function tick()
