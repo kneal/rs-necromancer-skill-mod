@@ -127,3 +127,5 @@ The Dark Altar's glow is two layers of materials on the Ensouled class (read fro
 
 **Decided (Neal, 2026-12-23):** every minion's body is the soul wisp's green (`config.soulBodyColour`, from
 `art/items/soul_wisp.py`) instead of the altar's purple; the edge glow takes the soul's region colour.
+- **Brightness (Neal, 11:41): the body stays at the original strength.** At ×2 the green washes out ("the more we add
+  the more washed out the design looks"). Brightness only ever applies to the edge.

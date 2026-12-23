@@ -799,7 +799,7 @@ function commands.provoke()
 end
 -- Probe: the Dark Altar's soul glow on every minion, in a colour (game.glow). Test colours only; the real ones come
 -- with the wisp art. Usage: glow <name> [brightness] or glow <r> <g> <b> [brightness]; brightness multiplies the
--- material's own glow strength (default 1). The body is always config.soulBodyColour; the colour named is the edge.
+-- edge's glow strength (default 1); the body always stays at the original strength. The body is always config.soulBodyColour; the colour named is the edge.
 local GLOW_COLOURS = { purple = { 0.6, 0.1, 1.0 }, red = { 1.0, 0.05, 0.05 }, green = { 0.1, 1.0, 0.2 },
     blue = { 0.1, 0.3, 1.0 }, gold = { 1.0, 0.7, 0.05 }, white = { 1.0, 1.0, 1.0 }, cyan = { 0.0, 0.9, 1.0 } }
 function commands.glow(arg)

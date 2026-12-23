@@ -267,7 +267,7 @@ function M.glow(actor, rgb, brightness, bodyRgb)
                 -- ColorD alone (the copy's own, (4, 8, 50)) left it purple (11:35); with all five set the whole
                 -- hatchling turned gold (11:36, Neal: "You got it!"). The parent MI_VFX_Soul_Master / M_VFX_Soul_01 also name EmissiveTint,
                 -- TintEmisive, IridiscentColor and GlowColor (cooked strings). Each is read from the copy (it inherits
-                -- the parent's), and set to our colour at the same strength times brightness, if it has one.
+                -- the parent's), and set to our colour at the same strength, if it has one.
                 local bc = bodyRgb and { R = bodyRgb[1], G = bodyRgb[2], B = bodyRgb[3] } or colour
                 local top = math.max(bc.R, bc.G, bc.B, 0.001)
                 for _, pname in ipairs({ "ColorD", "EmissiveTint", "TintEmisive", "IridiscentColor", "GlowColor" }) do
@@ -276,7 +276,8 @@ function M.glow(actor, rgb, brightness, bodyRgb)
                         local strength = math.max(c.R, c.G, c.B)
                         local note = string.format("%s was (%.2f,%.2f,%.2f)", pname, c.R, c.G, c.B)
                         if strength > 0 then
-                            local k = strength / top * brightness
+                            -- The body always at the original strength: brighter washes it out (Neal, 11:41).
+                            local k = strength / top
                             local v = { R = bc.R * k, G = bc.G * k, B = bc.B * k, A = c.A or 1.0 }
                             if pcall(function() copy:SetVectorParameterValue(FName(pname), v) end) then
                                 note = note .. string.format(" now (%.1f,%.1f,%.1f)", v.R, v.G, v.B)
@@ -284,10 +285,6 @@ function M.glow(actor, rgb, brightness, bodyRgb)
                         end
                         table.insert(set, note)
                     end
-                end
-                if nums["Emissive"] and brightness ~= 1 then
-                    pcall(function() copy:SetScalarParameterValue(FName("Emissive"), nums["Emissive"] * brightness) end)
-                    table.insert(set, "Emissive x" .. brightness)
                 end
             end
             table.insert(notes, string.format("slot %d %s [%s] set [%s]%s", i, name, params, table.concat(set, ","),
