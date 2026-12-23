@@ -1844,7 +1844,9 @@ end
 -- asset) overrides ModifyDamage and returns 0 when DamageInfo.Instigator is a DominionAICharacter; DA_ExcludeAIDamage
 -- is an instance of it.
 M.EXCLUDE_AI_DAMAGE = "/Game/Gameplay/DamageModifiers/DA_ExcludeAIDamage.DA_ExcludeAIDamage"
+-- Takes a creature, or a damage component itself (a template).
 local function damageComponentOf(actor)
+    if (M.shortName(safe(function() return actor:GetClass() end, nil)) or ""):find("DamageComponent", 1, true) then return actor end
     return safe(function() return actor.AiDamageComponent end, nil) or safe(function() return actor.DamageComponent end, nil)
 end
 function M.damageModifiers(actor)
