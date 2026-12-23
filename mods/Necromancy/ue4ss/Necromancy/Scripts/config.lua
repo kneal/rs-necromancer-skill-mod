@@ -120,7 +120,8 @@ return {
     selftestPlayerHealth = 1000,   -- "selftest player" raises your health this high first (the tough command)
     selftestBuildingM = 12,        -- "selftest building" watches building pieces this close to you
     selftestEnemyHitMax = 40,      -- the most one goblin warrior's hit takes from you (34 seen on minions; tune)
-    selftestPlayerDrainAllowance = 10,   -- health a 45 s fight may lose to hunger and thirst (about 4 a minute seen)   -- how long to keep looking for a summon that landed after the timeout
+    selftestPlayerDrainAllowance = 10,   -- slack on top of the measured drain and the enemies' hits
+    selftestMaxDrainPerS = 0.5,    -- faster than this (starving: 2.2 a second, 15:26) and the player check can't judge   -- how long to keep looking for a summon that landed after the timeout
     -- M3: how long after a Soulbearer skull's use starts to wait for it to leave the slot (the use
     -- animation plays first), before deciding the use was blocked.
     skullUseWaitSeconds = 5,

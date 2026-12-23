@@ -244,3 +244,9 @@ A coroutine runner failed at once: UE4SS refuses game calls from a coroutine's L
 **Dismissed bodies can't be checked from the log:** UE4SS `IsValid`, `KismetSystemLibrary.IsValid` and
 `IsActorBeingDestroyed` all still say "there" 1 s and 5 s after `K2_DestroyActor`, while screenshots show no body.
 So that check logs `LOOK`, and a screenshot judges it (two screenshots, 15:12 and 15:16: no bodies).
+
+**Selftest player (15:22-15:27):** a hatchling and two copies fought 3 goblins 3 m from Neal. Neal's health fell
+95 -> 1, and 90 -> 0.5, with no hit put down to them. `selftest drain`, no fight: **100 -> 1 in 45 s**. Neal was starving,
+thirsty and tired, and agrees that's the cause ("very unlikely its the dragons or i'd die": a hatchling hit is 95-110).
+So nothing shows splash on players, but drain that fast hides it: the check now measures drain first and says LOOK
+"eat and drink first" when it is too fast. `guardme` (guard on the player) is built, not automatic, not needed so far.

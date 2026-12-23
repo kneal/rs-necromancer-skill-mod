@@ -1463,10 +1463,20 @@ local function splashSetup()
 end
 function scenarios.player()
     return append(append({
-        function()
+        function(c)
             say("selftest: info: you carry the guard: " .. tostring(game.playerGuarded()) .. " (guardme gives it)")
+            game.boostHealth(config.selftestPlayerHealth)
+            c.base0 = game.playerHealth()
+            return 10
+        end,
+        -- Hunger, thirst and tiredness drained Neal 99 health in 45 s (15:26), which hides any splash; measure it first.
+        function(c)
+            local hp = game.playerHealth()
+            c.drainPerS = (type(c.base0) == "number" and type(hp) == "number") and math.max(0, (c.base0 - hp) / 10) or 0
+            say(string.format("selftest: info: you lose %.1f health a second with no fight", c.drainPerS))
             local health, most = game.boostHealth(config.selftestPlayerHealth)
             say(string.format("selftest: info: your health raised to %s of %s for the test", tostring(health), tostring(most)))
+            c.fightStart = now
         end }, splashSetup()), append(closeFightSteps(3), {
         function(c)
             local s_ = st
@@ -1476,10 +1486,15 @@ function scenarios.player()
             -- So health is the judge: more lost than enemies' hits on you and starvation could explain is a FAIL.
             local hp = game.playerHealth()
             local lost = (type(c.hp) == "number" and type(hp) == "number") and (c.hp - hp) or nil
-            local explained = s_.othersHitYou * config.selftestEnemyHitMax + config.selftestPlayerDrainAllowance
-            check("you lose no health to our minions", lost ~= nil and lost <= explained,
-                string.format("health %s -> %s; enemies hit you %d time(s), so at most %.0f is theirs", tostring(c.hp), tostring(hp),
-                    s_.othersHitYou, explained))
+            local drained = c.drainPerS * (now - (c.fightStart or now))
+            local explained = s_.othersHitYou * config.selftestEnemyHitMax + drained + config.selftestPlayerDrainAllowance
+            local detail = string.format("health %s -> %s; enemies hit you %d time(s) and hunger took about %.0f, so up to %.0f is explained",
+                tostring(c.hp), tostring(hp), s_.othersHitYou, drained, explained)
+            if c.drainPerS > config.selftestMaxDrainPerS then
+                look("eat and drink first", "you drain too fast to judge; " .. detail)
+            else
+                check("you lose no health to our minions", lost ~= nil and lost <= explained, detail)
+            end
             say("selftest: info: you carry the guard: " .. tostring(game.playerGuarded()))
         end,
     }))
