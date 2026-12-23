@@ -824,6 +824,22 @@ function M.targetInfo(actor)
     return string.format("%s; %s; hurt by [%s]", current, highest, table.concat(hurtBy, ", "))
 end
 
+-- Probe: start a fight a minion is waiting on (the Zogre locks on but stands idle until someone hits first). The
+-- minion deals 1 damage to its current target through the engine's GameplayStatics.ApplyDamage (UE source,
+-- Kismet/GameplayStatics.h: ApplyDamage(DamagedActor, BaseDamage, EventInstigator, DamageCauser, DamageTypeClass)).
+-- Whether Dragonwilds' threat system hears engine damage is UNPROBED. Returns the target, or nil and why.
+function M.provoke(actor)
+    local lib = StaticFindObject("/Script/Dominion.Default__DominionAiFunctionLibrary")
+    local target = safe(function() return lib:GetAiCurrentTargetActor(actor) end, nil)
+    if not valid(target) then return nil, "no target" end
+    local statics = StaticFindObject("/Script/Engine.Default__GameplayStatics")
+    if not valid(statics) then return nil, "GameplayStatics not found" end
+    local ctrl = safe(function() return actor:GetController() end, nil)
+    local ok, err = pcall(function() return statics:ApplyDamage(target, 1.0, ctrl, actor, nil) end)
+    if not ok then return nil, "ApplyDamage error: " .. tostring(err):sub(1, 80) end
+    return target
+end
+
 -- Probe (minions hurting each other): the hits each creature within radiusM has on record since the last call, as
 -- { by, amount, victim, metres }. AiAttackComponent.CurrentAttack.DamagedActors and .CachedDamageInfo[].DamagedActors
 -- hold a PointDamageEvent { Amount, VictimLocation, AttackId, ID } (usmap); the victim is whoever stands nearest to

@@ -784,6 +784,19 @@ function commands.big(arg)
         onFail = function(reason) say("big: " .. row.id .. " failed: " .. reason) end })
     say("big: summoning a " .. row.name)
 end
+-- Probe: a minion locked on to an enemy but standing idle deals it 1 damage, to start the fight (game.provoke).
+-- Then watches targets for 20 s, so the log shows whether the minion moved in and whom each side is hurt by.
+function commands.provoke()
+    local any = false
+    for _, m in ipairs(minions.all(registry)) do
+        any = true
+        local target, why = game.provoke(actors[m.handle])
+        say(string.format("provoke: %s %s -> %s", m.kind, m.handle:match("(%d+)$") or "?",
+            target and ("hit " .. game.shortName(target) .. " for 1") or why))
+    end
+    if not any then return say("provoke: no minions") end
+    targetWatch = { untilT = now + 20, next = now }
+end
 -- Probe P22: which of the game's AI lists each minion is in (the crowd froze at 25, 2026-12-22).
 function commands.aiload()
     local keys = {}
