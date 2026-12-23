@@ -207,3 +207,10 @@ can't undo a killing blow, so splash between minions needs preventing, not repai
 `OUR OWN` hits and many others during the 30 s watch. (Run 1 was empty because the fight began after the watch ended.)
 So a creature's hit goes through native code only, and no Lua hook can stop it before it lands. Wild goblins never
 hit each other, so the game does filter its own kind somewhere native.
+
+**Damage modifiers (14:39).** The game's `BP_DamageModifier_ExcludeAIDamage` (read from the cooked asset) overrides
+`ModifyDamage(InModifiedAmount, DamageInfo: HealthComponentIncomingDamageInfo, AllTypeDamages, OutOptionalMessageTag)`
+and returns 0 when `DamageInfo.Instigator` casts to `DominionAICharacter`. Our minions' `BP_AiDamageComponent`
+`DamageModifiers` lists are empty. **Added to a live goblin minion (attempt 1): no effect.** The list read back
+`1 [DA_ExcludeAIDamage]`, but a hatchling still hit it for 95 and its `ModifyDamage` was called 0 times in 90 s. Maybe
+the list is copied into the native half at spawn. Attempt 2: add it to the class default before summoning.

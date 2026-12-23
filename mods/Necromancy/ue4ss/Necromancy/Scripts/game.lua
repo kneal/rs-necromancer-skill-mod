@@ -1871,6 +1871,15 @@ function M.addDamageModifier(actor, path)
     return M.damageModifiers(actor)
 end
 
+-- Probe (friendly fire, 2026-12-23): a modifier added to a live minion is never used (probe 01, 14:40), maybe because
+-- it's copied when the creature spawns. So add it to the class's default object instead, before summoning one.
+-- Lasts until the game restarts, and every creature of that class spawned after gets it.
+function M.addClassDamageModifier(classPath, path)
+    local cdo = StaticFindObject((classPath:gsub("%.([^.]+)$", ".Default__%1")))
+    if not valid(cdo) then return nil, "class default not found (summon one first): " .. classPath end
+    return M.addDamageModifier(cdo, path)
+end
+
 -- Removals since the last call, as { item = full path, count = n, mine = this player's inventory }.
 function M.takeRemovals()
     local out = {}

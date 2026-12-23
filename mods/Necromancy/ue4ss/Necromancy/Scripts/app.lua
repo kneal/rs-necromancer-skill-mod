@@ -1104,6 +1104,7 @@ end
 -- Probe (friendly fire, 2026-12-23): "probemods" lists the damage modifiers on you and each minion. "probemods add"
 -- also gives your goblin minion (else your newest) the game's DA_ExcludeAIDamage and counts its ModifyDamage calls for 90 s: if the game
 -- runs a modifier added this late, that minion takes nothing from any creature (enemies too), so it's only a test.
+-- "probemods cdo" puts it on the goblin class's default object instead, so goblins spawned after start with it.
 local modWatch = nil
 function commands.probemods(arg)
     local function show(name, actor)
@@ -1113,6 +1114,13 @@ function commands.probemods(arg)
     show("you", game.playerPawn())
     local all = minions.all(registry)
     for _, m in ipairs(all) do show(m.kind .. " " .. tostring(m.monsterId) .. " " .. (m.handle:match("(%d+)$") or "?"), actors[m.handle]) end
+    if arg == "cdo" then
+        local row = roster.byId("goblin_warrior")
+        local list, err = game.addClassDamageModifier(row.class, game.EXCLUDE_AI_DAMAGE)
+        say("probemods: goblin class default now " .. (list and (#list .. " [" .. table.concat(list, ", ") .. "]") or err)
+            .. "; summon a new goblin, probemods, then probemods add")
+        return
+    end
     if arg ~= "add" then return end
     local newest = all[#all]
     for _, m in ipairs(all) do if m.monsterId == "goblin_warrior" and m.kind ~= "copy" then newest = m; break end end
