@@ -1394,7 +1394,7 @@ function scenarios.cleanup()
             for _, m in ipairs(minions.all(registry)) do c.kept[m.handle] = actors[m.handle] end
             say(string.format("selftest: info: dismissing %d minion(s)", minions.count(registry)))
             dismissAll("selftest")
-            return 1
+            return config.selftestGoneSeconds
         end,
         function(c)
             local left = 0
@@ -1420,7 +1420,7 @@ function scenarios.expiry()
     return append(append({ dismissStep() }, summonSteps("e", "goblin_warrior", 3)), {
         function(c) check("short-lived goblin appears", c.e.handle ~= nil, c.e.fail); c.actor = c.e.handle and actors[c.e.handle] end,
         { until_ = function(c) return not c.e.handle or not minions.get(registry, c.e.handle) end, timeout = 8 },
-        function() return 1 end,
+        function() return config.selftestGoneSeconds end,
         function(c)
             if not c.e.handle then return end
             check("it leaves the list when its time is up", not minions.get(registry, c.e.handle))
