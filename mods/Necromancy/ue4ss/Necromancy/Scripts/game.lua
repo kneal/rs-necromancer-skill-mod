@@ -1874,20 +1874,26 @@ end
 -- Probe (friendly fire, 2026-12-23): a modifier added to a live minion is never used (probe 01, 14:40), maybe because
 -- it's copied when the creature spawns. So add it to the class's default object instead, before summoning one.
 -- Lasts until the game restarts, and every creature of that class spawned after gets it.
--- The CDO has no AiDamageComponent (14:43): it's a Blueprint component, whose template is a "_GEN_VARIABLE" object.
--- Returns every BP_AiDamageComponent template's full name, and adds the modifier to those whose name contains `match`.
-function M.damageTemplates(match, path)
+-- The CDO has no AiDamageComponent (14:43): it's a Blueprint component, whose template is "<class>:<name>_GEN_VARIABLE"
+-- on the class that added it (FindAllOf skips templates, 14:43). So: take a live actor's component name, walk up its
+-- classes, and look the template up on each. Adds the modifier to the first one found. Returns log lines.
+function M.addTemplateDamageModifier(actor, path)
     local out = {}
-    for _, c in ipairs(FindAllOf("BP_AiDamageComponent_C") or {}) do
-        local name = full(c) or "?"
-        if name:find("GEN_VARIABLE", 1, true) or name:find("Default__", 1, true) then
-            local line = name
-            if match and name:find(match, 1, true) then
-                local list, err = M.addDamageModifier(c, path)
-                line = line .. " -> " .. (list and (#list .. " [" .. table.concat(list, ", ") .. "]") or err)
-            end
-            table.insert(out, line)
+    local comp = damageComponentOf(actor)
+    if not valid(comp) then return { "no damage component on the live actor" } end
+    local compName = safe(function() return comp:GetFName():ToString() end, "?")
+    table.insert(out, "live component " .. (full(comp) or "?"))
+    local cls = safe(function() return actor:GetClass() end, nil)
+    while valid(cls) do
+        local clsPath = (full(cls) or ""):match("%s(%S+)$") or "?"
+        local tpl = StaticFindObject(clsPath .. ":" .. compName .. "_GEN_VARIABLE")
+        table.insert(out, clsPath .. ": " .. (valid(tpl) and "template found" or "none"))
+        if valid(tpl) then
+            local list, err = M.addDamageModifier(tpl, path)
+            table.insert(out, "  template now " .. (list and (#list .. " [" .. table.concat(list, ", ") .. "]") or err))
+            return out
         end
+        cls = safe(function() return cls:GetSuperStruct() end, nil)
     end
     return out
 end
