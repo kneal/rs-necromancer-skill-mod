@@ -253,6 +253,12 @@ function M.glow(actor, rgb, brightness, bodyRgb)
     for i = 0, slots - 1 do
         local mat = safe(function() return actor.Mesh:GetMaterial(i) end, nil)
         local name = valid(mat) and M.shortName(mat) or "none"
+        -- A slot already wearing our copy (MID_...) is copied again from the game's original, its Parent
+        -- (MaterialInstance.Parent, engine), so brightness doesn't pile up over repeated glows (11:39).
+        if name:find("^MID_") then
+            local original = safe(function() return mat.Parent end, nil)
+            if valid(original) then mat, name = original, M.shortName(original) end
+        end
         if name:find("Soul") then
             local params, colours, nums = materialParams(mat)
             local okCopy, copy = pcall(function() return actor.Mesh:CreateDynamicMaterialInstance(i, mat, FName("None")) end)
