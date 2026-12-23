@@ -764,6 +764,9 @@ function commands.aiload()
         local speed, metres = game.motion(actors[m.handle])
         say(string.format("aiload: %s %s: %s; speed %s cm/s, %s m from you", m.kind, m.handle:match("(%d+)$") or "?",
             load.member[m.handle], speed and string.format("%.0f", speed) or "?", metres and string.format("%.1f", metres) or "?"))
+        if speed and rules.crowdStuck(speed, metres) then
+            say(string.format("aiload: STUCK %s: %s", m.handle:match("(%d+)$") or "?", game.stuckInfo(actors[m.handle])))
+        end
     end
 end
 local function reportFrames()

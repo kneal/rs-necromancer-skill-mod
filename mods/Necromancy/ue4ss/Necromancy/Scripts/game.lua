@@ -761,6 +761,32 @@ function M.aiLoad(keys)
     return out
 end
 
+-- Probe P22: why a minion stands still. AIController::GetMoveStatus (UE 5.6 AIController.h:244; 0 Idle, 1 Waiting,
+-- 2 Paused, 3 Moving) and NavigationSystemV1::K2_ProjectPointToNavigation (NavigationSystem.h:491) for whether it
+-- stands on walkable ground. Read-only; each call is guarded and its error reported.
+function M.stuckInfo(actor)
+    if not valid(actor) then return "gone" end
+    local ctrl = safe(function() return actor:GetController() end, nil)
+    local status = "no controller"
+    if valid(ctrl) then
+        local ok, s = pcall(function() return ctrl:GetMoveStatus() end)
+        status = ok and ({ [0] = "Idle", "Waiting", "Paused", "Moving" })[s] or ("? " .. tostring(s):sub(-80))
+    end
+    local nav = "?"
+    local ok, err = pcall(function()
+        local lib = StaticFindObject("/Script/NavigationSystem.Default__NavigationSystemV1")
+        local p = location(actor)
+        local out = {}
+        local found = lib:K2_ProjectPointToNavigation(actor, { X = p.X, Y = p.Y, Z = p.Z }, out, nil, nil,
+            { X = 50, Y = 50, Z = 250 })
+        local q = out.ProjectedLocation or out
+        nav = found and string.format("on walkable ground (%.1f m off)", q.X and math.sqrt((q.X - p.X) ^ 2 + (q.Y - p.Y) ^ 2 + (q.Z - p.Z) ^ 2) / 100 or -1)
+            or "NOT on walkable ground"
+    end)
+    if not ok then nav = "unreadable: " .. tostring(err):match("[^\n]*"):sub(-90) end
+    return "move status " .. tostring(status) .. ", " .. nav
+end
+
 -- Probe P22: how fast an actor moves (AActor::GetVelocity, UE 5.6 Actor.h:1608, cm/s) and how far it is from you
 -- (metres), or nil.
 function M.motion(actor)
