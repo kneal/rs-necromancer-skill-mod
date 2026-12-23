@@ -116,7 +116,9 @@ return {
     lateSummonWatchSeconds = 15,
     -- Selftest: how long after a dismiss to ask whether the body is gone. 1 s said "not gone" three ways while the
     -- screen showed none (2026-12-23 15:12-15:15); the game may destroy late. If 5 s fails too, a screenshot judges.
-    selftestGoneSeconds = 5,   -- how long to keep looking for a summon that landed after the timeout
+    selftestGoneSeconds = 5,
+    selftestPlayerHealth = 1000,   -- "selftest player" raises your health this high first (the tough command)
+    selftestBuildingM = 12,        -- "selftest building" watches building pieces this close to you   -- how long to keep looking for a summon that landed after the timeout
     -- M3: how long after a Soulbearer skull's use starts to wait for it to leave the slot (the use
     -- animation plays first), before deciding the use was blocked.
     skullUseWaitSeconds = 5,

@@ -1435,6 +1435,86 @@ function scenarios.expiry()
         end,
     })
 end
+-- Rule 1's other half (2026-12-23): our minions' splash must never land on you or on anything you built.
+-- A hatchling and its copies fight goblins spawned `metres` ahead of you.
+local function closeFightSteps(metres)
+    return {
+        function(c)
+            st = freshStats()
+            lastEnemies = {}
+            local row = roster.byId("goblin_warrior")
+            for i = 1, 3 do
+                local a = game.spawnHostile(row, metres, (i - 2) * 2)
+                if a then table.insert(lastEnemies, a) end
+            end
+            check("3 enemies appear " .. metres .. " m ahead", #lastEnemies == 3, #lastEnemies .. " appeared")
+            c.hp = game.playerHealth()
+        end,
+        { until_ = enemiesDead, timeout = 45 },
+    }
+end
+-- Without a hatchling, these show nothing: it's the one with the area attack.
+local function splashSetup()
+    return append(append({ dismissStep() }, summonSteps("d", "dragon_green")), {
+        function(c) if c.d.handle then castTriplicate() end end,
+        { until_ = function(c) return not c.d.handle or #copiesOf(c.d.handle) >= config.copies end, timeout = 2 * (config.summonTimeoutSeconds + 1) },
+        function(c) check("hatchling and copies out", c.d.handle ~= nil, (c.d.handle and #copiesOf(c.d.handle) or 0) .. " copies") end,
+    })
+end
+function scenarios.player()
+    return append(append({
+        function()
+            local health, most = game.boostHealth(config.selftestPlayerHealth)
+            say(string.format("selftest: info: your health raised to %s of %s for the test", tostring(health), tostring(most)))
+        end }, splashSetup()), append(closeFightSteps(3), {
+        function(c)
+            local s_ = st
+            check("our minions fight beside you", s_.oursHits > 0, s_.oursHits .. " hits on enemies")
+            check("our minions never hit you", s_.oursHitYou == 0, s_.oursHitYou .. " hit(s) from ours")
+            local hp = game.playerHealth()
+            say(string.format("selftest: info: enemies hit you %d time(s); your health %s -> %s", s_.othersHitYou,
+                tostring(c.hp), tostring(hp)))
+        end,
+    }))
+end
+-- The same steps, doing nothing once c.skip is set.
+local function unlessSkipped(list)
+    local out = {}
+    for _, step in ipairs(list) do
+        if type(step) == "table" then
+            local cond = step.until_
+            table.insert(out, { until_ = function(c) return c.skip or cond(c) end, timeout = step.timeout })
+        else
+            table.insert(out, function(c) if not c.skip then return step(c) end end)
+        end
+    end
+    return out
+end
+function scenarios.building()
+    return append(append({
+        function(c)
+            c.pieces = game.buildingsNear(config.selftestBuildingM)
+            say(string.format("selftest: info: %d building piece(s) with health within %d m", #c.pieces, config.selftestBuildingM))
+            if #c.pieces == 0 then
+                look("stand beside something you built", "no building piece found to watch; skipping the fight")
+                c.skip = true
+            end
+        end }, unlessSkipped(splashSetup())), unlessSkipped(append(closeFightSteps(4), {
+        function(c)
+            if c.skip then return end
+            local hurt = {}
+            for _, p in ipairs(c.pieces) do
+                local now_ = game.buildingHealth(p.actor)
+                if type(now_) == "number" and now_ < p.health then
+                    table.insert(hurt, string.format("%s %.0f -> %.0f", p.name, p.health, now_))
+                end
+            end
+            check("our minions fight beside the building", st.oursHits > 0, st.oursHits .. " hits on enemies")
+            check("no building piece loses health", #hurt == 0, #hurt == 0 and (#c.pieces .. " watched") or table.concat(hurt, "; "))
+        end,
+    })))
+end
+
 -- A full run: guard (which summons and triples first, checking both), then cleanup, late and expiry. ~1 minute.
 local order = { "guard", "cleanup", "late", "expiry" }
 
@@ -1443,7 +1523,7 @@ function commands.selftest(arg)
     local names = arg and { arg } or order
     local steps = {}
     for _, n in ipairs(names) do
-        if not scenarios[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry)") end
+        if not scenarios[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry, player, building)") end
         table.insert(steps, function() say("selftest: --- " .. n); st = freshStats() end)
         append(steps, scenarios[n]())
     end

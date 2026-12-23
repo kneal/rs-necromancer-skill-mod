@@ -1965,6 +1965,30 @@ function M.guarded(actor)
     return valid(comp) and valid(mod) and listHas(comp, mod)
 end
 
+-- Selftest (SPEC 5 rule 1, 2026-12-23): building pieces near you that have health. BaseBuildingActor [18]
+-- HealthComponent (usmap). Pieces drawn as lightweight or instanced meshes aren't actors and aren't found. UNPROBED.
+function M.buildingsNear(radiusM)
+    local out, here = {}, M.playerPosition()
+    if not here then return out end
+    for _, b in ipairs(safe(function() return FindAllOf("BaseBuildingActor") end, nil) or {}) do
+        local at = safe(function() return location(b) end, nil)
+        local metres = at and distanceM(at, here)
+        local hc = metres and metres <= radiusM and safe(function() return b.HealthComponent end, nil)
+        local health = valid(hc) and safe(function() return hc:GetAuthoritativeHealth() end, nil)
+        if type(health) == "number" then
+            table.insert(out, { actor = b, key = full(b), name = M.shortName(b), health = health, metres = metres })
+        end
+    end
+    return out
+end
+function M.buildingHealth(actor)
+    return safe(function() return actor.HealthComponent:GetAuthoritativeHealth() end, nil)
+end
+function M.playerHealth()
+    local pawn = M.playerPawn()
+    return pawn and safe(function() return pawn.HealthComponent:GetAuthoritativeHealth() end, nil)
+end
+
 -- Removals since the last call, as { item = full path, count = n, mine = this player's inventory }.
 function M.takeRemovals()
     local out = {}
