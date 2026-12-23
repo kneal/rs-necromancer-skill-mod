@@ -90,3 +90,22 @@ Follower asset pointed at `BP_AI_Zogre_Character_C` (power 5), summoned with `bi
 - Next: give it threat on its target when it has one but stands idle (the `AiThreatSystem` functions are in the game;
   which one adds threat is not known yet).
 - Neal died twice in this run (low health, no water). Dying dismisses every minion.
+
+## Big minion test: the green dragon (2026-12-23, Tester, Mod Testing)
+
+Follower asset pointed at the wild `BP_AI_DragonLesserGreen_Character_C` (power 5), summoned with `big dragon_green`.
+
+- Summons friendly and untargetable; Triplicate copies it. Its target was never Neal.
+- **It behaves like the wild dragon, not a pet:** it goes after nearby animals (Kebbits; it sees them as hostile, 2) and
+  ignored the goblins. Our peaceful-animal recall (24 calls) and Scout couldn't steer it. Neal: "on a rampage".
+- **Its attacks hurt Neal**, most likely area damage while it fought Kebbits next to him (its own target stayed a Kebbit).
+- Our attack log doesn't see its hits (no `attack: OURS` lines), so it attacks through something else.
+- **It's full size with the boss health bar across the screen**, as if Neal were fighting it (Neal).
+
+**The Dark Altar doesn't spawn this dragon.** `ITEM_Resources_Ensouled_Bones_Dragon_Green` names
+`/Game/Gameplay/AI/Ensouled/DragonGreen/BP_AI_DragonHatchlingGreen_Ensouled_Character` (read from the item's cooked
+file, retoc). Neal: the altar's dragon was smaller and looked like a normal enemy. The game has a built-for-reanimation
+class for 14 monsters under `/Game/Gameplay/AI/Ensouled/`: Cow, DragonBlack/Blue/Green/Red (hatchlings),
+GarouBerserker (`MediumBeast`), GarouKing (`ThaneBeast_MiniBoss`), Goblin (`MeleeGoblin`), KalphiteGuardian,
+KotHaar_Ket, RatKing (`ColossalRat`), Zamorakian (`Melee2HBlackKnight`), Zogre, Zombie. They are the better base for
+big minions; next test: the green hatchling as the follower class.
