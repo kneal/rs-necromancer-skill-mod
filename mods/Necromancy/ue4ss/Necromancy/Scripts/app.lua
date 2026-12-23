@@ -809,6 +809,18 @@ local function reportFrames()
     frames.deltas, frames.next = {}, now + config.crowdReportSeconds
 end
 
+-- Test tool (P22 battle): "enemies N" spawns N hostile goblin warriors ahead of you, in rows of 5, 2 m apart.
+function commands.enemies(arg)
+    local n, made = tonumber(arg) or config.enemiesStep, 0
+    local row = roster.byId("goblin_warrior")
+    for i = 0, n - 1 do
+        local rank, file = i // 5, i % 5
+        local actor, err = game.spawnHostile(row, config.enemiesAheadM + rank * 2, (file - 2) * 2)
+        if actor then made = made + 1 else say("enemies: goblin " .. (i + 1) .. " failed: " .. err) end
+    end
+    say(string.format("enemies: %d of %d hostile goblin warriors appeared %d m ahead", made, n, config.enemiesAheadM))
+end
+
 -- Test tool (M4): "boss" spawns the Garou King and logs its health as it drops.
 local boss = nil             -- { actor, health, next }
 function commands.boss()

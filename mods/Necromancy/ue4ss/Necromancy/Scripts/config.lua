@@ -81,6 +81,9 @@ return {
     -- A stuck minion with no target is ordered back to you after this long, and again this often while it stays stuck.
     unstickAfterSeconds = 3,
     unstickEverySeconds = 4,
+    -- P22 battle test (test tool): hostile goblins per "enemies", and how far ahead the first row stands.
+    enemiesStep = 10,
+    enemiesAheadM = 20,
     -- A minion called off one has its AI stopped while it walks back: woken within this far of you, or after this long.
     brainWakeM = 4,
     brainPauseSeconds = 3,

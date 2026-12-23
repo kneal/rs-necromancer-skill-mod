@@ -883,13 +883,16 @@ end
 
 -- ------------------------------------------------------------------ test helper: a hostile monster (P2)
 -- Deferred spawn with bSkipSpudStore and PowerLevel set before it finishes, so it is never saved.
-function M.spawnHostile(row, metres)
+-- sideM (optional): metres to the right of that line, so a group can stand in rows (P22 battle test).
+function M.spawnHostile(row, metres, sideM)
     local pawn, pc = M.playerPawn(), M.playerController()
     local cls = loadObject(row.class)
     if not (pawn and pc and valid(cls)) then return nil, "no player or monster class" end
     local yaw = math.rad(safe(function() return pc:GetControlRotation().Yaw end, 0))
     local p = location(pawn)
-    local where = { X = p.X + math.cos(yaw) * metres * 100, Y = p.Y + math.sin(yaw) * metres * 100, Z = p.Z }
+    local side = (sideM or 0) * 100
+    local where = { X = p.X + math.cos(yaw) * metres * 100 - math.sin(yaw) * side,
+                    Y = p.Y + math.sin(yaw) * metres * 100 + math.cos(yaw) * side, Z = p.Z }
     local transform = { Rotation = { X = 0.0, Y = 0.0, Z = math.sin(yaw / 2), W = math.cos(yaw / 2) },
                         Translation = where, Scale3D = { X = 1.0, Y = 1.0, Z = 1.0 } }
     local gs = StaticFindObject("/Script/Engine.Default__GameplayStatics")
