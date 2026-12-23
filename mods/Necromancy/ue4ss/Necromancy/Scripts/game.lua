@@ -2019,10 +2019,12 @@ function M.buildingsNear(radiusM)
     for _, b in ipairs(safe(function() return FindAllOf("BaseBuildingActor") end, nil) or {}) do
         local at = safe(function() return location(b) end, nil)
         local metres = at and distanceM(at, here)
-        local hc = metres and metres <= radiusM and safe(function() return b.HealthComponent end, nil)
-        local health = valid(hc) and safe(function() return hc:GetAuthoritativeHealth() end, nil)
-        if type(health) == "number" then
-            table.insert(out, { actor = b, key = full(b), name = M.shortName(b), health = health, metres = metres })
+        if metres and metres <= radiusM then
+            local hc = safe(function() return b.HealthComponent end, nil)
+            local health = valid(hc) and safe(function() return hc:GetAuthoritativeHealth() end, nil) or nil
+            if type(health) == "number" then
+                table.insert(out, { actor = b, key = full(b), name = M.shortName(b), health = health, metres = metres })
+            end
         end
     end
     return out
