@@ -40,8 +40,8 @@ local rows = {
         follower = "/UmbralSands/Gameplay/AI/Kalphite_Faction/Kalphite_Friend/DA_Kalphite_Friend.DA_Kalphite_Friend",
     },
     {
-        id = "dragon_green", name = "Green Dragon", powerLevel = 5, role = "large", enabled = false,
-        class = "/Game/Gameplay/AI/DragonLesser/BP_AI_DragonLesserGreen_Character.BP_AI_DragonLesserGreen_Character_C",
+        id = "dragon_green", name = "Green Dragon Hatchling", powerLevel = 5, role = "large", enabled = false,
+        class = "/Game/Gameplay/AI/Ensouled/DragonGreen/BP_AI_DragonHatchlingGreen_Ensouled_Character.BP_AI_DragonHatchlingGreen_Ensouled_Character_C",
         follower = "/UmbralSands/Gameplay/AI/Kalphite_Faction/Kalphite_Friend/DA_Kalphite_Friend.DA_Kalphite_Friend",
     },
 }

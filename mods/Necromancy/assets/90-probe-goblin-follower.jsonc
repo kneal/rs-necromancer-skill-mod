@@ -4,11 +4,11 @@
 // Fields are FollowerDataAsset's, from the game's .usmap (CL-269512). FollowerClass is a soft
 // class: RuneSchema writes it from a path string (PropertyHelper::SetSoftClassPropertyValueFromJsonValue).
 // Side effect while installed: the Sceptre's summon is a goblin too.
-// BIG MINION TEST (2026-12-23): pointed at the green dragon (Zogre tested first), so EVERY summon is a green dragon until this is put back.
+// BIG MINION TEST (2026-12-23): pointed at the green dragon hatchling (Ensouled; Zogre and adult dragon tested first), so EVERY summon is a hatchling until this is put back.
 // Goblin: /Game/Gameplay/AI/GoblinFaction/MeleeGoblin/BP_AI_MeleeGoblin_Character.BP_AI_MeleeGoblin_Character_C, power 2.
 {
   "/UmbralSands/Gameplay/AI/Kalphite_Faction/Kalphite_Friend/DA_Kalphite_Friend.DA_Kalphite_Friend": {
-    "FollowerClass": "/Game/Gameplay/AI/DragonLesser/BP_AI_DragonLesserGreen_Character.BP_AI_DragonLesserGreen_Character_C",
+    "FollowerClass": "/Game/Gameplay/AI/Ensouled/DragonGreen/BP_AI_DragonHatchlingGreen_Ensouled_Character.BP_AI_DragonHatchlingGreen_Ensouled_Character_C",
     "FollowerLifetime": 90.0,
     "FollowerCooldown": 0.0,
     "FollowerPowerLevel": 5
