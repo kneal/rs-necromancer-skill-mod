@@ -169,6 +169,67 @@ function M.outline(actor, on)
     return ok
 end
 
+-- Probe: the Dark Altar's soul glow on a minion, in a colour we pick (Neal, 2026-12-23: every minion glows its wisp's
+-- colour). The game's Ensouled monsters wear MI_VFX_Soul_Overlay_01 (read from BP_AI_DragonHatchlingGreen_Ensouled_
+-- Character's cooked file); its strings name the settings "Color 1", "Color 2" and "Emmissive Mult". This copies it
+-- with the engine's KismetMaterialLibrary.CreateDynamicMaterialInstance(WorldContext, Parent, OptionalName,
+-- CreationFlags), sets the colours (MaterialInstanceDynamic.SetVectorParameterValue) and puts the copy in the overlay
+-- slot (SetOverlayMaterial, proven by the outline). An Ensouled monster's own copy (MeshOverlayMaterialManager.
+-- CurrentDynamicMaterial, usmap) is recoloured too. UNPROBED; returns a line for the log.
+M.SOUL_OVERLAY = "/Game/Art/VFX/Library/Prayer/Materials/MI_VFX_Soul_Overlay_01.MI_VFX_Soul_Overlay_01"
+local function vectorParams(mi)
+    local out = {}
+    safe(function()
+        mi.VectorParameterValues:ForEach(function(_, e)
+            local v = e:get()
+            local c = v.ParameterValue
+            table.insert(out, string.format("%s=(%.2f,%.2f,%.2f)", v.ParameterInfo.Name:ToString(), c.R, c.G, c.B))
+        end)
+    end)
+    return table.concat(out, " ")
+end
+function M.soulOverlayParams()
+    local mi = loadObject(M.SOUL_OVERLAY)
+    if not valid(mi) then return "overlay not found" end
+    return "overlay settings: " .. vectorParams(mi)
+end
+function M.glow(actor, rgb)
+    if not valid(actor) then return "gone" end
+    local colour = { R = rgb[1], G = rgb[2], B = rgb[3], A = 1.0 }
+    local function paint(mid)
+        for _, name in ipairs({ "Color 1", "Color 2" }) do
+            mid:SetVectorParameterValue(FName(name), colour)
+        end
+    end
+    local notes = {}
+    local manager = safe(function() return actor:GetComponentByClass(StaticFindObject("/Script/Dominion.MeshOverlayMaterialManager")) end, nil)
+    local theirs = valid(manager) and safe(function() return manager.CurrentDynamicMaterial end, nil) or nil
+    if valid(theirs) then
+        local ok, err = pcall(paint, theirs)
+        table.insert(notes, ok and ("recoloured its own " .. M.shortName(theirs)) or ("own copy error " .. tostring(err):sub(1, 60)))
+    end
+    local parent = loadObject(M.SOUL_OVERLAY)
+    if not valid(parent) then table.insert(notes, "overlay not found") return table.concat(notes, "; ") end
+    local lib = StaticFindObject("/Script/Engine.Default__KismetMaterialLibrary")
+    local ok, mid = pcall(function() return lib:CreateDynamicMaterialInstance(actor, parent, FName("None"), 0) end)
+    if not ok or not valid(mid) then
+        table.insert(notes, "copy failed " .. tostring(mid):sub(1, 60))
+        return table.concat(notes, "; ")
+    end
+    local painted, perr = pcall(paint, mid)
+    local put = try("glow", function() actor.Mesh:SetOverlayMaterial(mid) return true end) == true
+    local now = safe(function() return M.shortName(actor.Mesh.OverlayMaterial) end, "?")
+    local back = safe(function()
+        return string.format("(%.2f,%.2f,%.2f)", table.unpack((function()
+            local c = mid:K2_GetVectorParameterValue(FName("Color 1"))
+            return { c.R, c.G, c.B }
+        end)()))
+    end, "unread")
+    table.insert(notes, string.format("copy %s, painted %s, overlay put %s, overlay now %s, Color 1 reads %s",
+        M.shortName(mid), painted and "yes" or ("no " .. tostring(perr):sub(1, 60)), tostring(put), now, back))
+    return table.concat(notes, "; ")
+end
+
 -- Metres along the ground from an actor to a spot { x, y } in Unreal units, or nil.
 function M.metresTo(actor, spot)
     if not valid(actor) or not spot or not spot.x then return nil end
