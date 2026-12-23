@@ -75,3 +75,4 @@ Test tools `prayer` (Prayer to 99), `bones` (5 of each family's ensouled remains
   circle**, which Neal loved.
 - **A dragon can be spawned and fights on open ground at power level 6**, outside its own arena. So a dragon as a
   minion is worth a real test (still unknown: following, flying, breath near players).
+- **A Zogre can be reanimated too** (Neal, same session), so the big ground tier works outside its spawn points.
