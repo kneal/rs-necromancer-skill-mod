@@ -156,17 +156,18 @@ mod never has to work out where you are:
 
 | Wisp | Power level | Region (the game's own names) | Colour |
 | --- | --- | --- | --- |
-| 1 | 1-2 | Brynmoor | *(pick with the art)* |
-| 2 | 3-4 | Ghornfell (Fractured Plains, Stormtouched Highlands) | |
-| 3 | 5 | Fellhollow | |
-| 4 | 6 | Dowdun Reach | |
-| 5 | 7 | Umbral Sands | |
+| 1 | 1-2 | Brynmoor | gold |
+| 2 | 3-4 | Ghornfell (Fractured Plains, Stormtouched Highlands) | blue |
+| 3 | 5 | Fellhollow | orange |
+| 4 | 6 | Dowdun Reach | purple |
+| 5 | 7 | Umbral Sands | red |
 
 - Each wisp gets **its own colour** and a description naming its region, the way the game's farm plots say "Plants
   found in Fellhollow grow better in this plot" (`ST_Farming`). The wisp art is already built to be recoloured.
 - Scorned Wilderness (power level 8 in its tables) and Luminance aren't placed yet. Decide when the roster gets there.
-- Idea (Neal, 2026-12-23): a minion **glows its wisp's colour**, as the game's reanimated monsters glow the colour of
-  the Dark Altar's circle. Find how the game does it first.
+- Colours picked by Neal on a glowing goblin (2026-12-23). **Every minion glows** like the Dark Altar's reanimated
+  monsters: its ghostly body in the soul wisp's green, its edge in its region's colour (`config.soulEdgeColours`,
+  `docs/probes/07-world-spawns.md`). Minions use the game's Ensouled version of a monster where one exists.
 
 **Skulls: one per family, dropped often.** Families follow the game's own loot packs and ensouled remains: goblins,
 Garou, skeletons (with Rotsworn), zombies, Kalphites, KotHaar, Zamorakians, demons and rats. Grunts drop their family

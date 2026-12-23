@@ -68,14 +68,14 @@ return {
     -- soul_wisp.py), instead of the Dark Altar's purple; only the edge glow takes the soul's region colour.
     soulGlow = true,
     soulBodyColour = { 0.18, 0.90, 0.24 },
-    -- The edge glow of each region's souls, 1 Brynmoor to 5 Umbral Sands (rules.soulRegion). PLACEHOLDERS until the
-    -- wisp colours are picked with the art (SPEC 4) (tune).
+    -- The edge glow of each region's souls, 1 Brynmoor to 5 Umbral Sands (rules.soulRegion). Picked by Neal on a
+    -- glowing goblin, 2026-12-23 13:47. The wisp items use the same colours (SPEC 4).
     soulEdgeColours = {
         { 1.0, 0.7, 0.05 },   -- Brynmoor: gold
-        { 0.0, 0.9, 1.0 },    -- Ghornfell: cyan
-        { 1.0, 0.05, 0.05 },  -- Fellhollow: red
-        { 0.1, 0.3, 1.0 },    -- Dowdun Reach: blue
-        { 0.6, 0.1, 1.0 },    -- Umbral Sands: purple
+        { 0.1, 0.3, 1.0 },    -- Ghornfell: blue
+        { 1.0, 0.4, 0.0 },    -- Fellhollow: orange
+        { 0.6, 0.1, 1.0 },    -- Dowdun Reach: purple
+        { 1.0, 0.05, 0.05 },  -- Umbral Sands: red
     },
     -- How often the outline on minions inside Rupture's circle is updated while aiming.
     outlineMs = 100,

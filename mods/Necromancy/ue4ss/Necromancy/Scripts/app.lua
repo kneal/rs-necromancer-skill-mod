@@ -807,7 +807,7 @@ end
 -- with the wisp art. Usage: glow <name> [brightness] or glow <r> <g> <b> [brightness]; brightness multiplies the
 -- edge's glow strength (default 1); the body always stays at the original strength. The body is always config.soulBodyColour; the colour named is the edge.
 local GLOW_COLOURS = { purple = { 0.6, 0.1, 1.0 }, red = { 1.0, 0.05, 0.05 }, green = { 0.1, 1.0, 0.2 },
-    blue = { 0.1, 0.3, 1.0 }, gold = { 1.0, 0.7, 0.05 }, white = { 1.0, 1.0, 1.0 }, cyan = { 0.0, 0.9, 1.0 } }
+    blue = { 0.1, 0.3, 1.0 }, gold = { 1.0, 0.7, 0.05 }, orange = { 1.0, 0.4, 0.0 }, white = { 1.0, 1.0, 1.0 }, cyan = { 0.0, 0.9, 1.0 } }
 function commands.glow(arg)
     arg = arg or "gold"
     local name, bright = arg:match("^(%a+)%s*([%d.]*)$")
@@ -818,7 +818,7 @@ function commands.glow(arg)
         if r then rgb = { tonumber(r), tonumber(g), tonumber(b) } end
     end
     bright = tonumber(bright) or 1
-    if not rgb then return say("glow: give purple, red, green, blue, gold, white, cyan or three numbers") end
+    if not rgb then return say("glow: give purple, red, green, blue, gold, orange, white, cyan or three numbers") end
     say("glow: " .. game.soulOverlayParams())
     local any = false
     for _, m in ipairs(minions.all(registry)) do
