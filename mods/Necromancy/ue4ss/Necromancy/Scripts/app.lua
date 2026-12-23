@@ -1064,7 +1064,7 @@ function commands.probeuse()
 end
 
 -- Probe (friendly fire, 2026-12-23): which game functions a hit passes through, so one between two of our minions can
--- be stopped before it lands. probedamage lists the candidates that exist; watchdamage hooks them all for 30 s and logs
+-- be stopped before it lands. probedamage lists the candidates that exist; watchdamage hooks them all for 90 s and logs
 -- each call (the first 5 per function in full, then counts). Watching only: nothing is changed.
 function commands.probedamage()
     local found = game.damageFunctions()
@@ -1072,10 +1072,12 @@ function commands.probedamage()
     for _, f in ipairs(found) do say("  " .. f.path .. "(" .. f.params .. ")") end
 end
 local damageWatch = nil
+local damageFns = nil   -- the lookup takes ~13 s in game, so it is done once
 function commands.watchdamage()
-    damageWatch = { untilT = now + 30, counts = {} }
+    damageFns = damageFns or game.damageFunctions()
+    damageWatch = { untilT = now + 90, counts = {} }
     local hooked = 0
-    for _, f in ipairs(game.damageFunctions()) do
+    for _, f in ipairs(damageFns) do
         local path = f.path
         local ok, err = host.hook(path, function(self, ...)
             if not damageWatch or now > damageWatch.untilT then return end
@@ -1088,7 +1090,7 @@ function commands.watchdamage()
         end)
         if ok then hooked = hooked + 1 else say("watchdamage: can't hook " .. path .. ": " .. tostring(err):sub(1, 80)) end
     end
-    say(string.format("watchdamage: watching %d function(s) for 30 s; start a fight with two minions close together", hooked))
+    say(string.format("watchdamage: watching %d function(s) for 90 s; start a fight with two minions close together", hooked))
 end
 local function watchDamage()
     if damageWatch and now > damageWatch.untilT then
