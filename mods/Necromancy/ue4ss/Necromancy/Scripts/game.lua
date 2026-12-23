@@ -257,21 +257,24 @@ function M.glow(actor, rgb, brightness)
             local okCopy, copy = pcall(function() return actor.Mesh:CreateDynamicMaterialInstance(i, mat, FName("None")) end)
             local set = {}
             if okCopy and valid(copy) then
-                -- The soul body's colour is very bright (ColorD (4, 8, 50) on the green hatchling, 2026-12-23), so ours
-                -- is scaled to the same strength: its brightest part matches the original's brightest, times brightness.
-                local strength = 1
-                safe(function()
-                    mat.VectorParameterValues:ForEach(function(_, e)
-                        local c = e:get().ParameterValue
-                        strength = math.max(strength, c.R, c.G, c.B)
-                    end)
-                end)
+                -- Which setting makes the body purple isn't known: ColorD (the copy's own, (4, 8, 50)) wasn't it
+                -- (11:35, still purple). The parent MI_VFX_Soul_Master / M_VFX_Soul_01 also name EmissiveTint,
+                -- TintEmisive, IridiscentColor and GlowColor (cooked strings). Each is read from the copy (it inherits
+                -- the parent's), and set to our colour at the same strength times brightness, if it has one.
                 local top = math.max(colour.R, colour.G, colour.B, 0.001)
-                local k = strength / top * brightness
-                local body = { R = colour.R * k, G = colour.G * k, B = colour.B * k, A = 1.0 }
-                for _, pname in ipairs(colours) do
-                    if pcall(function() copy:SetVectorParameterValue(FName(pname), body) end) then
-                        table.insert(set, string.format("%s=(%.1f,%.1f,%.1f)", pname, body.R, body.G, body.B))
+                for _, pname in ipairs({ "ColorD", "EmissiveTint", "TintEmisive", "IridiscentColor", "GlowColor" }) do
+                    local okRead, c = pcall(function() return copy:K2_GetVectorParameterValue(FName(pname)) end)
+                    if okRead and c then
+                        local strength = math.max(c.R, c.G, c.B)
+                        local note = string.format("%s was (%.2f,%.2f,%.2f)", pname, c.R, c.G, c.B)
+                        if strength > 0 then
+                            local k = strength / top * brightness
+                            local v = { R = colour.R * k, G = colour.G * k, B = colour.B * k, A = c.A or 1.0 }
+                            if pcall(function() copy:SetVectorParameterValue(FName(pname), v) end) then
+                                note = note .. string.format(" now (%.1f,%.1f,%.1f)", v.R, v.G, v.B)
+                            end
+                        end
+                        table.insert(set, note)
                     end
                 end
                 if nums["Emissive"] and brightness ~= 1 then
