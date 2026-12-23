@@ -129,3 +129,14 @@ The Dark Altar's glow is two layers of materials on the Ensouled class (read fro
 `art/items/soul_wisp.py`) instead of the altar's purple; the edge glow takes the soul's region colour.
 - **Brightness (Neal, 11:41): the body stays at the original strength.** At ×2 the green washes out ("the more we add
   the more washed out the design looks"). Brightness only ever applies to the edge.
+
+## The Ensouled goblin as the minion, glowing on its own (2026-12-23 13:40, Tester, Mod Testing)
+
+Follower asset pointed at `BP_AI_MeleeGoblin_Ensouled_Character_C` (power 2); the glow runs on every summon.
+
+- The glow applied by itself: gold edge (Brynmoor placeholder) and every soul part (`MI_VFX_Soul_GoblinMelee_Helmet`,
+  `_Outfit`, ...) turned from the altar's purple to the wisp green. **Neal: "all of that worked as expected".**
+- Friendly, follows, Triplicate copies it (4 minions), Scout sends them (one ARRIVED in 5.2 s), Last Rites blesses
+  and extends it (+15 s on a kill). They fight on their own: hits of 57 and 93, three goblins killed, each kill
+  credited (+20 XP). A copy's stray hit on another minion was given back as before.
+- Not yet seen: one of our Ensouled goblins dying (does the player get the altar's Prayer XP or loot?).
