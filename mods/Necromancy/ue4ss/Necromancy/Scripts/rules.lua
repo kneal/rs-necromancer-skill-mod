@@ -98,4 +98,9 @@ function M.frameStats(deltas)
     return #deltas / sum, worst
 end
 
+-- P22 Crowd: a minion far from you that isn't moving has frozen (beside you it is only idle).
+function M.crowdStuck(speedCmS, metres)
+    return metres > config.crowdStuckM and speedCmS < config.crowdStillSpeed
+end
+
 return M

@@ -729,3 +729,12 @@ def test_frame_stats_give_average_fps_and_the_worst_frame(lua, mods):
     fps, worst = stats(lua.table(0.02, 0.02, 0.02, 0.04))
     assert round(fps) == 40 and round(worst * 1000) == 40
     assert stats(lua.table()) == (None, None)
+
+
+def test_a_minion_is_stuck_when_far_from_you_and_not_moving(lua, mods):
+    # P22 Crowd: goblins froze in place while the player walked away (2026-12-22).
+    cfg, stuck = mods["config"], mods["rules"].crowdStuck
+    far, slow = cfg.crowdStuckM + 1, cfg.crowdStillSpeed - 1
+    assert stuck(slow, far)
+    assert not stuck(slow, cfg.crowdStuckM - 1)          # standing beside you is just idle
+    assert not stuck(cfg.crowdStillSpeed + 1, far)       # walking towards you

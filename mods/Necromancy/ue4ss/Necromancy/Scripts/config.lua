@@ -75,6 +75,9 @@ return {
     crowdStep = 5,
     crowdSeconds = 240,
     crowdReportSeconds = 3,
+    -- A crowd minion this far from you (metres) moving slower than this (cm/s) counts as frozen.
+    crowdStuckM = 8,
+    crowdStillSpeed = 20,
     -- A minion called off one has its AI stopped while it walks back: woken within this far of you, or after this long.
     brainWakeM = 4,
     brainPauseSeconds = 3,

@@ -749,11 +749,35 @@ function commands.crowd(arg)
         if d then table.insert(frames.deltas, d) end
     end)
 end
+-- Probe P22: which of the game's AI lists each minion is in (the crowd froze at 25, 2026-12-22).
+function commands.aiload()
+    local keys = {}
+    for _, m in ipairs(minions.all(registry)) do table.insert(keys, m.handle) end
+    local load, err = game.aiLoad(keys)
+    if not load then return say("aiload: " .. err) end
+    local parts = {}
+    for label, n in pairs(load.lists) do table.insert(parts, label .. " " .. tostring(n)) end
+    table.sort(parts)
+    say("aiload: " .. table.concat(parts, "; "))
+    for _, line in ipairs(load.managers) do say("aiload: movement " .. line) end
+    for _, m in ipairs(minions.all(registry)) do
+        local speed, metres = game.motion(actors[m.handle])
+        say(string.format("aiload: %s %s: %s; speed %s cm/s, %s m from you", m.kind, m.handle:match("(%d+)$") or "?",
+            load.member[m.handle], speed and string.format("%.0f", speed) or "?", metres and string.format("%.1f", metres) or "?"))
+    end
+end
 local function reportFrames()
     if not frames or now < frames.next then return end
     local fps, worst = rules.frameStats(frames.deltas)
-    say(string.format("crowd: %d minions out (%d horde), %s fps, worst frame %s ms, %d samples", minions.count(registry),
-        hordeCount(), fps and string.format("%.0f", fps) or "?", worst and string.format("%.0f", worst * 1000) or "?", #frames.deltas))
+    local moving, stuck = 0, 0
+    for _, m in ipairs(minions.all(registry)) do
+        local speed, metres = game.motion(actors[m.handle])
+        if speed and speed >= config.crowdStillSpeed then moving = moving + 1 end
+        if speed and rules.crowdStuck(speed, metres) then stuck = stuck + 1 end
+    end
+    say(string.format("crowd: %d minions out (%d horde), %d moving, %d stuck, %s fps, worst frame %s ms, %d samples",
+        minions.count(registry), hordeCount(), moving, stuck, fps and string.format("%.0f", fps) or "?",
+        worst and string.format("%.0f", worst * 1000) or "?", #frames.deltas))
     frames.deltas, frames.next = {}, now + config.crowdReportSeconds
 end
 

@@ -702,6 +702,75 @@ function M.targetFunctions()
     return found
 end
 
+-- Probe P22 (crowd froze at 25): the game's AI lists, read-only. usmap 271820: DominionAISubsystem
+-- { AllActiveAi: Set, AllAiCharacters: Set, TickableAis: Array, CharactersToPrioritize: Set, PriorityManager:
+-- AIPriorityManager { PriorityBuckets: Array<PriorityBucket { Characters: Array }> } }.
+-- Returns { lists = { name = count or error text }, member = { key = "in AllActiveAi, TickableAis, bucket 2" } }.
+function M.aiLoad(keys)
+    local sub = FindFirstOf("DominionAISubsystem")
+    if not valid(sub) then return nil, "DominionAISubsystem not found" end
+    local out, sets = { lists = {}, member = {} }, {}
+    local function read(label, get)
+        local names, n = {}, 0
+        local ok, err = pcall(function()
+            get():ForEach(function(a, b)
+                local obj = (b or a):get()        -- a TSet passes the element first, a TArray second (aiload run 1)
+                n = n + 1
+                if valid(obj) then names[full(obj)] = true end
+            end)
+        end)
+        out.lists[label] = ok and n or ("unreadable: " .. tostring(err):match("[^\n]*"):sub(-90))
+        sets[label] = names
+    end
+    read("AllAiCharacters", function() return sub.AllAiCharacters end)
+    read("AllActiveAi", function() return sub.AllActiveAi end)
+    read("TickableAis", function() return sub.TickableAis end)
+    read("CharactersToPrioritize", function() return sub.CharactersToPrioritize end)
+    local buckets = {}
+    pcall(function()
+        sub.PriorityManager.PriorityBuckets:ForEach(function(i, b)
+            table.insert(buckets, i)
+            read("bucket " .. i, function() return b:get().Characters end)
+        end)
+    end)
+    for _, key in ipairs(keys) do
+        local inside = {}
+        for _, label in ipairs({ "AllAiCharacters", "AllActiveAi", "TickableAis", "CharactersToPrioritize" }) do
+            if sets[label] and sets[label][key] then table.insert(inside, label) end
+        end
+        for _, i in ipairs(buckets) do
+            if sets["bucket " .. i][key] then table.insert(inside, "bucket " .. i) end
+        end
+        out.member[key] = #inside > 0 and table.concat(inside, ", ") or "in none"
+    end
+    -- The movement managers (usmap: AIMovementManagerBase { RegisteredProxies, ProxiesToProcess: Array };
+    -- the melee, ranged, fleeing and unreachable ones add BudgetMicroseconds: Int).
+    out.managers = {}
+    for _, field in ipairs({ "MeleeMovementManager", "RangedMovementManager", "FleeingMovementManager",
+                             "UnreachableTargetMovementManager" }) do
+        local mgr = safe(function() return sub[field] end, nil)
+        if valid(mgr) then
+            local function count(list) return safe(function() return mgr[list]:GetArrayNum() end, "?") end
+            table.insert(out.managers, string.format("%s registered %s, waiting %s, budget %s us", field:gsub("MovementManager", ""),
+                tostring(count("RegisteredProxies")), tostring(count("ProxiesToProcess")),
+                tostring(safe(function() return mgr.BudgetMicroseconds end, "?"))))
+        else
+            table.insert(out.managers, field .. " missing")
+        end
+    end
+    return out
+end
+
+-- Probe P22: how fast an actor moves (AActor::GetVelocity, UE 5.6 Actor.h:1608, cm/s) and how far it is from you
+-- (metres), or nil.
+function M.motion(actor)
+    if not valid(actor) then return nil end
+    local v = safe(function() return actor:GetVelocity() end, nil)
+    local here, there = M.playerPosition(), safe(function() return location(actor) end, nil)
+    if not (v and here and there) then return nil end
+    return math.sqrt(v.X * v.X + v.Y * v.Y), distanceM(here, there)
+end
+
 -- Probe: what a minion's AI holds about its target (usmap: DominionAIController.ThreatSystem: AiThreatSystem
 -- { LastSelectedActorTimestamp, DamageInstigators }; AIController:GetFocusActor is engine AIModule). Read-only.
 function M.targetInfo(actor)
