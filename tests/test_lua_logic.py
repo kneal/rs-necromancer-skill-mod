@@ -738,3 +738,14 @@ def test_a_minion_is_stuck_when_far_from_you_and_not_moving(lua, mods):
     assert stuck(slow, far)
     assert not stuck(slow, cfg.crowdStuckM - 1)          # standing beside you is just idle
     assert not stuck(cfg.crowdStillSpeed + 1, far)       # walking towards you
+
+
+def test_a_stuck_minion_is_sent_back_to_you_after_a_few_seconds_then_not_too_often(lua, mods):
+    # P22: in a crowd, minions blocked at a rock go idle and never follow again (2026-12-22, 11 of 25).
+    cfg, nudge = mods["config"], mods["rules"].shouldNudge
+    after, every = cfg.unstickAfterSeconds, cfg.unstickEverySeconds
+    assert not nudge(None, None, 100)                       # not stuck
+    assert not nudge(100, None, 100 + after - 0.1)          # only just stopped
+    assert nudge(100, None, 100 + after)
+    assert not nudge(100, 100 + after, 100 + after + every - 0.1)   # ordered a moment ago
+    assert nudge(100, 100 + after, 100 + after + every)

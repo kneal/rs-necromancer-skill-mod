@@ -635,6 +635,31 @@ local function keepPeace()
     end
 end
 
+-- P22: a minion far from you, standing still with nothing to fight, has given up following (in a crowd they block each
+-- other at rocks and go idle for good). After a few seconds it is ordered back to you, and again while it stays stuck.
+local stuckSince = {}        -- minion -> when it was first seen stuck
+local nudgedAt = {}          -- minion -> when it was last ordered back
+local function unstick()
+    local seen = {}
+    for _, m in ipairs(minions.all(registry)) do
+        local actor = actors[m.handle]
+        local speed, metres = game.motion(actor)
+        if speed and rules.crowdStuck(speed, metres) and not game.currentTarget(actor) then
+            seen[m.handle] = true
+            stuckSince[m.handle] = stuckSince[m.handle] or now
+            if rules.shouldNudge(stuckSince[m.handle], nudgedAt[m.handle], now) then
+                nudgedAt[m.handle] = now
+                local here = game.playerPosition()
+                local status, err = nil, "you have no position"
+                if here then status, err = game.walkTo(actor, { x = here.X, y = here.Y, z = here.Z }) end
+                say(string.format("unstick: ordered your %s %s back from %.1f m (stuck %.0f s; walk order %s)", m.kind,
+                    m.handle:match("(%d+)$") or "?", metres, now - stuckSince[m.handle], tostring(status or err)))
+            end
+        end
+    end
+    for handle in pairs(stuckSince) do if not seen[handle] then stuckSince[handle], nudgedAt[handle] = nil, nil end end
+end
+
 -- Probe (peaceful animals): the effects on each minion, and the follower data's summon effect.
 function commands.effects()
     for _, m in ipairs(minions.all(registry)) do
@@ -1154,6 +1179,7 @@ local function tick()
     try("target watch", watchTargets)
     try("peace watch", watchPeace)
     try("keep the peace", keepPeace)
+    try("unstick", unstick)
     try("friends watch", watchFriends)
     for _, d in ipairs(minions.due(registry, now, function(h) return game.distanceToPlayer(actors[h]) end)) do
         local m = minions.get(registry, d.handle)

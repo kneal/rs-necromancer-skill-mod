@@ -103,4 +103,11 @@ function M.crowdStuck(speedCmS, metres)
     return metres > config.crowdStuckM and speedCmS < config.crowdStillSpeed
 end
 
+-- A stuck minion (crowdStuck, no target) is ordered back to you once it has stood stuck unstickAfterSeconds, and
+-- again every unstickEverySeconds while it stays stuck (P22: blocked minions go idle and never follow again).
+function M.shouldNudge(stuckSince, lastNudge, now)
+    if not stuckSince or now - stuckSince < config.unstickAfterSeconds then return false end
+    return lastNudge == nil or now - lastNudge >= config.unstickEverySeconds
+end
+
 return M

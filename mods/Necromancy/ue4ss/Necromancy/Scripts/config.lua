@@ -78,6 +78,9 @@ return {
     -- A crowd minion this far from you (metres) moving slower than this (cm/s) counts as frozen.
     crowdStuckM = 8,
     crowdStillSpeed = 20,
+    -- A stuck minion with no target is ordered back to you after this long, and again this often while it stays stuck.
+    unstickAfterSeconds = 3,
+    unstickEverySeconds = 4,
     -- A minion called off one has its AI stopped while it walks back: woken within this far of you, or after this long.
     brainWakeM = 4,
     brainPauseSeconds = 3,
