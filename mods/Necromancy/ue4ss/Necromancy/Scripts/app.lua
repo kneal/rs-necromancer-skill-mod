@@ -1026,6 +1026,7 @@ function commands.buffs() giveTestItems("buffs", 2) end
 function commands.weapon() giveTestItems("weapon", 1) end
 function commands.staff() giveTestItems("staff", 1); giveTestItems("staffRunes", 200) end    -- fire spells near our minions
 function commands.dragon() giveTestItems("dragon", 1); giveTestItems("food", 5) end
+function commands.meal() giveTestItems("food", 5); giveTestItems("water", 5) end    -- food and water only, no gear
 function commands.axe() giveTestItems("axe", 1) end
 -- Test tools (Dark Altar look, 2026-12-23): "bones" gives 5 of each family's ensouled remains; "prayer [level]" raises
 -- Prayer to that level (default 99) so every reanimation tier is open; "altar" puts the Dark Altar in front of you,

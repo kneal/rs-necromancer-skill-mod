@@ -2068,6 +2068,8 @@ M.TEST_ITEMS = {
         "/ScornedWilderness/Gameplay/Character/Player/Equipment/Cape/ITEM_Cape_Dragonslayer.ITEM_Cape_Dragonslayer",
     },
     food = { "/Game/Gameplay/Items/Consumables/Food/Items/v3/ITEM_Consumable_RoastDinner.ITEM_Consumable_RoastDinner" },
+    -- From the game's asset list (2026-12-23).
+    water = { "/Game/Gameplay/Items/Consumables/Food/Items/v3/ITEM_Consumable_Water_Clean.ITEM_Consumable_Water_Clean" },
     -- Things that put a timer on screen, to trace for the minion countdown: a potion, a drink and a meal.
     buffs = {
         "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_Focused_T3_Attack.ITEM_Consumable_Potion_Focused_T3_Attack",
