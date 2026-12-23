@@ -971,7 +971,9 @@ local function watchHits()
             if (onOurs or h.victim == "YOU") and not byOurs and h.by then attackedUsAt[h.by] = now end
             if st then
                 if byOurs and onOurs then st.ownHits, st.ownDamage = st.ownHits + 1, st.ownDamage + (h.amount or 0) end
-                if h.victim == "YOU" then
+                if h.victim and h.victim:find("^BUILDING ") then
+                    if byOurs then st.oursHitBuildings = st.oursHitBuildings + 1 else st.othersHitBuildings = st.othersHitBuildings + 1 end
+                elseif h.victim == "YOU" then
                     if byOurs then st.oursHitYou = st.oursHitYou + 1 else st.othersHitYou = st.othersHitYou + 1 end
                 elseif onOurs and not byOurs then st.enemyHits = st.enemyHits + 1
                 elseif byOurs then st.oursHits = st.oursHits + 1 end
@@ -1312,7 +1314,7 @@ local function look(name, detail)
 end
 local function freshStats()
     return { ownHits = 0, ownDamage = 0, oursHitYou = 0, othersHitYou = 0, enemyHits = 0, oursHits = 0, giveBacks = 0,
-        minionDeaths = 0, ownKills = 0, lateRemoved = 0 }
+        minionDeaths = 0, ownKills = 0, lateRemoved = 0, oursHitBuildings = 0, othersHitBuildings = 0 }
 end
 local function append(list, more) for _, step in ipairs(more) do table.insert(list, step) end return list end
 -- Summons `id` into c[key] = { handle | fail }.
@@ -1552,6 +1554,8 @@ function scenarios.building()
             end
             check("our minions fight beside the building", st.oursHits > 0, st.oursHits .. " hits on enemies")
             check("no building piece loses health", #hurt == 0, #hurt == 0 and (#c.pieces .. " watched") or table.concat(hurt, "; "))
+            check("our minions never hit a building", st.oursHitBuildings == 0, st.oursHitBuildings .. " hit(s) from ours")
+            say(string.format("selftest: info: enemies hit a building %d time(s)", st.othersHitBuildings))
         end,
     })))
 end

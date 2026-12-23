@@ -988,6 +988,13 @@ function M.newHits(radiusM)
         local key = full(ai)
         if key and at and distanceM(at, here) <= radiusM then table.insert(all, { actor = ai, key = key, at = at }) end
     end
+    -- Building pieces that are actors can be hit too (selftest building, 15:38: bench 635 -> 403); count them as victims,
+    -- labelled "BUILDING <name>", so the log says who hit them.
+    local pieces = {}
+    for _, b in ipairs(safe(function() return FindAllOf("BaseBuildingActor") end, nil) or {}) do
+        local at = safe(function() return location(b) end, nil)
+        if at and distanceM(at, here) <= radiusM then table.insert(pieces, { key = "BUILDING " .. M.shortName(b), at = at }) end
+    end
     local seen = {}
     for _, a in ipairs(all) do
         local function read(list)
@@ -1001,6 +1008,10 @@ function M.newHits(radiusM)
                     for _, b in ipairs(all) do
                         local d = distanceM(b.at, spot)
                         if b.key ~= a.key and d < best then victim, best = b.key, d end
+                    end
+                    for _, b in ipairs(pieces) do
+                        local d = distanceM(b.at, spot)
+                        if d < best then victim, best = b.key, d end
                     end
                     table.insert(out, { by = a.key, amount = e.Amount, victim = victim, metres = best })
                 end

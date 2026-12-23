@@ -254,3 +254,8 @@ So nothing shows splash on players, but drain that fast hides it: the check now 
 **Selftest player, fed (15:32): PASS.** No hunger drain (0.0 a second), no guard on Neal. A hatchling and two copies
 fought 3 goblins 3 m ahead (13 hits on enemies): Neal's health stayed **100 -> 100**. One run; the splash didn't reach
 the player. `guardme` stays built but off.
+
+**Selftest building (15:38): FAIL.** Beside the starting bench: a hatchling and two copies fought 3 goblins 4 m ahead.
+`BP_Crafting_StartingBench` 635 -> 403, `BP_Crafting_Rune_Altar` 38 -> 0. Who hit them isn't known yet: wild goblins
+hitting buildings is the game's own behaviour, ours isn't (rule 1). The hit tracker now counts building actors as victims
+("BUILDING <name>"). Walls Neal built aren't actors (lightweight pieces): only 3 building actors in the world.
