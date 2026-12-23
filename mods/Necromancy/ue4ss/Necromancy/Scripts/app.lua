@@ -1484,6 +1484,23 @@ function scenarios.player()
         end,
     }))
 end
+-- How much health you lose in 45 s with nothing around: the baseline for "selftest player" (hunger, thirst and
+-- tiredness drained Neal fast, 2026-12-23 15:25).
+function scenarios.drain()
+    return {
+        dismissStep(),
+        function(c)
+            game.boostHealth(config.selftestPlayerHealth)
+            c.hp = game.playerHealth()
+            return 45
+        end,
+        function(c)
+            local hp = game.playerHealth()
+            say(string.format("selftest: info: with no fight, your health went %s -> %s in 45 s", tostring(c.hp), tostring(hp)))
+        end,
+    }
+end
+
 -- The same steps, doing nothing once c.skip is set.
 local function unlessSkipped(list)
     local out = {}
@@ -1530,7 +1547,7 @@ function commands.selftest(arg)
     local names = arg and { arg } or order
     local steps = {}
     for _, n in ipairs(names) do
-        if not scenarios[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry, player, building)") end
+        if not scenarios[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry, player, building, drain)") end
         table.insert(steps, function() say("selftest: --- " .. n); st = freshStats() end)
         append(steps, scenarios[n]())
     end
