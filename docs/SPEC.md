@@ -64,14 +64,16 @@ boss, summon it, scout it in, triple it, then rupture all three before they run 
   ground around you instead of needing corpses. The horde is one family drawn from **the land you stand on**, with a
   mix of fighting styles: goblins in Brynmoor, Garou in Ghornfell, and the dead (zombies, skeletons, Rotsworn) in
   Fellhollow. The game's own spawn tables say what lives where (`docs/probes/07-world-spawns.md`). A rare leader may
-  rise with them (a Garou thane). Whether a dragon becomes a seventh spell at 99, with Night of the Living
-  Dead moving to 85, depends on whether the Skills screen holds seven spells.
+  rise with them (a Garou thane). **No dragon spell** (Neal, 2026-12-23): with the crafting redesign a dragon is a
+  recipe like any other (its colour's skull + wisps summons that colour's hatchling), so Last Rites stays and
+  Night of the Living Dead stays at 99.
 - **Big minions (Neal, 2026-12-23, after the Zogre and dragon tests):** **no Zogre minions**, and never a full-size
   dragon. Full-size big monsters come with the boss health bar across the screen and fight like wild monsters (the
   adult green dragon went after animals and its attacks hurt Neal). **Dragon hatchlings are fine as minions**: the
   game's own built-for-reanimation `…_Ensouled_Character` classes (green, blue, red, black) are hatchlings, which the
-  Dark Altar spawns at normal-enemy size. The dragon spell summons a hatchling in the colour of its skull
-  (`docs/probes/07-world-spawns.md`). A hatchling test as a minion comes first.
+  Dark Altar spawns at normal-enemy size. A dragon skull's recipe summons a hatchling in its colour
+  (`docs/probes/07-world-spawns.md`; the green hatchling worked as a minion, 2026-12-23). Each summonable monster
+  needs its own follower data asset; today there is one, pointed at the goblin.
 - Spells cost runes and have cooldowns *(tune)*. Night of the Living Dead has the longest, 15 minutes
   to start, then Triplicate at 5 minutes.
 - Copies have 40% of the original's health and damage *(tune)*. A copy can't be copied or raised.

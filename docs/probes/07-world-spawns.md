@@ -147,3 +147,5 @@ Follower asset pointed at `BP_AI_MeleeGoblin_Ensouled_Character_C` (power 2); th
 - `enemies 3`: each goblin's drops were rolled 2 s after it appeared, by region and family (`drop: ... (power 2) will
   drop a region 1 wisp` twice, `... a goblin skull` once; the third rolled nothing).
 - **Neal: "everything worked as expected"** (the drops, the wisp items).
+- Neal also crafted a soulbearer at the workbench from 3 Brynmoor wisps + a goblin skull and summoned with it: "it
+  worked". The whole loop (kill, drop, craft, summon, glow) works.
