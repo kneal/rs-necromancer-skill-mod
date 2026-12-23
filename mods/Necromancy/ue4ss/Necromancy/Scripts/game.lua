@@ -1959,6 +1959,52 @@ function M.guardOff(classPath)
     if not ok then return "can't take off: " .. tostring(err) end
     return listHas(tpl, mod) and "STILL ON" or "off"
 end
+-- The guard on the player (SPEC 5 rule 1, 2026-12-23): hatchling splash hit Neal for 66 and 58 (selftest player,
+-- 15:22). DominionPlayerCharacter [139] PlayerDamageComponent : DamageComponent (usmap), so it has DamageModifiers.
+-- Our modifier only zeroes a hit whose attacker is a DominionAICharacter carrying it, so enemies still hurt the player
+-- and the player's own hits are unchanged. Added to the live component (a creature's ignores a late add, 14:40) and to
+-- the template, which the next spawn copies. UNPROBED. Returns a status for the log.
+function M.guardPlayer()
+    local mod, pawn = guardModifier(), M.playerPawn()
+    if not valid(mod) then return "guard asset not loadable" end
+    if not pawn then return "no player" end
+    local parts = {}
+    local live = safe(function() return pawn.PlayerDamageComponent end, nil)
+    if valid(live) then
+        if listHas(live, mod) then table.insert(parts, "live: already on")
+        else
+            local ok = pcall(function() local l = live.DamageModifiers; l[l:GetArrayNum() + 1] = mod end)
+            table.insert(parts, "live: " .. (ok and listHas(live, mod) and "on" or "can't add"))
+        end
+    else table.insert(parts, "live: no PlayerDamageComponent") end
+    -- The template: a native component is a default subobject on each class's default object; a Blueprint one is
+    -- "<class>:<name>_GEN_VARIABLE". Try both up the class chain.
+    local liveName = valid(live) and safe(function() return live:GetFName():ToString() end, nil) or "PlayerDamageComponent"
+    local cls, found = safe(function() return pawn:GetClass() end, nil), nil
+    while valid(cls) and not found do
+        local clsPath = (full(cls) or ""):match("%s(%S+)$") or "?"
+        local cdoPath = clsPath:gsub("%.([^.]+)$", ".Default__%1")
+        for _, path in ipairs({ clsPath .. ":" .. liveName .. "_GEN_VARIABLE", cdoPath .. "." .. liveName }) do
+            local tpl = StaticFindObject(path)
+            if valid(tpl) and not found then found = tpl; table.insert(parts, "template " .. path:match("([^/]+)$")) end
+        end
+        cls = safe(function() return cls:GetSuperStruct() end, nil)
+    end
+    if found then
+        if listHas(found, mod) then table.insert(parts, "already on")
+        else
+            local ok = pcall(function() local l = found.DamageModifiers; l[l:GetArrayNum() + 1] = mod end)
+            table.insert(parts, ok and listHas(found, mod) and "on" or "can't add")
+        end
+    else table.insert(parts, "template: not found") end
+    return table.concat(parts, "; ")
+end
+function M.playerGuarded()
+    local mod, pawn = guardModifier(), M.playerPawn()
+    local live = pawn and safe(function() return pawn.PlayerDamageComponent end, nil)
+    return valid(mod) and valid(live) and listHas(live, mod)
+end
+
 -- Whether a live creature carries the guard.
 function M.guarded(actor)
     local comp, mod = damageComponentOf(actor), guardModifier()

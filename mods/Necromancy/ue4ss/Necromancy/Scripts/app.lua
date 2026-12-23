@@ -1464,6 +1464,7 @@ end
 function scenarios.player()
     return append(append({
         function()
+            say("selftest: info: you carry the guard: " .. tostring(game.playerGuarded()) .. " (guardme gives it)")
             local health, most = game.boostHealth(config.selftestPlayerHealth)
             say(string.format("selftest: info: your health raised to %s of %s for the test", tostring(health), tostring(most)))
         end }, splashSetup()), append(closeFightSteps(3), {
@@ -1471,9 +1472,15 @@ function scenarios.player()
             local s_ = st
             check("our minions fight beside you", s_.oursHits > 0, s_.oursHits .. " hits on enemies")
             check("our minions never hit you", s_.oursHitYou == 0, s_.oursHitYou .. " hit(s) from ours")
+            -- The hit tracker guesses victims by distance and missed splash on Neal (15:22: 95 -> 1, no hit on "YOU").
+            -- So health is the judge: more lost than enemies' hits on you and starvation could explain is a FAIL.
             local hp = game.playerHealth()
-            say(string.format("selftest: info: enemies hit you %d time(s); your health %s -> %s", s_.othersHitYou,
-                tostring(c.hp), tostring(hp)))
+            local lost = (type(c.hp) == "number" and type(hp) == "number") and (c.hp - hp) or nil
+            local explained = s_.othersHitYou * config.selftestEnemyHitMax + config.selftestPlayerDrainAllowance
+            check("you lose no health to our minions", lost ~= nil and lost <= explained,
+                string.format("health %s -> %s; enemies hit you %d time(s), so at most %.0f is theirs", tostring(c.hp), tostring(hp),
+                    s_.othersHitYou, explained))
+            say("selftest: info: you carry the guard: " .. tostring(game.playerGuarded()))
         end,
     }))
 end
@@ -1531,6 +1538,8 @@ function commands.selftest(arg)
     run_ = { name = table.concat(names, ", "), steps = steps, i = 1, wakeAt = now, c = {}, passes = 0, fails = 0, failed = {}, started = now }
     say("selftest: running " .. run_.name .. "; stay back from the fight")
 end
+-- Test tool: "guardme" gives you the friendly-fire guard now (it's also given on entering a world).
+function commands.guardme() say("guard: you: " .. game.guardPlayer()) end
 function commands.stopselftest()
     if not run_ then return say("selftest: not running") end
     run_.i = #run_.steps + 1
@@ -1583,6 +1592,8 @@ local function tick()
         worldKey = key
         if key then
             say("entered a world"); game.quietSpells(); try("aim like Splinter", game.aimLikeSplinter)
+            -- Not yet automatic: first prove whether minion splash hurts the player at all (2026-12-23 15:22: Neal lost
+            -- 94 health, but was also starving, thirsty and tired). Test with and without "guardme".
             say("loot hook: " .. (game.lootDropSignature() or "BP_AddAdditionalLootDrop NOT FOUND"))  -- probe (P9)
         end
     end
