@@ -795,14 +795,13 @@ function M.destroy(actor)
 end
 
 function M.exists(actor) return valid(actor) end
--- True once an actor is destroyed. UE4SS's IsValid stays true for a destroyed actor until garbage collection (the
--- selftest, 15:12: bodies gone on screen, IsValid true); KismetSystemLibrary.IsValid also checks the garbage mark.
--- UNPROBED. Returns nil if neither can tell.
+-- True once an actor is destroyed. UE4SS's IsValid stays true for a destroyed actor until garbage collection, and so
+-- does KismetSystemLibrary.IsValid (selftest, 15:12 and 15:14: bodies gone on screen). AActor:IsActorBeingDestroyed
+-- is a BlueprintCallable UFUNCTION (UE 5.6 Engine/Classes/GameFramework/Actor.h:2141), set when destruction starts
+-- and never cleared. Returns nil if it can't be read.
 function M.gone(actor)
     if not valid(actor) then return true end
-    local alive = safe(function() return StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"):IsValid(actor) end, nil)
-    if alive == nil then return nil end
-    return not alive
+    return safe(function() return actor:IsActorBeingDestroyed() end, nil)
 end
 
 -- True only when the game says so; an unreadable state is never treated as dead.
