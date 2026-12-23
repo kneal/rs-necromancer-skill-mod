@@ -194,3 +194,16 @@ Found on the way: **the hatchlings' area attacks hit our other minions.** A hatc
 goblin (given back), and a later 78 hit killed it before anything could be given back (`your skull goblin_warrior
 died`, killed by a hatchling copy). Hatchlings also hit each other for 110 a swing. Giving health back afterwards
 can't undo a killing blow, so splash between minions needs preventing, not repairing (SPEC 5 rule 1).
+
+## Friendly fire: where a hit passes (2026-12-23 14:34, Tester, Mod Testing)
+
+`probedamage` found 11 of the candidates (by class and name from the exe strings and usmap):
+`DominionAICharacter:BP_CanDamageEachOther`; `DamageComponent:` `BP_OnWillReceiveDamage`, `BP_OnWillReceivePointDamage`,
+`BP_OnDamageReceived`, `BP_OnPointDamageReceived`, `BP_OnAnyDamageReceived`, `CanBeDamagedBy(Instigator) -> bool`,
+`ApplyDamageFromGameplayEffect`; `DamageModifier:ModifyDamage`; `DamageFunctionLibrary:ApplyDamage`;
+`DamageInflictionComponent:Multicast_ApplyDamage`. All 11 hooked.
+
+**Run 2 (goblin, hatchling and two copies vs 3 goblins): none of the 11 were called,** while the log recorded 7
+`OUR OWN` hits and many others during the 30 s watch. (Run 1 was empty because the fight began after the watch ended.)
+So a creature's hit goes through native code only, and no Lua hook can stop it before it lands. Wild goblins never
+hit each other, so the game does filter its own kind somewhere native.
