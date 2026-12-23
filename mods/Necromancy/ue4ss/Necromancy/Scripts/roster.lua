@@ -31,6 +31,19 @@ local rows = {
             ["/ScornedWilderness/Gameplay/AI/Goblin/BP_AI_ScornedWilderness_ShieldGoblin_Character.BP_AI_ScornedWilderness_ShieldGoblin_Character_C"] = 1,
         },
     },
+    -- Big minion test (2026-12-23), not playable: no items. Class paths from the game's asset list and spawn points.
+    -- The summon uses the one follower data asset, so assets/90-probe-goblin-follower.jsonc must point at the
+    -- same class for the test (one install each).
+    {
+        id = "zogre", name = "Zogre", powerLevel = 5, role = "melee", enabled = false,
+        class = "/FutureMajorVersion/Gameplay/AI/ZombieFaction/Zogre/BP_AI_Zogre_Character.BP_AI_Zogre_Character_C",
+        follower = "/UmbralSands/Gameplay/AI/Kalphite_Faction/Kalphite_Friend/DA_Kalphite_Friend.DA_Kalphite_Friend",
+    },
+    {
+        id = "dragon_green", name = "Green Dragon", powerLevel = 5, role = "large", enabled = false,
+        class = "/Game/Gameplay/AI/DragonLesser/BP_AI_DragonLesserGreen_Character.BP_AI_DragonLesserGreen_Character_C",
+        follower = "/UmbralSands/Gameplay/AI/Kalphite_Faction/Kalphite_Friend/DA_Kalphite_Friend.DA_Kalphite_Friend",
+    },
 }
 
 local M = { rows = rows }

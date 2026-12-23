@@ -774,6 +774,16 @@ function commands.crowd(arg)
         if d then table.insert(frames.deltas, d) end
     end)
 end
+-- Big minion test (2026-12-23): "big zogre" or "big dragon_green" summons one as your minion for 2 minutes. The follower
+-- data asset must already point at that class (assets/90-probe-goblin-follower.jsonc); the log names what appeared.
+function commands.big(arg)
+    local row = roster.byId(arg or "zogre")
+    if not row then return say("big: give zogre or dragon_green") end
+    enqueue({ row = row, kind = "skull", seconds = 120,
+        onDone = function(handle) say("big: " .. row.id .. " appeared as " .. game.shortName(actors[handle])) end,
+        onFail = function(reason) say("big: " .. row.id .. " failed: " .. reason) end })
+    say("big: summoning a " .. row.name)
+end
 -- Probe P22: which of the game's AI lists each minion is in (the crowd froze at 25, 2026-12-22).
 function commands.aiload()
     local keys = {}
