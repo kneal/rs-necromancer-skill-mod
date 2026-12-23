@@ -109,3 +109,21 @@ class for 14 monsters under `/Game/Gameplay/AI/Ensouled/`: Cow, DragonBlack/Blue
 GarouBerserker (`MediumBeast`), GarouKing (`ThaneBeast_MiniBoss`), Goblin (`MeleeGoblin`), KalphiteGuardian,
 KotHaar_Ket, RatKing (`ColossalRat`), Zamorakian (`Melee2HBlackKnight`), Zogre, Zombie. They are the better base for
 big minions; next test: the green hatchling as the follower class.
+
+## The soul glow, recoloured (2026-12-23, Tester, Mod Testing, test command `glow`)
+
+The Dark Altar's glow is two layers of materials on the Ensouled class (read from its cooked file), no code:
+
+- **The edge:** the overlay `MI_VFX_Soul_Overlay_01` (parent `M_Surge_Overlay_Decoy`), put in the mesh's overlay slot.
+  Settings read in game: `Color 1` (1, 0, 0), `Color 2` (1, 0.16, 0), `Emmissive Mult` 3. A copy
+  (`KismetMaterialLibrary.CreateDynamicMaterialInstance`) with our colours, put on with `SetOverlayMaterial`: **works**
+  (gold rim, screenshot 11:30); `Emmissive Mult` × 3 makes it brighter (11:32).
+- **The body:** ghostly materials per part (`MI_VFX_Soul_GreenDragon_Body/Head/Wings`, parent `MI_VFX_Soul_Master`,
+  base `M_VFX_Soul_01`). A per-slot copy (`PrimitiveComponent.CreateDynamicMaterialInstance`) is on the mesh (read back
+  11:35). The purple is **all of** `ColorD` (4, 8, 50), `EmissiveTint` (0.5, 0, 3), `IridiscentColor` (0.18, 0.06, 1)
+  and `GlowColor` (1.6, 0.34, 1.05); `ColorD` alone changed nothing visible. Setting all four, each at its own
+  strength, turned the whole hatchling gold (11:36). **Neal: "You got it!", "definitely better".**
+- Only the 14 Ensouled classes have the soul body. The overlay works on any mesh.
+
+**Decided (Neal, 2026-12-23):** every minion's body is the soul wisp's green (`config.soulBodyColour`, from
+`art/items/soul_wisp.py`) instead of the altar's purple; the edge glow takes the soul's region colour.

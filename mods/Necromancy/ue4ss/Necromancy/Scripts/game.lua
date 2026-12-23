@@ -205,7 +205,8 @@ function M.soulOverlayParams()
     if not valid(mi) then return "overlay not found" end
     return "overlay settings: " .. vectorParams(mi)
 end
-function M.glow(actor, rgb, brightness)
+-- rgb colours the edge (the overlay); bodyRgb, if given, the soul body (else rgb too).
+function M.glow(actor, rgb, brightness, bodyRgb)
     brightness = brightness or 1
     if not valid(actor) then return "gone" end
     local colour = { R = rgb[1], G = rgb[2], B = rgb[3], A = 1.0 }
@@ -257,11 +258,12 @@ function M.glow(actor, rgb, brightness)
             local okCopy, copy = pcall(function() return actor.Mesh:CreateDynamicMaterialInstance(i, mat, FName("None")) end)
             local set = {}
             if okCopy and valid(copy) then
-                -- Which setting makes the body purple isn't known: ColorD (the copy's own, (4, 8, 50)) wasn't it
-                -- (11:35, still purple). The parent MI_VFX_Soul_Master / M_VFX_Soul_01 also name EmissiveTint,
+                -- ColorD alone (the copy's own, (4, 8, 50)) left it purple (11:35); with all five set the whole
+                -- hatchling turned gold (11:36, Neal: "You got it!"). The parent MI_VFX_Soul_Master / M_VFX_Soul_01 also name EmissiveTint,
                 -- TintEmisive, IridiscentColor and GlowColor (cooked strings). Each is read from the copy (it inherits
                 -- the parent's), and set to our colour at the same strength times brightness, if it has one.
-                local top = math.max(colour.R, colour.G, colour.B, 0.001)
+                local bc = bodyRgb and { R = bodyRgb[1], G = bodyRgb[2], B = bodyRgb[3] } or colour
+                local top = math.max(bc.R, bc.G, bc.B, 0.001)
                 for _, pname in ipairs({ "ColorD", "EmissiveTint", "TintEmisive", "IridiscentColor", "GlowColor" }) do
                     local okRead, c = pcall(function() return copy:K2_GetVectorParameterValue(FName(pname)) end)
                     if okRead and c then
@@ -269,7 +271,7 @@ function M.glow(actor, rgb, brightness)
                         local note = string.format("%s was (%.2f,%.2f,%.2f)", pname, c.R, c.G, c.B)
                         if strength > 0 then
                             local k = strength / top * brightness
-                            local v = { R = colour.R * k, G = colour.G * k, B = colour.B * k, A = c.A or 1.0 }
+                            local v = { R = bc.R * k, G = bc.G * k, B = bc.B * k, A = c.A or 1.0 }
                             if pcall(function() copy:SetVectorParameterValue(FName(pname), v) end) then
                                 note = note .. string.format(" now (%.1f,%.1f,%.1f)", v.R, v.G, v.B)
                             end
