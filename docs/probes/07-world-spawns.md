@@ -44,3 +44,21 @@ back roughly every 3–4 hours of play. Placed spawn points in the world can ove
 
 Read `bShouldRespawn`, `RespawnDuration` and `PowerLevel` on loaded `BP_SpawnPoint_*` actors, and
 `DominionAISettings.DynamicSpawnRaritySettings`, with a probe command.
+
+## What monsters drop (loot tables, read 2026-12-23)
+
+Source: `DT_EnemyLootDropTable`, `DT_LootDropTable` and their Dowdun Reach copies (`LootDropEnemyTableRow` →
+`TablesByPowerLevel` → `LootDropTableRow.Resources`: item, min–max, `DropChance` in percent). 143 monster rows.
+`DT_CompositeEnemyLootDropTable*` merge these and weren't decoded.
+
+- **Every family already has its own soul item:** `ITEM_Resources_Ensouled_Bones_<Goblin|Garou|Thane|Skeleton|Zombie|Zogre|
+  Rat_King|Cow|Zamorakian|Dragon_Green|Dragon_Blue|Dragon_Red|Dragon_Black>` and `Ensouled_Ashes_<Demon|Kalphite|KotHaar>`,
+  **3%** per kill. They are Prayer items (`EnsouledItemData`: `AIClass`, `bUseItemPowerLevelForAISpawn`, `AIPowerLevel`):
+  offered at the hidden Dark Altar, they bring the monster back to fight for Prayer XP (guides on the Luminance update).
+- **Every fighting family drops a loot pack 100% of the time:** `GoblinPack`, `GarouPack` (Garou and thanes),
+  `SkeletonPack` (skeletons and Rotsworn), `ZombiePack`, `ZogrePack`, `KutPack` (KotHaar), `Pack_Zamorak_Mage/Warrior`,
+  `Pack_Ashes_Demonic_Small/Lesser`.
+- **Signature materials at 100%:** `Bone_Undead` (all undead), `Shell_Kalphite_Fragments` and `Wing_Kalphite*`,
+  `Corpse_Fur` (Zogres only), `Skin_Dragon_<Green|Blue|Red>_Lesser` and `Bones_Dragon` (every dragon),
+  `Alpha_Wolf_Skin` (elite wolf), `Abyssal_Ashes`. Goblins and Garou have nothing unique besides their pack.
+- `Currency_SoulFragment` (the game's own currency) drops 100% from undead, 20 from a Zogre, 40–50 from a green dragon.
