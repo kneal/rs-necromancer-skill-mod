@@ -10,6 +10,17 @@ A blank **Unreal Engine 5.6** project used only to cook mod content (it's not th
   is cooked (`Config/DefaultGame.ini`) and packed (`--filter` in `config.ini`).
 - `Scripts/import_icons.py` imports `art/icons/T_*_eyes.png` as UI textures (UserInterface2D, no mips).
 
+## Game data assets (the stub module)
+
+`Source/Dominion` is a stub of the game's own `Dominion` module: just enough to author assets of its classes
+(`FollowerDataAsset`, 2026-12-23). The cook writes fields by position, so its fields must match the game's usmap
+exactly, in order. It is never shipped; the game has the real module. `Source/NecromancyCook` holds editor helpers.
+
+- Build once, and after any change in `Source/` (needs MSVC Build Tools and a .NET Framework 4.x SDK):
+  `"C:\Program Files\Epic Games\UE_5.6\Engine\Build\BatchFiles\Build.bat" RSDragonwildsEditor Win64 Development -Project=<abs path>/unreal/RSDragonwilds.uproject -WaitMutex`
+- `Scripts/make_followers.py` makes one follower data asset per summonable monster under
+  `/Game/Mods/Necromancy/Followers` (run it like `import_icons.py`, below).
+
 ## Loop
 
 1. Import, headless (no window):

@@ -781,11 +781,11 @@ function commands.crowd(arg)
         if d then table.insert(frames.deltas, d) end
     end)
 end
--- Big minion test (2026-12-23): "big zogre" or "big dragon_green" summons one as your minion for 2 minutes. The follower
--- data asset must already point at that class (assets/90-probe-goblin-follower.jsonc); the log names what appeared.
+-- Test tool (2026-12-23): "big <roster id>" summons that monster as your minion for 2 minutes, through its row's own
+-- follower data asset (default dragon_green); the log names what appeared.
 function commands.big(arg)
-    local row = roster.byId(arg or "zogre")
-    if not row then return say("big: give zogre or dragon_green") end
+    local row = roster.byId(arg or "dragon_green")
+    if not row then return say("big: give a roster id, e.g. dragon_green or goblin_warrior") end
     enqueue({ row = row, kind = "skull", seconds = 120,
         onDone = function(handle) say("big: " .. row.id .. " appeared as " .. game.shortName(actors[handle])) end,
         onFail = function(reason) say("big: " .. row.id .. " failed: " .. reason) end })

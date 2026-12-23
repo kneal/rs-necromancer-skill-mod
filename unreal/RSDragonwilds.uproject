@@ -16,5 +16,17 @@
 			"Name": "AndroidFileServer",
 			"Enabled": false
 		}
+	],
+	"Modules": [
+		{
+			"Name": "Dominion",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "NecromancyCook",
+			"Type": "Editor",
+			"LoadingPhase": "Default"
+		}
 	]
 }

@@ -51,19 +51,13 @@ local rows = {
             recipe = "RECIPE_Necromancy_Soulbearer_Goblin",
         },
     },
-    -- Big minion test (2026-12-23), not playable: no items. Class paths from the game's asset list and spawn points.
-    -- The summon uses the one follower data asset, so assets/90-probe-goblin-follower.jsonc must point at the
-    -- same class for the test (one install each). It points at the goblin now. Neal: no Zogre minions; dragon
-    -- hatchlings yes (SPEC 2).
-    {
-        id = "zogre", name = "Zogre", powerLevel = 5, role = "melee", enabled = false,
-        class = "/FutureMajorVersion/Gameplay/AI/ZombieFaction/Zogre/BP_AI_Zogre_Character.BP_AI_Zogre_Character_C",
-        follower = "/UmbralSands/Gameplay/AI/Kalphite_Faction/Kalphite_Friend/DA_Kalphite_Friend.DA_Kalphite_Friend",
-    },
+    -- Not playable yet (no items): the green dragon hatchling, the Dark Altar's Ensouled class. Its own follower data
+    -- asset, cooked from the stub Dominion module (unreal/Scripts/make_followers.py, 2026-12-23), so it can be out
+    -- alongside goblins. Test: `big dragon_green`. Neal: no Zogre minions (SPEC 2), so the Zogre row is gone.
     {
         id = "dragon_green", name = "Green Dragon Hatchling", powerLevel = 5, role = "large", enabled = false,
         class = "/Game/Gameplay/AI/Ensouled/DragonGreen/BP_AI_DragonHatchlingGreen_Ensouled_Character.BP_AI_DragonHatchlingGreen_Ensouled_Character_C",
-        follower = "/UmbralSands/Gameplay/AI/Kalphite_Faction/Kalphite_Friend/DA_Kalphite_Friend.DA_Kalphite_Friend",
+        follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_HatchlingGreen.DA_Necromancy_Follower_HatchlingGreen",
     },
 }
 

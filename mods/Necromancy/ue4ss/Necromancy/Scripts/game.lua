@@ -372,7 +372,8 @@ function M.startSummon(row)
     if valid(safe(function() return comp.Follower end, nil)) then
         return nil, "your follower slot is in use (dismiss your other follower first)"
     end
-    local da = loadObject(row.follower)
+    -- Our own follower assets (unreal/Scripts/make_followers.py, 2026-12-23) are in our pak, not the game's list.
+    local da = row.follower:find("^/Game/Mods/Necromancy/") and loadModAsset(row.follower) or loadObject(row.follower)
     if not valid(da) then return nil, "follower data asset not loadable: " .. row.follower end
     if try("ToggleFollower", function() comp:ToggleFollower(da); return true end) ~= true then
         return nil, "ToggleFollower failed"
