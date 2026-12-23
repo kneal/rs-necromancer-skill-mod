@@ -109,8 +109,11 @@ return {
     xpKeepSeconds = 10,
     summonWatchMs = 10,        -- how often to look for a summoned monster (P12)
     -- A minion lands 60-140 ms after the call or not at all (no room, 2026-12-21). Long enough for a slow computer:
-    -- giving up too early would hand the skull back and leave a goblin behind.
-    summonTimeoutSeconds = 2,
+    -- giving up too early would hand the skull back and leave a goblin behind. 2 s was too short once: a Triplicate
+    -- copy landed after it, unglowing and unguarded, when Neal paused the game mid-summon (2026-12-23 14:59). One that
+    -- lands even later is removed at once.
+    summonTimeoutSeconds = 5,
+    lateSummonWatchSeconds = 15,   -- how long to keep looking for a summon that landed after the timeout
     -- M3: how long after a Soulbearer skull's use starts to wait for it to leave the slot (the use
     -- animation plays first), before deciding the use was blocked.
     skullUseWaitSeconds = 5,

@@ -222,3 +222,16 @@ with `1 [DA_ExcludeAIDamage]`, `ModifyDamage` ran 5 times in the fight (amounts 
 hit that goblin **for 0, twice** (`<- OUR OWN ... for 0`). Wild goblins spawned after got it too, so ours hit them for 0.
 So: a modifier must be in place when the creature spawns; one added later is never used. `ModifyDamage` sees only the
 attacker (`DamageInfo.Instigator`), not the victim, because one modifier object is shared by every creature that lists it.
+
+## The friendly-fire guard in game (2026-12-23 14:58, Tester, Mod Testing): PASS
+
+`DA_Necromancy_NoFriendlyFire` (ours, `unreal/Scripts/make_modifiers.py`) goes on the class's damage template while
+each minion is summoned. The goblin, the hatchling and its copy were all born carrying it (`guard: minion carries it:
+true; template off`); the hatchling's template was found too. In `enemies 3`: a copy hit the hatchling **for 0**, no
+health had to be given back, our hatchling still killed all three goblins (110, 95), and they still hit it (34).
+(First run: Lua's `==` is false for two handles to one object, so the check said false and the guard never came off
+the template; fixed by comparing full names.)
+
+A Triplicate copy landed after the 2 s summon timeout while Neal had paused the game: it came out purple (no glow),
+unguarded and untracked. Now: 5 s timeout, the guard stays on the template that long, and anything landing later is
+removed at once (`summon: a ... landed after we gave up on it`). **Unprobed.**

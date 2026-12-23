@@ -173,11 +173,27 @@ local function watchClosely()
     end)
 end
 
+-- A summon given up on can still land later (14:59): it would be a stray follower with no glow or guard. Until
+-- lateSummonWatchSeconds have passed, or the next summon starts, anything landing in that slot is removed at once.
+local late = nil   -- { comp, untilT, id }
+local function removeLate()
+    if not late then return end
+    local actor = game.takeSummoned(late.comp)
+    if actor then
+        say(string.format("summon: a %s landed after we gave up on it; removed: %s", late.id, tostring(game.destroy(actor))))
+        late = nil
+    elseif now > late.untilT then
+        late = nil
+    end
+end
+
 local function runSummons()
+    if not active then removeLate() end
     if active then
         if not takeActive() and now - active.started > config.summonTimeoutSeconds then
             local s = active
             active = nil
+            late = { comp = s.comp, untilT = now + config.lateSummonWatchSeconds, id = s.row.id }
             if config.friendlyFireGuard then say("guard: template " .. game.guardOff(s.row.class)) end
             if s.onFail then s.onFail("the monster did not appear") end
         end
@@ -185,6 +201,7 @@ local function runSummons()
     end
     local s = table.remove(queue, 1)
     if not s then return end
+    late = nil   -- the slot is shared: from here, whatever lands is this summon's (and it is guarded)
     s.called = game.clock()
     if config.friendlyFireGuard then say("guard: " .. game.guardOn(s.row.class)) end
     local comp, err = game.startSummon(s.row)
