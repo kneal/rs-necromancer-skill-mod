@@ -12,11 +12,12 @@ live in data files, never in code.
 
 ## 1. The loop
 
-1. **Kill.** Monsters drop a **Soul Wisp** of their kind (called a Wraith Ember until
-   2026-12-21; ids and code still say "ember") as normal loot: almost every kill for easy
-   monsters, less often for harder ones. Rarely they also drop a **skull** of their kind.
-2. **Craft.** At an **Ossuary Altar**, combine wisps and one skull of the same monster into a
-   **soulbearer skull** of it. Your Necromancy level decides which monsters you can craft.
+1. **Kill.** Every hostile kill can drop **Soul Wisps** of the region it lived in (called a Wraith Ember until
+   2026-12-21; ids and code still say "ember"). Often it also drops a **skull** of its family: goblin, Garou,
+   skeleton, and so on. See section 4 (crafting redesign, Neal 2026-12-23).
+2. **Craft.** At an **Ossuary Altar**, combine wisps and one family skull, then **pick which monster of that family**
+   you are making: a goblin warrior, archer or shield goblin. The result is a **soulbearer skull** of that monster.
+   Your Necromancy level decides which monsters you can craft.
 3. **Summon.** A soulbearer skull is a consumable, like food or a potion. Put it on your toolbar and
    use it: the monster appears beside you as your minion for a limited time, and the skull is used up.
    The summon should look like it: a use animation on your character and the monster appearing with
@@ -28,7 +29,7 @@ Wisps, skulls and soulbearer skulls are ordinary items. They stack, sit in chest
 or traded like food and potions. The game saves them. The mod's own save section holds only a copy of your
 highest Necromancy XP (P25).
 
-The moment to build toward: farm Abyssal demons for wisps and a skull, craft one, carry it to a
+The moment to build toward: farm Abyssal demons for a demon skull and wisps, craft one, carry it to a
 boss, summon it, scout it in, triple it, then rupture all three before they run out.
 
 ## 2. Spells
@@ -59,6 +60,12 @@ boss, summon it, scout it in, triple it, then rupture all three before they run 
   doesn't count against the minion cap, but it has a limit of its own: **8** (Neal, 2026-12-22, after P22: the game
   runs 20-25 friendly goblins, but meets you with groups of 5-6, so a bigger horde is impractical). The horde can't be
   copied or extended.
+- **Night of the Living Dead, direction agreed** (Neal, 2026-12-22; details still open): the dead claw up out of the
+  ground around you instead of needing corpses. The horde is one family drawn from **the land you stand on**, with a
+  mix of fighting styles: goblins in Brynmoor, Garou in Ghornfell, and the dead (zombies, skeletons, Rotsworn) in
+  Fellhollow. The game's own spawn tables say what lives where (`docs/probes/07-world-spawns.md`). A rare leader may
+  rise with them (a Garou thane, a Zogre). Whether a dragon becomes a seventh spell at 99, with Night of the Living
+  Dead moving to 85, depends on a dragon minion test and on whether the Skills screen holds seven spells.
 - Spells cost runes and have cooldowns *(tune)*. Night of the Living Dead has the longest, 15 minutes
   to start, then Triplicate at 5 minutes.
 - Copies have 40% of the original's health and damage *(tune)*. A copy can't be copied or raised.
@@ -109,7 +116,7 @@ from skill level:
 | Second Chance works more often | About 0.36% | 60%, from 25% at level 1 (built in M2) |
 | **Soul Recovery:** chance to get a wisp back when a skull minion's time ends | 0.25% | About 25% |
 
-- **Soul Recovery** gives back one wisp of that monster at most. It never applies to raised
+- **Soul Recovery** gives back one wisp of that monster's region at most. It never applies to raised
   corpses, copies or Night of the Living Dead's horde. It's our version of Ranged's ammo recovery.
 - **Longest life:** the level bonus and Last Rites stack, so a 5 minute minion can reach about
   15 minutes at 99. Neal is fine with that: they earned it.
@@ -133,32 +140,58 @@ the normal combat way.
 
 ## 4. Drops and recipes
 
-| Power level | Example | Wisp drop | Skull drop | Wisps per skull | Lasts |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Giant rat | 90% | 35% | 3 | 2 min |
-| 2 | Goblin warrior | 85% | 30% | 4 | 2 min |
-| 3 | Dire wolf | 70% | 22% | 5 | 3 min |
-| 4 | Abyssal demon | 60% | 18% | 6 | 4 min |
-| 5 | Zogre | 50% | 15% | 8 | 5 min |
-| 6–7 | Hellhound, Kalphite guardian | 40% | 10% | 10 | 5 min |
-| Boss | Velgar, Imaru, Kalphite queen | Decide in M5 | | | 1 min |
+**Redesigned with Neal 2026-12-23** after reading the game's spawn and loot tables (`docs/probes/07-world-spawns.md`).
+The first design gave every monster its own wisp and skull. That meant about three items per monster, and rare
+monsters (a Zogre comes back every 3-4 hours of play) almost never dropped theirs. Now:
 
-All of it *(tune)*. **Built so far (2026-12-20) differs:** the goblin drops a wisp 50% and a skull 10% of the time, and
-a soulbearer skull costs 3 wisps and 1 skull (Neal, 2026-12-20, after 19 kills gave 13 wisps and 2 skulls). M3's full run decides which numbers stay. A first goblin skull takes about 5 kills on average; wisps are the
-slower part, so spare skulls pile up. **Neal, 2026-12-17: spare skulls are fine for now.**
+**Soul Wisps: one per region.** Any hostile kill can drop wisps of its region. Tougher monsters drop more; wildlife
+drops few or none *(tune)*. The region is the monster's **power level**, which the game already sets by region, so the
+mod never has to work out where you are:
 
+| Wisp | Power level | Region (the game's own names) | Colour |
+| --- | --- | --- | --- |
+| 1 | 1-2 | Brynmoor | *(pick with the art)* |
+| 2 | 3-4 | Ghornfell (Fractured Plains, Stormtouched Highlands) | |
+| 3 | 5 | Fellhollow | |
+| 4 | 6 | Dowdun Reach | |
+| 5 | 7 | Umbral Sands | |
+
+- Each wisp gets **its own colour** and a description naming its region, the way the game's farm plots say "Plants
+  found in Fellhollow grow better in this plot" (`ST_Farming`). The wisp art is already built to be recoloured.
+- Scorned Wilderness (power level 8 in its tables) and Luminance aren't placed yet. Decide when the roster gets there.
+- Idea (Neal, 2026-12-23): a minion **glows its wisp's colour**, as the game's reanimated monsters glow the colour of
+  the Dark Altar's circle. Find how the game does it first.
+
+**Skulls: one per family, dropped often.** Families follow the game's own loot packs and ensouled remains: goblins,
+Garou, skeletons (with Rotsworn), zombies, Kalphites, KotHaar, Zamorakians, demons and rats. Grunts drop their family
+skull about 30% of the time *(tune)*. **Elites and big monsters have their own skull, dropped on every kill**: the
+Garou thane, the Zogre and each colour of dragon. A dragon is rare, so killing one should always pay. Bosses: decide in M5.
+
+**The recipe:** wisps + one family skull, then **pick the monster at the bench**. Each monster in a family is its own
+recipe using the same skull (Neal: "You want to pick what you're crafting, not just a random enemy").
+
+| Power level | Wisps | Lasts |
+| --- | --- | --- |
+| 1-2 | 3 | 2 min |
+| 3-4 | 5 | 3-4 min |
+| 5 | 8 | 5 min |
+| 6-7 | 10 | 5 min |
+
+All *(tune)*. A recipe takes wisps of the monster's own tier, and its power level sets the Necromancy level needed (section 3).
+
+- **Not yet built.** The goblin today drops its own wisp 50% and skull 10% (every goblin, runts at half; Neal,
+  2026-12-20), and a soulbearer skull costs 3 wisps + 1 skull. Its wisp becomes the Brynmoor wisp and its skull the
+  goblin family skull. Nothing is released, so their ids can still change.
+- **Uniqueness within a family** (Neal, 2026-12-23: parked). Members of a family should still feel different. Revisit
+  when the roster grows.
+- **Not used:** the game's ensouled remains (Prayer's Dark Altar items, 3%) and its family loot packs. They belong to
+  other parts of the game and stay as they are.
 - **Raised corpses** last half as long as the same monster summoned from a skull.
 - The **Ossuary Altar** is a crafting bench. If a new bench proves too hard, the recipes go on an
   existing bench first and the altar comes later.
-- **Every goblin drops the same items** (Neal, 2026-12-20): warriors, archers, shield goblins and the other variants at the
-  normal chances, runts at half. For now every goblin skull summons a warrior.
-- **Idea: one set of drops, crafted differently** (Neal, 2026-12-20; for the Ossuary Altar and M5, not decided). All goblins
-  drop the same wisp and skull, and one extra ingredient at the bench picks the minion, such as a sword for a warrior or a
-  bow for an archer. Keep it to one extra, easy to get item, so farming stays the main cost. Each kind still needs its own
-  soulbearer item and minion test.
 - **It has to feel strong.** A summoned monster keeps its real attacks, health and power level.
   Nobody farms a weak copy twice.
-- **Ideas parked from the first design**, to decide after M3: mastery (cheaper skulls after many
+- **Ideas parked from the first design**, to decide later: mastery (cheaper skulls after many
   summons) and feeding a spare skull to a living minion for more time. The survivor refund became
   Soul Recovery (section 3).
 
@@ -523,7 +556,7 @@ and a goblin must look different, and so must a sword goblin and a bow goblin, w
 monster. Suggested, not decided: the icon is already built in layers, so draw one small picture per **family** (goblin,
 rat, skeleton) and one small **badge** per fighting style (sword, bow, shield, staff), and let the mod stack them. Ten
 families and four badges make 40 icons from 14 drawings. The same pieces could serve the skull items and the bench's
-"extra ingredient picks the minion" idea (section 4). Also decide then how a copy looks different from its original.
+family skulls and the pick-the-monster recipes at the bench (section 4). Also decide then how a copy looks different from its original.
 
 ### M6: the quest
 
@@ -574,7 +607,8 @@ Not legal advice.
 ## 10. Open questions for Neal
 
 1. ~~Can other players trade souls?~~ **Decided 2026-12-17: yes.** They're items, like food and potions.
-2. Should a raised monster look undead (ghostly tint)? Assumed yes, if it's cheap to do.
+2. Should a raised monster look undead (ghostly tint)? Assumed yes, if it's cheap to do. **2026-12-23:** Neal liked how
+   the game's reanimated monsters glow; the idea is a glow in the colour of the minion's wisp (section 4).
 3. What do boss skulls cost and how do they drop? Decide in M5 after trying one.
 4. Mastery and feeding (section 4): keep either of them? Decide after M3.
 5. ~~Which spells come next?~~ **Decided 2026-12-17:** Scout, Last Rites and Night of the Living Dead
