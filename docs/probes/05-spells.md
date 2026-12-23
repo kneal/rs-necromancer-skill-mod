@@ -460,4 +460,7 @@ Test tools: `crowd N` (friendly horde goblins, not counted against the cap; logs
   7 hits between our own goblins, 4 given back. Neal: "it was fine; a limited number were useful". Only so many fit
   round one boss. "In a crowd of tiny, with ranged and melee, it might feel powerful; without that, not so much." So a
   horde's worth depends on M5's mixed roster (ranged behind melee).
-- **Against a horde:** not yet run (`enemies 20`).
+- **Against a horde** (15 of ours vs 20 hostile goblins): all 20 enemies dead in ~1.5 min, 12 of ours lost; ~87 fps
+  average, lowest 64; 7 hits between our own, 6 given back. Neal: "kinda cool but impractical for how the game works;
+  I'd only ever see groups of 5-6".
+- **Result: passed.** Horde limit **8** (Neal, 2026-12-22).

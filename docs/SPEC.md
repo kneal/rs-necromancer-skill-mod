@@ -56,8 +56,9 @@ boss, summon it, scout it in, triple it, then rupture all three before they run 
   probes/05-spells.md). A minion sees animals as hostile and the mod can't change that; planned with our own goblin class in M5.
 - **Last Rites** also counts kills by the blessed minion's copies. Copies' own time is never extended.
 - **Night of the Living Dead** never raises bosses, and only raises monsters on the roster. Its horde
-  doesn't count against the minion cap, but it has a limit of its own, set by what probe P22 shows the
-  game can handle. The horde can't be copied or extended.
+  doesn't count against the minion cap, but it has a limit of its own: **8** (Neal, 2026-12-22, after P22: the game
+  runs 20-25 friendly goblins, but meets you with groups of 5-6, so a bigger horde is impractical). The horde can't be
+  copied or extended.
 - Spells cost runes and have cooldowns *(tune)*. Night of the Living Dead has the longest, 15 minutes
   to start, then Triplicate at 5 minutes.
 - Copies have 40% of the original's health and damage *(tune)*. A copy can't be copied or raised.
