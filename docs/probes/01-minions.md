@@ -214,3 +214,11 @@ and returns 0 when `DamageInfo.Instigator` casts to `DominionAICharacter`. Our m
 `DamageModifiers` lists are empty. **Added to a live goblin minion (attempt 1): no effect.** The list read back
 `1 [DA_ExcludeAIDamage]`, but a hatchling still hit it for 95 and its `ModifyDamage` was called 0 times in 90 s. Maybe
 the list is copied into the native half at spawn. Attempt 2: add it to the class default before summoning.
+
+**Attempt 2 (14:45): PASS, the modifier works when it is on the template.** The damage component is a Blueprint
+component; its template is `BP_AI_Biped_Base_C:BP_AiDamageComponent_GEN_VARIABLE` (found from a live goblin's class
+chain; shared by every goblin-type creature). With `DA_ExcludeAIDamage` added to it, a goblin summoned after was born
+with `1 [DA_ExcludeAIDamage]`, `ModifyDamage` ran 5 times in the fight (amounts 95, 95, 56, 95, 95), and the hatchling
+hit that goblin **for 0, twice** (`<- OUR OWN ... for 0`). Wild goblins spawned after got it too, so ours hit them for 0.
+So: a modifier must be in place when the creature spawns; one added later is never used. `ModifyDamage` sees only the
+attacker (`DamageInfo.Instigator`), not the victim, because one modifier object is shared by every creature that lists it.
