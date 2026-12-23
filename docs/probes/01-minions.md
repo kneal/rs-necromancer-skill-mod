@@ -250,3 +250,7 @@ So that check logs `LOOK`, and a screenshot judges it (two screenshots, 15:12 an
 thirsty and tired, and agrees that's the cause ("very unlikely its the dragons or i'd die": a hatchling hit is 95-110).
 So nothing shows splash on players, but drain that fast hides it: the check now measures drain first and says LOOK
 "eat and drink first" when it is too fast. `guardme` (guard on the player) is built, not automatic, not needed so far.
+
+**Selftest player, fed (15:32): PASS.** No hunger drain (0.0 a second), no guard on Neal. A hatchling and two copies
+fought 3 goblins 3 m ahead (13 hits on enemies): Neal's health stayed **100 -> 100**. One run; the splash didn't reach
+the player. `guardme` stays built but off.
