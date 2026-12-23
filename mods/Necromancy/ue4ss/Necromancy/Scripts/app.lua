@@ -1082,7 +1082,7 @@ local function readCommand()
     if not f then return nil end
     local text = f:read("*a") or ""
     f:close()
-    return text:match("^%s*(%d+)%s+([%w%-]+)%s*(%S*)")
+    return text:match("^%s*(%d+)%s+([%w%-]+)%s*(.-)%s*$")
 end
 
 -- ---------------------------------------------------------------- tick
