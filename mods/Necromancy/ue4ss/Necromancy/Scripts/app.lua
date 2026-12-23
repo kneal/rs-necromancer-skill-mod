@@ -1398,7 +1398,7 @@ function scenarios.cleanup()
         end,
         function(c)
             local left = 0
-            for _, a in pairs(c.kept) do if game.exists(a) then left = left + 1 end end
+            for _, a in pairs(c.kept) do if game.gone(a) ~= true then left = left + 1 end end
             check("dismiss empties the list", minions.count(registry) == 0, minions.count(registry) .. " left")
             check("dismiss removes every body", left == 0, left .. " still in the world")
         end,
@@ -1424,7 +1424,7 @@ function scenarios.expiry()
         function(c)
             if not c.e.handle then return end
             check("it leaves the list when its time is up", not minions.get(registry, c.e.handle))
-            check("its body is removed", not game.exists(c.actor))
+            check("its body is removed", game.gone(c.actor) == true, tostring(game.gone(c.actor)))
         end,
     })
 end
