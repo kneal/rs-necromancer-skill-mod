@@ -147,6 +147,9 @@ local function takeActive()
     say(string.format("summoned %s %s for %.0f s (friendly=%s)", active.kind, active.row.id, active.seconds,
         tostring(game.attitudeToPlayer(actor) == "0")))
     say("aim: minion targetable " .. game.untargetable(actor))
+    if config.friendlyFireGuard then
+        say(string.format("guard: minion carries it: %s; template %s", tostring(game.guarded(actor)), game.guardOff(active.row.class)))
+    end
     if config.soulGlow then
         -- The soul glow (Neal, 2026-12-23): wisp-green body (Ensouled monsters only), edge in the soul's region colour.
         local region = rules.soulRegion(active.row.powerLevel)
@@ -175,6 +178,7 @@ local function runSummons()
         if not takeActive() and now - active.started > config.summonTimeoutSeconds then
             local s = active
             active = nil
+            if config.friendlyFireGuard then say("guard: template " .. game.guardOff(s.row.class)) end
             if s.onFail then s.onFail("the monster did not appear") end
         end
         return
@@ -182,8 +186,10 @@ local function runSummons()
     local s = table.remove(queue, 1)
     if not s then return end
     s.called = game.clock()
+    if config.friendlyFireGuard then say("guard: " .. game.guardOn(s.row.class)) end
     local comp, err = game.startSummon(s.row)
     if not comp then
+        if config.friendlyFireGuard then game.guardOff(s.row.class) end
         if s.onFail then s.onFail(err) end
         return
     end

@@ -67,6 +67,9 @@ return {
     -- The soul glow (Neal, 2026-12-23): every minion's ghostly body is this green, the soul wisp's own (art/items/
     -- soul_wisp.py), instead of the Dark Altar's purple; only the edge glow takes the soul's region colour.
     soulGlow = true,
+    -- The friendly-fire guard (SPEC 5 rule 1, 2026-12-23): every minion is born carrying our damage modifier, which
+    -- zeroes a hit from anything else carrying it, so minions can't hurt each other. Off: only health given back.
+    friendlyFireGuard = true,
     soulBodyColour = { 0.18, 0.90, 0.24 },
     -- The edge glow of each region's souls, 1 Brynmoor to 5 Umbral Sands (rules.soulRegion). Picked by Neal on a
     -- glowing goblin, 2026-12-23 13:47. The wisp items use the same colours (SPEC 4).

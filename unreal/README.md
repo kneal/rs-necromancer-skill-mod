@@ -20,6 +20,9 @@ exactly, in order. It is never shipped; the game has the real module. `Source/Ne
   `"C:\Program Files\Epic Games\UE_5.6\Engine\Build\BatchFiles\Build.bat" RSDragonwildsEditor Win64 Development -Project=<abs path>/unreal/RSDragonwilds.uproject -WaitMutex`
 - `Scripts/make_followers.py` makes one follower data asset per summonable monster under
   `/Game/Mods/Necromancy/Followers` (run it like `import_icons.py`, below).
+- `Scripts/make_modifiers.py` makes the friendly-fire guard, `BP_Necromancy_NoFriendlyFire` and its instance, under
+  `/Game/Mods/Necromancy/DamageModifiers`. Its graph is built in C++ (`Source/NecromancyCook`), since Python can't add
+  graph nodes. The editor's log (`Saved/Logs/RSDragonwilds.log`) shows each link and the compiler's result.
 
 ## Loop
 

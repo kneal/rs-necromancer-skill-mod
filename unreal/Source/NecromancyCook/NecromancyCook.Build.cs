@@ -6,6 +6,6 @@ public class NecromancyCook : ModuleRules
 	public NecromancyCook(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "Dominion" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "Dominion", "GameplayTags", "UnrealEd", "BlueprintGraph", "Kismet" });
 	}
 }

@@ -1900,6 +1900,60 @@ function M.addTemplateDamageModifier(actor, path)
     return out
 end
 
+-- The friendly-fire guard (2026-12-23). Our DA_Necromancy_NoFriendlyFire (unreal/Scripts/make_modifiers.py) zeroes a
+-- hit whose attacker also carries it. A modifier works only if the creature spawns with it (probe 01, 14:40 and 14:45),
+-- so it goes on the class's damage-component template just while one of ours is summoned, then comes off again; wild
+-- creatures of the same family spawning meanwhile would get it, which only stops their hits on each other.
+M.FRIENDLY_FIRE_GUARD = "/Game/Mods/Necromancy/DamageModifiers/DA_Necromancy_NoFriendlyFire.DA_Necromancy_NoFriendlyFire"
+local DAMAGE_TEMPLATE = "BP_AiDamageComponent_GEN_VARIABLE"   -- found on BP_AI_Biped_Base_C (probe 01, 14:45)
+local templates = {}       -- class path -> template, or false when it has none
+local function templateFor(classPath)
+    if templates[classPath] ~= nil then return templates[classPath] or nil end
+    local cls = loadObject(classPath)
+    if not valid(cls) then return nil end           -- not cached: may load later
+    while valid(cls) do
+        local clsPath = (full(cls) or ""):match("%s(%S+)$") or "?"
+        local tpl = StaticFindObject(clsPath .. ":" .. DAMAGE_TEMPLATE)
+        if valid(tpl) then templates[classPath] = tpl; return tpl end
+        cls = safe(function() return cls:GetSuperStruct() end, nil)
+    end
+    templates[classPath] = false
+    return nil
+end
+local function guardModifier() return loadModAsset(M.FRIENDLY_FIRE_GUARD) end
+local function listHas(comp, obj)
+    local found = false
+    safe(function() comp.DamageModifiers:ForEach(function(_, e) if e:get() == obj then found = true end end) end)
+    return found
+end
+-- Puts the guard on the class's template. Returns a short status for the log.
+function M.guardOn(classPath)
+    local tpl, mod = templateFor(classPath), guardModifier()
+    if not valid(mod) then return "guard asset not loadable" end
+    if not tpl then return "no damage template found for the class" end
+    if listHas(tpl, mod) then return "already on" end
+    local ok, err = pcall(function() local l = tpl.DamageModifiers; l[l:GetArrayNum() + 1] = mod end)
+    return ok and "on" or ("can't add: " .. tostring(err))
+end
+-- Takes it off again, keeping anything else the template lists.
+function M.guardOff(classPath)
+    local tpl, mod = templates[classPath], guardModifier()
+    if not (tpl and valid(mod)) then return "nothing to take off" end
+    local keep = {}
+    safe(function() tpl.DamageModifiers:ForEach(function(_, e) if e:get() ~= mod then table.insert(keep, e:get()) end end) end)
+    local ok, err = pcall(function()
+        local l = tpl.DamageModifiers
+        l:Empty()
+        for i, m in ipairs(keep) do l[i] = m end
+    end)
+    return ok and "off" or ("can't take off: " .. tostring(err))
+end
+-- Whether a live creature carries the guard.
+function M.guarded(actor)
+    local comp, mod = damageComponentOf(actor), guardModifier()
+    return valid(comp) and valid(mod) and listHas(comp, mod)
+end
+
 -- Removals since the last call, as { item = full path, count = n, mine = this player's inventory }.
 function M.takeRemovals()
     local out = {}
