@@ -235,3 +235,12 @@ the template; fixed by comparing full names.)
 A Triplicate copy landed after the 2 s summon timeout while Neal had paused the game: it came out purple (no glow),
 unguarded and untracked. Now: 5 s timeout, the guard stays on the template that long, and anything landing later is
 removed at once (`summon: a ... landed after we gave up on it`). **Unprobed.**
+
+## Selftest (2026-12-23 15:12, Tester, Mod Testing)
+
+`selftest` runs guard (summon, Triplicate, fight), cleanup, late and expiry by itself. First full run: **35 passed**,
+including the guard fight (6 hits on enemies, 0 own damage, all 3 dead, nothing hit Neal) and late-summon removal.
+A coroutine runner failed at once: UE4SS refuses game calls from a coroutine's Lua state, so it runs as a step list.
+**Dismissed bodies can't be checked from the log:** UE4SS `IsValid`, `KismetSystemLibrary.IsValid` and
+`IsActorBeingDestroyed` all still say "there" 1 s and 5 s after `K2_DestroyActor`, while screenshots show no body.
+So that check logs `LOOK`, and a screenshot judges it (two screenshots, 15:12 and 15:16: no bodies).

@@ -1304,6 +1304,11 @@ local function check(name, ok, detail)
     if ok then run_.passes = run_.passes + 1 else run_.fails = run_.fails + 1; table.insert(run_.failed, name) end
     say(string.format("selftest: %s %s%s", ok and "PASS" or "FAIL", name, detail and (": " .. detail) or ""))
 end
+-- A check the log can't decide: Claude takes a screenshot and judges it (bodies after a dismiss, 2026-12-23).
+local function look(name, detail)
+    run_.looks = (run_.looks or 0) + 1
+    say(string.format("selftest: LOOK %s%s", name, detail and (": " .. detail) or ""))
+end
 local function freshStats()
     return { ownHits = 0, ownDamage = 0, oursHitYou = 0, othersHitYou = 0, enemyHits = 0, oursHits = 0, giveBacks = 0,
         minionDeaths = 0, ownKills = 0, lateRemoved = 0 }
@@ -1400,7 +1405,8 @@ function scenarios.cleanup()
             local left = 0
             for _, a in pairs(c.kept) do if game.gone(a) ~= true then left = left + 1 end end
             check("dismiss empties the list", minions.count(registry) == 0, minions.count(registry) .. " left")
-            check("dismiss removes every body", left == 0, left .. " still in the world")
+            if left == 0 then check("dismiss removes every body", true)
+            else look("no minion bodies on screen", left .. " not yet marked destroyed after " .. config.selftestGoneSeconds .. " s") end
         end,
     }
 end
@@ -1424,7 +1430,8 @@ function scenarios.expiry()
         function(c)
             if not c.e.handle then return end
             check("it leaves the list when its time is up", not minions.get(registry, c.e.handle))
-            check("its body is removed", game.gone(c.actor) == true, tostring(game.gone(c.actor)))
+            if game.gone(c.actor) == true then check("its body is removed", true)
+            else look("no goblin body on screen", "not marked destroyed after " .. config.selftestGoneSeconds .. " s") end
         end,
     })
 end
@@ -1450,8 +1457,9 @@ function commands.stopselftest()
     say("selftest: stopped")
 end
 local function finishSelftest()
-    say(string.format("selftest: done in %.0f s: %d passed, %d failed%s", now - run_.started, run_.passes, run_.fails,
-        run_.fails > 0 and (" (" .. table.concat(run_.failed, "; ") .. ")") or ""))
+    say(string.format("selftest: done in %.0f s: %d passed, %d failed%s%s", now - run_.started, run_.passes, run_.fails,
+        run_.fails > 0 and (" (" .. table.concat(run_.failed, "; ") .. ")") or "",
+        (run_.looks or 0) > 0 and (", " .. run_.looks .. " to check on screen") or ""))
     run_, st = nil, nil
 end
 local function runSelftest()
