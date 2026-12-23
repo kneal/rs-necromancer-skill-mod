@@ -441,3 +441,23 @@ our own goblin class for M5.
 class `BrainComponent` was found on it, so the AI couldn't be stopped. The goblin killed a chicken, then two kebbits. **Three attempts
 have failed; stopped here (CLAUDE.md).** The fix left: our own goblin class with its own choice of enemies (M5, with the friends fix).
 The call-off code stays in, harmless, logging each try.
+
+## P22 Crowd (2026-12-22, game build 271820, Tester / Mod Testing)
+
+Test tools: `crowd N` (friendly horde goblins, not counted against the cap; logs fps, moving and stuck every 3 s),
+`aiload` (the game's AI lists and movement managers, read-only), `enemies N`, `boss`.
+
+- **Frame rate:** 110 fps with none out; 5 goblins ~100; 15 ~100; 25 ~75-100. Worst frames 25-50 ms, mostly while
+  they appear. Measured with `GameplayStatics::GetWorldDeltaSeconds`, one sample per frame.
+- **Appearing:** up to 23 always appeared; at 24-25 one sometimes "did not appear" (no room, same as the platform problem).
+- **Freezing:** with 25, goblins froze when Neal jumped over a rock; 3 never froze at the same rock. The frozen ones
+  (11 of 25 once) had move status Idle, stood on walkable ground and stayed in every AI list (`AllAiCharacters`,
+  `TickableAis`, priority bucket 1): the game's following gave up after they jammed, and never retried. The movement
+  managers (melee, ranged, fleeing, unreachable) had nothing registered: they're for combat. **Fixed** by the mod: a
+  minion over 8 m away, still, with no target, gets the walk order back after 3 s, again every 4 s. Neal then
+  couldn't get any to stay stuck; the log showed all 25 stuck once and 26 accepted orders.
+- **Against a boss** (Garou King, 810 health, 20 goblins, twice): dead in ~4 min, ~94 fps average, never below 76;
+  7 hits between our own goblins, 4 given back. Neal: "it was fine; a limited number were useful". Only so many fit
+  round one boss. "In a crowd of tiny, with ranged and melee, it might feel powerful; without that, not so much." So a
+  horde's worth depends on M5's mixed roster (ranged behind melee).
+- **Against a horde:** not yet run (`enemies 20`).
