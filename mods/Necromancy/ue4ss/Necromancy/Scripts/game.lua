@@ -177,23 +177,36 @@ end
 -- slot (SetOverlayMaterial, proven by the outline). An Ensouled monster's own copy (MeshOverlayMaterialManager.
 -- CurrentDynamicMaterial, usmap) is recoloured too. UNPROBED; returns a line for the log.
 M.SOUL_OVERLAY = "/Game/Art/VFX/Library/Prayer/Materials/MI_VFX_Soul_Overlay_01.MI_VFX_Soul_Overlay_01"
-local function vectorParams(mi)
-    local out = {}
+-- A material's own colour and number settings (MaterialInstance.VectorParameterValues / ScalarParameterValues, usmap):
+-- a line for the log, the colour names and the numbers by name.
+local function materialParams(mi)
+    local out, colours, numbers = {}, {}, {}
     safe(function()
         mi.VectorParameterValues:ForEach(function(_, e)
             local v = e:get()
-            local c = v.ParameterValue
-            table.insert(out, string.format("%s=(%.2f,%.2f,%.2f)", v.ParameterInfo.Name:ToString(), c.R, c.G, c.B))
+            local c, name = v.ParameterValue, v.ParameterInfo.Name:ToString()
+            table.insert(colours, name)
+            table.insert(out, string.format("%s=(%.2f,%.2f,%.2f)", name, c.R, c.G, c.B))
         end)
     end)
-    return table.concat(out, " ")
+    safe(function()
+        mi.ScalarParameterValues:ForEach(function(_, e)
+            local v = e:get()
+            local name = v.ParameterInfo.Name:ToString()
+            numbers[name] = v.ParameterValue
+            table.insert(out, string.format("%s=%.2f", name, v.ParameterValue))
+        end)
+    end)
+    return table.concat(out, " "), colours, numbers
 end
+local function vectorParams(mi) return (materialParams(mi)) end
 function M.soulOverlayParams()
     local mi = loadObject(M.SOUL_OVERLAY)
     if not valid(mi) then return "overlay not found" end
     return "overlay settings: " .. vectorParams(mi)
 end
-function M.glow(actor, rgb)
+function M.glow(actor, rgb, brightness)
+    brightness = brightness or 1
     if not valid(actor) then return "gone" end
     local colour = { R = rgb[1], G = rgb[2], B = rgb[3], A = 1.0 }
     local function paint(mid)
@@ -217,6 +230,10 @@ function M.glow(actor, rgb)
         return table.concat(notes, "; ")
     end
     local painted, perr = pcall(paint, mid)
+    local _, _, numbers = materialParams(parent)
+    if numbers["Emmissive Mult"] and brightness ~= 1 then
+        pcall(function() mid:SetScalarParameterValue(FName("Emmissive Mult"), numbers["Emmissive Mult"] * brightness) end)
+    end
     local put = try("glow", function() actor.Mesh:SetOverlayMaterial(mid) return true end) == true
     local now = safe(function() return M.shortName(actor.Mesh.OverlayMaterial) end, "?")
     local back = safe(function()
@@ -227,6 +244,33 @@ function M.glow(actor, rgb)
     end, "unread")
     table.insert(notes, string.format("copy %s, painted %s, overlay put %s, overlay now %s, Color 1 reads %s",
         M.shortName(mid), painted and "yes" or ("no " .. tostring(perr):sub(1, 60)), tostring(put), now, back))
+    -- The body: an Ensouled monster's mesh wears ghostly materials (MI_VFX_Soul_<Monster>_<Part>, parent
+    -- MI_VFX_Soul_Master; strings name "ColorD" and "Emissive"). Each slot whose material is a soul material gets its
+    -- own copy (PrimitiveComponent.CreateDynamicMaterialInstance(ElementIndex, SourceMaterial, OptionalName)), and
+    -- every colour setting it lists is set. The settings found are logged, to learn which ones are colours.
+    local slots = safe(function() return actor.Mesh:GetNumMaterials() end, 0) or 0
+    for i = 0, slots - 1 do
+        local mat = safe(function() return actor.Mesh:GetMaterial(i) end, nil)
+        local name = valid(mat) and M.shortName(mat) or "none"
+        if name:find("Soul") then
+            local params, colours, nums = materialParams(mat)
+            local okCopy, copy = pcall(function() return actor.Mesh:CreateDynamicMaterialInstance(i, mat, FName("None")) end)
+            local set = {}
+            if okCopy and valid(copy) then
+                for _, pname in ipairs(colours) do
+                    if pcall(function() copy:SetVectorParameterValue(FName(pname), colour) end) then table.insert(set, pname) end
+                end
+                if nums["Emissive"] and brightness ~= 1 then
+                    pcall(function() copy:SetScalarParameterValue(FName("Emissive"), nums["Emissive"] * brightness) end)
+                    table.insert(set, "Emissive x" .. brightness)
+                end
+            end
+            table.insert(notes, string.format("slot %d %s [%s] set [%s]%s", i, name, params, table.concat(set, ","),
+                (okCopy and valid(copy)) and "" or (" copy failed " .. tostring(copy):sub(1, 50))))
+        elseif i < 6 then
+            table.insert(notes, string.format("slot %d %s", i, name))
+        end
+    end
     return table.concat(notes, "; ")
 end
 

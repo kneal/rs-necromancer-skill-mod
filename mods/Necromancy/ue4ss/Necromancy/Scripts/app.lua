@@ -798,22 +798,26 @@ function commands.provoke()
     targetWatch = { untilT = now + 20, next = now }
 end
 -- Probe: the Dark Altar's soul glow on every minion, in a colour (game.glow). Test colours only; the real ones come
--- with the wisp art. Usage: glow <name> or glow <r> <g> <b> (0-1, above 1 is brighter).
+-- with the wisp art. Usage: glow <name> [brightness] or glow <r> <g> <b> [brightness]; brightness multiplies the
+-- material's own glow strength (default 1).
 local GLOW_COLOURS = { purple = { 0.6, 0.1, 1.0 }, red = { 1.0, 0.05, 0.05 }, green = { 0.1, 1.0, 0.2 },
     blue = { 0.1, 0.3, 1.0 }, gold = { 1.0, 0.7, 0.05 }, white = { 1.0, 1.0, 1.0 }, cyan = { 0.0, 0.9, 1.0 } }
 function commands.glow(arg)
     arg = arg or "gold"
-    local rgb = GLOW_COLOURS[arg]
+    local name, bright = arg:match("^(%a+)%s*([%d.]*)$")
+    local rgb = name and GLOW_COLOURS[name]
     if not rgb then
-        local r, g, b = arg:match("^([%d.]+)%s+([%d.]+)%s+([%d.]+)$")
+        local r, g, b
+        r, g, b, bright = arg:match("^([%d.]+)%s+([%d.]+)%s+([%d.]+)%s*([%d.]*)$")
         if r then rgb = { tonumber(r), tonumber(g), tonumber(b) } end
     end
+    bright = tonumber(bright) or 1
     if not rgb then return say("glow: give purple, red, green, blue, gold, white, cyan or three numbers") end
     say("glow: " .. game.soulOverlayParams())
     local any = false
     for _, m in ipairs(minions.all(registry)) do
         any = true
-        say(string.format("glow: %s %s: %s", m.kind, m.handle:match("(%d+)$") or "?", game.glow(actors[m.handle], rgb)))
+        say(string.format("glow: %s %s: %s", m.kind, m.handle:match("(%d+)$") or "?", game.glow(actors[m.handle], rgb, bright)))
     end
     if not any then say("glow: no minions") end
 end
