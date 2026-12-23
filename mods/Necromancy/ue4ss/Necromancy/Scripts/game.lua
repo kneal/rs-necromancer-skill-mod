@@ -257,8 +257,22 @@ function M.glow(actor, rgb, brightness)
             local okCopy, copy = pcall(function() return actor.Mesh:CreateDynamicMaterialInstance(i, mat, FName("None")) end)
             local set = {}
             if okCopy and valid(copy) then
+                -- The soul body's colour is very bright (ColorD (4, 8, 50) on the green hatchling, 2026-12-23), so ours
+                -- is scaled to the same strength: its brightest part matches the original's brightest, times brightness.
+                local strength = 1
+                safe(function()
+                    mat.VectorParameterValues:ForEach(function(_, e)
+                        local c = e:get().ParameterValue
+                        strength = math.max(strength, c.R, c.G, c.B)
+                    end)
+                end)
+                local top = math.max(colour.R, colour.G, colour.B, 0.001)
+                local k = strength / top * brightness
+                local body = { R = colour.R * k, G = colour.G * k, B = colour.B * k, A = 1.0 }
                 for _, pname in ipairs(colours) do
-                    if pcall(function() copy:SetVectorParameterValue(FName(pname), colour) end) then table.insert(set, pname) end
+                    if pcall(function() copy:SetVectorParameterValue(FName(pname), body) end) then
+                        table.insert(set, string.format("%s=(%.1f,%.1f,%.1f)", pname, body.R, body.G, body.B))
+                    end
                 end
                 if nums["Emissive"] and brightness ~= 1 then
                     pcall(function() copy:SetScalarParameterValue(FName("Emissive"), nums["Emissive"] * brightness) end)
