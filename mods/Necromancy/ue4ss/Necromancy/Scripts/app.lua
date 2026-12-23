@@ -1063,12 +1063,40 @@ function commands.probeuse()
     for _, l in ipairs(lines) do say("  " .. l) end
 end
 
--- Probe (friendly fire, 2026-12-23): list the game's damage functions, to find one a hit between two of our minions
--- passes through, which a hook could zero. Read-only.
+-- Probe (friendly fire, 2026-12-23): which game functions a hit passes through, so one between two of our minions can
+-- be stopped before it lands. probedamage lists the candidates that exist; watchdamage hooks them all for 30 s and logs
+-- each call (the first 5 per function in full, then counts). Watching only: nothing is changed.
 function commands.probedamage()
-    local lines = game.probeFunctions({ "Damage", "CanHit", "Hit", "Health", "Attitude", "Hostile", "Friendly" })
-    say(string.format("probedamage: %d function(s)", #lines))
-    for _, l in ipairs(lines) do say("  " .. l) end
+    local found = game.damageFunctions()
+    say(string.format("probedamage: %d function(s)", #found))
+    for _, f in ipairs(found) do say("  " .. f.path .. "(" .. f.params .. ")") end
+end
+local damageWatch = nil
+function commands.watchdamage()
+    damageWatch = { untilT = now + 30, counts = {} }
+    local hooked = 0
+    for _, f in ipairs(game.damageFunctions()) do
+        local path = f.path
+        local ok, err = host.hook(path, function(self, ...)
+            if not damageWatch or now > damageWatch.untilT then return end
+            local n = (damageWatch.counts[path] or 0) + 1
+            damageWatch.counts[path] = n
+            if n <= 5 then
+                say(string.format("watchdamage: %s on %s: %s", path:match(":(.+)$"), game.shortName(select(2, pcall(function() return self:get() end))),
+                    game.describeArgs(...)))
+            end
+        end)
+        if ok then hooked = hooked + 1 else say("watchdamage: can't hook " .. path .. ": " .. tostring(err):sub(1, 80)) end
+    end
+    say(string.format("watchdamage: watching %d function(s) for 30 s; start a fight with two minions close together", hooked))
+end
+local function watchDamage()
+    if damageWatch and now > damageWatch.untilT then
+        for path, n in pairs(damageWatch.counts) do say(string.format("watchdamage: %s called %d time(s)", path, n)) end
+        if next(damageWatch.counts) == nil then say("watchdamage: none of them were called") end
+        say("watchdamage: finished")
+        damageWatch = nil
+    end
 end
 
 -- Test tool (P32): swaps in the scripts now on disk. Hooks and timers stay; minions are dismissed.
@@ -1287,6 +1315,7 @@ local function tick()
     try("crowd", reportFrames)
     try("hit watch", watchHits)
     try("target watch", watchTargets)
+    try("damage watch", watchDamage)
     try("peace watch", watchPeace)
     try("keep the peace", keepPeace)
     try("unstick", unstick)

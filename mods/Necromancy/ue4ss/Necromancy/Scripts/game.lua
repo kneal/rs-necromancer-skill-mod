@@ -1783,6 +1783,62 @@ function M.probeFunctions(words)
     return out
 end
 
+-- Probe (friendly fire, 2026-12-23): candidate functions a hit passes through, by class and name from the game's exe
+-- strings and the usmap (DamageComponent { OnWillReceiveDamageDynamic, DamageModifiers }, DominionDamageEvent,
+-- HealthComponentIncomingDamageInfo). The class each belongs to isn't known, so every pair is tried and the ones
+-- that exist are kept, with their parameters. Read-only.
+local DAMAGE_CLASSES = { "DominionAICharacter", "DominionCharacterBase", "DamageComponent", "AiDamageComponent",
+    "DamageNativeComponent", "HealthComponent", "DamageModifier", "DamageFunctionLibrary", "DominionAiFunctionLibrary",
+    "AiAttackComponent", "DamageInflictionComponent", "AiHitReactionsComponent", "Damageable", "DamageSourceInterface",
+    "DominionRuntimeBlueprintLibrary" }
+local DAMAGE_FNS = { "BP_OnWillReceiveDamage", "BP_OnWillReceivePointDamage", "BP_OnDamageReceived",
+    "BP_OnPointDamageReceived", "BP_OnAnyDamageReceived", "HandleWillReceiveDamage", "HandleIncomingDamage",
+    "HandleDamageReceivedOnServer", "CanBeDamagedBy", "ModifyDamage", "CanDamageEachOther", "BP_CanDamageEachOther",
+    "ApplyDamage", "OnDamageReceived", "OnDamageReceived_ServerOnly", "OnTargetDamaged", "OnDealtDamageToTarget",
+    "Multicast_ApplyDamage", "GetDamageAmountForTarget", "CalculateHealthReductionForDamage",
+    "TryApplyDamageFromCollisionEvent", "ApplyDamageFromGameplayEffect" }
+function M.damageFunctions()
+    local out = {}
+    for _, cls in ipairs(DAMAGE_CLASSES) do
+        for _, fn in ipairs(DAMAGE_FNS) do
+            local path = "/Script/Dominion." .. cls .. ":" .. fn
+            local f = StaticFindObject(path)
+            if valid(f) then
+                local params = {}
+                safe(function()
+                    f:ForEachProperty(function(prop)
+                        table.insert(params, safe(function() return prop:GetFName():ToString() .. ": " ..
+                            prop:GetClass():GetFName():ToString():gsub("Property$", "") end, "?"))
+                    end)
+                end)
+                table.insert(out, { path = path, params = table.concat(params, ", ") })
+            end
+        end
+    end
+    return out
+end
+
+-- Describes a hooked call's arguments for the log: objects by short name, numbers, and a struct's Amount/Instigator.
+function M.describeArgs(...)
+    local parts = {}
+    for i = 1, select("#", ...) do
+        local p = select(i, ...)
+        local v = safe(function() return p:get() end, p)
+        local text = safe(function()
+            if type(v) == "number" or type(v) == "boolean" or type(v) == "string" then return tostring(v) end
+            if valid(v) then return M.shortName(v) end
+            local amount = safe(function() return v.Amount end, nil)
+            if amount then
+                return string.format("{Amount=%s, Instigator=%s, Source=%s}", tostring(amount),
+                    safe(function() return M.shortName(v.Instigator) end, "?"), safe(function() return M.shortName(v.Source) end, "?"))
+            end
+            return type(v)
+        end, "?")
+        table.insert(parts, text)
+    end
+    return table.concat(parts, " | ")
+end
+
 -- Removals since the last call, as { item = full path, count = n, mine = this player's inventory }.
 function M.takeRemovals()
     local out = {}
