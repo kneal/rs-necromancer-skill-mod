@@ -1533,8 +1533,9 @@ end
 function scenarios.building()
     return append(append({
         function(c)
-            c.pieces = game.buildingsNear(config.selftestBuildingM)
-            say(string.format("selftest: info: %d building piece(s) with health within %d m", #c.pieces, config.selftestBuildingM))
+            local why
+            c.pieces, why = game.buildingsNear(config.selftestBuildingM)
+            say(string.format("selftest: info: %d building piece(s) with health within %d m (%s)", #c.pieces, config.selftestBuildingM, tostring(why)))
             if #c.pieces == 0 then
                 look("stand beside something you built", "no building piece found to watch; skipping the fight")
                 c.skip = true

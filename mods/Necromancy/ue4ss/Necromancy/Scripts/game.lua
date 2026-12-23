@@ -2013,21 +2013,25 @@ end
 
 -- Selftest (SPEC 5 rule 1, 2026-12-23): building pieces near you that have health. BaseBuildingActor [18]
 -- HealthComponent (usmap). Pieces drawn as lightweight or instanced meshes aren't actors and aren't found. UNPROBED.
+-- Also returns how many building actors exist at all and the nearest one, for the log when none is close.
 function M.buildingsNear(radiusM)
     local out, here = {}, M.playerPosition()
-    if not here then return out end
-    for _, b in ipairs(safe(function() return FindAllOf("BaseBuildingActor") end, nil) or {}) do
+    if not here then return out, "no player" end
+    local all, nearest, nearestName, noHealth = safe(function() return FindAllOf("BaseBuildingActor") end, nil) or {}, nil, nil, 0
+    for _, b in ipairs(all) do
         local at = safe(function() return location(b) end, nil)
         local metres = at and distanceM(at, here)
+        if metres and (not nearest or metres < nearest) then nearest, nearestName = metres, M.shortName(b) end
         if metres and metres <= radiusM then
             local hc = safe(function() return b.HealthComponent end, nil)
             local health = valid(hc) and safe(function() return hc:GetAuthoritativeHealth() end, nil) or nil
             if type(health) == "number" then
                 table.insert(out, { actor = b, key = full(b), name = M.shortName(b), health = health, metres = metres })
-            end
+            else noHealth = noHealth + 1 end
         end
     end
-    return out
+    return out, string.format("%d building actor(s) in the world; nearest %s at %s m; %d close one(s) without readable health",
+        #all, tostring(nearestName), nearest and string.format("%.1f", nearest) or "?", noHealth)
 end
 function M.buildingHealth(actor)
     return safe(function() return actor.HealthComponent:GetAuthoritativeHealth() end, nil)
