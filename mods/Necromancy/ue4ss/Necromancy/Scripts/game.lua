@@ -1921,9 +1921,11 @@ local function templateFor(classPath)
     return nil
 end
 local function guardModifier() return loadModAsset(M.FRIENDLY_FIRE_GUARD) end
+-- Two Lua handles to one object aren't == (2026-12-23 14:58), so objects are compared by full name.
+local function same(a, b) return full(a) ~= nil and full(a) == full(b) end
 local function listHas(comp, obj)
     local found = false
-    safe(function() comp.DamageModifiers:ForEach(function(_, e) if e:get() == obj then found = true end end) end)
+    safe(function() comp.DamageModifiers:ForEach(function(_, e) if same(e:get(), obj) then found = true end end) end)
     return found
 end
 -- Puts the guard on the class's template. Returns a short status for the log.
@@ -1940,13 +1942,14 @@ function M.guardOff(classPath)
     local tpl, mod = templates[classPath], guardModifier()
     if not (tpl and valid(mod)) then return "nothing to take off" end
     local keep = {}
-    safe(function() tpl.DamageModifiers:ForEach(function(_, e) if e:get() ~= mod then table.insert(keep, e:get()) end end) end)
+    safe(function() tpl.DamageModifiers:ForEach(function(_, e) if not same(e:get(), mod) then table.insert(keep, e:get()) end end) end)
     local ok, err = pcall(function()
         local l = tpl.DamageModifiers
         l:Empty()
         for i, m in ipairs(keep) do l[i] = m end
     end)
-    return ok and "off" or ("can't take off: " .. tostring(err))
+    if not ok then return "can't take off: " .. tostring(err) end
+    return listHas(tpl, mod) and "STILL ON" or "off"
 end
 -- Whether a live creature carries the guard.
 function M.guarded(actor)
