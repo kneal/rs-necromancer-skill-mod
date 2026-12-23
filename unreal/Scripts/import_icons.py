@@ -16,6 +16,11 @@ ICONS = {
     "art/icons/T_Icon_Tag_Skill_Necromancy_eyes.png": "T_Icon_Tag_Skill_Necromancy",
     "art/icons/T_Icon_SkillTree_Necromancy.png": "T_Icon_SkillTree_Necromancy",
     "art/items/T_Icon_Wraith_Ember.png": "T_Icon_Wraith_Ember",
+    "art/items/T_Icon_Wisp_Gold.png": "T_Icon_Wisp_Gold",  # region wisps (SPEC 4, art/items/soul_wisp.py)
+    "art/items/T_Icon_Wisp_Blue.png": "T_Icon_Wisp_Blue",
+    "art/items/T_Icon_Wisp_Orange.png": "T_Icon_Wisp_Orange",
+    "art/items/T_Icon_Wisp_Purple.png": "T_Icon_Wisp_Purple",
+    "art/items/T_Icon_Wisp_Red.png": "T_Icon_Wisp_Red",
     "art/items/T_Icon_Skull.png": "T_Icon_Skull",
     "art/items/T_Icon_Soulbound_Skull.png": "T_Icon_Soulbound_Skull",
     # spell icons (Neal, 2026-12-21; drawn by art/icons/necromancy_spell_icons.py and scout_foot.py)

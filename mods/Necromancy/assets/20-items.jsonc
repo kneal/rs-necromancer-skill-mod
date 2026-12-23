@@ -4,24 +4,58 @@
 // Icons are ours, drawn in code (art/items/) and cooked into paks/Necromancy (unreal/Scripts/import_icons.py).
 // Fields are ItemData's and ConsumableItemData's, from the game's .usmap (CL-271820).
 // PersistenceIDs come from `make new-id` and must never change after release.
-// One skull and one soulbearer skull icon serve every monster; the name says which.
+// One skull and one soulbearer skull icon serve every family and monster; the name says which. Wisps have one icon per region.
 {
-  // Soul wisp: the common drop (called a Wraith Ember until 2026-12-21; ids and file names still say ember). Donor: Ectoplasm, a ghostly resource.
-  "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_ember.necromancy_goblin_ember": {
+  // Soul wisps, one per region (SPEC 4, crafting redesign 2026-12-23): any hostile kill there can drop one.
+  // Donor: Ectoplasm, a ghostly resource. The Brynmoor wisp keeps the old goblin wisp's PersistenceID (it replaced
+  // it; nothing is released). Each region has its own colour (config.soulEdgeColours, Neal 2026-12-23).
+  "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_brynmoor.necromancy_wisp_brynmoor": {
     "$Clone": "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Ectoplasm.ITEM_Resources_Ectoplasm",
     "PersistenceID": "wJwv5YSiDO_cvkqZBEzB3Q",
-    "InternalName": "necromancy_goblin_ember",
-    "Name": "Goblin Soul Wisp",
-    "FlavourText": "A drifting scrap of a goblin's soul. Bind three to a goblin skull at a workbench.",
-    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Wraith_Ember.T_Icon_Wraith_Ember"
+    "InternalName": "necromancy_wisp_brynmoor",
+    "Name": "Brynmoor Soul Wisp",
+    "FlavourText": "A drifting scrap of soul from a creature of Brynmoor. Bind wisps to a family skull at a workbench to call a monster of Brynmoor back.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Wisp_Gold.T_Icon_Wisp_Gold"
   },
-  // Skull: the rare drop. Donor: an undead bone resource.
+  "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_ghornfell.necromancy_wisp_ghornfell": {
+    "$Clone": "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Ectoplasm.ITEM_Resources_Ectoplasm",
+    "PersistenceID": "8NvpKmOVgYlWqSPUAnb3cw",
+    "InternalName": "necromancy_wisp_ghornfell",
+    "Name": "Ghornfell Soul Wisp",
+    "FlavourText": "A drifting scrap of soul from a creature of Ghornfell. Bind wisps to a family skull at a workbench to call a monster of Ghornfell back.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Wisp_Blue.T_Icon_Wisp_Blue"
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_fellhollow.necromancy_wisp_fellhollow": {
+    "$Clone": "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Ectoplasm.ITEM_Resources_Ectoplasm",
+    "PersistenceID": "vY9sdLtg6010-GoK4sz9cg",
+    "InternalName": "necromancy_wisp_fellhollow",
+    "Name": "Fellhollow Soul Wisp",
+    "FlavourText": "A drifting scrap of soul from a creature of Fellhollow. Bind wisps to a family skull at a workbench to call a monster of Fellhollow back.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Wisp_Orange.T_Icon_Wisp_Orange"
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_dowdun.necromancy_wisp_dowdun": {
+    "$Clone": "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Ectoplasm.ITEM_Resources_Ectoplasm",
+    "PersistenceID": "pcpaV4ky09fk3G41Lkrh8A",
+    "InternalName": "necromancy_wisp_dowdun",
+    "Name": "Dowdun Reach Soul Wisp",
+    "FlavourText": "A drifting scrap of soul from a creature of Dowdun Reach. Bind wisps to a family skull at a workbench to call a monster of Dowdun Reach back.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Wisp_Purple.T_Icon_Wisp_Purple"
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_umbral.necromancy_wisp_umbral": {
+    "$Clone": "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Ectoplasm.ITEM_Resources_Ectoplasm",
+    "PersistenceID": "XNSpVSmbQqfUStlSUTyoWw",
+    "InternalName": "necromancy_wisp_umbral",
+    "Name": "Umbral Sands Soul Wisp",
+    "FlavourText": "A drifting scrap of soul from a creature of Umbral Sands. Bind wisps to a family skull at a workbench to call a monster of Umbral Sands back.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Wisp_Red.T_Icon_Wisp_Red"
+  },
+  // Skull: the goblin family's (SPEC 4), dropped by every goblin. Donor: an undead bone resource.
   "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_skull.necromancy_goblin_skull": {
     "$Clone": "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Bone_Undead.ITEM_Resources_Bone_Undead",
     "PersistenceID": "xZ-GWT2FZWsYP38U8wY5lg",
     "InternalName": "necromancy_goblin_skull",
     "Name": "Goblin Skull",
-    "FlavourText": "Cracked and empty. With enough soul wisps it could hold a goblin's soul again.",
+    "FlavourText": "Cracked and empty, from one of the goblin kind. Bound to soul wisps at a workbench, it can hold a goblin's soul again.",
     "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Skull.T_Icon_Skull"
   },
   // Soulbearer skull (Neal renamed it from soul-bound, 2026-12-17): the crafted consumable that summons. Donor: a weak potion, for its use animation.

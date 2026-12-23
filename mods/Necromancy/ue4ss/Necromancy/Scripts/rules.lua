@@ -58,14 +58,22 @@ function M.minionCap(level) return reached(config.minionCapLevels, level) end
 -- M3 P9: what a monster will drop, rolled once when it is first seen (rolls are 0 <= r < 1).
 -- Returns item paths keyed by kind ("ember", "skull"). A row may override the chances.
 -- `factor` scales both (a runt drops at half).
-function M.rollDrops(row, emberRoll, skullRoll, factor)
-    local out, items = {}, row.items
-    if not items then return out end
-    factor = factor or 1
-    if items.ember and emberRoll < (row.dropChance or config.emberDropChance) * factor then out.ember = items.ember end
-    if items.skull and skullRoll < (row.skullChance or config.skullDropChance) * factor then out.skull = items.skull end
+-- What a kill drops (SPEC 4): a wisp of its region if it was hostile, and its family's skull. kill = { powerLevel,
+-- hostile, family (roster family or nil), factor (share of the skull chance) }. Rolls are 0-1. Returns
+-- { wisp = region number, skull = item path }, either missing.
+function M.rollSoulDrops(kill, wispRoll, skullRoll)
+    local out = {}
+    if not kill.hostile then return out end
+    if wispRoll < config.wispDropChance then out.wisp = M.soulRegion(kill.powerLevel) end
+    local family = kill.family
+    if family and (family.alwaysSkull or skullRoll < config.skullDropChance * (kill.factor or 1)) then
+        out.skull = family.skull
+    end
     return out
 end
+
+-- Wisps a soulbearer recipe takes for a monster of this power level (SPEC 4 recipe table), by its region.
+function M.wispCost(powerLevel) return config.wispCost[M.soulRegion(powerLevel)] end
 
 -- Health to return to a minion that lost `lost` when `strayed` of it came from another minion's swing (SPEC 5 rule 1).
 function M.giveBack(lost, strayed) return math.max(0, math.min(lost, strayed)) end

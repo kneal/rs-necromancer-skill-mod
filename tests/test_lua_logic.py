@@ -298,29 +298,76 @@ def test_triplicate_copies_the_newest_minion(lua, mods):
     assert target.handle == "new" and why is None
 
 
-# ---------------------------------------------------------------- drops (M3 P9)
+# ---------------------------------------------------------------- drops (SPEC 4, crafting redesign 2026-12-23)
+# Replaced the per-monster wisp and skull (M3 P9): one wisp per region, one skull per family (Neal, 2026-12-23).
 
-def drops(lua, mods, row, ember_roll, skull_roll):
-    return list(mods["rules"].rollDrops(row, ember_roll, skull_roll).values())
-
-
-def test_drops_use_the_config_rates(lua, mods):
-    goblin = mods["roster"].byId("goblin_warrior")
-    cfg = mods["config"]
-    items = goblin["items"]
-    assert drops(lua, mods, goblin, cfg.emberDropChance - 0.01, 0.99) == [items["ember"]]
-    assert drops(lua, mods, goblin, 0.99, cfg.skullDropChance - 0.01) == [items["skull"]]
-    assert drops(lua, mods, goblin, cfg.emberDropChance, cfg.skullDropChance) == []
+def roll(lua, mods, wisp_roll, skull_roll, **kill):
+    out = mods["rules"].rollSoulDrops(table(lua, **kill), wisp_roll, skull_roll)
+    return {k: v for k, v in out.items()}
 
 
-def test_drops_row_overrides(lua, mods):
-    goblin = mods["roster"].byId("goblin_warrior")
-    row = table(lua, id="x", items=goblin["items"], dropChance=0.0, skullChance=1.0)
-    assert drops(lua, mods, row, 0.0, 0.99) == [goblin["items"]["skull"]]
+def test_a_hostile_kill_drops_a_wisp_of_its_region(lua, mods):
+    chance = mods["config"].wispDropChance
+    assert roll(lua, mods, chance - 0.01, 0.99, powerLevel=2, hostile=True) == {"wisp": 1}
+    assert roll(lua, mods, chance - 0.01, 0.99, powerLevel=6, hostile=True) == {"wisp": 4}
+    assert roll(lua, mods, chance, 0.99, powerLevel=2, hostile=True) == {}
 
 
-def test_no_items_no_drops(lua, mods):
-    assert drops(lua, mods, table(lua, id="x"), 0.0, 0.0) == []
+def test_a_peaceful_creature_drops_nothing(lua, mods):
+    goblins = mods["roster"].families["goblin"]
+    assert roll(lua, mods, 0.0, 0.0, powerLevel=2, hostile=False, family=goblins, factor=1) == {}
+
+
+def test_a_family_member_drops_its_family_skull(lua, mods):
+    cfg, goblins = mods["config"], mods["roster"].families["goblin"]
+    got = roll(lua, mods, 0.99, cfg.skullDropChance - 0.01, powerLevel=2, hostile=True, family=goblins, factor=1)
+    assert got == {"skull": goblins["skull"]}
+    assert roll(lua, mods, 0.99, cfg.skullDropChance, powerLevel=2, hostile=True, family=goblins, factor=1) == {}
+
+
+def test_a_runt_drops_the_skull_half_as_often(lua, mods):
+    cfg, goblins = mods["config"], mods["roster"].families["goblin"]
+    half = cfg.skullDropChance * 0.5
+    assert roll(lua, mods, 0.99, half - 0.01, powerLevel=1, hostile=True, family=goblins, factor=0.5)
+    assert not roll(lua, mods, 0.99, half + 0.01, powerLevel=1, hostile=True, family=goblins, factor=0.5)
+
+
+def test_an_elite_drops_its_skull_on_every_kill(lua, mods):
+    elite = table(lua, id="x", skull="/Game/X.X", alwaysSkull=True)
+    assert roll(lua, mods, 0.99, 0.999, powerLevel=4, hostile=True, family=elite, factor=1) == {"skull": "/Game/X.X"}
+
+
+def test_every_region_has_its_wisp_item(mods):
+    wisps = mods["roster"].wisps
+    paths = [wisps[r] for r in range(1, 6)]
+    assert all(p.startswith("/Game/RuneSchema/Necromancy/Items/necromancy_wisp_") for p in paths)
+    assert len(set(paths)) == 5
+
+
+@pytest.mark.parametrize("pl,cost", [(1, 3), (2, 3), (3, 5), (4, 5), (5, 8), (6, 10), (7, 10)])
+def test_a_recipe_costs_the_wisps_of_its_tier(mods, pl, cost):
+    assert mods["rules"].wispCost(pl) == cost
+
+
+def test_every_recipe_matches_the_tier_table(mods):
+    # The recipe file is data the game reads; it must agree with roster.lua and rules.wispCost.
+    import sys
+    sys.path.insert(0, str(SCRIPTS.parents[3].parent / "tools"))
+    import dw
+    recipes, _ = dw.load_jsonc(SCRIPTS.parents[2] / "recipes" / "10-soulbearer.jsonc")
+    roster, rules = mods["roster"], mods["rules"]
+    checked = 0
+    for row in roster.rows.values():
+        if not (row["enabled"] and row["items"]):
+            continue
+        props = recipes[row["items"]["recipe"]]["Properties"]
+        used = {i["ItemData"]: i["Count"] for i in props["ItemsConsumed"]}
+        wisp = roster.wisps[rules.soulRegion(row["powerLevel"])]
+        skull = roster.families[row["family"]]["skull"]
+        assert used == {wisp: rules.wispCost(row["powerLevel"]), skull: 1}
+        assert props["ItemsCreated"][0]["ItemData"] == row["items"]["soulbearer"]
+        checked += 1
+    assert checked >= 1
 
 
 # ---------------------------------------------------------------- on-screen warnings (M3 P24)
@@ -343,7 +390,7 @@ def test_warnings_say_what_is_needed(mods):
     assert m.minionLimit(2) == "You can only have 2 minions at your level"
 
 
-# ---------------------------------------------------------------- which goblins drop our items (Neal, 2026-12-20)
+# ---------------------------------------------------------------- which goblins are the goblin family (Neal, 2026-12-20)
 
 GOBLINS = "/Game/Gameplay/AI/GoblinFaction/"
 
@@ -354,29 +401,23 @@ GOBLINS = "/Game/Gameplay/AI/GoblinFaction/"
     ("ShieldGoblin/BP_AI_ShieldGoblin_Character.BP_AI_ShieldGoblin_Character_C", 1),
     ("MeleeGoblin/RuntGoblinVariant/BP_AI_RuntGoblin_Character.BP_AI_RuntGoblin_Character_C", 0.5),
 ])
-def test_every_goblin_kind_drops_goblin_items(mods, path, factor):
-    row, got = mods["roster"].dropsFor(GOBLINS + path)
-    assert row.id == "goblin_warrior" and got == factor
+def test_every_goblin_kind_is_in_the_goblin_family(mods, path, factor):
+    family, got = mods["roster"].familyOf(GOBLINS + path)
+    assert family.id == "goblin" and got == factor
 
 
-def test_other_monsters_drop_nothing_of_ours(mods):
-    assert mods["roster"].dropsFor("/Game/Nope.Nope_C") is None
+def test_other_monsters_have_no_family_of_ours(mods):
+    assert mods["roster"].familyOf("/Game/Nope.Nope_C") is None
+
+
+def test_the_altars_ensouled_goblin_drops_no_goblin_skull(mods):
+    ensouled = "/Game/Gameplay/AI/Ensouled/Goblin/BP_AI_MeleeGoblin_Ensouled_Character.BP_AI_MeleeGoblin_Ensouled_Character_C"
+    assert mods["roster"].familyOf(ensouled) is None
 
 
 def test_an_archer_corpse_is_still_not_a_warrior(mods):
     archer = GOBLINS + "RangedGoblin/BP_AI_RangedGoblin_Character.BP_AI_RangedGoblin_Character_C"
     assert mods["roster"].byClass(archer) is None      # Second Chance must not turn an archer into a warrior
-
-
-def test_drop_factor_scales_both_chances(mods):
-    row, cfg = mods["roster"].byId("goblin_warrior"), mods["config"]
-    ember, skull = cfg.emberDropChance, cfg.skullDropChance
-    full = mods["rules"].rollDrops(row, ember * 0.6, skull * 0.6, 1)
-    assert full.ember and full.skull
-    half = mods["rules"].rollDrops(row, ember * 0.6, skull * 0.6, 0.5)
-    assert half.ember is None and half.skull is None
-    half = mods["rules"].rollDrops(row, ember * 0.4, skull * 0.4, 0.5)
-    assert half.ember and half.skull
 
 
 # ---------------------------------------------------------------- where the player is looking (M4 P19)

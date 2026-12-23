@@ -240,13 +240,14 @@ local nextRaiseSure = false   -- test tool: the "luck" command
 
 local nextRecoverySure = false   -- "luck" too
 
--- Soul Recovery (SPEC 3): a skull minion whose time ran out sometimes leaves one wisp of its kind.
+-- Soul Recovery (SPEC 3): a skull minion whose time ran out sometimes leaves one wisp of its region.
 local function recoverWisp(m)
     local roll = math.random()
     if nextRecoverySure then roll, nextRecoverySure = 0, false end
     if not rules.recoversWisp(m.kind, levelNow() or 0, roll) then return end
-    local ok, err = game.giveItem(roster.byId(m.monsterId).items.ember, 1)
-    say("Soul Recovery: " .. (ok and "one " .. m.monsterId .. " wisp back" or "FAILED, " .. tostring(err)))
+    local region = rules.soulRegion(roster.byId(m.monsterId).powerLevel)
+    local ok, err = game.giveItem(roster.wisps[region], 1)
+    say("Soul Recovery: " .. (ok and ("one region " .. region .. " wisp back") or "FAILED, " .. tostring(err)))
 end
 
 local function castRaise()
@@ -278,11 +279,11 @@ local skullUses = {}             -- uses seen, waiting for the skull to leave it
 local summonDelay = nil          -- summondelay command override; nil = config.skullSummonDelaySeconds
 local startedInSlot = {}         -- slot -> { item, count, at } from the start of its use animation
 for _, row in ipairs(roster.rows) do
-    if row.items and row.items.soulbound then skullRows[row.items.soulbound] = row end
+    if row.items and row.items.soulbearer then skullRows[row.items.soulbearer] = row end
 end
 
 local function refundSkull(row, why)
-    local ok, err = game.giveItem(row.items.soulbound, 1)
+    local ok, err = game.giveItem(row.items.soulbearer, 1)
     say(string.format("soulbearer %s: %s; %s", row.id, why, ok and "you keep the skull" or ("REFUND FAILED: " .. err)))
 end
 
@@ -738,7 +739,7 @@ function commands.dismiss() dismissAll("dismissed") end
 -- Test command (P9): toggle guaranteed drops for monsters seen from now on.
 function commands.dropall()
     dropAll = not dropAll
-    say("dropall: " .. (dropAll and "on, every new monster drops an ember and its skull" or "off, normal chances"))
+    say("dropall: " .. (dropAll and "on, every new hostile monster drops a wisp, and a family member its skull" or "off, normal chances"))
 end
 
 -- Test command: try a crush delay live (seconds), until the game restarts. Tune config.lua from it.
@@ -1023,15 +1024,17 @@ function commands.warn(arg)
     local text = messages.tooStrong(row.name, rules.levelForPower(row.powerLevel))
     say("warn: " .. text .. " [" .. tag .. "]" .. (game.warn(text, tag) and " (sent)" or " (failed)"))
 end
--- M3 test tool (P8): 4 embers, 1 skull and 1 soul-bound skull of each enabled monster.
+-- Test tool (P8; SPEC 4 since 2026-12-23): 4 wisps of every region, 1 skull of every family, and 1 soulbearer
+-- skull of each enabled monster.
 function commands.items()
+    local function give(what, path, count)
+        local ok, err = game.giveItem(path, count)
+        say(string.format("items: %s x%d %s", what, count, ok and "given" or ("failed: " .. err)))
+    end
+    for region, path in ipairs(roster.wisps) do give("region " .. region .. " wisp", path, 4) end
+    for id, family in pairs(roster.families) do give(id .. " skull", family.skull, 1) end
     for _, row in ipairs(roster.rows) do
-        if row.enabled and row.items then
-            for kind, count in pairs({ ember = 4, skull = 1, soulbound = 1 }) do
-                local ok, err = game.giveItem(row.items[kind], count)
-                say(string.format("items: %s %s x%d %s", row.id, kind, count, ok and "given" or ("failed: " .. err)))
-            end
-        end
+        if row.enabled and row.items then give(row.id .. " soulbearer", row.items.soulbearer, 1) end
     end
 end
 function commands.rows()                -- probe: the pictures on the open Skills page
@@ -1096,17 +1099,23 @@ local ticks = 0
 local stopped = false            -- set when a reload has replaced this copy
 
 -- M3 P9: roll each enemy's drops once, a moment after it is first seen, so a minion of ours
--- (which appears as an ordinary monster) is registered first and never rolls.
+-- (which appears as an ordinary monster) is registered first and never rolls (SPEC 4: no farming loops).
+-- SPEC 4 (2026-12-23): a hostile creature drops a wisp of its region, a family member its family's skull.
 local function rollNewDrops()
     for _, a in ipairs(game.takeNewlyAlive()) do toRoll[a.key] = { actor = a.actor, class = a.class, at = now } end
     for key, a in pairs(toRoll) do
         if now - a.at >= config.dropRollDelaySeconds then
             toRoll[key] = nil
-            local row, factor = roster.dropsFor(a.class)
-            if row and row.enabled and not minions.get(registry, key) then
-                for kind, path in pairs(rules.rollDrops(row, dropAll and 0 or math.random(), dropAll and 0 or math.random(), factor)) do
+            if not minions.get(registry, key) and game.exists(a.actor) then
+                local family, factor = roster.familyOf(a.class)
+                local kill = { powerLevel = game.powerLevelOf(a.actor), hostile = game.attitudeToPlayer(a.actor) == "2",
+                    family = family, factor = factor }
+                local got = rules.rollSoulDrops(kill, dropAll and 0 or math.random(), dropAll and 0 or math.random())
+                for kind, what in pairs(got) do
+                    local path = kind == "wisp" and roster.wisps[what] or what
                     local ok, info = game.addLootDrop(a.actor, path)
-                    say(string.format("drop: %s will drop a %s %s%s", a.class:match("([^/.]+)$"), row.id, kind,
+                    say(string.format("drop: %s (power %s) will drop a %s%s", a.class:match("([^/.]+)$"),
+                        tostring(kill.powerLevel), kind == "wisp" and ("region " .. what .. " wisp") or (family.id .. " skull"),
                         ok and (" (additional loot now " .. tostring(info) .. ")") or (": FAILED, " .. tostring(info))))
                 end
             end

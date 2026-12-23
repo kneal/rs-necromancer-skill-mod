@@ -1,4 +1,5 @@
-// M3 probe P10: bind soul wisps ("ember" in the ids) into a monster's skull to make its Soulbearer skull.
+// M3 probe P10: bind soul wisps into a skull to make a monster's Soulbearer skull. Since 2026-12-23 (SPEC 4): its
+// tier's region wisps (rules.wispCost) + its family's skull, one recipe per monster; a test checks these agree.
 // Run 1 on the Rune Altar (RuneAltar row): placed without error, but the altar's own screen has no way
 // to switch to a new category (Neal, 2026-12-18). Now the workbench (CraftingTable row), whose screen
 // lists categories. RuneSchema docs/reference/loaders/recipes.md: Category layout, a new name is created.
@@ -12,7 +13,7 @@
     "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
     "Properties": {
       "ItemsConsumed": [
-        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_ember.necromancy_goblin_ember", "Count": 3 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_brynmoor.necromancy_wisp_brynmoor", "Count": 3 },
         { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_skull.necromancy_goblin_skull", "Count": 1 }
       ],
       "ItemsCreated": [

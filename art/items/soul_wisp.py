@@ -5,7 +5,8 @@ cords that each take their own path through it, weaving over and under one anoth
 out at the top. The cords are placed by hand (CORDS) because anything generated evenly soon looks like a comb.
 
 Usage: python art/items/soul_wisp.py [out_dir]     (needs numpy and Pillow)
-Writes T_Icon_Wraith_Ember.png. skull_icons.py uses the same essence behind the Soulbearer skull.
+Writes T_Icon_Wraith_Ember.png (green) and the five region wisps, T_Icon_Wisp_<Colour>.png (SPEC 4; colours picked
+by Neal on a glowing minion 2026-12-23, the same as config.soulEdgeColours). skull_icons.py uses the same essence behind the Soulbearer skull.
 """
 import os
 import sys
@@ -70,7 +71,7 @@ def _line(size, xy, radii, values=None):
     return im
 
 
-def flame_layer(size, cx=0.5, base=0.95, height=0.90, width=0.62, seed=7, hairs=26):
+def flame_layer(size, cx=0.5, base=0.95, height=0.90, width=0.62, seed=7, hairs=26, ramp=None):
     """Colour and alpha of the essence. Positions are fractions of the icon."""
     rng = np.random.default_rng(seed)
     yy, xx = np.mgrid[0:size, 0:size] / size
@@ -131,15 +132,34 @@ def flame_layer(size, cx=0.5, base=0.95, height=0.90, width=0.62, seed=7, hairs=
     for x, y, r in ((-0.98, 0.80, 0.9), (-0.72, 0.88, 0.55), (0.62, 0.93, 0.7), (1.05, 0.52, 0.55), (-1.12, 0.46, 0.6), (0.98, 0.88, 0.4)):
         dot = _line(size, [((cx + x * hw) * size, (base - y * height) * size)], [unit * 0.55 * r])
         motes = np.maximum(motes, np.clip(_blur(dot, size * 0.0025) + 0.8 * _blur(dot, size * 0.010), 0, 1))
-    return RAMP(np.maximum(heat, motes * 0.90)), np.clip(np.maximum(out_a, motes), 0, 1)
+    return (ramp or RAMP)(np.maximum(heat, motes * 0.90)), np.clip(np.maximum(out_a, motes), 0, 1)
+
+
+# The region wisps' colours (config.soulEdgeColours), and how the green ramp is shaped: each stop is the colour at a
+# share of its strength, mixed towards white, so every wisp has the same dark edge, body and bright core.
+REGIONS = {"Gold": (1.0, 0.7, 0.05), "Blue": (0.1, 0.3, 1.0), "Orange": (1.0, 0.4, 0.0),
+           "Purple": (0.6, 0.1, 1.0), "Red": (1.0, 0.05, 0.05)}
+SHAPE = [(0.0, 0.15, 0.0), (0.30, 0.50, 0.0), (0.56, 0.95, 0.08), (0.80, 1.0, 0.42), (1.0, 1.0, 0.84)]
+
+
+def ramp_for(colour):
+    c = np.array(colour)
+    stops = [(x, tuple(c * k * (1 - w) + w)) for x, k, w in SHAPE]
+    xs = [s[0] for s in stops]
+    return lambda v: np.stack([np.interp(v, xs, [s[1][i] for s in stops]) for i in range(3)], -1)
+
+
+def save(rgb, a, path):
+    im = Image.fromarray((np.concatenate([rgb, a[..., None]], 2) * 255).round().astype(np.uint8), "RGBA")
+    im.convert("RGBa").resize((256, 256), Image.LANCZOS).convert("RGBA").save(path)
 
 
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
     os.makedirs(out, exist_ok=True)
-    rgb, a = flame_layer(1024)
-    im = Image.fromarray((np.concatenate([rgb, a[..., None]], 2) * 255).round().astype(np.uint8), "RGBA")
-    im.convert("RGBa").resize((256, 256), Image.LANCZOS).convert("RGBA").save(os.path.join(out, "T_Icon_Wraith_Ember.png"))
+    save(*flame_layer(1024), os.path.join(out, "T_Icon_Wraith_Ember.png"))
+    for name, colour in REGIONS.items():
+        save(*flame_layer(1024, ramp=ramp_for(colour)), os.path.join(out, f"T_Icon_Wisp_{name}.png"))
     print("wrote", out)
 
 

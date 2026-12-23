@@ -187,9 +187,11 @@ recipe using the same skull (Neal: "You want to pick what you're crafting, not j
 
 All *(tune)*. A recipe takes wisps of the monster's own tier, and its power level sets the Necromancy level needed (section 3).
 
-- **Not yet built.** The goblin today drops its own wisp 50% and skull 10% (every goblin, runts at half; Neal,
-  2026-12-20), and a soulbearer skull costs 3 wisps + 1 skull. Its wisp becomes the Brynmoor wisp and its skull the
-  goblin family skull. Nothing is released, so their ids can still change.
+- **Built 2026-12-23 (in-game check pending):** five region wisps (`necromancy_wisp_<region>`, the Brynmoor one keeps
+  the old goblin wisp's PersistenceID), the goblin family skull, drops by region and family (`rules.rollSoulDrops`:
+  wisp 60% from any hostile kill, family skull 30%, runts at half), the goblin recipe (3 Brynmoor wisps + goblin
+  skull; a test checks every recipe against `rules.wispCost`), and Soul Recovery giving back a region wisp. One wisp
+  per kill for now: "tougher monsters drop more" and wildlife rates come with tuning. Only the goblin family exists.
 - **Uniqueness within a family** (Neal, 2026-12-23: parked). Members of a family should still feel different. Revisit
   when the roster grows.
 - **Not used:** the game's ensouled remains (Prayer's Dark Altar items, 3%) and its family loot packs. They belong to
