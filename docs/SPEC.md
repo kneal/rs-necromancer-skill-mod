@@ -64,8 +64,14 @@ boss, summon it, scout it in, triple it, then rupture all three before they run 
   ground around you instead of needing corpses. The horde is one family drawn from **the land you stand on**, with a
   mix of fighting styles: goblins in Brynmoor, Garou in Ghornfell, and the dead (zombies, skeletons, Rotsworn) in
   Fellhollow. The game's own spawn tables say what lives where (`docs/probes/07-world-spawns.md`). A rare leader may
-  rise with them (a Garou thane, a Zogre). Whether a dragon becomes a seventh spell at 99, with Night of the Living
-  Dead moving to 85, depends on a dragon minion test and on whether the Skills screen holds seven spells.
+  rise with them (a Garou thane). Whether a dragon becomes a seventh spell at 99, with Night of the Living
+  Dead moving to 85, depends on whether the Skills screen holds seven spells.
+- **Big minions (Neal, 2026-12-23, after the Zogre and dragon tests):** **no Zogre minions**, and never a full-size
+  dragon. Full-size big monsters come with the boss health bar across the screen and fight like wild monsters (the
+  adult green dragon went after animals and its attacks hurt Neal). **Dragon hatchlings are fine as minions**: the
+  game's own built-for-reanimation `…_Ensouled_Character` classes (green, blue, red, black) are hatchlings, which the
+  Dark Altar spawns at normal-enemy size. The dragon spell summons a hatchling in the colour of its skull
+  (`docs/probes/07-world-spawns.md`). A hatchling test as a minion comes first.
 - Spells cost runes and have cooldowns *(tune)*. Night of the Living Dead has the longest, 15 minutes
   to start, then Triplicate at 5 minutes.
 - Copies have 40% of the original's health and damage *(tune)*. A copy can't be copied or raised.
@@ -165,7 +171,8 @@ mod never has to work out where you are:
 **Skulls: one per family, dropped often.** Families follow the game's own loot packs and ensouled remains: goblins,
 Garou, skeletons (with Rotsworn), zombies, Kalphites, KotHaar, Zamorakians, demons and rats. Grunts drop their family
 skull about 30% of the time *(tune)*. **Elites and big monsters have their own skull, dropped on every kill**: the
-Garou thane, the Zogre and each colour of dragon. A dragon is rare, so killing one should always pay. Bosses: decide in M5.
+Garou thane and each colour of dragon (the dragon skull summons that colour's hatchling). No Zogre skull: Zogres
+aren't minions. A dragon is rare, so killing one should always pay. Bosses: decide in M5.
 
 **The recipe:** wisps + one family skull, then **pick the monster at the bench**. Each monster in a family is its own
 recipe using the same skull (Neal: "You want to pick what you're crafting, not just a random enemy").
