@@ -908,6 +908,34 @@ function M.spawnHostile(row, metres, sideM)
     return done, nil
 end
 
+-- ------------------------------------------------------------------ test helper: the game's Dark Altar (Prayer)
+-- BP_Reanimation_Altar is the Prayer skill's Dark Altar (asset list; its cooked Blueprint calls
+-- GetMaxUnlockedEnsouledPowerLevel, GetOverlappingItemsWithFilterTag and AsyncDomSpawnAIAtLocation, read from its
+-- name table 2026-12-23). Spawned like spawnHostile, a few metres ahead, facing you. Unprobed.
+M.TEST_ALTAR = "/Game/Gameplay/World/Prayer/BP_Reanimation_Altar.BP_Reanimation_Altar_C"
+function M.spawnAhead(classPath, metres)
+    local pawn, pc = M.playerPawn(), M.playerController()
+    local cls = loadObject(classPath)
+    if not (pawn and pc and valid(cls)) then return nil, "no player or class" end
+    local yaw = math.rad(safe(function() return pc:GetControlRotation().Yaw end, 0))
+    local p = location(pawn)
+    local where = { X = p.X + math.cos(yaw) * metres * 100, Y = p.Y + math.sin(yaw) * metres * 100, Z = p.Z - 90 }
+    local face = yaw + math.pi
+    local transform = { Rotation = { X = 0.0, Y = 0.0, Z = math.sin(face / 2), W = math.cos(face / 2) },
+                        Translation = where, Scale3D = { X = 1.0, Y = 1.0, Z = 1.0 } }
+    local gs = StaticFindObject("/Script/Engine.Default__GameplayStatics")
+    local actor = try("spawn", function() return gs:BeginDeferredActorSpawnFromClass(pawn, cls, transform, 1, nil, 1) end)
+    if not valid(actor) then return nil, "spawn failed" end
+    safe(function() actor.bSkipSpudStore = true end, nil)
+    local done = try("finish spawn", function() return gs:FinishSpawningActor(actor, transform, 1) end)
+    if not valid(done) then return nil, "finish spawn failed" end
+    return done, nil
+end
+function M.remove(actor)
+    if not valid(actor) then return false end
+    return try("remove", function() actor:K2_DestroyActor(); return true end) == true
+end
+
 -- ------------------------------------------------------------------ the Necromancy skill (M2: P15, P16)
 -- Built by RuneSchema from skills/10-necromancy.jsonc at /Game/RuneSchema/<Mod>/Skills/SKILL_<Name>
 -- (RuneSchema docs/reference/loaders/skills.md, "New skills from JSON"). UNPROBED until P15 passes.
@@ -1659,6 +1687,20 @@ M.TEST_ITEMS = {
         "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Water.ITEM_Rune_Water",
     },
     logs = { "/Game/Gameplay/Items/Resources/Wood/ITEM_Resources_Wood_Ash.ITEM_Resources_Wood_Ash" },
+    -- Prayer's ensouled remains, one family each (asset list and DT_EnemyLootDropTable, 2026-12-23), for the Dark Altar.
+    ensouled = {
+        "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Ensouled_Bones_Goblin.ITEM_Resources_Ensouled_Bones_Goblin",
+        "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Ensouled_Bones_Garou.ITEM_Resources_Ensouled_Bones_Garou",
+        "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Ensouled_Bones_Thane.ITEM_Resources_Ensouled_Bones_Thane",
+        "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Ensouled_Bones_Skeleton.ITEM_Resources_Ensouled_Bones_Skeleton",
+        "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Ensouled_Bones_Zombie.ITEM_Resources_Ensouled_Bones_Zombie",
+        "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Ensouled_Bones_Zogre.ITEM_Resources_Ensouled_Bones_Zogre",
+        "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Ensouled_Bones_Dragon_Green.ITEM_Resources_Ensouled_Bones_Dragon_Green",
+        "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Ensouled_Bones_Dragon_Blue.ITEM_Resources_Ensouled_Bones_Dragon_Blue",
+        "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Ensouled_Bones_Dragon_Red.ITEM_Resources_Ensouled_Bones_Dragon_Red",
+        "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Ensouled_Ashes_Kalphite.ITEM_Resources_Ensouled_Ashes_Kalphite",
+        "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Ensouled_Ashes_Demon.ITEM_Resources_Ensouled_Ashes_Demon",
+    },
     axe = { "/Game/Gameplay/Character/Player/Equipment/Held/Hatchet/ITEM_Logging_Axe_Stone.ITEM_Logging_Axe_Stone" },
     weapon = { "/ScornedWilderness/Gameplay/Character/Player/Equipment/Held/Scimitar/ITEM_Scimitar_Rune.ITEM_Scimitar_Rune" },
     runes = {

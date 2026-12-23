@@ -929,7 +929,35 @@ function commands.buffs() giveTestItems("buffs", 2) end
 function commands.weapon() giveTestItems("weapon", 1) end
 function commands.staff() giveTestItems("staff", 1); giveTestItems("staffRunes", 200) end    -- fire spells near our minions
 function commands.dragon() giveTestItems("dragon", 1); giveTestItems("food", 5) end
-function commands.axe() giveTestItems("axe", 1) end      -- P24: a stone axe, to try on an oak
+function commands.axe() giveTestItems("axe", 1) end
+-- Test tools (Dark Altar look, 2026-12-23): "bones" gives 5 of each family's ensouled remains; "prayer [level]" raises
+-- Prayer to that level (default 99) so every reanimation tier is open; "altar" puts the Dark Altar in front of you,
+-- "altar off" takes it away.
+function commands.bones() giveTestItems("ensouled", 5) end
+local function prayerLevel()
+    for _, s in ipairs(game.skills()) do if s.name == "Prayer" then return s end end
+end
+function commands.prayer(arg)
+    local want = math.tointeger(tonumber(arg) or 99) or 99
+    local s = prayerLevel()
+    if not s then return say("prayer: no Prayer skill on this character") end
+    local step, tries = 1000, 0
+    while (s.level or 0) < want and tries < 40 do
+        local _, err = game.awardSkillXP(s.path, step)
+        if err then return say("prayer: " .. err) end
+        step, tries = step * 2, tries + 1
+        s = prayerLevel()
+    end
+    say(string.format("prayer: level %s, %s XP", tostring(s.level), tostring(s.xp)))
+end
+local altar = nil
+function commands.altar(arg)
+    if game.exists(altar) then game.remove(altar); altar = nil; say("altar: removed") end
+    if arg == "off" then return end
+    local a, err = game.spawnAhead(game.TEST_ALTAR, 4)
+    altar = a
+    say(a and "altar: Dark Altar placed 4 m ahead. Drop ensouled remains on it, then use it" or ("altar: " .. err))
+end      -- P24: a stone axe, to try on an oak
 -- Test tool (P24): show the level warning, which a high-level character can't trigger with a goblin.
 -- warn [1-4] picks the notification tag; warn fixed shows the game's own axe warning, as a control.
 function commands.warn(arg)
