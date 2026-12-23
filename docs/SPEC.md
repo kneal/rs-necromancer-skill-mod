@@ -187,7 +187,7 @@ recipe using the same skull (Neal: "You want to pick what you're crafting, not j
 
 All *(tune)*. A recipe takes wisps of the monster's own tier, and its power level sets the Necromancy level needed (section 3).
 
-- **Built 2026-12-23 (in-game check pending):** five region wisps (`necromancy_wisp_<region>`, the Brynmoor one keeps
+- **Built 2026-12-23, seen working in game by Neal the same day:** five region wisps (`necromancy_wisp_<region>`, the Brynmoor one keeps
   the old goblin wisp's PersistenceID), the goblin family skull, drops by region and family (`rules.rollSoulDrops`:
   wisp 60% from any hostile kill, family skull 30%, runts at half), the goblin recipe (3 Brynmoor wisps + goblin
   skull; a test checks every recipe against `rules.wispCost`), and Soul Recovery giving back a region wisp. One wisp

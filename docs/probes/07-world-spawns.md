@@ -140,3 +140,10 @@ Follower asset pointed at `BP_AI_MeleeGoblin_Ensouled_Character_C` (power 2); th
   and extends it (+15 s on a kill). They fight on their own: hits of 57 and 93, three goblins killed, each kill
   credited (+20 XP). A copy's stray hit on another minion was given back as before.
 - Not yet seen: one of our Ensouled goblins dying (does the player get the altar's Prayer XP or loot?).
+
+## The crafting redesign in game (2026-12-23 13:54, Tester, Mod Testing)
+
+- `items` gave 4 of each region wisp, a goblin skull and a soulbearer skull.
+- `enemies 3`: each goblin's drops were rolled 2 s after it appeared, by region and family (`drop: ... (power 2) will
+  drop a region 1 wisp` twice, `... a goblin skull` once; the third rolled nothing).
+- **Neal: "everything worked as expected"** (the drops, the wisp items).
