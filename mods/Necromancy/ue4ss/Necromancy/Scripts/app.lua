@@ -1101,6 +1101,44 @@ local function watchDamage()
     end
 end
 
+-- Probe (friendly fire, 2026-12-23): "probemods" lists the damage modifiers on you and each minion. "probemods add"
+-- also gives your goblin minion (else your newest) the game's DA_ExcludeAIDamage and counts its ModifyDamage calls for 90 s: if the game
+-- runs a modifier added this late, that minion takes nothing from any creature (enemies too), so it's only a test.
+local modWatch = nil
+function commands.probemods(arg)
+    local function show(name, actor)
+        local list, info = game.damageModifiers(actor)
+        say(string.format("probemods: %s: %s", name, list and (#list .. " [" .. table.concat(list, ", ") .. "] on " .. tostring(info)) or info))
+    end
+    show("you", game.playerPawn())
+    local all = minions.all(registry)
+    for _, m in ipairs(all) do show(m.kind .. " " .. tostring(m.monsterId) .. " " .. (m.handle:match("(%d+)$") or "?"), actors[m.handle]) end
+    if arg ~= "add" then return end
+    local newest = all[#all]
+    for _, m in ipairs(all) do if m.monsterId == "goblin_warrior" and m.kind ~= "copy" then newest = m; break end end
+    if not newest then return say("probemods: no minion to add it to") end
+    local list, err = game.addDamageModifier(actors[newest.handle], game.EXCLUDE_AI_DAMAGE)
+    say(string.format("probemods: added to %s %s: %s", newest.monsterId, newest.handle:match("(%d+)$") or "?",
+        list and (#list .. " [" .. table.concat(list, ", ") .. "]") or err))
+    modWatch = { untilT = now + 90, calls = 0 }
+    local path = "/Game/Gameplay/DamageModifiers/BP_DamageModifier_ExcludeAIDamage.BP_DamageModifier_ExcludeAIDamage_C:ModifyDamage"
+    local ok, herr = host.hook(path, function(self, amount)
+        if modWatch and now <= modWatch.untilT then
+            modWatch.calls = modWatch.calls + 1
+            if modWatch.calls <= 5 then
+                say("probemods: ModifyDamage called, amount " .. tostring(select(2, pcall(function() return amount:get() end))))
+            end
+        end
+    end)
+    say("probemods: ModifyDamage hook " .. (ok and "on for 90 s; start a fight" or ("failed: " .. tostring(herr):sub(1, 100))))
+end
+local function watchMods()
+    if modWatch and now > modWatch.untilT then
+        say("probemods: ModifyDamage was called " .. modWatch.calls .. " time(s) in 90 s")
+        modWatch = nil
+    end
+end
+
 -- Test tool (P32): swaps in the scripts now on disk. Hooks and timers stay; minions are dismissed.
 function commands.reload()
     local ok, why = host.reload()
@@ -1318,6 +1356,7 @@ local function tick()
     try("hit watch", watchHits)
     try("target watch", watchTargets)
     try("damage watch", watchDamage)
+    try("modifier watch", watchMods)
     try("peace watch", watchPeace)
     try("keep the peace", keepPeace)
     try("unstick", unstick)

@@ -1839,6 +1839,38 @@ function M.describeArgs(...)
     return table.concat(parts, " | ")
 end
 
+-- Probe (friendly fire, 2026-12-23): the damage modifiers on a creature's damage component (DamageComponent
+-- [3] DamageModifiers: Array<Object>, usmap). The game's own BP_DamageModifier_ExcludeAIDamage (read from the cooked
+-- asset) overrides ModifyDamage and returns 0 when DamageInfo.Instigator is a DominionAICharacter; DA_ExcludeAIDamage
+-- is an instance of it.
+M.EXCLUDE_AI_DAMAGE = "/Game/Gameplay/DamageModifiers/DA_ExcludeAIDamage.DA_ExcludeAIDamage"
+local function damageComponentOf(actor)
+    return safe(function() return actor.AiDamageComponent end, nil) or safe(function() return actor.DamageComponent end, nil)
+end
+function M.damageModifiers(actor)
+    local comp = damageComponentOf(actor)
+    if not valid(comp) then return nil, "no damage component" end
+    local names = {}
+    local ok, err = pcall(function()
+        comp.DamageModifiers:ForEach(function(_, e) table.insert(names, M.shortName(e:get())) end)
+    end)
+    if not ok then return nil, "can't read DamageModifiers: " .. tostring(err) end
+    return names, M.shortName(comp)
+end
+-- Appends one modifier to the actor's list (UE4SS grows a TArray when writing one past the end). Returns the new list.
+function M.addDamageModifier(actor, path)
+    local comp = damageComponentOf(actor)
+    if not valid(comp) then return nil, "no damage component" end
+    local mod = loadObject(path)
+    if not valid(mod) then return nil, "modifier not loadable: " .. path end
+    local ok, err = pcall(function()
+        local list = comp.DamageModifiers
+        list[list:GetArrayNum() + 1] = mod
+    end)
+    if not ok then return nil, "can't add: " .. tostring(err) end
+    return M.damageModifiers(actor)
+end
+
 -- Removals since the last call, as { item = full path, count = n, mine = this player's inventory }.
 function M.takeRemovals()
     local out = {}
