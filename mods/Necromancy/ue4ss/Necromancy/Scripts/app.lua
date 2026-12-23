@@ -147,6 +147,12 @@ local function takeActive()
     say(string.format("summoned %s %s for %.0f s (friendly=%s)", active.kind, active.row.id, active.seconds,
         tostring(game.attitudeToPlayer(actor) == "0")))
     say("aim: minion targetable " .. game.untargetable(actor))
+    if config.soulGlow then
+        -- The soul glow (Neal, 2026-12-23): wisp-green body (Ensouled monsters only), edge in the soul's region colour.
+        local region = rules.soulRegion(active.row.powerLevel)
+        say(string.format("glow: region %d: %s", region,
+            game.glow(actor, config.soulEdgeColours[region], 1, config.soulBodyColour)))
+    end
     if active.onDone then active.onDone(handle) end
     active = nil
     return true

@@ -7,8 +7,9 @@ local rows = {
         powerLevel = 2,
         role = "melee",
         enabled = true,
-        -- M1: summoned through the game's follower data asset, re-pointed at this class by
-        -- assets/90-probe-goblin-follower.jsonc (probe P3d).
+        -- M1: summoned through the game's follower data asset, re-pointed by assets/90-probe-goblin-follower.jsonc
+        -- (probe P3d). The minion is the goblin's Ensouled version (2026-12-23); `class` stays the wild goblin, which
+        -- drops, corpses and the test enemies go by.
         follower = "/UmbralSands/Gameplay/AI/Kalphite_Faction/Kalphite_Friend/DA_Kalphite_Friend.DA_Kalphite_Friend",
         -- M3: its items, cloned in assets/20-items.jsonc (path = /Game/RuneSchema/Necromancy/Items/<InternalName>).
         items = {
@@ -33,7 +34,8 @@ local rows = {
     },
     -- Big minion test (2026-12-23), not playable: no items. Class paths from the game's asset list and spawn points.
     -- The summon uses the one follower data asset, so assets/90-probe-goblin-follower.jsonc must point at the
-    -- same class for the test (one install each).
+    -- same class for the test (one install each). It points at the goblin now. Neal: no Zogre minions; dragon
+    -- hatchlings yes (SPEC 2).
     {
         id = "zogre", name = "Zogre", powerLevel = 5, role = "melee", enabled = false,
         class = "/FutureMajorVersion/Gameplay/AI/ZombieFaction/Zogre/BP_AI_Zogre_Character.BP_AI_Zogre_Character_C",

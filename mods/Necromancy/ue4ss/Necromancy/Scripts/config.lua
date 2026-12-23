@@ -66,7 +66,17 @@ return {
     ruptureDelaySeconds = 0.7,
     -- The soul glow (Neal, 2026-12-23): every minion's ghostly body is this green, the soul wisp's own (art/items/
     -- soul_wisp.py), instead of the Dark Altar's purple; only the edge glow takes the soul's region colour.
+    soulGlow = true,
     soulBodyColour = { 0.18, 0.90, 0.24 },
+    -- The edge glow of each region's souls, 1 Brynmoor to 5 Umbral Sands (rules.soulRegion). PLACEHOLDERS until the
+    -- wisp colours are picked with the art (SPEC 4) (tune).
+    soulEdgeColours = {
+        { 1.0, 0.7, 0.05 },   -- Brynmoor: gold
+        { 0.0, 0.9, 1.0 },    -- Ghornfell: cyan
+        { 1.0, 0.05, 0.05 },  -- Fellhollow: red
+        { 0.1, 0.3, 1.0 },    -- Dowdun Reach: blue
+        { 0.6, 0.1, 1.0 },    -- Umbral Sands: purple
+    },
     -- How often the outline on minions inside Rupture's circle is updated while aiming.
     outlineMs = 100,
     -- A creature that fought one of your minions this recently counts as an enemy for Rupture (tune).

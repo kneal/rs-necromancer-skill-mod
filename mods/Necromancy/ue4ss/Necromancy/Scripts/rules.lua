@@ -110,4 +110,12 @@ function M.shouldNudge(stuckSince, lastNudge, now)
     return lastNudge == nil or now - lastNudge >= config.unstickEverySeconds
 end
 
+-- The region a soul belongs to, 1-5, from its monster's power level (SPEC 4: 1-2 Brynmoor, 3-4 Ghornfell,
+-- 5 Fellhollow, 6 Dowdun Reach, 7 Umbral Sands). Higher levels count as the top region until they're placed.
+local REGION_BY_POWER = { 1, 1, 2, 2, 3, 4, 5 }
+function M.soulRegion(powerLevel)
+    if not powerLevel or powerLevel < 1 then return 1 end
+    return REGION_BY_POWER[math.min(math.floor(powerLevel), #REGION_BY_POWER)]
+end
+
 return M

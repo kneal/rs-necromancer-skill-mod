@@ -749,3 +749,20 @@ def test_a_stuck_minion_is_sent_back_to_you_after_a_few_seconds_then_not_too_oft
     assert nudge(100, None, 100 + after)
     assert not nudge(100, 100 + after, 100 + after + every - 0.1)   # ordered a moment ago
     assert nudge(100, 100 + after, 100 + after + every)
+
+
+def test_a_soul_belongs_to_the_region_its_power_level_comes_from(lua, mods):
+    # SPEC section 4 (Neal, 2026-12-23): 1-2 Brynmoor, 3-4 Ghornfell, 5 Fellhollow, 6 Dowdun Reach, 7 Umbral Sands.
+    region = mods["rules"].soulRegion
+    assert [region(p) for p in (1, 2, 3, 4, 5, 6, 7)] == [1, 1, 2, 2, 3, 4, 5]
+    assert region(8) == 5          # Scorned Wilderness isn't placed yet: the top region until it is
+    assert region(None) == 1
+
+
+def test_every_region_has_an_edge_glow_colour(lua, mods):
+    # The glow (Neal, 2026-12-23): the body is the wisp green; the edge is the soul's region colour.
+    cfg = mods["config"]
+    for r in range(1, 6):
+        c = cfg.soulEdgeColours[r]
+        assert len(c) == 3 and all(0 <= c[i] <= 1 for i in range(1, 4))
+    assert len(cfg.soulBodyColour) == 3
