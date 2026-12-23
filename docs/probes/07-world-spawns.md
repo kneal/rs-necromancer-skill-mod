@@ -76,3 +76,17 @@ Test tools `prayer` (Prayer to 99), `bones` (5 of each family's ensouled remains
 - **A dragon can be spawned and fights on open ground at power level 6**, outside its own arena. So a dragon as a
   minion is worth a real test (still unknown: following, flying, breath near players).
 - **A Zogre can be reanimated too** (Neal, same session), so the big ground tier works outside its spawn points.
+
+## Big minion test: the Zogre (2026-12-23, Tester, Mod Testing)
+
+Follower asset pointed at `BP_AI_Zogre_Character_C` (power 5), summoned with `big zogre`.
+
+- Friendly every time (`friendly=true`), untargetable, follows, and it times out on schedule.
+- Triplicate copies it, and Last Rites and Scout work on it.
+- **It doesn't start fights.** Sent at goblins with Scout, it stopped 11 m away and idled. `targets` showed it locked on to
+  a hostile goblin (`ours sees it 2`) with an empty threat list (`top threat none`); the goblin saw it as neutral
+  (`it sees ours 1`), so neither moved. **Once Neal started combat it fought**: one hit killed a goblin (158 damage), the
+  kill credited Neal (+20 XP), and **its attacks never hurt Neal**.
+- Next: give it threat on its target when it has one but stands idle (the `AiThreatSystem` functions are in the game;
+  which one adds threat is not known yet).
+- Neal died twice in this run (low health, no water). Dying dismisses every minion.
