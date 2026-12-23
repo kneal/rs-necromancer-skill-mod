@@ -181,3 +181,16 @@ monster can be summoned per install. Routes checked:
   EffectToApplyDuringSummon: Object }` (CL-271820). Tools found: UE 5.6, MSVC Build Tools 14.44, Windows SDK
   10.0.26100. The stub module stays in the cooking project; only `Content/Mods/Necromancy` is packed. Follower data
   isn't one of RuneSchema's native registry lanes, which suggests the game uses it by reference only (unprobed).
+
+## Our own follower data asset in game (2026-12-23 14:13, Tester, Mod Testing): PASS
+
+`big goblin_warrior` (the game's asset, re-pointed), then `big dragon_green` (ours,
+`DA_Necromancy_Follower_HatchlingGreen`, cooked from the stub): both came out together, friendly, untargetable,
+each glowing its region colour (goblin gold, hatchling orange). Triplicate copied the hatchling. They fought
+`enemies 3` together and killed the goblins. **Neal: "everything worked for the most part".** So several kinds of
+minion can be out at once, one follower data asset per monster.
+
+Found on the way: **the hatchlings' area attacks hit our other minions.** A hatchling copy's swing took 95 from our
+goblin (given back), and a later 78 hit killed it before anything could be given back (`your skull goblin_warrior
+died`, killed by a hatchling copy). Hatchlings also hit each other for 110 a swing. Giving health back afterwards
+can't undo a killing blow, so splash between minions needs preventing, not repairing (SPEC 5 rule 1).
