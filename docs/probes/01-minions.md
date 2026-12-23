@@ -161,3 +161,23 @@ each. It summons only if the read-back names the goblin.
 | 2026-12-16 | same | P7 Per-character data with RSSaves 1.4.0 Lua (`RSSavesReadV1`/`WriteV1`/`ListV1`/`EmbeddedRevisionV1`), owner `kneal.necromancy-probe`; GUID from `PlayerState.OwnerGuid.CharacterGuid.InnerGuid` as 32 hex digits | **Pass** | Character A (`FFC0A5AF…0137`): read `missing`, write `ok` revision 0 → 1 (`count=1 …`), read back `ok`, `embedded missing` (saveGeneration 33). After quitting to the menu and fully restarting: read `ok revision=1 count=1`, **`embedded ok revision=1 saveGeneration=35`**, so the section is in A's own save file. Character B (`59903784…0070`): no sections, read `missing`, so A's data does not leak to B. The API functions are visible in our packaged Lua state |
 
 **P7 conclusion (2026-12-16).** A value written for one character survives a restart, is embedded in that character's save by the game's next save, and does not leak to another character. For M1: read when the character is ready, write with the revision from the last read, and treat `conflict` as "re-read and reconcile". The real mod needs its own owner ID, not the probe's.
+
+## A second follower data asset: where it can come from (2026-12-23, research, no game run)
+
+Every summon goes through `DA_Kalphite_Friend`, re-pointed by `assets/90-probe-goblin-follower.jsonc`, so only one
+monster can be summoned per install. Routes checked:
+
+- **RuneSchema `$Clone`: no.** It copies items only (`DragonWildsAssetModLoader.cpp:3398`, "$Clone source must
+  derive from ItemData"; the clone path is always `/Game/RuneSchema/<Mod>/Items/`). RuneSchema's Lua helpers have
+  nothing that writes an object's soft field.
+- **Lua writing `FollowerClass` at summon time: not on this UE4SS.** P3b crashed the game on a soft-field write
+  (UE4SS 4.0.0); 4.1.0 lists a fix. The install is still `UE4SS - v4.0.0 - Git SHA #30afe5ff` (UE4SS.log). The
+  UE4SS install is shared with the DCC mod, so upgrading it isn't ours alone to decide.
+- **Our own cooked `FollowerDataAsset`: possible.** The cooking project can't make one because the class is native
+  game code, but a C++ stub module named `Dominion` in `unreal/` can declare it. Unversioned cooking writes fields
+  by position, so the stub must match the usmap exactly: `DataAsset { NativeClass }`, `DominionDataAsset
+  { PersistenceID: Str, InternalName: Str, bSoftDeleted: Bool, MigrationDataAsset: Object }`, `FollowerDataAsset
+  { FollowerClass: SoftObject, FollowerLifetime: Float, FollowerCooldown: Float, FollowerPowerLevel: Int,
+  EffectToApplyDuringSummon: Object }` (CL-271820). Tools found: UE 5.6, MSVC Build Tools 14.44, Windows SDK
+  10.0.26100. The stub module stays in the cooking project; only `Content/Mods/Necromancy` is packed. Follower data
+  isn't one of RuneSchema's native registry lanes, which suggests the game uses it by reference only (unprobed).
