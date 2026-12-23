@@ -2010,6 +2010,51 @@ function M.guardPlayer()
     else table.insert(parts, "template: not found") end
     return table.concat(parts, "; ")
 end
+-- The guard on buildings (SPEC 5 rule 1): hatchlings' splash hit the starting bench twice for 58 (selftest building,
+-- 15:41) and destroyed the rune altar (15:38). BaseBuildingActor [19] BaseBuildingDamageComponent; BuildingDamageComponent
+-- : WorldActorDamageComponent : DamageComponent (usmap), so it has DamageModifiers. Hits from anything not carrying
+-- the guard (enemies, raids, the player's tools) are unchanged. Each piece's live component and its class's template
+-- get it, since a creature ignored a late add (14:40). Lightweight pieces (walls) aren't actors and aren't covered.
+-- UNPROBED. Returns a summary for the log.
+local function addTo(comp, mod)
+    if not valid(comp) then return "none" end
+    if listHas(comp, mod) then return "already" end
+    local ok = pcall(function() local l = comp.DamageModifiers; l[l:GetArrayNum() + 1] = mod end)
+    return ok and listHas(comp, mod) and "added" or "failed"
+end
+local buildingClassesDone = {}
+function M.guardBuildings()
+    local mod = guardModifier()
+    if not valid(mod) then return "guard asset not loadable" end
+    local counts = { added = 0, already = 0, failed = 0, none = 0 }
+    local templates = { added = 0, already = 0, failed = 0, none = 0 }
+    for _, b in ipairs(safe(function() return FindAllOf("BaseBuildingActor") end, nil) or {}) do
+        local comp = safe(function() return b.BaseBuildingDamageComponent end, nil)
+        local r = addTo(comp, mod)
+        counts[r] = counts[r] + 1
+        local cls = safe(function() return b:GetClass() end, nil)
+        local clsPath = valid(cls) and ((full(cls) or ""):match("%s(%S+)$")) or nil
+        if clsPath and not buildingClassesDone[clsPath] and valid(comp) then
+            buildingClassesDone[clsPath] = true
+            local name = safe(function() return comp:GetFName():ToString() end, "BaseBuildingDamageComponent")
+            local c = cls
+            local tpl = nil
+            while valid(c) and not tpl do
+                local p = (full(c) or ""):match("%s(%S+)$") or "?"
+                for _, path in ipairs({ p .. ":" .. name .. "_GEN_VARIABLE", (p:gsub("%.([^.]+)$", ".Default__%1")) .. "." .. name }) do
+                    local t = StaticFindObject(path)
+                    if valid(t) and not tpl then tpl = t end
+                end
+                c = safe(function() return c:GetSuperStruct() end, nil)
+            end
+            local tr = addTo(tpl, mod)
+            templates[tr] = templates[tr] + 1
+        end
+    end
+    return string.format("pieces: %d added, %d already, %d failed, %d without a damage component; templates: %d added, %d already, %d failed, %d not found",
+        counts.added, counts.already, counts.failed, counts.none, templates.added, templates.already, templates.failed, templates.none)
+end
+
 function M.playerGuarded()
     local mod, pawn = guardModifier(), M.playerPawn()
     local live = pawn and safe(function() return pawn.PlayerDamageComponent end, nil)

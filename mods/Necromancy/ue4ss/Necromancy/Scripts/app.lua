@@ -1519,6 +1519,11 @@ function scenarios.drain()
     }
 end
 
+-- The building test with the guard put on the buildings first (2026-12-23 15:41).
+function scenarios.guardedbuilding()
+    return append({ function() say("selftest: info: guard on buildings: " .. game.guardBuildings()) end }, scenarios.building())
+end
+
 -- The same steps, doing nothing once c.skip is set.
 local function unlessSkipped(list)
     local out = {}
@@ -1568,7 +1573,7 @@ function commands.selftest(arg)
     local names = arg and { arg } or order
     local steps = {}
     for _, n in ipairs(names) do
-        if not scenarios[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry, player, building, drain)") end
+        if not scenarios[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry, player, building, guardedbuilding, drain)") end
         table.insert(steps, function() say("selftest: --- " .. n); st = freshStats() end)
         append(steps, scenarios[n]())
     end
@@ -1578,6 +1583,9 @@ function commands.selftest(arg)
 end
 -- Test tool: "guardme" gives you the friendly-fire guard now (it's also given on entering a world).
 function commands.guardme() say("guard: you: " .. game.guardPlayer()) end
+-- Test tool: "guardbuildings" gives every building piece (and its kind's template) the guard. Not automatic until
+-- "selftest guardedbuilding" shows it works.
+function commands.guardbuildings() say("guard: buildings: " .. game.guardBuildings()) end
 function commands.stopselftest()
     if not run_ then return say("selftest: not running") end
     run_.i = #run_.steps + 1
