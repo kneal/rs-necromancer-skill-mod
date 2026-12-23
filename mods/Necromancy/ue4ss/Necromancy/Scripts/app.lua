@@ -1115,10 +1115,10 @@ function commands.probemods(arg)
     local all = minions.all(registry)
     for _, m in ipairs(all) do show(m.kind .. " " .. tostring(m.monsterId) .. " " .. (m.handle:match("(%d+)$") or "?"), actors[m.handle]) end
     if arg == "cdo" then
-        local row = roster.byId("goblin_warrior")
-        local list, err = game.addClassDamageModifier(row.class, game.EXCLUDE_AI_DAMAGE)
-        say("probemods: goblin class default now " .. (list and (#list .. " [" .. table.concat(list, ", ") .. "]") or err)
-            .. "; summon a new goblin, probemods, then probemods add")
+        local lines = game.damageTemplates("MeleeGoblin_Ensouled", game.EXCLUDE_AI_DAMAGE)
+        say(string.format("probemods: %d damage component template(s)", #lines))
+        for _, l in ipairs(lines) do say("  " .. l) end
+        say("probemods: summon a new goblin, probemods, then probemods add")
         return
     end
     if arg ~= "add" then return end

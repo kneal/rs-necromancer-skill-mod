@@ -1874,10 +1874,22 @@ end
 -- Probe (friendly fire, 2026-12-23): a modifier added to a live minion is never used (probe 01, 14:40), maybe because
 -- it's copied when the creature spawns. So add it to the class's default object instead, before summoning one.
 -- Lasts until the game restarts, and every creature of that class spawned after gets it.
-function M.addClassDamageModifier(classPath, path)
-    local cdo = StaticFindObject((classPath:gsub("%.([^.]+)$", ".Default__%1")))
-    if not valid(cdo) then return nil, "class default not found (summon one first): " .. classPath end
-    return M.addDamageModifier(cdo, path)
+-- The CDO has no AiDamageComponent (14:43): it's a Blueprint component, whose template is a "_GEN_VARIABLE" object.
+-- Returns every BP_AiDamageComponent template's full name, and adds the modifier to those whose name contains `match`.
+function M.damageTemplates(match, path)
+    local out = {}
+    for _, c in ipairs(FindAllOf("BP_AiDamageComponent_C") or {}) do
+        local name = full(c) or "?"
+        if name:find("GEN_VARIABLE", 1, true) or name:find("Default__", 1, true) then
+            local line = name
+            if match and name:find(match, 1, true) then
+                local list, err = M.addDamageModifier(c, path)
+                line = line .. " -> " .. (list and (#list .. " [" .. table.concat(list, ", ") .. "]") or err)
+            end
+            table.insert(out, line)
+        end
+    end
+    return out
 end
 
 -- Removals since the last call, as { item = full path, count = n, mine = this player's inventory }.
