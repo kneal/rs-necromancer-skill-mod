@@ -550,6 +550,11 @@ results in `docs/probes/05-spells.md`:
   pictures too (`art/icons/necromancy_passive_icons.py`): Soul Recovery the Wraith Ember in silver inside a return arrow,
   Stronger Souls the skull with two chevrons, Second to Fourth Minion two to four skulls. All silver: the game's own
   skill pages have no coloured icons.
+- **Friendly fire between minions** (done, Neal 2026-12-23): every minion is born carrying our damage modifier
+  `DA_Necromancy_NoFriendlyFire`, which zeroes a hit from anything else carrying it (probe notes 01). Two fights with
+  hatchlings and goblins: every own hit did 0. Still to see: a summon landing late (after a pause) being removed, and
+  rule 1's other half: no minion splash on players, tamed creatures or buildings. The guard can't cover those; test
+  them when a fight puts one beside a hatchling. Giving health back after a stray hit stays on as a safety net.
 - **Night of the Living Dead** is built last, once P22 passes. It only comes into its own with M5's
   roster, so test it again there.
 
