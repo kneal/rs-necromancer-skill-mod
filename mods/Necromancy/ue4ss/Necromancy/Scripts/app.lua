@@ -1063,6 +1063,14 @@ function commands.probeuse()
     for _, l in ipairs(lines) do say("  " .. l) end
 end
 
+-- Probe (friendly fire, 2026-12-23): list the game's damage functions, to find one a hit between two of our minions
+-- passes through, which a hook could zero. Read-only.
+function commands.probedamage()
+    local lines = game.probeFunctions({ "Damage", "CanHit", "Hit", "Health", "Attitude", "Hostile", "Friendly" })
+    say(string.format("probedamage: %d function(s)", #lines))
+    for _, l in ipairs(lines) do say("  " .. l) end
+end
+
 -- Test tool (P32): swaps in the scripts now on disk. Hooks and timers stay; minions are dismissed.
 function commands.reload()
     local ok, why = host.reload()
