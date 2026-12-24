@@ -212,7 +212,12 @@ local function runSummons()
     if not s then return end
     late = nil   -- the slot is shared: from here, whatever lands is this summon's (and it is guarded)
     s.called = game.clock()
-    if config.friendlyFireGuard then say("guard: " .. game.guardOn(s.row.class)) end
+    if config.friendlyFireGuard then
+        say("guard: " .. game.guardOn(s.row.class))
+        -- Buildings too (SPEC 5 rule 1): hatchling splash destroyed a bench and an altar (15:38-15:41). A piece's kind is
+        -- guarded on its template, so pieces built later are born with it; standing ones get it too.
+        say("guard: buildings: " .. game.guardBuildings())
+    end
     local comp, err = game.startSummon(s.row)
     if not comp then
         if config.friendlyFireGuard then game.guardOff(s.row.class) end
@@ -972,7 +977,10 @@ local function watchHits()
             if st then
                 if byOurs and onOurs then st.ownHits, st.ownDamage = st.ownHits + 1, st.ownDamage + (h.amount or 0) end
                 if h.victim and h.victim:find("^BUILDING ") then
-                    if byOurs then st.oursHitBuildings = st.oursHitBuildings + 1 else st.othersHitBuildings = st.othersHitBuildings + 1 end
+                    -- A guarded piece still logs the hit, "for 0" (20:50): only a hit that does damage counts against us.
+                    if byOurs and (h.amount or 0) > 0 then st.oursHitBuildings = st.oursHitBuildings + 1
+                    elseif byOurs then st.oursBlockedOnBuildings = st.oursBlockedOnBuildings + 1
+                    else st.othersHitBuildings = st.othersHitBuildings + 1 end
                 elseif h.victim == "YOU" then
                     if byOurs then st.oursHitYou = st.oursHitYou + 1 else st.othersHitYou = st.othersHitYou + 1 end
                 elseif onOurs and not byOurs then st.enemyHits = st.enemyHits + 1
@@ -1314,7 +1322,7 @@ local function look(name, detail)
 end
 local function freshStats()
     return { ownHits = 0, ownDamage = 0, oursHitYou = 0, othersHitYou = 0, enemyHits = 0, oursHits = 0, giveBacks = 0,
-        minionDeaths = 0, ownKills = 0, lateRemoved = 0, oursHitBuildings = 0, othersHitBuildings = 0 }
+        minionDeaths = 0, ownKills = 0, lateRemoved = 0, oursHitBuildings = 0, othersHitBuildings = 0, oursBlockedOnBuildings = 0 }
 end
 local function append(list, more) for _, step in ipairs(more) do table.insert(list, step) end return list end
 -- Summons `id` into c[key] = { handle | fail }.
@@ -1565,7 +1573,8 @@ function scenarios.building()
             end
             check("our minions fight beside the building", st.oursHits > 0, st.oursHits .. " hits on enemies")
             check("no building piece loses health", #hurt == 0, #hurt == 0 and (#c.pieces .. " watched") or table.concat(hurt, "; "))
-            check("our minions never hit a building", st.oursHitBuildings == 0, st.oursHitBuildings .. " hit(s) from ours")
+            check("our minions never damage a building", st.oursHitBuildings == 0,
+                string.format("%d damaging hit(s) from ours, %d zeroed by the guard", st.oursHitBuildings, st.oursBlockedOnBuildings))
             say(string.format("selftest: info: enemies hit a building %d time(s)", st.othersHitBuildings))
         end,
     })))
@@ -1644,6 +1653,7 @@ local function tick()
         worldKey = key
         if key then
             say("entered a world"); game.quietSpells(); try("aim like Splinter", game.aimLikeSplinter)
+            if config.friendlyFireGuard then say("guard: buildings: " .. game.guardBuildings()) end
             -- Not yet automatic: first prove whether minion splash hurts the player at all (2026-12-23 15:22: Neal lost
             -- 94 health, but was also starving, thirsty and tired). Test with and without "guardme".
             say("loot hook: " .. (game.lootDropSignature() or "BP_AddAdditionalLootDrop NOT FOUND"))  -- probe (P9)

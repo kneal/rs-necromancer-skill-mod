@@ -265,3 +265,9 @@ effect (bench hit 3 more times, destroyed). Template guard for the bench and alt
 already had the guard when the selftest looked, yet two hatchlings hit the new rune altar (750 -> 626). Not yet proven
 that the altar was one of the 5; `guardBuildings` now names them. If a piece born with the guard still takes damage,
 building damage doesn't go through DamageModifiers and this route is closed.
+
+**Building guard (20:50): PASS once.** Neal faced the bench; a hatchling hit `BP_Crafting_StartingBench` **for 0** and
+its health held. The guard came from the kind's template (pieces built after 15:4x were born with it) or the live add.
+The wooden wall next to Neal looks unharmed in before/after screenshots, but the fight may not have reached it.
+Now automatic: `guardBuildings` runs on entering a world and before each summon. Not yet proven: pieces loaded with a
+world, before any template carried the guard (reload the world, then `selftest building`).
