@@ -259,3 +259,9 @@ the player. `guardme` stays built but off.
 `BP_Crafting_StartingBench` 635 -> 403, `BP_Crafting_Rune_Altar` 38 -> 0. Who hit them isn't known yet: wild goblins
 hitting buildings is the game's own behaviour, ours isn't (rule 1). The hit tracker now counts building actors as victims
 ("BUILDING <name>"). Walls Neal built aren't actors (lightweight pieces): only 3 building actors in the world.
+
+**Building guard (15:41-15:50): FAIL so far.** Putting the guard on standing pieces' `BaseBuildingDamageComponent`: no
+effect (bench hit 3 more times, destroyed). Template guard for the bench and altar kinds, then Neal built more: 5 pieces
+already had the guard when the selftest looked, yet two hatchlings hit the new rune altar (750 -> 626). Not yet proven
+that the altar was one of the 5; `guardBuildings` now names them. If a piece born with the guard still takes damage,
+building damage doesn't go through DamageModifiers and this route is closed.

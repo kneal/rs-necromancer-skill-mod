@@ -2028,10 +2028,12 @@ function M.guardBuildings()
     if not valid(mod) then return "guard asset not loadable" end
     local counts = { added = 0, already = 0, failed = 0, none = 0 }
     local templates = { added = 0, already = 0, failed = 0, none = 0 }
+    local bornWith = {}
     for _, b in ipairs(safe(function() return FindAllOf("BaseBuildingActor") end, nil) or {}) do
         local comp = safe(function() return b.BaseBuildingDamageComponent end, nil)
         local r = addTo(comp, mod)
         counts[r] = counts[r] + 1
+        if r == "already" then table.insert(bornWith, M.shortName(b)) end
         local cls = safe(function() return b:GetClass() end, nil)
         local clsPath = valid(cls) and ((full(cls) or ""):match("%s(%S+)$")) or nil
         if clsPath and not buildingClassesDone[clsPath] and valid(comp) then
@@ -2053,6 +2055,7 @@ function M.guardBuildings()
     end
     return string.format("pieces: %d added, %d already, %d failed, %d without a damage component; templates: %d added, %d already, %d failed, %d not found",
         counts.added, counts.already, counts.failed, counts.none, templates.added, templates.already, templates.failed, templates.none)
+        .. "; already had it: " .. (#bornWith > 0 and table.concat(bornWith, ", ") or "none")
 end
 
 function M.playerGuarded()
