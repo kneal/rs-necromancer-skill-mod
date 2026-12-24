@@ -1440,8 +1440,9 @@ function scenarios.expiry()
 end
 -- Rule 1's other half (2026-12-23): our minions' splash must never land on you or on anything you built.
 -- A hatchling and its copies fight goblins spawned `metres` ahead of you.
+local unlessSkipped
 local function closeFightSteps(metres)
-    return {
+    return unlessSkipped({
         function(c)
             st = freshStats()
             lastEnemies = {}
@@ -1454,14 +1455,19 @@ local function closeFightSteps(metres)
             c.hp = game.playerHealth()
         end,
         { until_ = enemiesDead, timeout = 45 },
-    }
+    })
 end
 -- Without a hatchling, these show nothing: it's the one with the area attack.
 local function splashSetup()
     return append(append({ dismissStep() }, summonSteps("d", "dragon_green")), {
         function(c) if c.d.handle then castTriplicate() end end,
         { until_ = function(c) return not c.d.handle or #copiesOf(c.d.handle) >= config.copies end, timeout = 2 * (config.summonTimeoutSeconds + 1) },
-        function(c) check("hatchling and copies out", c.d.handle ~= nil, (c.d.handle and #copiesOf(c.d.handle) or 0) .. " copies") end,
+        function(c)
+            check("hatchling and copies out", c.d.handle ~= nil,
+                c.d.handle and (#copiesOf(c.d.handle) .. " copies") or ("no hatchling: " .. tostring(c.d.fail or "it never landed")))
+            -- No minion, no fight: 20:44 the goblins came anyway and killed Neal.
+            if not c.d.handle then c.skip = true; say("selftest: info: no hatchling, so no enemies are sent") end
+        end,
     })
 end
 function scenarios.player()
@@ -1525,7 +1531,7 @@ function scenarios.guardedbuilding()
 end
 
 -- The same steps, doing nothing once c.skip is set.
-local function unlessSkipped(list)
+function unlessSkipped(list)
     local out = {}
     for _, step in ipairs(list) do
         if type(step) == "table" then
