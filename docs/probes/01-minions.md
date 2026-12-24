@@ -271,3 +271,6 @@ its health held. The guard came from the kind's template (pieces built after 15:
 The wooden wall next to Neal looks unharmed in before/after screenshots, but the fight may not have reached it.
 Now automatic: `guardBuildings` runs on entering a world and before each summon. Not yet proven: pieces loaded with a
 world, before any template carried the guard (reload the world, then `selftest building`).
+
+**Tamed creatures (2026-12-23): not applicable.** Neal: the game has nothing tamed or kept as a pet for this mod to
+protect, so rule 1 covers players and their buildings.
