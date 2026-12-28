@@ -1317,6 +1317,12 @@ local function onDeaths()
         if killerMinion and not mine then
             local added, blessed = minions.killed(registry, d.killer, now)
             if added then
+                if st then
+                    local bm = minions.get(registry, blessed)
+                    st.blessKills = (st.blessKills or 0) + 1
+                    st.blessAdded = (st.blessAdded or 0) + added
+                    if bm and bm.expiresAt > bm.startedAt + bm.seconds * config.blessMaxFactor + 0.01 then st.blessOverCap = true end
+                end
                 if added > 0 then game.blessEffect(actors[blessed]) end
                 say(string.format("Last Rites: +%d s, your minion now has %d s left%s", added,
                     math.floor(minions.get(registry, blessed).expiresAt - now), added == 0 and " (at its longest)" or ""))
@@ -1549,6 +1555,58 @@ function scenarios.player()
         end,
     }))
 end
+-- Last Rites (2026-12-27): a hatchling summoned for only 30 s, so double its time is 60 s and the cap is reached in a
+-- short fight; blessed, then 3 goblins close by. Each kill while blessed adds up to blessKillSeconds, never past double.
+function scenarios.rites()
+    return append(append(append({ dismissStep() }, summonSteps("d", "dragon_green", 30)), {
+        function(c)
+            check("hatchling appears", c.d.handle ~= nil, c.d.handle and "" or ("no hatchling: " .. tostring(c.d.fail)))
+            if not c.d.handle then c.skip = true; say("selftest: info: no hatchling, so no enemies are sent"); return end
+            castLastRites()
+            local m = minions.get(registry, c.d.handle)
+            check("it is blessed", m and m.blessedUntil ~= nil)
+            look("the blessing's effect on the hatchling", "Neal: did you see an effect on it just now?")
+            c.start = m and m.expiresAt
+        end }), append(closeFightSteps(4), {
+        function(c)
+            if c.skip then return end
+            local m = minions.get(registry, c.d.handle)
+            local kills, added = st.blessKills or 0, st.blessAdded or 0
+            check("its kills add time", kills > 0 and added > 0, string.format("%d kill(s) while blessed, +%d s", kills, added))
+            check("never past double its time", not st.blessOverCap and (not m or m.expiresAt <= m.startedAt + m.seconds * config.blessMaxFactor + 0.01),
+                m and string.format("ends at %d s of its life, cap %d s", math.floor(m.expiresAt - m.startedAt), math.floor(m.seconds * config.blessMaxFactor)) or "it's gone")
+        end,
+        dismissStep(),
+    }))
+end
+
+-- A minion living the longest Last Rites allows (240 s, double a goblin's 120): the game's follower asset says
+-- FollowerLifetime 90 s, and none has been watched past 98 s (probe notes 05). Checks it stays friendly and near you.
+function scenarios.longlife()
+    local steps = append({ dismissStep() }, summonSteps("g", "goblin_warrior", 240))
+    table.insert(steps, function(c)
+        check("goblin appears", c.g.handle ~= nil, c.g.handle and "" or ("no goblin: " .. tostring(c.g.fail)))
+        if not c.g.handle then c.skip = true end
+        c.bad = 0
+    end)
+    for _, at in ipairs({ 60, 100, 150, 200, 235 }) do
+        table.insert(steps, { until_ = function(c) return c.skip or (c.g.handle and minions.get(registry, c.g.handle)
+            and now - minions.get(registry, c.g.handle).startedAt >= at) or not minions.get(registry, c.g.handle or "") end,
+            timeout = 250 })
+        table.insert(steps, function(c)
+            if c.skip then return end
+            local m = minions.get(registry, c.g.handle)
+            local a = actors[c.g.handle]
+            local friendly = m and game.attitudeToPlayer(a) == "0"
+            local metres = m and game.distanceToPlayer(a)
+            check(string.format("at %d s it is still yours, friendly and near", at), m ~= nil and friendly and type(metres) == "number" and metres < config.leashM,
+                m and string.format("friendly=%s, %s m away", tostring(friendly), type(metres) == "number" and string.format("%.0f", metres) or "?") or "it's gone")
+        end)
+    end
+    table.insert(steps, dismissStep())
+    return steps
+end
+
 -- Second Chance's refund (2026-12-27): a goblin is killed in front of you, Second Chance is cast on it from code (the
 -- game hasn't taken runes for this one, so you end up 3 runes richer), and its summon is made to fail.
 function scenarios.refund()
@@ -1661,7 +1719,7 @@ function commands.selftest(arg)
     local names = arg and { arg } or order
     local steps = {}
     for _, n in ipairs(names) do
-        if not scenarios[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry, player, building, guardedbuilding, drain, refund)") end
+        if not scenarios[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry, player, building, guardedbuilding, drain, refund, rites, longlife)") end
         table.insert(steps, function() say("selftest: --- " .. n); st = freshStats() end)
         append(steps, scenarios[n]())
     end
