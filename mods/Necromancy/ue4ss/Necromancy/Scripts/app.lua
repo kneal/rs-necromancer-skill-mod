@@ -1632,6 +1632,7 @@ local function runSelftest()
     finishSelftest()
 end
 
+local baseGuarded = nil
 local function tick()
     now = now + config.tickMs / 1000
 
@@ -1645,6 +1646,10 @@ local function tick()
     end
 
     if not rowsQuiet then rowsQuiet = game.quietRows(messages.levelBonus()) end        -- before the world, so before the character
+    if config.friendlyFireGuard and not baseGuarded then                       -- before the world, so before its buildings
+        baseGuarded = game.guardBuildingBase()
+        if baseGuarded then say("guard: buildings: " .. baseGuarded) end
+    end
     local key = game.worldKey()
     if key ~= worldKey then
         if worldKey then dismissAll("you left the world") end   -- SPEC 5 rule 6
