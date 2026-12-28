@@ -9,7 +9,9 @@
       // SPEC 5 rule 1 can't be kept for buildings yet (2026-12-27): pieces standing when a world first loads after launch
       // can't be guarded, so Neal asked for a warning here.
       "Description": "Command the dead. Raise what falls before you, and bind the souls of monsters to fight at your side. Warning: some minions' area attacks can damage buildings near a fight, so fight away from your base.",
-      "HowToLevel": "Raise and summon the dead, and let them fight for you, to level this skill",
+      // The skill page shows HowToLevel under the level, not Description (screenshot 2026-12-27), so the warning is here,
+      // kept short (Magic's line is 2 lines on the page).
+      "HowToLevel": "Raise and summon the dead, and let them fight for you, to level this skill. Careful: their area attacks can damage nearby buildings.",
       "MaxLevel": 99,
       "PersistenceID": "Vmgl58sYK4fV3PjwlyzdIQ",
       "MenuAfter": "/Game/Gameplay/Character/Player/Skills/SKILL_Magic.SKILL_Magic",
@@ -32,7 +34,7 @@
           "Id": "SecondChance",
           "Level": 1,
           "Name": "Second Chance",
-          "Description": "Unlocks Second Chance: try to raise a fresh corpse as your minion. The higher your level, the more often it works.",
+          "Description": "Unlocks Second Chance: try to raise a fresh corpse as your minion. The higher your level, the more often it works. Minions' area attacks can damage nearby buildings.",
           "Spell": "/Game/RuneSchema/Necromancy/Spells/USD_Raise.USD_Raise",
           "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_SecondChance.T_Skill_Necromancy_SecondChance",
           "PersistenceID": "WxIpOjRWlZwFaKqt97jahw"
