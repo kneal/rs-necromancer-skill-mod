@@ -284,3 +284,11 @@ standing pieces are unguarded: the case for the skill-menu warning Neal asked fo
 **Building warning on the skill page (2026-12-27): PASS.** The page shows `HowToLevel` under the level (not
 `Description`). Screenshot: "Raise and summon the dead, and let them fight for you, to level this skill. Careful: their
 area attacks can damage nearby buildings." in five lines, not cut off.
+
+## Second Chance refund (built 2026-12-27)
+When Second Chance's minion never appears, `refundRaise` gives back the spell's runes (`config.raiseRefund`, which a
+test keeps equal to `RuneCost` in spells/10-spells.jsonc), frees the corpse if its body is still there, and shows
+"<Monster> couldn't rise here. Your runes were given back" with the P24 pop-up. A failed roll still spends the corpse
+(SPEC 2). A failed skull summon's pop-up now says "You keep its skull". `selftest refund` kills a goblin, casts Second
+Chance on it from code with the summon forced to fail, and checks the refund line. The game takes no runes for a cast
+from code, so the test leaves you 3 runes richer.

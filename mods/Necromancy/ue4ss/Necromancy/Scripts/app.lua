@@ -284,7 +284,9 @@ local function nearestCorpse()
     end
 end
 
--- Second Chance (SPEC 2): one try per corpse. Hit or miss, the corpse is used up.
+-- Second Chance (SPEC 2): one try per corpse. A miss uses the corpse up; a minion that never appears doesn't.
+local refundRaise
+local nextRaiseFails = false  -- selftest "refund"
 local nextRaiseSure = false   -- test tool: the "luck" command
 
 local nextRecoverySure = false   -- "luck" too
@@ -297,6 +299,24 @@ local function recoverWisp(m)
     local region = rules.soulRegion(roster.byId(m.monsterId).powerLevel)
     local ok, err = game.giveItem(roster.wisps[region], 1)
     say("Soul Recovery: " .. (ok and ("one region " .. region .. " wisp back") or "FAILED, " .. tostring(err)))
+end
+
+-- The refund (Neal 2026-12-23): Second Chance's minion never appeared, so the spell's runes come back, and the corpse
+-- is usable again if its body is still there (the game removes it after AiDeathComponent.DespawnTime, 3 s for a
+-- goblin). A failed roll is different: that spends the corpse by design (SPEC 2).
+function refundRaise(c, row, reason)
+    local back = {}
+    for _, r in ipairs(config.raiseRefund) do
+        local ok, err = game.giveItem(r.item, r.count)
+        table.insert(back, string.format("%s x%d %s", r.item:match("ITEM_Rune_(%w+)$") or r.item, r.count,
+            ok and "back" or ("NOT given back: " .. tostring(err))))
+    end
+    local bodyThere = game.exists(corpseActors[c.key])
+    local freed = bodyThere and corpses.release(corpseState, c.key)
+    game.warn(messages.raiseRefunded(row.name))
+    say(string.format("Second Chance: no %s (%s); refund: %s; corpse %s", c.monsterId, reason,
+        table.concat(back, ", "), freed and "usable again" or "gone"))
+    if st then st.refunds = (st.refunds or 0) + 1 end
 end
 
 local function castRaise()
@@ -315,9 +335,11 @@ local function castRaise()
             math.floor(rules.raiseChance(level) * 100)))
         return giveXP("raiseMiss", row.powerLevel)
     end
-    enqueue({ row = row, kind = "raised", seconds = rules.withLevel(rules.raiseSeconds(row), level),
+    local failNow = nextRaiseFails   -- selftest "refund": as if the monster never appeared
+    nextRaiseFails = false
+    enqueue({ row = row, kind = "raised", seconds = rules.withLevel(rules.raiseSeconds(row), level), giveUpAtOnce = failNow,
         onDone = function() giveXP("raise", row.powerLevel) end,
-        onFail = function(reason) game.warn(messages.noRoom(row.name)); say("Second Chance: the corpse rose but the monster did not appear: " .. reason) end })
+        onFail = function(reason) refundRaise(c, row, reason) end })
 end
 
 -- ---------------------------------------------------------------- soulbearer skulls (M3: P11)
@@ -344,7 +366,7 @@ local function useSkull(row)
     if refused then return refundSkull(row, refused) end
     enqueue({ row = row, kind = "summoned", seconds = rules.withLevel(rules.summonSeconds(row), level),
         onDone = function() giveXP("summon", row.powerLevel) end,
-        onFail = function(reason) game.warn(messages.noRoom(row.name)); refundSkull(row, reason) end })
+        onFail = function(reason) game.warn(messages.skullKept(row.name)); refundSkull(row, reason) end })
 end
 
 -- Clockwork Triplicate (SPEC 2): two temporary copies of your newest minion.
@@ -1527,6 +1549,46 @@ function scenarios.player()
         end,
     }))
 end
+-- Second Chance's refund (2026-12-27): a goblin is killed in front of you, Second Chance is cast on it from code (the
+-- game hasn't taken runes for this one, so you end up 3 runes richer), and its summon is made to fail.
+function scenarios.refund()
+    return {
+        dismissStep(),
+        function(c)
+            local before = 0
+            for _ in pairs(corpseState.byKey) do before = before + 1 end
+            c.enemy = game.spawnHostile(roster.byId("goblin_warrior"), 4, 0)
+            check("a goblin appears", c.enemy ~= nil)
+            if not c.enemy then c.skip = true; return end
+            return 2
+        end,
+        function(c)
+            if c.skip then return end
+            local hp = game.healthOf(c.enemy)
+            local done, err = game.hurt(c.enemy, type(hp) == "number" and hp or 1000, "health")
+            check("it is killed", done ~= nil, err)
+        end,
+        { until_ = function(c) return c.skip or nearestCorpse() ~= nil end, timeout = 3 },
+        function(c)
+            if c.skip then return end
+            c.corpse = nearestCorpse()
+            check("its corpse can be raised", c.corpse ~= nil)
+            if not c.corpse then c.skip = true; return end
+            st = freshStats()
+            nextRaiseSure, nextRaiseFails = true, true
+            castRaise()
+        end,
+        { until_ = function(c) return c.skip or (st.refunds or 0) > 0 end, timeout = config.summonTimeoutSeconds + 3 },
+        function(c)
+            if c.skip then return end
+            check("the runes come back with a message", (st.refunds or 0) == 1, (st.refunds or 0) .. " refund(s); see the Second Chance line")
+            local held = corpseState.byKey[c.corpse.key]
+            say("selftest: info: the corpse is " .. (held and not held.used and "usable again" or "spent or gone (the body may have despawned)"))
+            check("no minion was left out", #minions.all(registry) == 0, #minions.all(registry) .. " minion(s)")
+        end,
+    }
+end
+
 -- How much health you lose in 45 s with nothing around: the baseline for "selftest player" (hunger, thirst and
 -- tiredness drained Neal fast, 2026-12-23 15:25).
 function scenarios.drain()
@@ -1599,7 +1661,7 @@ function commands.selftest(arg)
     local names = arg and { arg } or order
     local steps = {}
     for _, n in ipairs(names) do
-        if not scenarios[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry, player, building, guardedbuilding, drain)") end
+        if not scenarios[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry, player, building, guardedbuilding, drain, refund)") end
         table.insert(steps, function() say("selftest: --- " .. n); st = freshStats() end)
         append(steps, scenarios[n]())
     end

@@ -41,6 +41,14 @@ function M.claim(state, key, use)
     return true, nil
 end
 
+-- A claimed corpse whose raise never appeared becomes usable again (the refund, 2026-12-27). False if it wasn't claimed.
+function M.release(state, key)
+    local c = state.byKey[key]
+    if not c or not c.used then return false end
+    c.used = nil
+    return true
+end
+
 -- Forget corpses long past use; keep used ones a while so a repeat death report stays ignored.
 function M.prune(state, now)
     for key, c in pairs(state.byKey) do
