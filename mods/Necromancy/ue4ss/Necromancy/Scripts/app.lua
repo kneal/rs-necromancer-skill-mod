@@ -1596,6 +1596,11 @@ function scenarios.longlife()
         table.insert(steps, function(c)
             if c.skip then return end
             local m = minions.get(registry, c.g.handle)
+            if not m then   -- dismissed (you died or left: 2026-12-27 Neal died at ~120 s), so later checks can't run
+                look("the goblin was dismissed before " .. at .. " s", "did you die or leave? the checks stop here")
+                c.skip = true
+                return
+            end
             local a = actors[c.g.handle]
             local friendly = m and game.attitudeToPlayer(a) == "0"
             local metres = m and game.distanceToPlayer(a)

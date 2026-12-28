@@ -296,3 +296,7 @@ from code, so the test leaves you 3 runes richer.
   call itself reported "the call failed" yet the goblin died). Second Chance's summon forced to fail: "refund: Earth x2
   back, Nature x1 back; corpse usable again", pop-up sent with the P24 tag. The goblin then landed late and was removed
   ("removed: true"). **Neal: saw the pop-up and got the runes. PASS.**
+
+**selftest longlife, run 1 (2026-12-27): friendly past 90 s.** A goblin summoned for 240 s: friendly at 60 s (7 m away)
+and **100 s (12 m)**, past the follower asset's FollowerLifetime 90 s (longest seen before: 98 s). Neal then died
+(starving, and a giant rat), and the goblin was dismissed as it should be ("you died"). 150, 200 and 235 s not reached.
