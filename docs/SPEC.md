@@ -41,7 +41,7 @@ boss, summon it, scout it in, triple it, then rupture all three before they run 
 | **Last Rites** | 30 | Blesses a minion for 30 s. Each kill it makes in that time adds 15 s to its life, up to double the time it started with |
 | **Clockwork Triplicate** | 45 | Adds two temporary copies of one minion, so three fight. They appear beside it, even after Scout. Copies last 30 s at level 45, rising evenly to 60 s at 99 |
 | **Soul Rupture** | 60 | Aimed like Splinter: a 3.5 m dome, 27 m reach; minions inside glow green, and those explode, copies too, for area damage when the cast animation hits. Goes off with or without an enemy near; hits what is hostile to you or fighting your minions. A minion from a skull hits harder than a raised corpse. Never hurts players or buildings |
-| **Night of the Living Dead** | 99 | The dead claw up out of the ground around you, a horde of up to 8 from the land you stand on, for **3 minutes** *(Neal 2026-12-27; was 30 s, far too short; tune)*. Never fails and ignores the minion cap. Soul Rupture then detonates the whole horde |
+| **Night of the Living Dead** | 99 | **10 skeletons** claw up out of the ground around you and fight for **3 minutes** *(Neal 2026-12-27; was 30 s, far too short; tune)*. Never fails and ignores the minion cap. Soul Rupture then detonates the whole horde |
 
 - **Second Chance** (decided with Neal 2026-12-17) gives a new player something from the first kill:
   luck and speed, where skulls are planning and reliability. Bodies vanish soon after death, so it's
@@ -73,6 +73,13 @@ boss, summon it, scout it in, triple it, then rupture all three before they run 
   Garou have none. Plan: skeletons play their own; the rest are moved up out of the ground as a whole body under the
   Dark Altar reanimate effect (seen working, blessfx 1), which doesn't depend on the model; fallback: rise in place with
   the effect. To probe first. Timing: 30 s is useless, the horde must live a long time.
+- **Skeletons, not the land's family (Neal, 2026-12-27):** "if that works we just change the skill to raising like 10
+  skeletons at once". The game's skeletons have their own out-of-the-ground animations, so one family that rises
+  properly beats faking a rise on every model. It replaces the 2026-12-22 "family from the land you stand on" idea.
+  **10 skeletons, an exception:** the limit of 8 below still stands for everything else; "this is supposed to be
+  special summon so its fine" (Neal). P22 ran 20-25 friendly goblins smoothly. First probe: a skeleton follower asset
+  (`BP_AI_SkeletalWarrior_Character`, the class most spawn tables use; there's no Ensouled skeleton), then does it
+  rise by itself when summoned, and does it behave as a minion.
 - **Rethink all the timings (open, Neal 2026-12-27):** "the balance seems wrong". Compare each minion's life with how
   long a real fight takes: Second Chance's half-length minions, skull minions' 120 s, Triplicate's copies, the horde.
   A balance pass of its own, before M8.
