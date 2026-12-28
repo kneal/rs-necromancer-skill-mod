@@ -143,7 +143,7 @@ local function takeActive()
     if not actor then return false end
     local handle = game.keyOf(actor)
     actors[handle] = actor
-    game.appearEffect(actor)     -- P12: on the monster, the moment it lands
+    if not active.noAppearEffect then game.appearEffect(actor) end    -- P12: on the monster, the moment it lands
     say(string.format("appear: effect %d ms after the call", math.floor((game.clock() - active.called) * 1000)))
     minions.add(registry, { handle = handle, kind = active.kind, monsterId = active.row.id,
         startedAt = now, seconds = active.seconds, expiresAt = now + active.seconds, parent = active.parent })
@@ -448,7 +448,7 @@ function commands.bless() castLastRites() end    -- test tool: the same thing wi
 function commands.rise(arg)
     local row = roster.byId(arg or "goblin_warrior")
     if not row then return say("rise: no such monster: " .. tostring(arg)) end
-    enqueue({ row = row, kind = "skull", seconds = 120,
+    enqueue({ row = row, kind = "skull", seconds = 120, noAppearEffect = true,   -- the rise has its own effect
         onFail = function(why) say("rise: " .. row.id .. " did not appear: " .. why) end,
         onDone = function(h)
             local a = actors[h]
