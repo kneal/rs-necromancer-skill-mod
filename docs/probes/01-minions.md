@@ -295,4 +295,4 @@ from code, so the test leaves you 3 runes richer.
 - **selftest refund (2026-12-27): 5 passed.** Goblin killed by SetHealth (death seen, "killed by nobody known"; the hurt
   call itself reported "the call failed" yet the goblin died). Second Chance's summon forced to fail: "refund: Earth x2
   back, Nature x1 back; corpse usable again", pop-up sent with the P24 tag. The goblin then landed late and was removed
-  ("removed: true"). Waiting on Neal: the pop-up on screen and 3 more runes in the bag.
+  ("removed: true"). **Neal: saw the pop-up and got the runes. PASS.**
