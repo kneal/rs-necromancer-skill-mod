@@ -51,3 +51,11 @@ Contains, Empty, ForEach on it. `probefns Recipe Unlock` found nothing (the clas
 `Client_OnItemFirstPickup(ItemData)`, `Client_OnRecipesUnlocked(RecipeDataIds, bFromLoadedState)`,
 `MarkRecipeNoLongerNew`, `OnAIKilled`, and more. Plan: the recipe stays placed but `Unlock: false`; our code calls
 `UnlockRecipes` once `HasPickedUpItem(family skull)` and the Necromancy level are both true.
+
+## The gate, run 1 (2026-12-28 11:58-12:01, Tester): PASS for the unlock
+
+Recipe `Unlock: false`, our code grants it (`game.unlockRecipe`, `app.checkRecipes`). On entering the world: `recipe gate:
+goblin_warrior: skull picked up true, level 99 of 10, unlocked true` (HasPickedUpItem and IsRecipeUnlocked both read;
+`recipes | placed= 1`). `forgetrecipe` (Remove from RecipesUnlocked): "forgotten", then within 5 s "unlocked false",
+"UNLOCKED", "unlocked true". **Neal: the game's own new-recipe pop-up showed, and the recipe is at the workbench.**
+Still to see: a character with no skull or too low a level doesn't get it, and does once both are true.
