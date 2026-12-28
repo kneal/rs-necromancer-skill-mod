@@ -38,3 +38,16 @@ fixed inside it. Worse, `recipes | loaded= 1 | updated= 1 | placed= 0`: Neal fou
 all. Back to `Unlock: true`. Next: our own code grants the recipe when both are true (option 1), using the native
 unlock RuneSchema calls; the function is not found yet. A Discovery block naming only items should still work, since
 it doesn't refer to our skill; untested.
+
+## Probe in game (2026-12-28 11:51-11:55, Tester): what Lua can reach
+
+`recipes` (read-only): after reinstalling with `Unlock: true`, `recipes | ... placed= 1` again and the tab is back
+(Neal). `DominionPlayerController.ProgressComponent` is `BP_Components_Progress_C`; `RecipesUnlocked` reads (209
+entries, ours among them: `RSRecipe_RECIPE_Necromancy_Soulbearer_Goblin_d643b4596726cb78`), and Lua sees Add, Remove,
+Contains, Empty, ForEach on it. `probefns Recipe Unlock` found nothing (the class search misses native classes), so
+`recipes` lists the class's functions directly. **ProgressComponent has (73 functions):** `UnlockRecipes(RecipeDatas)`,
+`IsRecipeUnlocked(RecipeData, ReturnValue)`, **`HasPickedUpItem(ItemData, ReturnValue)`** (the native pickup history the
+"ALL ITEMS" rules use), `UnlockSpells`, `UnlockBuildings`, `OnUnlockedPerk(PerkModule)`, `BP_OnItemFirstPickup(ItemData)`,
+`Client_OnItemFirstPickup(ItemData)`, `Client_OnRecipesUnlocked(RecipeDataIds, bFromLoadedState)`,
+`MarkRecipeNoLongerNew`, `OnAIKilled`, and more. Plan: the recipe stays placed but `Unlock: false`; our code calls
+`UnlockRecipes` once `HasPickedUpItem(family skull)` and the Necromancy level are both true.

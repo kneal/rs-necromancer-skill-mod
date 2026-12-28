@@ -1858,6 +1858,21 @@ function M.recipeProbe(word)
         if name:find(word, 1, true) then table.insert(recipes, name) end
     end
     table.insert(out, "recipe objects matching: " .. (#recipes > 0 and table.concat(recipes, " | ") or "none"))
+    -- Every function on the class and its parents up to UObject (probefns found none, 2026-12-28 11:53).
+    local cls = safe(function() return prog:GetClass() end, nil)
+    while valid(cls) do
+        local cname, fns = safe(function() return cls:GetFName():ToString() end, "?"), {}
+        safe(function()
+            cls:ForEachFunction(function(fn)
+                local params = {}
+                safe(function() fn:ForEachProperty(function(prop) table.insert(params, safe(function() return prop:GetFName():ToString() end, "?")) end) end)
+                table.insert(fns, safe(function() return fn:GetFName():ToString() end, "?") .. "(" .. table.concat(params, ", ") .. ")")
+            end)
+        end)
+        table.insert(out, string.format("functions on %s (%d): %s", cname, #fns, table.concat(fns, "; ")))
+        if cname == "ActorComponent" then break end
+        cls = safe(function() return cls:GetSuperStruct() end, nil)
+    end
     return out
 end
 
