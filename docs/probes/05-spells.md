@@ -500,3 +500,7 @@ leftover. The icons' last open item is closed.
 - **Skeleton fight (23:00): PASS.** `enemies 3`: the skeleton hit for 70 and killed one goblin (credited "<- your
   minion"), took about 226 from three goblins and died; Tester killed the other two. No hit from it on Neal. It fights
   like the Ensouled minions; alone it loses to three goblins, so a horde of 10 should be about right.
+- **The horde's other kinds (2026-12-27 23:05), screenshots 0.35 s apart:** all three climb out of the ground by
+  themselves, like the warrior. Marauder: low with dirt flying, then standing; 390 health. Archer: crawls up out of the
+  ground; 260 health. Necromancer: low under a green beam, then standing; 325 health. All friendly and carrying the
+  guard. (Warrior at power 3: health not logged then.) Fights not yet seen for these three.
