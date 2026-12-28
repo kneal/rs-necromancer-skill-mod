@@ -126,7 +126,7 @@ Kept so they aren't lost. None is planned; Neal picks one up by moving it into t
 | 30 | Last Rites |
 | 45 | Clockwork Triplicate |
 | 60 | Soul Rupture |
-| 95 | Boss skulls |
+| 95 | ~~Boss skulls~~ (no bosses as minions, Neal 2026-12-28; what level 95 gives instead is open) |
 | 99 | Night of the Living Dead |
 
 Copies don't count against the minion cap, so the most one player can have is 4 minions + 2 copies,
@@ -196,7 +196,7 @@ mod never has to work out where you are:
 Garou, skeletons (with Rotsworn), zombies, Kalphites, KotHaar, Zamorakians, demons and rats. Grunts drop their family
 skull about 30% of the time *(tune)*. **Elites and big monsters have their own skull, dropped on every kill**: the
 Garou thane and each colour of dragon (the dragon skull summons that colour's hatchling). No Zogre skull: Zogres
-aren't minions. A dragon is rare, so killing one should always pay. Bosses: decide in M5.
+aren't minions. A dragon is rare, so killing one should always pay. No boss skulls: bosses are never minions (Neal, 2026-12-28).
 
 **The recipe:** wisps + one family skull, then **pick the monster at the bench**. Each monster in a family is its own
 recipe using the same skull (Neal: "You want to pick what you're crafting, not just a random enemy").
@@ -592,7 +592,14 @@ three; the same combo works against a regular boss; and nothing hurts players or
 ### M5: the roster
 
 One monster per body type first (humanoid, beast, flyer, large), then the rest in batches by power level
-from the [wiki list](https://dragonwilds.runescape.wiki/w/Monsters). Bosses last, one at a time.
+from the [wiki list](https://dragonwilds.runescape.wiki/w/Monsters).
+
+**Decided with Neal, 2026-12-28:**
+- **No bosses as minions** (Velgar, Imaru, Fuzan, Kuldra). This replaces "bosses last" and section 4's "Bosses: decide in M5".
+- **Every dragon is its hatchling form** (green, blue, red, black), never the lesser or full-size dragon.
+- **No necromancers** (skeletal or Rotsworn): they raise wild skeletons of their own, which attack you and your horde.
+- **Crafting is part of M5:** every monster on the roster needs a craftable soulbearer skull, gated in a way players
+  find intuitive (below).
 A monster is enabled only when it spawns, follows, fights, uses its area attacks safely, dies, times
 out and leaves nothing after reload. Some won't work. Leave those `enabled = false` with a reason.
 
