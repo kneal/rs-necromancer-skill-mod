@@ -292,3 +292,7 @@ test keeps equal to `RuneCost` in spells/10-spells.jsonc), frees the corpse if i
 (SPEC 2). A failed skull summon's pop-up now says "You keep its skull". `selftest refund` kills a goblin, casts Second
 Chance on it from code with the summon forced to fail, and checks the refund line. The game takes no runes for a cast
 from code, so the test leaves you 3 runes richer.
+- **selftest refund (2026-12-27): 5 passed.** Goblin killed by SetHealth (death seen, "killed by nobody known"; the hurt
+  call itself reported "the call failed" yet the goblin died). Second Chance's summon forced to fail: "refund: Earth x2
+  back, Nature x1 back; corpse usable again", pop-up sent with the P24 tag. The goblin then landed late and was removed
+  ("removed: true"). Waiting on Neal: the pop-up on screen and 3 more runes in the bag.
