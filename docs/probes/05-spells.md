@@ -510,3 +510,7 @@ leftover. The icons' last open item is closed.
   warriors, marauders and archers; roster marks the necromancer `neverHorde`.
 - **Power level probe (2026-12-27): health scales.** Same warrior class, follower asset `FollowerPowerLevel` 3 vs 6
   (`big skeleton_warrior`, `big skeleton_p6`): health 260 of 260 vs 560 of 560. Damage: see the fight below.
+- **Power level probe, damage: scales too.** `enemies 3` with the power-6 warrior: every hit was 108 (power 3: 70),
+  it killed all three goblins itself ("<- your minion"), and took only 4 hits of 34. Neal: "still worked as expected"
+  (rose and followed as normal). So `FollowerPowerLevel` sets health (260 → 560) and damage (70 → 108): the horde's
+  strength is a balance number we choose per follower asset.
