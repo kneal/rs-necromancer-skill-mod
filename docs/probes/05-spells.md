@@ -508,3 +508,5 @@ leftover. The icons' last open item is closed.
   list). The raised skeleton was wild: "SkeletalWarrior hit YOU for 7", then it hit our marauder, and Neal died. Neal:
   "spawning a necromancer might be a bad idea if we can't fix that his spawns are also on our team". The horde is
   warriors, marauders and archers; roster marks the necromancer `neverHorde`.
+- **Power level probe (2026-12-27): health scales.** Same warrior class, follower asset `FollowerPowerLevel` 3 vs 6
+  (`big skeleton_warrior`, `big skeleton_p6`): health 260 of 260 vs 560 of 560. Damage: see the fight below.
