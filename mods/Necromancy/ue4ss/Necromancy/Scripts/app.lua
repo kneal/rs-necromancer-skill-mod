@@ -124,8 +124,35 @@ local function guardXP()
     if souls.rememberXP(soulState, rec.xp) then save() end
 end
 
+-- The recipe gate (M5, Neal 2026-12-28): a soulbearer recipe is granted once you've picked up its family's skull and
+-- your Necromancy level allows the monster's power (rules.recipeReady). Checked every few seconds; logs each change.
+local recipeCheckAt, recipeSeen = 0, {}
+local function checkRecipes(force)
+    if not force and now < recipeCheckAt then return end
+    recipeCheckAt = now + config.recipeCheckSeconds
+    local level = levelNow()
+    if not level then return end
+    for _, row in ipairs(roster.rows) do
+        if row.enabled and row.items and row.items.recipe then
+            local skull = roster.families[row.family].skull
+            local picked, unlocked = game.recipeState(row.items.recipe, skull)
+            local state = picked == nil and ("unreadable: " .. tostring(unlocked))
+                or string.format("skull picked up %s, level %d of %d, unlocked %s", tostring(picked), level,
+                    rules.levelForPower(row.powerLevel), tostring(unlocked))
+            if recipeSeen[row.id] ~= state or force then say("recipe gate: " .. row.id .. ": " .. state) end
+            recipeSeen[row.id] = state
+            if picked ~= nil and rules.recipeReady(level, row.powerLevel, picked, unlocked) then
+                local ok, err = game.unlockRecipe(row.items.recipe)
+                say("recipe gate: " .. row.id .. (ok and ": UNLOCKED" or (": unlock FAILED, " .. tostring(err))))
+                recipeSeen[row.id] = nil
+            end
+        end
+    end
+end
+
 local function resetWorld()
     xpCheckAt, xpChecked = nil, false
+    recipeCheckAt, recipeSeen = 0, {}
     corpseState, corpseActors = corpses.new(), {}
     registry, actors, queue, active = minions.new(), {}, {}, nil
     guid, soulState, revision = nil, nil, 0
@@ -1229,6 +1256,14 @@ function commands.probefns(arg)
     say(string.format("probefns: %d function(s)", #lines))
     for _, l in ipairs(lines) do say("  " .. l) end
 end
+function commands.recipegate() checkRecipes(true) end    -- logs every recipe's state now
+-- Test tool, throwaway characters only: "forgetrecipe" takes the goblin recipe out of what you've learned.
+function commands.forgetrecipe(arg)
+    local row = roster.byId(arg or "goblin_warrior")
+    if not (row and row.items and row.items.recipe) then return say("forgetrecipe: no recipe for " .. tostring(arg)) end
+    local ok, err = game.forgetRecipe(row.items.recipe)
+    say("forgetrecipe: " .. row.id .. (ok and ": forgotten" or (": FAILED, " .. tostring(err))))
+end
 function commands.recipes(arg)
     for _, l in ipairs(game.recipeProbe(arg or "Necromancy")) do say("recipes: " .. l) end
 end
@@ -1891,6 +1926,7 @@ local function tick()
     if not worldKey then return end
     if not guid and game.isHost() then loadSouls() end
     guardXP()
+    try("recipe gate", checkRecipes)
 
     for _, cast in ipairs(game.takeCasts()) do
         if cast.mine then

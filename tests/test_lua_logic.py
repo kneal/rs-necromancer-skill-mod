@@ -399,29 +399,32 @@ def test_every_recipe_matches_the_tier_table(mods):
     assert checked >= 1
 
 
-@pytest.mark.xfail(strict=True, reason="RuneSchema reads recipe rules before it creates our skill, so the rule is rejected "
-                   "(2026-12-28, probes/08-recipe-unlocks.md); the gate is to be granted by our own code instead")
-def test_a_recipe_appears_once_you_have_found_its_skull_and_are_good_enough(mods):
-    # Neal 2026-12-28, the game's own bolt pattern (probes/08-recipe-unlocks.md): "ALL ITEMS[ Adamant Bolt ] AND
-    # SKILL LEVEL 35[ Ranged ]". Ours: the family skull picked up AND the Necromancy level for the monster's power.
-    import re, sys
+def test_no_skull_recipe_is_granted_to_everyone(mods):
+    # Neal 2026-12-28: a recipe appears once you've picked up its family skull and are good enough. RuneSchema can't
+    # check our skill (probes/08-recipe-unlocks.md), so the recipe is placed but not granted, and our code grants it.
+    import sys
     sys.path.insert(0, str(SCRIPTS.parents[3].parent / "tools"))
     import dw
     recipes, _ = dw.load_jsonc(SCRIPTS.parents[2] / "recipes" / "10-soulbearer.jsonc")
-    skill = re.search(r'M\.SKILL_PATH = "([^"]+)"', (SCRIPTS / "game.lua").read_text(encoding="utf-8")).group(1)
-    roster, rules = mods["roster"], mods["rules"]
     checked = 0
-    for row in roster.rows.values():
+    for row in mods["roster"].rows.values():
         if not (row["enabled"] and row["items"]):
             continue
         recipe = recipes[row["items"]["recipe"]]
-        assert recipe.get("Unlock") is not True          # RuneSchema refuses Unlock:true with a Discovery block
-        assert recipe["Discovery"] == {"All": [
-            {"AllItems": [roster.families[row["family"]]["skull"]]},
-            {"SkillLevel": {"Skill": skill, "Level": rules.levelForPower(row["powerLevel"])}},
-        ]}
+        assert recipe["Unlock"] is False and "Discovery" not in recipe
+        assert recipe["AddTo"]                                   # still placed at the bench
         checked += 1
     assert checked >= 1
+
+
+@pytest.mark.parametrize("level,picked,unlocked,ready", [
+    (10, True, False, True),       # the goblin (power 2) needs Necromancy 10
+    (9, True, False, False),       # not good enough yet
+    (99, False, False, False),     # never found the skull
+    (99, True, True, False),       # already has it: nothing to do
+])
+def test_a_skull_recipe_is_ready_once_found_and_good_enough(mods, level, picked, unlocked, ready):
+    assert mods["rules"].recipeReady(level, 2, picked, unlocked) is ready
 
 
 # ---------------------------------------------------------------- on-screen warnings (M3 P24)

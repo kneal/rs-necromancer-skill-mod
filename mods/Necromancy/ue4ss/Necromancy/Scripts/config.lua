@@ -127,6 +127,8 @@ return {
     -- Night of the Living Dead (SPEC 2; Neal 2026-12-27): 10 skeletons for 3 minutes, an exception to the horde limit of 8.
     -- Kinds and how many of each (tune). Never the skeletal necromancer: it raises wild skeletons of its own.
     hordeLimit = 10,
+    -- The recipe gate (M5): how often to check for skull recipes you've earned, in seconds.
+    recipeCheckSeconds = 5,
     hordeSeconds = 180,
     hordeMix = {
         { id = "skeleton_warrior", count = 4 },

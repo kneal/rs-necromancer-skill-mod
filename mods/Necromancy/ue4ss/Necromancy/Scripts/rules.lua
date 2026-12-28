@@ -37,6 +37,12 @@ function M.maxPowerLevel(level) return reached(config.powerLevelLevels, level) e
 -- The Necromancy level that unlocks a power level, or nil if none does.
 function M.levelForPower(powerLevel) return config.powerLevelLevels[powerLevel] end
 
+-- A soulbearer recipe is granted once you've picked up its family skull and your level allows its power (Neal,
+-- 2026-12-28; the game's own "ALL ITEMS[ Adamant Bolt ] AND SKILL LEVEL 35[ Ranged ]" pattern).
+function M.recipeReady(level, powerLevel, pickedUpSkull, alreadyUnlocked)
+    return not alreadyUnlocked and pickedUpSkull == true and level >= M.levelForPower(powerLevel)
+end
+
 -- Second Chance: the chance grows evenly from level 1 to 99.
 function M.raiseChance(level)
     local t = (math.max(1, math.min(99, level)) - 1) / 98

@@ -2360,6 +2360,57 @@ function M.giveItem(path, count)
     return true, nil
 end
 
+-- ------------------------------------------------------------------ recipe gate (M5, 2026-12-28)
+-- DominionPlayerController.ProgressComponent has UnlockRecipes(RecipeDatas), IsRecipeUnlocked(RecipeData) and
+-- HasPickedUpItem(ItemData) (probes/08-recipe-unlocks.md, `recipes` 11:55). RuneSchema builds a recipe as
+-- /Game/RuneSchema/<mod>/Recipes/RSRecipe_<key>_<hash>, so ours is found by name (the goblin's, seen in game:
+-- RSRecipe_RECIPE_Necromancy_Soulbearer_Goblin_d643b4596726cb78).
+local recipeObjects = {}
+local function progress()
+    local pc = FindFirstOf("DominionPlayerController")
+    local prog = valid(pc) and safe(function() return pc.ProgressComponent end, nil) or nil
+    return valid(prog) and prog or nil
+end
+function M.recipeObject(key)
+    if valid(recipeObjects[key]) then return recipeObjects[key] end
+    local want = "/RSRecipe_" .. key .. "_"
+    for _, r in ipairs(FindAllOf("RecipeData") or {}) do
+        if (full(r) or ""):find(want, 1, true) then recipeObjects[key] = r; return r end
+    end
+    return nil
+end
+-- Returns pickedUp, unlocked (booleans), or nil and why.
+function M.recipeState(key, skullPath)
+    local prog, recipe, skull = progress(), M.recipeObject(key), loadObject(skullPath)
+    if not prog then return nil, "no ProgressComponent" end
+    if not recipe then return nil, "recipe " .. key .. " not found" end
+    if not valid(skull) then return nil, "skull not loadable: " .. skullPath end
+    local picked = safe(function() return prog:HasPickedUpItem(skull) end, nil)
+    local unlocked = safe(function() return prog:IsRecipeUnlocked(recipe) end, nil)
+    if type(picked) ~= "boolean" or type(unlocked) ~= "boolean" then
+        return nil, string.format("unreadable (picked up %s, unlocked %s)", tostring(picked), tostring(unlocked))
+    end
+    return picked, unlocked
+end
+-- Grants the recipe the game's own way. Returns true once IsRecipeUnlocked says so, or nil and why.
+function M.unlockRecipe(key)
+    local prog, recipe = progress(), M.recipeObject(key)
+    if not (prog and recipe) then return nil, "no ProgressComponent or recipe" end
+    local ok, err = pcall(function() prog:UnlockRecipes({ recipe }) end)
+    if not ok then return nil, "UnlockRecipes failed: " .. tostring(err) end
+    if safe(function() return prog:IsRecipeUnlocked(recipe) end, false) ~= true then return nil, "called, but still not unlocked" end
+    return true
+end
+-- Test tool: takes the recipe out of the learned set again (RuneSchema's own way in, reversed), on a throwaway character.
+function M.forgetRecipe(key)
+    local prog, recipe = progress(), M.recipeObject(key)
+    if not (prog and recipe) then return nil, "no ProgressComponent or recipe" end
+    local ok, err = pcall(function() prog.RecipesUnlocked:Remove(recipe) end)
+    if not ok then return nil, tostring(err) end
+    if safe(function() return prog:IsRecipeUnlocked(recipe) end, nil) ~= false then return nil, "still unlocked after Remove" end
+    return true
+end
+
 -- ------------------------------------------------------------------ on-screen warnings (M3 P24, UNPROBED)
 -- Client_DisplayTextNotification(NotificationTag: GameplayTag, Text: FText) on the player controller. With an
 -- empty tag, as RuneSchema calls it, Neal saw nothing (run 1). These tags are from the game's own tag-to-text
