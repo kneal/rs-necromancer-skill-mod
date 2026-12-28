@@ -274,3 +274,9 @@ world, before any template carried the guard (reload the world, then `selftest b
 
 **Tamed creatures (2026-12-23): not applicable.** Neal: the game has nothing tamed or kept as a pet for this mod to
 protect, so rule 1 covers players and their buildings.
+
+**Base-class building guard (2026-12-27): FAIL, and removed.** Added the guard to
+`/Script/Dominion.Default__BaseBuildingActor:BaseBuildingDamageComponent` at the main menu (it took: "on"). On entering
+the world all 3 pieces still lacked it. The game then crashed twice (UE4SS dumps 21:43:40 during a selftest summon, and
+21:48:44 just after a reload); it hadn't crashed before this change. So after a fresh launch, the first world's
+standing pieces are unguarded: the case for the skill-menu warning Neal asked for.

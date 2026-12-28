@@ -2022,22 +2022,9 @@ local function addTo(comp, mod)
     local ok = pcall(function() local l = comp.DamageModifiers; l[l:GetArrayNum() + 1] = mod end)
     return ok and listHas(comp, mod) and "added" or "failed"
 end
--- The guard on the native base class's component, before any world loads (2026-12-27): standing pieces ignore a late
--- add (15:41), and after a fresh launch no Blueprint template has it yet. BaseBuildingActor [19]
--- BaseBuildingDamageComponent (usmap); its class default object's component is the archetype each Blueprint building
--- kind copies when it loads. UNPROBED: a kind whose Blueprint sets its own DamageModifiers would overwrite it.
--- Returns "on", "already on", or why not (nil while the guard asset or class isn't loaded yet, so the caller retries).
-function M.guardBuildingBase()
-    local mod = guardModifier()
-    if not valid(mod) then return nil end
-    local cdo = StaticFindObject("/Script/Dominion.Default__BaseBuildingActor")
-    if not valid(cdo) then return nil end
-    local comp = safe(function() return cdo.BaseBuildingDamageComponent end, nil)
-    if not valid(comp) then return "base: no damage component on the class default" end
-    local r = addTo(comp, mod)
-    return "base " .. tostring(full(comp)):match("([^%s]+)$") .. ": " .. (r == "added" and "on" or r == "already" and "already on" or r)
-end
-
+-- Not done (2026-12-27): guarding Default__BaseBuildingActor's BaseBuildingDamageComponent at the menu didn't reach the
+-- world's pieces ("3 added, 0 already" on entering), and the game crashed twice after it (21:43:40, 21:48:44; none
+-- before in dozens of runs). Editing a native class default's array is the suspect. Don't touch native class defaults.
 local buildingClassesDone = {}
 function M.guardBuildings()
     local mod = guardModifier()
