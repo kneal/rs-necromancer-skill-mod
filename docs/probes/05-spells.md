@@ -521,3 +521,6 @@ leftover. The icons' last open item is closed.
   (a marauder, an archer, a warrior). Hits of 108 (power 6). One goblin hit landed on the horde (34, an archer: 526
   left of 560). The marauders' wide swings caught horde members 3 times, all "for 0 <- OUR OWN": the guard holds. No
   hit on Neal.
+- **Night of the Living Dead, the real spell (2026-12-28): PASS.** Tester at level 99 (`xp 13034431`, the RuneScape
+  curve: level 99 at 13,142,373 XP). Cast from the spell bar: "raising 10 ... 10 of 10 risen (10 horde out)". Neal:
+  "the cast worked".
