@@ -1555,10 +1555,10 @@ function scenarios.player()
         end,
     }))
 end
--- Last Rites (2026-12-27): a hatchling summoned for only 30 s, so double its time is 60 s and the cap is reached in a
+-- Last Rites (2026-12-27): a hatchling summoned for only 20 s, so double its time is 40 s and two kills reach the cap in a
 -- short fight; blessed, then 3 goblins close by. Each kill while blessed adds up to blessKillSeconds, never past double.
 function scenarios.rites()
-    return append(append(append({ dismissStep() }, summonSteps("d", "dragon_green", 30)), {
+    return append(append(append({ dismissStep() }, summonSteps("d", "dragon_green", 20)), {
         function(c)
             check("hatchling appears", c.d.handle ~= nil, c.d.handle and "" or ("no hatchling: " .. tostring(c.d.fail)))
             if not c.d.handle then c.skip = true; say("selftest: info: no hatchling, so no enemies are sent"); return end
