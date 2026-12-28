@@ -79,7 +79,9 @@ local rows = {
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_SkeletonArcher.DA_Necromancy_Follower_SkeletonArcher",
     },
     {
-        id = "skeleton_necromancer", name = "Skeletal Necromancer", powerLevel = 3, role = "magic", enabled = false,
+        -- NEVER in the horde (2026-12-27): it raises wild skeletons of its own (DAA_SkeletalNecromancer_RaiseSpawn), and one
+        -- hit Neal, fought our marauder and killed Neal. Kept only as a test tool.
+        id = "skeleton_necromancer", name = "Skeletal Necromancer", powerLevel = 3, role = "magic", enabled = false, neverHorde = true,
         class = "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MagicSkeleton/BP_AI_SkeletalNecromancer_Character.BP_AI_SkeletalNecromancer_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_SkeletonNecromancer.DA_Necromancy_Follower_SkeletonNecromancer",
     },

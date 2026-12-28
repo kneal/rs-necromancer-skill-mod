@@ -504,3 +504,7 @@ leftover. The icons' last open item is closed.
   themselves, like the warrior. Marauder: low with dirt flying, then standing; 390 health. Archer: crawls up out of the
   ground; 260 health. Necromancer: low under a green beam, then standing; 325 health. All friendly and carrying the
   guard. (Warrior at power 3: health not logged then.) Fights not yet seen for these three.
+- **The necromancer is out (Neal, 23:07):** it cast the game's own raise (`DAA_SkeletalNecromancer_RaiseSpawn`, asset
+  list). The raised skeleton was wild: "SkeletalWarrior hit YOU for 7", then it hit our marauder, and Neal died. Neal:
+  "spawning a necromancer might be a bad idea if we can't fix that his spawns are also on our team". The horde is
+  warriors, marauders and archers; roster marks the necromancer `neverHorde`.
