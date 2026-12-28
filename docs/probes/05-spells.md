@@ -476,3 +476,5 @@ at 44 s. Run 2, summoned for 20 s (cap 40 s): **+15 s, then +5 s** (capped), "en
   `NS_Beast_Druid_GarouPride_Heal_Flash`: nothing. 3 `NS_SkillLevelUp_v02`: shows. 4 `NS_VFX_PrayerActivate_Zamorak`:
   unknown (the goblin's time ran out at that moment). **Neal picked 3**, the skill level-up burst: now Last Rites' effect,
   on blessing and on each kill that adds time.
+- **selftest rites with the level-up burst (22:36): PASS.** Blessed with 16 s left; kills gave +15 s, +5 s, then +0 s
+  ("at its longest"). Neal: "I think it worked". Last Rites' effect is seen at last; its loose end is closed.
