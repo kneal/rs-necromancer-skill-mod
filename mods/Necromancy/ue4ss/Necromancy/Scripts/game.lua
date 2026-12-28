@@ -574,7 +574,8 @@ end
 
 -- UNPROBED. Last Rites: one of the game's own prayer effects (asset list), on the minion, when it is blessed and
 -- each time a kill gives it more time.
-local FX_BLESS = "/Game/Art/VFX/Library/Character/StatusEffect/Prayer/NS_VFX_PrayerActivate_Reanimate.NS_VFX_PrayerActivate_Reanimate"
+-- Neal's pick (2026-12-27, blessfx 3): the skill level-up burst (asset list). The prayer reanimate effect never showed.
+local FX_BLESS = "/Game/Art/VFX/Library/Character/NS_SkillLevelUp_v02.NS_SkillLevelUp_v02"
 -- Neal saw nothing over a hatchling with NS_VFX_PrayerActivate_Reanimate, though it was sent (2026-12-27 22:29). Other
 -- effects played the same way do show (P12 summon, Rupture). Candidates from the asset list, tried with "blessfx <n>".
 M.BLESS_FX_CANDIDATES = {

@@ -472,3 +472,7 @@ at 44 s. Run 2, summoned for 20 s (cap 40 s): **+15 s, then +5 s** (capped), "en
 - **Run 3 (22:29): no effect.** A pop-up warned 3 s before the blessing; the effect was sent ("effect sent: true"), and
   Neal: "nothing appears over the hatchling". `NS_VFX_PrayerActivate_Reanimate` likely needs a character to attach to.
   Next: `blessfx 1-4` tries four other effects from the asset list on the newest minion.
+- **blessfx (22:32):** played on a goblin minion. 1 `NS_VFX_DarkAltar_Reanimate_01`: shows. 2
+  `NS_Beast_Druid_GarouPride_Heal_Flash`: nothing. 3 `NS_SkillLevelUp_v02`: shows. 4 `NS_VFX_PrayerActivate_Zamorak`:
+  unknown (the goblin's time ran out at that moment). **Neal picked 3**, the skill level-up burst: now Last Rites' effect,
+  on blessing and on each kill that adds time.
