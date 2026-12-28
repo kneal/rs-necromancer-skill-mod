@@ -132,6 +132,8 @@ return {
     -- selftest roster: the 3 goblins appear this far ahead (metres), and the fight is cut off after this long (seconds).
     rosterFightM = 8,
     rosterFightSeconds = 40,
+    -- ...or once your health falls below this share of your maximum (the enemies left are then killed).
+    rosterStopAtHealth = 0.5,
     hordeSeconds = 180,
     hordeMix = {
         { id = "skeleton_warrior", count = 4 },

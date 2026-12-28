@@ -88,7 +88,7 @@ local rows = {
     },
     -- M5 roster batch (2026-12-28): candidates for `selftest roster`, off until they pass and get items. The wild class is
     -- what corpses and drops go by; the follower may be the Ensouled version. Power levels: the most common in the
-    -- game's spawn tables (hatchlings: tune).
+    -- game's spawn tables (hatchlings: tune). Names are the game's own where selftest roster logged them (2026-12-28).
     {
         id = "goblin_archer", name = "Goblin Archer", powerLevel = 2, role = "ranged", enabled = false, candidate = true,
         class = "/Game/Gameplay/AI/GoblinFaction/RangedGoblin/BP_AI_RangedGoblin_Character.BP_AI_RangedGoblin_Character_C",
@@ -115,7 +115,7 @@ local rows = {
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_Wolf.DA_Necromancy_Follower_Wolf",
     },
     {
-        id = "wolf_elite", name = "Elite Wolf", powerLevel = 4, role = "beast", enabled = false, candidate = true,
+        id = "dire_wolf", name = "Dire Wolf", powerLevel = 4, role = "beast", enabled = false, candidate = true,
         class = "/Game/Gameplay/AI/Wolf/WolfEliteVariant/BP_AI_WolfElite_Character.BP_AI_WolfElite_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_WolfElite.DA_Necromancy_Follower_WolfElite",
     },
@@ -135,7 +135,7 @@ local rows = {
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_GarouRanger.DA_Necromancy_Follower_GarouRanger",
     },
     {
-        id = "garou_shaman", name = "Garou Shaman", powerLevel = 3, role = "magic", enabled = false, candidate = true,
+        id = "garou_druid", name = "Garou Druid", powerLevel = 3, role = "magic", enabled = false, candidate = true,
         class = "/Game/Gameplay/AI/BeastFaction/MagicBeast/BP_AI_MagicBeast_Character.BP_AI_MagicBeast_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_GarouShaman.DA_Necromancy_Follower_GarouShaman",
     },
@@ -165,7 +165,7 @@ local rows = {
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_ZombieRat.DA_Necromancy_Follower_ZombieRat",
     },
     {
-        id = "withered_rat", name = "Withered Rat", powerLevel = 5, role = "beast", enabled = false, candidate = true,
+        id = "rotridden_rat", name = "Rotridden Rat", powerLevel = 5, role = "beast", enabled = false, candidate = true,
         class = "/FutureMajorVersion/Gameplay/AI/GiantRat/WitheredVariant/BP_AI_GiantRatWithered_Character.BP_AI_GiantRatWithered_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_WitheredRat.DA_Necromancy_Follower_WitheredRat",
     },
@@ -190,12 +190,12 @@ local rows = {
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_SkeletonHoplite.DA_Necromancy_Follower_SkeletonHoplite",
     },
     {
-        id = "skeleton_fire", name = "Fire Skeleton", powerLevel = 5, role = "melee", enabled = false, candidate = true,
+        id = "skeleton_fire", name = "Fire Skeleton Warrior", powerLevel = 5, role = "melee", enabled = false, candidate = true,
         class = "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/FireVariant/BP_AI_SkeletonMeleeFire_Character.BP_AI_SkeletonMeleeFire_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_SkeletonFire.DA_Necromancy_Follower_SkeletonFire",
     },
     {
-        id = "skeleton_shock", name = "Shock Skeleton", powerLevel = 5, role = "melee", enabled = false, candidate = true,
+        id = "skeleton_shock", name = "Shock Skeleton Warrior", powerLevel = 5, role = "melee", enabled = false, candidate = true,
         class = "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/ShockVariant/BP_AI_SkeletonMeleeShock_Character.BP_AI_SkeletonMeleeShock_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_SkeletonShock.DA_Necromancy_Follower_SkeletonShock",
     },

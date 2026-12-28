@@ -1860,7 +1860,19 @@ local function rosterRows(param)
 end
 local function rosterSteps(row)
     local key, label = "m_" .. row.id, row.id
-    local steps = { function(c) c.skip = false; say("selftest: --- roster " .. row.id .. " (power " .. row.powerLevel .. ")") end, dismissStep() }
+    -- 2026-12-28 Neal died in the power-7 run (about 40 goblin hits over it) and the run went on summoning. Now each
+    -- monster starts with you healed to full, the run stops if you are dead, and a fight is cut short at half health.
+    local steps = { function(c)
+        c.skip = false
+        local you = game.playerPawn()
+        if not you or game.isDead(you) then
+            check("you are alive for " .. row.id, false, "stopping the run")
+            run_.i = #run_.steps
+            return
+        end
+        game.heal(you, 1000000)
+        say("selftest: --- roster " .. row.id .. " (power " .. row.powerLevel .. ")")
+    end, dismissStep() }
     append(steps, summonSteps(key, row.id, 90))
     append(steps, {
         function(c)
@@ -1883,8 +1895,17 @@ local function rosterSteps(row)
             check("3 enemies appear for " .. label, #lastEnemies == 3, #lastEnemies .. " appeared")
             c.fightAt = now
         end,
-        { until_ = function(c) return enemiesDead() or not minions.get(registry, c.cur) end, timeout = config.rosterFightSeconds },
+        { until_ = function(c)
+            local hp, most = game.healthOf(game.playerPawn())
+            if type(hp) == "number" and type(most) == "number" and most > 0 and hp < most * config.rosterStopAtHealth then
+                if not c.lowSaid then say(string.format("selftest: info: you are at %.0f of %.0f health, so the fight stops", hp, most)) end
+                c.lowSaid = true
+                return true
+            end
+            return enemiesDead() or not minions.get(registry, c.cur)
+        end, timeout = config.rosterFightSeconds },
         function(c)
+            c.lowSaid = nil
             local alive, left = minions.get(registry, c.cur) ~= nil, 0
             for _, a in ipairs(lastEnemies) do
                 if game.exists(a) and not game.isDead(a) then left = left + 1; game.hurt(a, 100000, "health") end
