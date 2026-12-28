@@ -280,3 +280,7 @@ protect, so rule 1 covers players and their buildings.
 the world all 3 pieces still lacked it. The game then crashed twice (UE4SS dumps 21:43:40 during a selftest summon, and
 21:48:44 just after a reload); it hadn't crashed before this change. So after a fresh launch, the first world's
 standing pieces are unguarded: the case for the skill-menu warning Neal asked for.
+
+**Building warning on the skill page (2026-12-27): PASS.** The page shows `HowToLevel` under the level (not
+`Description`). Screenshot: "Raise and summon the dead, and let them fight for you, to level this skill. Careful: their
+area attacks can damage nearby buildings." in five lines, not cut off.
