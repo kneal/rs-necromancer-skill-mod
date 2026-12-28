@@ -442,6 +442,41 @@ local function castLastRites()
         config.blessSeconds, math.floor(target.expiresAt - now), tostring(fx)))
 end
 function commands.bless() castLastRites() end    -- test tool: the same thing without the spell
+-- Test tool (Night of the Living Dead's rise, UNPROBED): "rise [monster]" summons one, sinks it riseDepthCm into the
+-- ground as it lands, and lifts it back over riseSeconds under the Dark Altar effect. Logs the height it reads back
+-- part way, so a game that snaps it to the ground shows.
+function commands.rise(arg)
+    local row = roster.byId(arg or "goblin_warrior")
+    if not row then return say("rise: no such monster: " .. tostring(arg)) end
+    enqueue({ row = row, kind = "skull", seconds = 120,
+        onFail = function(why) say("rise: " .. row.id .. " did not appear: " .. why) end,
+        onDone = function(h)
+            local a = actors[h]
+            local p, err = game.riseStart(a, config.riseDepthCm)
+            if not p then return say("rise: " .. tostring(err)) end
+            say(string.format("rise: %s sunk %d cm at z=%.0f", row.id, config.riseDepthCm, p.z))
+            local t0, steps, logged = game.clock(), 0, {}
+            host.loop(config.riseStepMs, function()
+                if not minions.get(registry, h) then return true end
+                local frac = math.min(1, (game.clock() - t0) / config.riseSeconds)
+                local eased = 1 - (1 - frac) ^ 2
+                steps = steps + 1
+                if frac >= 1 then
+                    local z = game.riseEnd(a, p)
+                    say(string.format("rise: done in %d steps; z=%s (should be %.0f)", steps, z and string.format("%.0f", z) or "?", p.z))
+                    return true
+                end
+                local z = game.riseStep(a, p, config.riseDepthCm, eased)
+                local mark = math.floor(frac * 4)
+                if not logged[mark] then
+                    logged[mark] = true
+                    say(string.format("rise: %d%% up, z=%s (asked %.0f)", math.floor(eased * 100), z and string.format("%.0f", z) or "?",
+                        p.z - config.riseDepthCm * (1 - eased)))
+                end
+            end)
+        end })
+end
+
 -- Test tool: "blessfx <1-4>" plays a candidate effect for Last Rites on your newest minion (game.BLESS_FX_CANDIDATES).
 function commands.blessfx(arg)
     local n = tonumber(arg or "1")

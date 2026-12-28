@@ -124,6 +124,10 @@ return {
         { item = "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Earth.ITEM_Rune_Earth", count = 2 },
         { item = "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Nature.ITEM_Rune_Nature", count = 1 },
     },
+    -- Night of the Living Dead: the horde rises this far from under the ground, this fast (tune by eye).
+    riseDepthCm = 200,
+    riseSeconds = 1.5,
+    riseStepMs = 30,
     summonTrace = true,            -- log each step of starting a summon (a freeze, 2026-12-27); debugging, keep for now
     selftestBuildingM = 12,        -- "selftest building" watches building pieces this close to you
     selftestEnemyHitMax = 40,      -- the most one goblin warrior's hit takes from you (34 seen on minions; tune)
