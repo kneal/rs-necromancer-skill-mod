@@ -21,13 +21,9 @@
       ],
       "ExtraItemsCreated": []
     },
-    // Appears once you've picked up a goblin skull AND reach Necromancy 10 (power level 2), the game's own bolt pattern
-    // (probes/08-recipe-unlocks.md; Neal 2026-12-28). RuneSchema docs/RECIPE-DISCOVERY.md; no Unlock with it.
-    "Discovery": {
-      "All": [
-        { "AllItems": ["/Game/RuneSchema/Necromancy/Items/necromancy_goblin_skull.necromancy_goblin_skull"] },
-        { "SkillLevel": { "Skill": "/Game/RuneSchema/Necromancy/Skills/SKILL_Necromancy.SKILL_Necromancy", "Level": 10 } }
-      ]
-    }
+    // Always unlocked for now. The gate Neal chose (2026-12-28: goblin skull picked up AND Necromancy 10) can't be a
+    // Discovery block: RuneSchema reads recipe rules before it creates our skill, rejected the rule ("Failed to resolve
+    // object reference for property Skill") and then placed the recipe at no bench at all (probes/08-recipe-unlocks.md).
+    "Unlock": true
   }
 }

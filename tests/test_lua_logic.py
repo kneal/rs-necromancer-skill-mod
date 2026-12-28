@@ -399,6 +399,8 @@ def test_every_recipe_matches_the_tier_table(mods):
     assert checked >= 1
 
 
+@pytest.mark.xfail(strict=True, reason="RuneSchema reads recipe rules before it creates our skill, so the rule is rejected "
+                   "(2026-12-28, probes/08-recipe-unlocks.md); the gate is to be granted by our own code instead")
 def test_a_recipe_appears_once_you_have_found_its_skull_and_are_good_enough(mods):
     # Neal 2026-12-28, the game's own bolt pattern (probes/08-recipe-unlocks.md): "ALL ITEMS[ Adamant Bolt ] AND
     # SKILL LEVEL 35[ Ranged ]". Ours: the family skull picked up AND the Necromancy level for the monster's power.

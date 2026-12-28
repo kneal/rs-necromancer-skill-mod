@@ -27,3 +27,14 @@ bytes after `AssociatedSkill`; Runecrafting's Astral Runes at level 3 looks odd,
 RuneSchema can do both for us: a recipe's `Discovery` block (`AllItems`/`AnyItems`, `AllActors`/`AnyActors`,
 `SkillLevel`, one `All`/`Any` pair; docs/RECIPE-DISCOVERY.md) and a perk's `Recipes` list (skills.schema.json, up to 16).
 Neither is tried with our own skill yet.
+
+## Run 1 in game (2026-12-28): a Discovery block with our skill is rejected
+
+The goblin recipe got `Discovery: All [ AllItems [goblin skull], SkillLevel { SKILL_Necromancy, 10 } ]`. At startup:
+`[RECIPES][DISCOVERY][REJECTED] No new discovery policy was accepted: Failed to resolve object reference for property
+Skill (path='/Game/RuneSchema/Necromancy/Skills/SKILL_Necromancy.SKILL_Necromancy' ...)` (log line 783), and the skill
+was created only after it (line 789: `skills | created= 1`). RuneSchema handles recipes before skills, and the order is
+fixed inside it. Worse, `recipes | loaded= 1 | updated= 1 | placed= 0`: Neal found no Necromancy tab on the workbench at
+all. Back to `Unlock: true`. Next: our own code grants the recipe when both are true (option 1), using the native
+unlock RuneSchema calls; the function is not found yet. A Discovery block naming only items should still work, since
+it doesn't refer to our skill; untested.
