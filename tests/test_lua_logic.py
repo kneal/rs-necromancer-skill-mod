@@ -124,14 +124,12 @@ def test_a_raise_that_never_appears_gives_the_corpse_back(lua, mods):
     assert c.release(s, "nobody") is False
 
 
-def test_raise_refund_is_the_spells_own_rune_cost():
+def test_raise_refund_is_the_spells_own_rune_cost(mods):
     import json, re
     root = Path(__file__).resolve().parents[1] / "mods" / "Necromancy"
     spells = json.loads(re.sub(r"^\s*//.*$", "", (root / "spells/10-spells.jsonc").read_text(encoding="utf-8"), flags=re.M))
     cost = {r["Item"]: r["Count"] for r in spells["NewSpells"]["Raise"]["RuneCost"]}
-    lua = lupa.LuaRuntime(unpack_returned_tuples=True)
-    lua.execute(f"package.path = [[{SCRIPTS.as_posix()}/?.lua;]] .. package.path")
-    refund = lua.require("config").raiseRefund
+    refund = mods["config"].raiseRefund
     assert {refund[i].item: refund[i].count for i in range(1, len(refund) + 1)} == cost
 
 
@@ -139,6 +137,8 @@ def test_refund_messages_name_what_came_back(mods):
     m = mods["messages"]
     text = m.raiseRefunded("Goblin Warrior")
     assert "Goblin Warrior" in text and "runes" in text.lower()
+    kept = m.skullKept("Goblin Warrior")
+    assert "Goblin Warrior" in kept and "skull" in kept.lower()
 
 
 def test_minions_never_leave_a_usable_corpse(lua, mods):
