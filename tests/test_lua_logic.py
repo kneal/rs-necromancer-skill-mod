@@ -399,6 +399,29 @@ def test_every_recipe_matches_the_tier_table(mods):
     assert checked >= 1
 
 
+def test_a_recipe_appears_once_you_have_found_its_skull_and_are_good_enough(mods):
+    # Neal 2026-12-28, the game's own bolt pattern (probes/08-recipe-unlocks.md): "ALL ITEMS[ Adamant Bolt ] AND
+    # SKILL LEVEL 35[ Ranged ]". Ours: the family skull picked up AND the Necromancy level for the monster's power.
+    import re, sys
+    sys.path.insert(0, str(SCRIPTS.parents[3].parent / "tools"))
+    import dw
+    recipes, _ = dw.load_jsonc(SCRIPTS.parents[2] / "recipes" / "10-soulbearer.jsonc")
+    skill = re.search(r'M\.SKILL_PATH = "([^"]+)"', (SCRIPTS / "game.lua").read_text(encoding="utf-8")).group(1)
+    roster, rules = mods["roster"], mods["rules"]
+    checked = 0
+    for row in roster.rows.values():
+        if not (row["enabled"] and row["items"]):
+            continue
+        recipe = recipes[row["items"]["recipe"]]
+        assert recipe.get("Unlock") is not True          # RuneSchema refuses Unlock:true with a Discovery block
+        assert recipe["Discovery"] == {"All": [
+            {"AllItems": [roster.families[row["family"]]["skull"]]},
+            {"SkillLevel": {"Skill": skill, "Level": rules.levelForPower(row["powerLevel"])}},
+        ]}
+        checked += 1
+    assert checked >= 1
+
+
 # ---------------------------------------------------------------- on-screen warnings (M3 P24)
 
 @pytest.mark.parametrize("pl,level", [(1, 1), (2, 10), (3, 20), (7, 80)])

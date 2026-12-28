@@ -6,7 +6,7 @@
 // Craft XP is given by main.lua when the game reports the craft (InventoryController:
 // Client_OnCraftingResultHandler). RecipeData's own SkillUsedToCraft + SkillXPAwardedOnCraft were tried:
 // set at runtime, a workbench craft still gave no XP (run 4), so they are not used.
-// Unlock: true while testing; later the recipe should come with Necromancy levels (a Discovery block). PersistenceID from `make new-id`.
+// PersistenceID from `make new-id`.
 {
   "RECIPE_Necromancy_Soulbearer_Goblin": {
     "PersistenceID": "eDJr7_9RpkxitWTTVZRUZA",
@@ -21,6 +21,13 @@
       ],
       "ExtraItemsCreated": []
     },
-    "Unlock": true
+    // Appears once you've picked up a goblin skull AND reach Necromancy 10 (power level 2), the game's own bolt pattern
+    // (probes/08-recipe-unlocks.md; Neal 2026-12-28). RuneSchema docs/RECIPE-DISCOVERY.md; no Unlock with it.
+    "Discovery": {
+      "All": [
+        { "AllItems": ["/Game/RuneSchema/Necromancy/Items/necromancy_goblin_skull.necromancy_goblin_skull"] },
+        { "SkillLevel": { "Skill": "/Game/RuneSchema/Necromancy/Skills/SKILL_Necromancy.SKILL_Necromancy", "Level": 10 } }
+      ]
+    }
   }
 }
