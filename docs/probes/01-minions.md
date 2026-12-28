@@ -300,3 +300,5 @@ from code, so the test leaves you 3 runes richer.
 **selftest longlife, run 1 (2026-12-27): friendly past 90 s.** A goblin summoned for 240 s: friendly at 60 s (7 m away)
 and **100 s (12 m)**, past the follower asset's FollowerLifetime 90 s (longest seen before: 98 s). Neal then died
 (starving, and a giant rat), and the goblin was dismissed as it should be ("you died"). 150, 200 and 235 s not reached.
+- **Run 2 (2026-12-27): PASS, 6 of 6.** Friendly and 4 m away at 60, 100, 150, 200 and **235 s**, then dismissed by
+  the test. A minion lasts the 240 s Last Rites can give it, well past FollowerLifetime 90 s. Loose end closed.
