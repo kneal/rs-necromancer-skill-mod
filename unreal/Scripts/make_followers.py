@@ -18,6 +18,13 @@ FOLLOWERS = {
         "QSWK90qAGCb-_cO-c1HpIw",
         "/Game/Gameplay/AI/Ensouled/DragonGreen/BP_AI_DragonHatchlingGreen_Ensouled_Character.BP_AI_DragonHatchlingGreen_Ensouled_Character_C",
         5, 90.0),
+    # The skeleton warrior, for Night of the Living Dead's horde (Neal, 2026-12-27). The class most of the game's spawn
+    # tables use (BP_AI_SkeletalWarrior_Character_C, 10 tables; asset list). No Ensouled skeleton exists. Lifetime is the
+    # horde's 3 minutes.
+    "DA_Necromancy_Follower_SkeletonWarrior": (
+        "jJ0fLUDc5RgS1BwriR0YgQ",
+        "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/BP_AI_SkeletalWarrior_Character.BP_AI_SkeletalWarrior_Character_C",
+        3, 180.0),
 }
 
 tools = unreal.AssetToolsHelpers.get_asset_tools()

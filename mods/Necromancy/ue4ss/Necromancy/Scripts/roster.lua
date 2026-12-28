@@ -59,6 +59,14 @@ local rows = {
         class = "/Game/Gameplay/AI/Ensouled/DragonGreen/BP_AI_DragonHatchlingGreen_Ensouled_Character.BP_AI_DragonHatchlingGreen_Ensouled_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_HatchlingGreen.DA_Necromancy_Follower_HatchlingGreen",
     },
+    -- Night of the Living Dead's horde (Neal, 2026-12-27): the skeleton warrior, not summonable from a skull. Its own
+    -- follower asset (make_followers.py). Test: `big skeleton_warrior`: does it rise by itself, does it act as a minion?
+    -- Power level 3 is a guess (tune).
+    {
+        id = "skeleton_warrior", name = "Skeleton Warrior", powerLevel = 3, role = "melee", enabled = false,
+        class = "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/BP_AI_SkeletalWarrior_Character.BP_AI_SkeletalWarrior_Character_C",
+        follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_SkeletonWarrior.DA_Necromancy_Follower_SkeletonWarrior",
+    },
 }
 
 local M = { rows = rows, wisps = wisps, families = families }
