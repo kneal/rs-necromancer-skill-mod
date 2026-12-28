@@ -524,3 +524,5 @@ leftover. The icons' last open item is closed.
 - **Night of the Living Dead, the real spell (2026-12-28): PASS.** Tester at level 99 (`xp 13034431`, the RuneScape
   curve: level 99 at 13,142,373 XP). Cast from the spell bar: "raising 10 ... 10 of 10 risen (10 horde out)". Neal:
   "the cast worked".
+  Neal: the second cast is blocked by the cooldown, and "everything looks good on spell pages and rune info" (the level
+  99 perk's icon and text, the rune cost).
