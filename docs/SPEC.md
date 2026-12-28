@@ -599,7 +599,14 @@ from the [wiki list](https://dragonwilds.runescape.wiki/w/Monsters).
 - **Every dragon is its hatchling form** (green, blue, red, black), never the lesser or full-size dragon.
 - **No necromancers** (skeletal or Rotsworn): they raise wild skeletons of their own, which attack you and your horde.
 - **Crafting is part of M5:** every monster on the roster needs a craftable soulbearer skull, gated in a way players
-  find intuitive (below).
+  find intuitive.
+- **The recipe gate (decided and built 2026-12-28, Neal: "that worked"):** a soulbearer recipe appears once you've
+  **picked up its family's skull AND your Necromancy level allows its power**, the game's own pattern for bolts
+  (`ALL ITEMS[ Adamant Bolt ] AND SKILL LEVEL 35[ Ranged ]`; probes/08-recipe-unlocks.md). RuneSchema can't name our skill in
+  a recipe rule, so recipes are placed with `Unlock: false` and our code calls the game's `UnlockRecipes`, which shows the
+  game's own new-recipe pop-up. Proven on the goblin with a fresh character. **Next:** the skill page names what each
+  level gives, Runecrafting style, one perk per region ("Ghornfell Souls: …craftable at the Workbench once you find their
+  family's skull"), replacing "Craft and summon power level N". Later: a Necromancy Skillcape at 99, like every skill.
 A monster is enabled only when it spawns, follows, fights, uses its area attacks safely, dies, times
 out and leaves nothing after reload. Some won't work. Leave those `enabled = false` with a reason.
 
