@@ -196,14 +196,21 @@ local function removeLate()
 end
 
 local function giveUp(s)
+    if config.summonTrace then say("summon trace: giving up") end
     active = nil
     late = { comp = s.comp, untilT = now + config.lateSummonWatchSeconds, id = s.row.id }
     if config.friendlyFireGuard then say("guard: template " .. game.guardOff(s.row.class)) end
     if s.onFail then s.onFail("the monster did not appear") end
 end
 
+-- The game froze inside a summon's start (2026-12-27 21:43:40: the log stopped before "guard: on"). Each step is logged
+-- first while config.summonTrace is on, so the last "trace:" line names the call that hung.
+local function trace(what) if config.summonTrace then say("summon trace: " .. what) end end
 local function runSummons()
-    if not active then removeLate() end
+    if not active then
+        if late then trace("checking for a late arrival") end
+        removeLate()
+    end
     if active then
         if not takeActive() and now - active.started > config.summonTimeoutSeconds then giveUp(active) end
         return
@@ -213,12 +220,16 @@ local function runSummons()
     late = nil   -- the slot is shared: from here, whatever lands is this summon's (and it is guarded)
     s.called = game.clock()
     if config.friendlyFireGuard then
+        trace("guard on " .. tostring(s.row.id))
         say("guard: " .. game.guardOn(s.row.class))
         -- Buildings too (SPEC 5 rule 1): hatchling splash destroyed a bench and an altar (15:38-15:41). A piece's kind is
         -- guarded on its template, so pieces built later are born with it; standing ones get it too.
+        trace("guard on buildings")
         say("guard: buildings: " .. game.guardBuildings())
     end
+    trace("start summon")
     local comp, err = game.startSummon(s.row)
+    trace("start summon returned " .. tostring(comp ~= nil))
     if not comp then
         if config.friendlyFireGuard then game.guardOff(s.row.class) end
         if s.onFail then s.onFail(err) end

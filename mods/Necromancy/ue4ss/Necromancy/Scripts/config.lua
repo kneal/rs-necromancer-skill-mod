@@ -118,6 +118,7 @@ return {
     -- screen showed none (2026-12-23 15:12-15:15); the game may destroy late. If 5 s fails too, a screenshot judges.
     selftestGoneSeconds = 5,
     selftestPlayerHealth = 1000,   -- "selftest player" raises your health this high first (the tough command)
+    summonTrace = true,            -- log each step of starting a summon (a freeze, 2026-12-27); debugging, keep for now
     selftestBuildingM = 12,        -- "selftest building" watches building pieces this close to you
     selftestEnemyHitMax = 40,      -- the most one goblin warrior's hit takes from you (34 seen on minions; tune)
     selftestPlayerDrainAllowance = 10,   -- slack on top of the measured drain and the enemies' hits
