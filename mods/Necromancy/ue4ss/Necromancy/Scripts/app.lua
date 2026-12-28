@@ -442,6 +442,33 @@ local function castLastRites()
         config.blessSeconds, math.floor(target.expiresAt - now), tostring(fx)))
 end
 function commands.bless() castLastRites() end    -- test tool: the same thing without the spell
+
+-- Night of the Living Dead (SPEC 2, Neal 2026-12-27): 10 skeletons climb out of the ground around you for 3 minutes. They
+-- rise by themselves (the game's own animation, seen for each kind), skip the minion cap and never fail for a level.
+-- A horde still out from before only gets topped up to the limit.
+local hordeCount
+local function castHorde()
+    local room = config.hordeLimit - hordeCount()
+    if room <= 0 then game.warn(messages.hordeAlreadyOut()); return say("Night of the Living Dead: the horde is already out") end
+    local picks = rules.hordePicks(config.hordeMix, room)
+    local risen, failed = 0, 0
+    for i, id in ipairs(picks) do
+        local row = roster.byId(id)
+        enqueue({ row = row, kind = "horde", seconds = config.hordeSeconds,
+            onDone = function()
+                risen = risen + 1
+                if risen + failed == #picks then
+                    say(string.format("Night of the Living Dead: %d of %d risen (%d horde out)", risen, #picks, hordeCount()))
+                end
+            end,
+            onFail = function(reason)
+                failed = failed + 1
+                say(string.format("Night of the Living Dead: skeleton %d (%s) did not rise: %s", i, id, reason))
+            end })
+    end
+    say(string.format("Night of the Living Dead: raising %d: %s", #picks, table.concat(picks, ", ")))
+end
+function commands.horde() castHorde() end    -- test tool: the same thing without the spell or its cooldown
 -- Test tool (Night of the Living Dead's rise, UNPROBED): "rise [monster]" summons one, sinks it riseDepthCm into the
 -- ground as it lands, and lifts it back over riseSeconds under the Dark Altar effect. Logs the height it reads back
 -- part way, so a game that snaps it to the ground shows.
@@ -875,7 +902,7 @@ end
 -- Probe P22 Crowd: "crowd N" adds N friendly goblins as a horde (not counted against the cap), and from then on
 -- logs the frame rate every few seconds; "crowd 0" only measures; "crowd off" stops measuring ("dismiss" clears them).
 local frames = nil           -- { deltas, next } while measuring
-local function hordeCount()
+function hordeCount()
     local n = 0
     for _, m in ipairs(minions.all(registry)) do if m.kind == "horde" then n = n + 1 end end
     return n
@@ -1857,6 +1884,7 @@ local function tick()
             if cast.spell == game.SPELLS.raise then try("Second Chance", castRaise)
             elseif cast.spell == game.SPELLS.scout then try("Scout", castScout)
             elseif cast.spell == game.SPELLS.lastRites then try("Last Rites", castLastRites)
+            elseif cast.spell == game.SPELLS.horde then try("Night of the Living Dead", castHorde)
             elseif cast.spell == game.SPELLS.rupture then try("Soul Rupture", function() castRupture(cast.spot) end)
             elseif cast.spell == game.SPELLS.triplicate then try("Clockwork Triplicate", castTriplicate)
             else

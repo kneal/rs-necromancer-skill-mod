@@ -61,20 +61,21 @@ local rows = {
     },
     -- Night of the Living Dead's horde (Neal, 2026-12-27): the skeleton warrior, not summonable from a skull. Its own
     -- follower asset (make_followers.py). Test: `big skeleton_warrior`: does it rise by itself, does it act as a minion?
-    -- Power level 3 is a guess (tune).
+    -- Power level 6 (Neal, 2026-12-27: "a lvl 99 skill earned wiping out anything"); the probe showed it sets health and
+    -- damage (260 and 70 at 3, 560 and 108 at 6). The follower asset holds the same number.
     {
-        id = "skeleton_warrior", name = "Skeleton Warrior", powerLevel = 3, role = "melee", enabled = false,
+        id = "skeleton_warrior", name = "Skeleton Warrior", powerLevel = 6, role = "melee", enabled = false,
         class = "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/BP_AI_SkeletalWarrior_Character.BP_AI_SkeletalWarrior_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_SkeletonWarrior.DA_Necromancy_Follower_SkeletonWarrior",
     },
     -- The rest of the horde's mix (Neal, 2026-12-27). Tests: big skeleton_marauder / skeleton_archer / skeleton_necromancer.
     {
-        id = "skeleton_marauder", name = "Skeleton Marauder", powerLevel = 3, role = "melee", enabled = false,
+        id = "skeleton_marauder", name = "Skeleton Marauder", powerLevel = 6, role = "melee", enabled = false,
         class = "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/TwoHandSwordVariant/BP_AI_SkeletalMarauder_Character.BP_AI_SkeletalMarauder_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_SkeletonMarauder.DA_Necromancy_Follower_SkeletonMarauder",
     },
     {
-        id = "skeleton_archer", name = "Skeleton Archer", powerLevel = 3, role = "ranged", enabled = false,
+        id = "skeleton_archer", name = "Skeleton Archer", powerLevel = 6, role = "ranged", enabled = false,
         class = "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/RangedSkeleton/BP_AI_SkeletalArcher_Character.BP_AI_SkeletalArcher_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_SkeletonArcher.DA_Necromancy_Follower_SkeletonArcher",
     },
@@ -85,20 +86,13 @@ local rows = {
         class = "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MagicSkeleton/BP_AI_SkeletalNecromancer_Character.BP_AI_SkeletalNecromancer_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_SkeletonNecromancer.DA_Necromancy_Follower_SkeletonNecromancer",
     },
-    -- Probe only: the warrior's follower asset at power level 6 (big skeleton_p6). Same class as skeleton_warrior, so a
-    -- death is named after skeleton_warrior.
-    {
-        id = "skeleton_p6", name = "Skeleton Warrior (power 6)", powerLevel = 3, role = "melee", enabled = false,
-        class = "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/BP_AI_SkeletalWarrior_Character.BP_AI_SkeletalWarrior_Character_C",
-        follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_SkeletonWarrior_P6.DA_Necromancy_Follower_SkeletonWarrior_P6",
-    },
 }
 
 local M = { rows = rows, wisps = wisps, families = families }
 local byId, byClass, familyOf = {}, {}, {}
 for _, row in ipairs(rows) do
     byId[row.id] = row
-    if not byClass[row.class] then byClass[row.class] = row end   -- the first row wins (skeleton_p6 shares a class)
+    byClass[row.class] = row
 end
 for _, family in pairs(families) do
     for class, factor in pairs(family.members) do familyOf[class] = { family = family, factor = factor } end

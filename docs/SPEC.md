@@ -82,6 +82,9 @@ boss, summon it, scout it in, triple it, then rupture all three before they run 
   rise by itself when summoned, and does it behave as a minion. **Result (2026-12-27):** warriors, marauders and
   archers all rise by themselves and are friendly. **No skeletal necromancer:** it raises wild skeletons of its own,
   and one killed Neal. The mix: warriors, marauders and archers *(proportions tune)*.
+- **Built (2026-12-28):** 4 warriors, 3 marauders, 3 archers, mixed as they rise (`config.hordeMix`), for 180 s, at
+  **power level 6** (Neal: "a lvl 99 skill earned wiping out anything"; the follower's power level sets health and damage,
+  probes/05-spells.md). Runes: 3 astral, 3 law, 3 nature *(tune)*. A second cast while the horde is out only tops it up to 10.
 - **Rethink all the timings (open, Neal 2026-12-27):** "the balance seems wrong". Compare each minion's life with how
   long a real fight takes: Second Chance's half-length minions, skull minions' 120 s, Triplicate's copies, the horde.
   A balance pass of its own, before M8.

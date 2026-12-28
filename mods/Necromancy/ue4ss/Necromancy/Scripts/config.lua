@@ -124,7 +124,16 @@ return {
         { item = "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Earth.ITEM_Rune_Earth", count = 2 },
         { item = "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Nature.ITEM_Rune_Nature", count = 1 },
     },
-    -- Night of the Living Dead: the horde rises this far from under the ground, this fast (tune by eye).
+    -- Night of the Living Dead (SPEC 2; Neal 2026-12-27): 10 skeletons for 3 minutes, an exception to the horde limit of 8.
+    -- Kinds and how many of each (tune). Never the skeletal necromancer: it raises wild skeletons of its own.
+    hordeLimit = 10,
+    hordeSeconds = 180,
+    hordeMix = {
+        { id = "skeleton_warrior", count = 4 },
+        { id = "skeleton_marauder", count = 3 },
+        { id = "skeleton_archer", count = 3 },
+    },
+    -- The "rise" test tool: sinks a minion this far under the ground and lifts it, this fast (tune by eye).
     riseDepthCm = 200,
     riseSeconds = 3,              -- 1.5 s wasn't noticed (2026-12-27); slowed to see it
     riseStepMs = 30,

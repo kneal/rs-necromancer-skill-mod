@@ -1235,6 +1235,7 @@ M.SPELLS = {
     raise = "/Game/RuneSchema/Necromancy/Spells/USD_Raise.USD_Raise",
     scout = "/Game/RuneSchema/Necromancy/Spells/USD_Scout.USD_Scout",
     lastRites = "/Game/RuneSchema/Necromancy/Spells/USD_LastRites.USD_LastRites",
+    horde = "/Game/RuneSchema/Necromancy/Spells/USD_Horde.USD_Horde",
     rupture = "/Game/RuneSchema/Necromancy/Spells/USD_Rupture.USD_Rupture",
     triplicate = "/Game/RuneSchema/Necromancy/Spells/USD_Triplicate.USD_Triplicate",
 }

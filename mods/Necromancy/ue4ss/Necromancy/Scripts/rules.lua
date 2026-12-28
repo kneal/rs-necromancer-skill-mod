@@ -126,4 +126,21 @@ function M.soulRegion(powerLevel)
     return REGION_BY_POWER[math.min(math.floor(powerLevel), #REGION_BY_POWER)]
 end
 
+-- Night of the Living Dead (SPEC 2): which roster ids rise, in order. Takes one of each kind in turn, so the mix shows
+-- from the first few, and never more of a kind than the mix holds.
+function M.hordePicks(mix, limit)
+    local left, out = {}, {}
+    for i, k in ipairs(mix) do left[i] = k.count end
+    local any = true
+    while #out < limit and any do
+        any = false
+        for i, k in ipairs(mix) do
+            if #out < limit and left[i] > 0 then
+                table.insert(out, k.id); left[i] = left[i] - 1; any = true
+            end
+        end
+    end
+    return out
+end
+
 return M

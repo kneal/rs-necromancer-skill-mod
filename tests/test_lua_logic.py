@@ -541,6 +541,45 @@ def test_every_spell_the_scripts_watch_is_defined_and_unlocked():
     watched = set(re.findall(r"Necromancy/Spells/USD_\w+\.USD_(\w+)", lua))
     assert spells == set(perks) == watched
     assert perks["Scout"] == 15 and perks["LastRites"] == 30 and perks["Rupture"] == 60
+    assert perks["Horde"] == 99
+
+
+def test_night_of_the_living_dead_spell_numbers():
+    # SPEC 2: the longest cooldown, 15 minutes (Neal 2026-12-17; tune).
+    import json, re
+    root = Path(__file__).resolve().parents[1] / "mods" / "Necromancy"
+    spells = json.loads(re.sub(r"^\s*//.*$", "", (root / "spells/10-spells.jsonc").read_text(encoding="utf-8"), flags=re.M))
+    horde = spells["NewSpells"]["Horde"]
+    assert horde["Name"] == "Night of the Living Dead"
+    assert horde["Cooldown"] == 900.0
+    assert max(s["Cooldown"] for s in spells["NewSpells"].values()) == horde["Cooldown"]
+
+
+# ---------------------------------------------------------------- Night of the Living Dead (SPEC 2)
+
+def test_the_horde_is_10_skeletons_of_three_kinds_mixed(mods):
+    # Neal 2026-12-27: 10 skeletons, 3 minutes, warriors, marauders and archers; never the skeletal necromancer.
+    rules, roster, config = mods["rules"], mods["roster"], mods["config"]
+    picks = rules.hordePicks(config.hordeMix, config.hordeLimit)
+    ids = [picks[i] for i in range(1, len(picks) + 1)]
+    assert len(ids) == 10 == config.hordeLimit
+    assert set(ids) == {"skeleton_warrior", "skeleton_marauder", "skeleton_archer"}
+    assert ids[:3] == ["skeleton_warrior", "skeleton_marauder", "skeleton_archer"]     # mixed as they rise
+    assert config.hordeSeconds == 180
+    for i in ids:
+        row = roster.byId(i)
+        assert row.follower and not row.neverHorde
+        assert row.powerLevel == 6                                                # Neal: "make it power 6"
+
+
+def test_a_smaller_horde_takes_from_each_kind_in_turn(lua, mods):
+    rules = mods["rules"]
+    mix = lua.eval('{ { id = "a", count = 2 }, { id = "b", count = 1 } }')
+    picks = rules.hordePicks(mix, 2)
+    assert [picks[1], picks[2]] == ["a", "b"] and len(picks) == 2
+    picks = rules.hordePicks(mix, 5)                                               # never more than the mix holds
+    assert [picks[i] for i in range(1, len(picks) + 1)] == ["a", "b", "a"]
+    assert len(rules.hordePicks(mix, 0)) == 0
 
 
 # ---------------------------------------------------------------- Last Rites (SPEC 2)

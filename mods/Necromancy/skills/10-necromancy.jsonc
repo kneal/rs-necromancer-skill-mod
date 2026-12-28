@@ -114,6 +114,15 @@
           "Description": "Have four minions at once. Copies are not counted.",
           "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_FourthMinion.T_Skill_Necromancy_FourthMinion",
           "PersistenceID": "R50kolYJzQ8xi1EGLOmHrw"
+        },
+        {
+          "Id": "Horde",
+          "Level": 99,
+          "Name": "Night of the Living Dead",
+          "Description": "Unlocks Night of the Living Dead: 10 skeletons climb out of the ground and fight for you for 3 minutes.",
+          "Spell": "/Game/RuneSchema/Necromancy/Spells/USD_Horde.USD_Horde",
+          "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_NightOfTheLivingDead.T_Skill_Necromancy_NightOfTheLivingDead",
+          "PersistenceID": "ZovWUFHOaT0j1KET9fbyng"
         }
       ]
     }

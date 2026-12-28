@@ -85,6 +85,22 @@
       ],
       "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_ClockworkTriplicate.T_Skill_Necromancy_ClockworkTriplicate",
       "TagIcon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Tag_Skill_Necromancy.T_Icon_Tag_Skill_Necromancy"
+    },
+    // Level 99 (SPEC 2): 10 skeletons climb out of the ground for 3 minutes. The longest cooldown, 15 minutes. Runes (tune).
+    "Horde": {
+      "Name": "Night of the Living Dead",
+      "Template": "/Game/Gameplay/UtilityMagic/PerkSpells/Surge/USD_Surge.USD_Surge",
+      "PersistenceID": "0M7KroGnAUqSTR_Z8cCupA",
+      "NeedsUnlocking": true,
+      "CastType": "Instant",
+      "Cooldown": 900.0,
+      "RuneCost": [
+        { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Astral.ITEM_Rune_Astral", "Count": 3 },
+        { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Law.ITEM_Rune_Law", "Count": 3 },
+        { "Item": "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Nature.ITEM_Rune_Nature", "Count": 3 }
+      ],
+      "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_NightOfTheLivingDead.T_Skill_Necromancy_NightOfTheLivingDead",
+      "TagIcon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Tag_Skill_Necromancy.T_Icon_Tag_Skill_Necromancy"
     }
   }
 }

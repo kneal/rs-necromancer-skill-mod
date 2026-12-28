@@ -33,5 +33,6 @@ function M.raiseRefunded(monsterName) return monsterName .. " couldn't rise here
 function M.levelBonus() return "Longer lasting minions" end
 
 function M.cantReach() return "Your minion can't get there" end
+function M.hordeAlreadyOut() return "Your horde is already out" end
 
 return M
