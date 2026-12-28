@@ -24,6 +24,8 @@ function M.noMinionInCircle() return "None of your minions are inside the circle
 
 function M.noRoom(monsterName) return monsterName .. " couldn't appear here. Try a more open spot" end
 -- Shown when Second Chance's minion never appears and its runes come back (2026-12-27, Neal: say why items arrive).
+-- selftest rites only.
+function M.watchBlessing() return "Watch your hatchling: Last Rites in 3 seconds" end
 function M.skullKept(monsterName) return monsterName .. " couldn't appear here. You keep its skull" end
 function M.raiseRefunded(monsterName) return monsterName .. " couldn't rise here. Your runes were given back" end
 

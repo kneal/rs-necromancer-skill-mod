@@ -437,9 +437,9 @@ local function castLastRites()
     local target, why = minions.newest(registry)
     if not target then game.warn(messages.noMinionToBless()); return say("Last Rites: " .. why) end
     minions.bless(registry, target.handle, now)
-    game.blessEffect(actors[target.handle])
-    say(string.format("Last Rites: blessed your %s %s for %d s; it has %d s left", target.kind, target.monsterId,
-        config.blessSeconds, math.floor(target.expiresAt - now)))
+    local fx = game.blessEffect(actors[target.handle])
+    say(string.format("Last Rites: blessed your %s %s for %d s; it has %d s left (effect sent: %s)", target.kind, target.monsterId,
+        config.blessSeconds, math.floor(target.expiresAt - now), tostring(fx)))
 end
 function commands.bless() castLastRites() end    -- test tool: the same thing without the spell
 
@@ -1562,6 +1562,11 @@ function scenarios.rites()
         function(c)
             check("hatchling appears", c.d.handle ~= nil, c.d.handle and "" or ("no hatchling: " .. tostring(c.d.fail)))
             if not c.d.handle then c.skip = true; say("selftest: info: no hatchling, so no enemies are sent"); return end
+            game.warn(messages.watchBlessing())   -- Neal missed the effect twice (2026-12-27); warn first
+            return 3
+        end,
+        function(c)
+            if c.skip then return end
             castLastRites()
             local m = minions.get(registry, c.d.handle)
             check("it is blessed", m and m.blessedUntil ~= nil)
