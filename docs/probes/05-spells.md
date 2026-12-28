@@ -491,3 +491,9 @@ leftover. The icons' last open item is closed.
 - **Run 2 (22:46), 3 s, no teleport effect, 8 screenshots over 4 s:** the goblin's body stood on the grass in every
   frame while the actor read 2 m under. The visible mesh doesn't follow the actor.
 - **Run 3 (next):** move the mesh relative to its capsule instead (`Mesh`, `K2_SetRelativeLocation`).
+- **Skeleton follower (2026-12-27 22:58): PASS, it rises by itself.** `big skeleton_warrior` with the new follower asset
+  (`DA_Necromancy_Follower_SkeletonWarrior`, class `BP_AI_SkeletalWarrior_Character`). Screenshots 0.3 s apart:
+  crouched in the grass with dirt flying, half up, standing, walking: the game's own out-of-the-ground spawn plays on our
+  summon. Log: friendly, carries the guard, glow (region 2), countdown icon. **Neal: "it was perfect".** So Night of the
+  Living Dead needs no fake rise: summon skeletons. The mesh-moving `rise` command stays as a test tool for other kinds.
+  Not yet seen: the skeleton fighting as a minion.
