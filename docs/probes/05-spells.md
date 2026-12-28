@@ -478,3 +478,8 @@ at 44 s. Run 2, summoned for 20 s (cap 40 s): **+15 s, then +5 s** (capped), "en
   on blessing and on each kill that adds time.
 - **selftest rites with the level-up burst (22:36): PASS.** Blessed with 16 s left; kills gave +15 s, +5 s, then +0 s
   ("at its longest"). Neal: "I think it worked". Last Rites' effect is seen at last; its loose end is closed.
+
+**Icons after leaving the world (2026-12-27 22:40): PASS.** A goblin out with its icon; Neal exited to the main menu and
+loaded Mod Testing again. Log: "dismissed skull goblin_warrior: you left the world", then "entered a world". Screenshot of
+the icon row: water, food, rest and the game's own heart buff (35), no Necromancy icon left. Nothing in the log about a
+leftover. The icons' last open item is closed.
