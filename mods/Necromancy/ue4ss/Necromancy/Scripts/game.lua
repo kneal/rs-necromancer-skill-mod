@@ -1824,6 +1824,43 @@ function M.slotNow(inventory, slot)
     return slotContents(inventory, slot)
 end
 
+-- Read-only probe (M5 recipe gate, 2026-12-28): the player's learned recipes. RuneSchema's Unlock adds the recipe to
+-- DominionPlayerController.ProgressComponent.RecipesUnlocked and removes it from RecipesUnlockedThatShouldNotPersist
+-- (RuneSchema source, DragonWildsRecipeModLoader.cpp AddRecipeUnlocks). Reports both sets' sizes, which of our
+-- recipes (names matching `word`) are in each, and which methods Lua sees on the set. Changes nothing.
+function M.recipeProbe(word)
+    local pc = FindFirstOf("DominionPlayerController")
+    if not valid(pc) then return { "no DominionPlayerController" } end
+    local prog = safe(function() return pc.ProgressComponent end, nil)
+    if not valid(prog) then return { "no ProgressComponent on the controller" } end
+    local out = { "ProgressComponent: " .. (full(prog) or "?") }
+    for _, setName in ipairs({ "RecipesUnlocked", "RecipesUnlockedThatShouldNotPersist" }) do
+        local set = safe(function() return prog[setName] end, nil)
+        local n, ours = 0, {}
+        local ok, err = pcall(function()
+            set:ForEach(function(a, b)
+                local obj = (b or a):get()
+                n = n + 1
+                local name = valid(obj) and (full(obj) or "") or ""
+                if name:find(word, 1, true) then table.insert(ours, name:match("([^%.]+)$") or name) end
+            end)
+        end)
+        local methods = {}
+        for _, m in ipairs({ "Add", "Remove", "Contains", "Num", "Empty", "ForEach" }) do
+            if safe(function() return set[m] ~= nil end, false) then table.insert(methods, m) end
+        end
+        table.insert(out, string.format("%s: %s, %d entries; ours: %s; Lua sees: %s", setName, ok and "read" or ("NOT READ: " .. tostring(err)),
+            n, #ours > 0 and table.concat(ours, ", ") or "none", #methods > 0 and table.concat(methods, " ") or "nothing"))
+    end
+    local recipes = {}
+    for _, r in ipairs(FindAllOf("RecipeData") or {}) do
+        local name = full(r) or ""
+        if name:find(word, 1, true) then table.insert(recipes, name) end
+    end
+    table.insert(out, "recipe objects matching: " .. (#recipes > 0 and table.concat(recipes, " | ") or "none"))
+    return out
+end
+
 -- Read-only probe (no hooks): every function on a /Script/Dominion class whose name matches one of
 -- `words`, with its parameters, so we can pick a non-interface function to hook. Returns lines.
 function M.probeFunctions(words)

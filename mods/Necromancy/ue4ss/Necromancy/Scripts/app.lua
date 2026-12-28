@@ -1219,6 +1219,19 @@ function commands.station(arg)
     end
 end
 -- M3 probe (P11): list item-use functions to hook. Read-only.
+-- Probes (M5 recipe gate, 2026-12-28), read-only: "probefns Recipe Unlock" lists Dominion functions whose names hold
+-- any of the words; "recipes" reads your learned-recipe sets.
+function commands.probefns(arg)
+    local words = {}
+    for w in tostring(arg or ""):gmatch("%S+") do table.insert(words, w) end
+    if #words == 0 then return say("probefns: give one or more words, e.g. probefns Recipe Unlock") end
+    local lines = game.probeFunctions(words)
+    say(string.format("probefns: %d function(s)", #lines))
+    for _, l in ipairs(lines) do say("  " .. l) end
+end
+function commands.recipes(arg)
+    for _, l in ipairs(game.recipeProbe(arg or "Necromancy")) do say("recipes: " .. l) end
+end
 function commands.probeuse()
     local lines = game.probeFunctions({ "UseItem", "ItemUse", "OnItemUsed", "StartItemUseAnimation", "ConsumeSuccess" })
     say(string.format("probeuse: %d function(s)", #lines))
