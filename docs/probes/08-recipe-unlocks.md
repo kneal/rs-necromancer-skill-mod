@@ -59,3 +59,10 @@ goblin_warrior: skull picked up true, level 99 of 10, unlocked true` (HasPickedU
 `recipes | placed= 1`). `forgetrecipe` (Remove from RecipesUnlocked): "forgotten", then within 5 s "unlocked false",
 "UNLOCKED", "unlocked true". **Neal: the game's own new-recipe pop-up showed, and the recipe is at the workbench.**
 Still to see: a character with no skull or too low a level doesn't get it, and does once both are true.
+
+## The gate, run 2 (2026-12-28, new character modtest1, 0 XP): the "not yet" side
+
+- World entry: `skull picked up false, level 1 of 10, unlocked false`.
+- `enemies 3`, three goblins killed, a goblin skull picked up: `skull picked up true, level 1 of 10, unlocked false`. The
+  game's own first-kill unlocks and milestone pop-up appeared; not the goblin recipe (Neal).
+- `xp 1200` (level 16, the game's own XP curve): `unlocked false`, then `UNLOCKED`, then `unlocked true`.
