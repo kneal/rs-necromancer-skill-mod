@@ -497,3 +497,6 @@ leftover. The icons' last open item is closed.
   summon. Log: friendly, carries the guard, glow (region 2), countdown icon. **Neal: "it was perfect".** So Night of the
   Living Dead needs no fake rise: summon skeletons. The mesh-moving `rise` command stays as a test tool for other kinds.
   Not yet seen: the skeleton fighting as a minion.
+- **Skeleton fight (23:00): PASS.** `enemies 3`: the skeleton hit for 70 and killed one goblin (credited "<- your
+  minion"), took about 226 from three goblins and died; Tester killed the other two. No hit from it on Neal. It fights
+  like the Ensouled minions; alone it loses to three goblins, so a horde of 10 should be about right.
