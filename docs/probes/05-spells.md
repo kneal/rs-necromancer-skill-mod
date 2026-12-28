@@ -517,3 +517,7 @@ leftover. The icons' last open item is closed.
 - **Night of the Living Dead, `horde` (2026-12-28): 10 of 10 risen.** 4 warriors, 3 marauders, 3 archers, each
   "summoned horde ... for 180 s (friendly=true)", no failures. Screenshots 0.7 s apart: they climb out all around Neal in
   a spread of dirt and rocks, one after another, the skull icons filling the bar to 10.
+- **The horde fights (`enemies 3`): PASS.** All three goblins dead within seconds, each credited "<- your minion"
+  (a marauder, an archer, a warrior). Hits of 108 (power 6). One goblin hit landed on the horde (34, an archer: 526
+  left of 560). The marauders' wide swings caught horde members 3 times, all "for 0 <- OUR OWN": the guard holds. No
+  hit on Neal.
