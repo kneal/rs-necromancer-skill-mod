@@ -25,6 +25,25 @@ FOLLOWERS = {
         "jJ0fLUDc5RgS1BwriR0YgQ",
         "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/BP_AI_SkeletalWarrior_Character.BP_AI_SkeletalWarrior_Character_C",
         3, 180.0),
+    # The rest of the horde's mix (Neal, 2026-12-27): marauder (2-handed), archer, and the necromancer as a rare leader.
+    # Classes from the asset list, as the spawn tables name them; each has its own out-of-the-ground animation.
+    "DA_Necromancy_Follower_SkeletonMarauder": (
+        "hIlBWD_XdN8C_7cuPm65pw",
+        "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/TwoHandSwordVariant/BP_AI_SkeletalMarauder_Character.BP_AI_SkeletalMarauder_Character_C",
+        3, 180.0),
+    "DA_Necromancy_Follower_SkeletonArcher": (
+        "RomBoHmL_EdYBsXiGVg1tw",
+        "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/RangedSkeleton/BP_AI_SkeletalArcher_Character.BP_AI_SkeletalArcher_Character_C",
+        3, 180.0),
+    "DA_Necromancy_Follower_SkeletonNecromancer": (
+        "uVSDfGaO-eXW3PjLwE-TYQ",
+        "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MagicSkeleton/BP_AI_SkeletalNecromancer_Character.BP_AI_SkeletalNecromancer_Character_C",
+        3, 180.0),
+    # Probe only: the warrior at power level 6, to see whether FollowerPowerLevel scales health and damage.
+    "DA_Necromancy_Follower_SkeletonWarrior_P6": (
+        "l_Y-avjnm7O6hJM-sAxgVw",
+        "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/BP_AI_SkeletalWarrior_Character.BP_AI_SkeletalWarrior_Character_C",
+        6, 180.0),
 }
 
 tools = unreal.AssetToolsHelpers.get_asset_tools()

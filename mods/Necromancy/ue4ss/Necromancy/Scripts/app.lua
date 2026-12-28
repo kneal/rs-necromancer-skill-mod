@@ -903,7 +903,10 @@ function commands.big(arg)
     local row = roster.byId(arg or "dragon_green")
     if not row then return say("big: give a roster id, e.g. dragon_green or goblin_warrior") end
     enqueue({ row = row, kind = "skull", seconds = 120,
-        onDone = function(handle) say("big: " .. row.id .. " appeared as " .. game.shortName(actors[handle])) end,
+        onDone = function(handle)
+            local hp, most = game.healthOf(actors[handle])
+            say(string.format("big: %s appeared as %s, health %s of %s", row.id, game.shortName(actors[handle]), tostring(hp), tostring(most)))
+        end,
         onFail = function(reason) say("big: " .. row.id .. " failed: " .. reason) end })
     say("big: summoning a " .. row.name)
 end
