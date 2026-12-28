@@ -474,7 +474,9 @@ def test_the_altars_ensouled_goblin_drops_no_goblin_skull(mods):
 
 def test_an_archer_corpse_is_still_not_a_warrior(mods):
     archer = GOBLINS + "RangedGoblin/BP_AI_RangedGoblin_Character.BP_AI_RangedGoblin_Character_C"
-    assert mods["roster"].byClass(archer) is None      # Second Chance must not turn an archer into a warrior
+    row = mods["roster"].byClass(archer)                # Second Chance must not turn an archer into a warrior
+    assert row is None or row.id == "goblin_archer"     # since M5 it is its own row (off until it passes)
+    assert mods["roster"].byClass(archer) != mods["roster"].byId("goblin_warrior")
 
 
 # ---------------------------------------------------------------- where the player is looking (M4 P19)

@@ -1847,14 +1847,87 @@ end
 -- A full run: guard (which summons and triples first, checking both), then cleanup, late and expiry. ~1 minute.
 local order = { "guard", "cleanup", "late", "expiry" }
 
+-- M5 (Neal, 2026-12-28: "it would be nice if this could be automated"): each roster candidate in turn is summoned and
+-- checked: appears friendly, glowing and guarded; stays with you; fights 3 goblins and never hits you; then its time
+-- runs out and it leaves no body. Enemies left when the fight ends (or the minion dies) are killed, so you aren't.
+-- "selftest roster" runs every candidate, "selftest roster 5" those of power level 5, "selftest roster zombie" one.
+local function rosterRows(param)
+    local out = {}
+    for _, row in ipairs(roster.rows) do
+        if row.candidate and (param == nil or row.id == param or tostring(row.powerLevel) == param) then table.insert(out, row) end
+    end
+    return out
+end
+local function rosterSteps(row)
+    local key, label = "m_" .. row.id, row.id
+    local steps = { function(c) c.skip = false; say("selftest: --- roster " .. row.id .. " (power " .. row.powerLevel .. ")") end, dismissStep() }
+    append(steps, summonSteps(key, row.id, 90))
+    append(steps, {
+        function(c)
+            local r = c[key]
+            checkSummoned(label, r.handle, r.fail)
+            c.cur, c.skip = r.handle, r.handle == nil
+            if c.skip then say("selftest: info: no " .. row.id .. ", so no enemies are sent") end
+            return 4
+        end })
+    append(steps, unlessSkipped({
+        function(c)
+            local d = game.distanceToPlayer(actors[c.cur])
+            check(label .. " stays with you", type(d) == "number" and d < config.leashM, type(d) == "number" and string.format("%.0f m away", d) or "not found")
+            st = freshStats()
+            lastEnemies = {}
+            for i = 1, 3 do
+                local a = game.spawnHostile(roster.byId("goblin_warrior"), config.rosterFightM, (i - 2) * 2)
+                if a then table.insert(lastEnemies, a) end
+            end
+            check("3 enemies appear for " .. label, #lastEnemies == 3, #lastEnemies .. " appeared")
+            c.fightAt = now
+        end,
+        { until_ = function(c) return enemiesDead() or not minions.get(registry, c.cur) end, timeout = config.rosterFightSeconds },
+        function(c)
+            local alive, left = minions.get(registry, c.cur) ~= nil, 0
+            for _, a in ipairs(lastEnemies) do
+                if game.exists(a) and not game.isDead(a) then left = left + 1; game.hurt(a, 100000, "health") end
+            end
+            check(label .. " fights", st.oursHits > 0, string.format("%d hit(s) on enemies in %.0f s", st.oursHits, now - c.fightAt))
+            check(label .. " never hits you", st.oursHitYou == 0, st.oursHitYou .. " hit(s) from ours")
+            say(string.format("selftest: info: %s %s; %d enemy(ies) left were killed by the test", label,
+                alive and "survived the fight" or "died in the fight", left))
+            if not alive then
+                check(label .. " leaves the list when it dies", true)
+                c.skip = true
+                return
+            end
+            local m = minions.get(registry, c.cur)
+            c.body = actors[c.cur]
+            m.expiresAt = now + 1             -- its time runs out now
+        end,
+        { until_ = function(c) return not minions.get(registry, c.cur) end, timeout = 8 },
+        function() return config.selftestGoneSeconds end,
+        function(c)
+            check(label .. " leaves the list when its time is up", not minions.get(registry, c.cur))
+            if game.gone(c.body) == true then check(label .. "'s body is removed", true)
+            else look(label .. " leaves no body", "not marked destroyed after " .. config.selftestGoneSeconds .. " s") end
+        end,
+    }))
+    return steps
+end
+function scenarios.roster(param)
+    local rows, steps = rosterRows(param), {}
+    if #rows == 0 then return { function() check("roster candidates found", false, "none match " .. tostring(param)) end } end
+    for _, row in ipairs(rows) do append(steps, rosterSteps(row)) end
+    return steps
+end
+
 function commands.selftest(arg)
     if run_ then return say("selftest: already running " .. run_.name) end
-    local names = arg and { arg } or order
+    local first, param = (arg or ""):match("^(%S*)%s*(.-)$")
+    local names = first ~= "" and { first } or order
     local steps = {}
     for _, n in ipairs(names) do
-        if not scenarios[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry, player, building, guardedbuilding, drain, refund, rites, longlife)") end
+        if not scenarios[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry, player, building, guardedbuilding, drain, refund, rites, longlife, roster [id|power])") end
         table.insert(steps, function() say("selftest: --- " .. n); st = freshStats() end)
-        append(steps, scenarios[n]())
+        append(steps, scenarios[n](param ~= "" and param or nil))
     end
     table.insert(steps, dismissStep())
     run_ = { name = table.concat(names, ", "), steps = steps, i = 1, wakeAt = now, c = {}, passes = 0, fails = 0, failed = {}, started = now }

@@ -129,6 +129,9 @@ return {
     hordeLimit = 10,
     -- The recipe gate (M5): how often to check for skull recipes you've earned, in seconds.
     recipeCheckSeconds = 5,
+    -- selftest roster: the 3 goblins appear this far ahead (metres), and the fight is cut off after this long (seconds).
+    rosterFightM = 8,
+    rosterFightSeconds = 40,
     hordeSeconds = 180,
     hordeMix = {
         { id = "skeleton_warrior", count = 4 },
