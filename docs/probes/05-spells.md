@@ -464,3 +464,8 @@ Test tools: `crowd N` (friendly horde goblins, not counted against the cap; logs
   average, lowest 64; 7 hits between our own, 6 given back. Neal: "kinda cool but impractical for how the game works;
   I'd only ever see groups of 5-6".
 - **Result: passed.** Horde limit **8** (Neal, 2026-12-22).
+
+### selftest rites (2026-12-27): the rules pass in game
+Run 1: a hatchling summoned for 30 s, blessed, 3 goblins: one kill while blessed gave +15 s; it stayed friendly and ran out
+at 44 s. Run 2, summoned for 20 s (cap 40 s): **+15 s, then +5 s** (capped), "ends at 40 s of its life, cap 40 s".
+5 of 5 both times. The effect on blessing: Neal wasn't watching in run 1; run 2 waiting on Neal.
