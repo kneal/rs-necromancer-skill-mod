@@ -112,6 +112,35 @@ def test_a_corpse_has_one_use(lua, mods):
     assert c.nearestFresh(s, 0.0, 0.0, 0.0, 1.0)[0] is None
 
 
+def test_a_raise_that_never_appears_gives_the_corpse_back(lua, mods):
+    # SPEC 5 rule 5's spirit for Second Chance (Neal 2026-12-23): a failed summon mustn't spend the corpse.
+    c = mods["corpses"]
+    s = c.new()
+    c.add(s, corpse(lua, "g1"))
+    c.claim(s, "g1", "raise")
+    assert c.release(s, "g1") is True
+    assert c.nearestFresh(s, 0.0, 0.0, 0.0, 1.0)[0].key == "g1"
+    assert c.release(s, "g1") is False          # not claimed
+    assert c.release(s, "nobody") is False
+
+
+def test_raise_refund_is_the_spells_own_rune_cost():
+    import json, re
+    root = Path(__file__).resolve().parents[1] / "mods" / "Necromancy"
+    spells = json.loads(re.sub(r"^\s*//.*$", "", (root / "spells/10-spells.jsonc").read_text(encoding="utf-8"), flags=re.M))
+    cost = {r["Item"]: r["Count"] for r in spells["NewSpells"]["Raise"]["RuneCost"]}
+    lua = lupa.LuaRuntime(unpack_returned_tuples=True)
+    lua.execute(f"package.path = [[{SCRIPTS.as_posix()}/?.lua;]] .. package.path")
+    refund = lua.require("config").raiseRefund
+    assert {refund[i].item: refund[i].count for i in range(1, len(refund) + 1)} == cost
+
+
+def test_refund_messages_name_what_came_back(mods):
+    m = mods["messages"]
+    text = m.raiseRefunded("Goblin Warrior")
+    assert "Goblin Warrior" in text and "runes" in text.lower()
+
+
 def test_minions_never_leave_a_usable_corpse(lua, mods):
     c = mods["corpses"]
     s = c.new()
