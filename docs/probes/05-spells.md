@@ -514,3 +514,6 @@ leftover. The icons' last open item is closed.
   it killed all three goblins itself ("<- your minion"), and took only 4 hits of 34. Neal: "still worked as expected"
   (rose and followed as normal). So `FollowerPowerLevel` sets health (260 → 560) and damage (70 → 108): the horde's
   strength is a balance number we choose per follower asset.
+- **Night of the Living Dead, `horde` (2026-12-28): 10 of 10 risen.** 4 warriors, 3 marauders, 3 archers, each
+  "summoned horde ... for 180 s (friendly=true)", no failures. Screenshots 0.7 s apart: they climb out all around Neal in
+  a spread of dirt and rocks, one after another, the skull icons filling the bar to 10.
