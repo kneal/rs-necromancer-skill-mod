@@ -595,40 +595,38 @@ end
 -- CharacterMovementComponent.h:1331 DisableMovement() (MOVE_None), :1243 SetMovementMode(NewMovementMode, NewCustomMode),
 -- EngineTypes.h EMovementMode MOVE_Walking = 1. The effect is the Dark Altar's reanimate, seen working (blessfx 1).
 local FX_RISE = "/Game/Art/VFX/Library/Prayer/NS_VFX_DarkAltar_Reanimate_01.NS_VFX_DarkAltar_Reanimate_01"
-local MOVE_WALKING = 1
-local function moveTo(actor, x, y, z)
-    return try("set location", function()
+-- Run 2 (22:46): moving the actor 2 m down read back right, but screenshots showed the body on the grass the whole time:
+-- the visible mesh didn't follow. So now the mesh itself is moved, relative to its capsule, which leaves the AI and
+-- movement alone (Character.h:255 Mesh; SceneComponent.h:415 K2_SetRelativeLocation, :131 RelativeLocation).
+local function meshOf(actor) return safe(function() return actor.Mesh end, nil) end
+local function setMeshZ(mesh, base, z)
+    return try("mesh location", function()
         local hit = {}
-        return actor:K2_SetActorLocation({ X = x, Y = y, Z = z }, false, hit, true)
+        mesh:K2_SetRelativeLocation({ X = base.X, Y = base.Y, Z = z }, false, hit, true)
+        return true
     end)
 end
--- Sinks a minion that has just landed depthCm into the ground and stops its movement. Returns where it stood, or nil.
+-- Sinks a minion's body depthCm into the ground as it lands. Returns { mesh, base = its usual relative place }, or nil.
 function M.riseStart(actor, depthCm)
+    local mesh = meshOf(actor)
+    if not valid(mesh) then return nil, "no Mesh" end
+    local rel = safe(function() return mesh.RelativeLocation end, nil)
+    if not rel then return nil, "can't read the mesh's place" end
+    local r = { mesh = mesh, base = { X = rel.X, Y = rel.Y, Z = rel.Z } }
+    setMeshZ(mesh, r.base, r.base.Z - depthCm)
     local p = positionOf(actor)
-    if not p then return nil, "no position" end
-    local move = safe(function() return actor.CharacterMovement end, nil)
-    if valid(move) then try("disable movement", function() move:DisableMovement() end) end
-    -- Hidden while it's pushed under, so it doesn't pop up and drop (Actor.h:1912 SetActorHiddenInGame).
-    try("hide", function() actor:SetActorHiddenInGame(true) end)
-    playEffectAt(FX_RISE, actor, p)
-    moveTo(actor, p.x, p.y, p.z - depthCm)
-    return p
+    if p then playEffectAt(FX_RISE, actor, p) end
+    r.z = r.base.Z
+    return r
 end
--- frac 0..1 of the way up. Returns the height it reads back (to see whether the game pushes it about).
-function M.riseStep(actor, p, depthCm, frac)
-    moveTo(actor, p.x, p.y, p.z - depthCm * (1 - frac))
-    if not M.isShown(actor) then try("show", function() actor:SetActorHiddenInGame(false) end) end
-    local now = positionOf(actor)
-    return now and now.z
+-- frac 0..1 of the way up. Returns the mesh's relative height read back.
+function M.riseStep(actor, r, depthCm, frac)
+    setMeshZ(r.mesh, r.base, r.base.Z - depthCm * (1 - frac))
+    return safe(function() return r.mesh.RelativeLocation.Z end, nil)
 end
-function M.isShown(actor) return safe(function() return not actor.bHidden end, true) end
-function M.riseEnd(actor, p)
-    moveTo(actor, p.x, p.y, p.z)
-    try("show", function() actor:SetActorHiddenInGame(false) end)
-    local move = safe(function() return actor.CharacterMovement end, nil)
-    if valid(move) then try("walk again", function() move:SetMovementMode(MOVE_WALKING, 0) end) end
-    local now = positionOf(actor)
-    return now and now.z
+function M.riseEnd(actor, r)
+    setMeshZ(r.mesh, r.base, r.base.Z)
+    return safe(function() return r.mesh.RelativeLocation.Z end, nil)
 end
 
 function M.blessEffect(actor)

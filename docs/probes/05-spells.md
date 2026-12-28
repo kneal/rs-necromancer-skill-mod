@@ -483,3 +483,11 @@ at 44 s. Run 2, summoned for 20 s (cap 40 s): **+15 s, then +5 s** (capped), "en
 loaded Mod Testing again. Log: "dismissed skull goblin_warrior: you left the world", then "entered a world". Screenshot of
 the icon row: water, food, rest and the game's own heart buff (35), no Necromancy icon left. Nothing in the log about a
 leftover. The icons' last open item is closed.
+
+### Night of the Living Dead: rising from the ground (2026-12-27)
+- **Rise run 1 (22:43), actor moved:** `rise` summons a goblin, moves the actor 2 m down as it lands (movement off), and
+  lifts it over 1.5 s under the Dark Altar effect. Heights read back exactly as asked. Neal: "it didn't come up from the
+  ground", it looked like a normal summon.
+- **Run 2 (22:46), 3 s, no teleport effect, 8 screenshots over 4 s:** the goblin's body stood on the grass in every
+  frame while the actor read 2 m under. The visible mesh doesn't follow the actor.
+- **Run 3 (next):** move the mesh relative to its capsule instead (`Mesh`, `K2_SetRelativeLocation`).
