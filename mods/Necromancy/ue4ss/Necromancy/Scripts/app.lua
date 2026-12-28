@@ -442,6 +442,16 @@ local function castLastRites()
         config.blessSeconds, math.floor(target.expiresAt - now), tostring(fx)))
 end
 function commands.bless() castLastRites() end    -- test tool: the same thing without the spell
+-- Test tool: "blessfx <1-4>" plays a candidate effect for Last Rites on your newest minion (game.BLESS_FX_CANDIDATES).
+function commands.blessfx(arg)
+    local n = tonumber(arg or "1")
+    local path = n and game.BLESS_FX_CANDIDATES[n]
+    if not path then return say("blessfx: pick 1 to " .. #game.BLESS_FX_CANDIDATES) end
+    local target = minions.newest(registry)
+    if not target then return say("blessfx: you have no minion") end
+    say(string.format("blessfx %d: %s on your %s: sent %s", n, path:match("([^.]+)$"), target.monsterId,
+        tostring(game.tryEffect(actors[target.handle], path))))
+end
 
 -- Rupture's outline: while you aim, the minions inside the circle glow green (Neal, 2026-12-21). These are
 -- exactly the ones the cast takes, since both use minions.inCircle with the same radius.

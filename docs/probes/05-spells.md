@@ -469,3 +469,6 @@ Test tools: `crowd N` (friendly horde goblins, not counted against the cap; logs
 Run 1: a hatchling summoned for 30 s, blessed, 3 goblins: one kill while blessed gave +15 s; it stayed friendly and ran out
 at 44 s. Run 2, summoned for 20 s (cap 40 s): **+15 s, then +5 s** (capped), "ends at 40 s of its life, cap 40 s".
 5 of 5 both times. The effect on blessing: Neal wasn't watching in run 1; run 2 waiting on Neal.
+- **Run 3 (22:29): no effect.** A pop-up warned 3 s before the blessing; the effect was sent ("effect sent: true"), and
+  Neal: "nothing appears over the hatchling". `NS_VFX_PrayerActivate_Reanimate` likely needs a character to attach to.
+  Next: `blessfx 1-4` tries four other effects from the asset list on the newest minion.

@@ -575,6 +575,19 @@ end
 -- UNPROBED. Last Rites: one of the game's own prayer effects (asset list), on the minion, when it is blessed and
 -- each time a kill gives it more time.
 local FX_BLESS = "/Game/Art/VFX/Library/Character/StatusEffect/Prayer/NS_VFX_PrayerActivate_Reanimate.NS_VFX_PrayerActivate_Reanimate"
+-- Neal saw nothing over a hatchling with NS_VFX_PrayerActivate_Reanimate, though it was sent (2026-12-27 22:29). Other
+-- effects played the same way do show (P12 summon, Rupture). Candidates from the asset list, tried with "blessfx <n>".
+M.BLESS_FX_CANDIDATES = {
+    "/Game/Art/VFX/Library/Prayer/NS_VFX_DarkAltar_Reanimate_01.NS_VFX_DarkAltar_Reanimate_01",
+    "/Game/Art/VFX/Library/Character/Beast_Druid/GarouPride/NS_Beast_Druid_GarouPride_Heal_Flash.NS_Beast_Druid_GarouPride_Heal_Flash",
+    "/Game/Art/VFX/Library/Character/NS_SkillLevelUp_v02.NS_SkillLevelUp_v02",
+    "/Game/Art/VFX/Library/Character/StatusEffect/Prayer/NS_VFX_PrayerActivate_Zamorak.NS_VFX_PrayerActivate_Zamorak",
+}
+function M.tryEffect(actor, path)
+    local p = positionOf(actor)
+    return p ~= nil and playEffectAt(path, actor, p)
+end
+
 function M.blessEffect(actor)
     local p = positionOf(actor)
     return p ~= nil and playEffectAt(FX_BLESS, actor, p)
