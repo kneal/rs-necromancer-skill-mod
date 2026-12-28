@@ -555,6 +555,13 @@ results in `docs/probes/05-spells.md`:
   hatchlings and goblins: every own hit did 0. Still to see: a summon landing late (after a pause) being removed, and
   rule 1's other half: no minion splash on players, tamed creatures or buildings. The guard can't cover those; test
   them when a fight puts one beside a hatchling. Giving health back after a stray hit stays on as a safety net.
+- **Rule 1, players and buildings** (2026-12-27, probe notes 01): players: hatchling splash 3 m away never hurt Neal.
+  Tamed creatures: none in the game (Neal). Buildings: the guard also goes on each building piece and its kind's
+  template, so pieces built or loaded later in a session take 0 from our minions (a hatchling hit the bench for 0). Not
+  covered: pieces standing when the first world loads after launch (adding the guard to them does nothing; guarding the
+  native base class crashed the game), and walls, which aren't actors. **Neal's decision:** warn instead; the skill's
+  description now says minions' area attacks can damage buildings near a fight. Rule 1's building half stays open: fix
+  it completely if a way turns up (giving the health back after a hit from ours is the next idea).
 - **Night of the Living Dead** is built last, once P22 passes. It only comes into its own with M5's
   roster, so test it again there.
 
