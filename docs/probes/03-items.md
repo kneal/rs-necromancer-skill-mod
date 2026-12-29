@@ -250,3 +250,13 @@ Passed outside the game against a mock altar only.
 - **Decision:** the workbench stays M3's bench. The Ossuary Altar moves after M3: route B (a cooked bench loaded with
   `Asset`, which doesn't use a clone), or route A again if RuneSchema fixes copies. The Summoning Skill mod ships a bench
   built this way: see `docs/reference/other-mods.md`.
+
+### P26 run 3: copies are still lost on RuneSchema 1.0.7.3 (2026-12-29 19:20, Tester in Mod Testing). Route A ends.
+- Only the Rune Altar `$Clone` (display name "Ossuary Altar"), no row, no Lua. `buildings loaded=1 created=1 errors=0`
+  (19:20:56.377), then `[BUILDING-ASSET][INVALID] owner='Necromancy' key='ossuary_altar' clone lifetime was lost;
+  registration refused` at 19:20:56.821, 48 times, with `RS-BLD-016 Building world assets not ready`, then
+  `RS-BLD-022 Building world recovery timed out` (19:21:31.882). Save cleanup was skipped for 'Mod Testing'
+  (`RS-WORLD-003 ... World preflight incomplete`); native loading went on.
+- Everything else loaded: assets 52, recipes 35 placed, skills 1, spells 6, 0 errors.
+- Third failed try at a building copy, so per the three-attempt rule we stop route A. The file was removed and the mod
+  reinstalled (diff SAME). **Next: route B**, a cooked station registered with `Asset`.
