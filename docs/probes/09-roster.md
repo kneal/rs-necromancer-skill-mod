@@ -1,0 +1,30 @@
+# The M5 roster: `selftest roster`
+
+Run 2026-12-28, build 271820, character Tester (level 99), world Mod Testing, by Claude through the command file
+(Neal logged in and watching). Each candidate is summoned from its own follower asset (`make_followers.py`), then:
+appears, friendly, glows, carries the guard, template clean; stays within `leashM`; fights 3 goblin warriors; never
+hits you; its time is cut and it must leave the list with no body.
+
+"Fights" first counted only melee hits (`AiAttackComponent` attack records), which miss arrows and spells. Since
+commit after 9177304 a kill credited to the minion (death log `<- your minion`) also counts.
+
+## Results
+
+| Power | Pass | Fails or doubts |
+|---|---|---|
+| 1 | goblin_runt, wolf | |
+| 2 | goblin_shield, giant_rat | **goblin_archer**: no melee hits and no kills in two runs (40 s alive, then died in 14 s) |
+| 3 | garou_berserker (Ensouled), garou_runt, garou_ranger, garou_druid, fungal_rat, terrorbird | |
+| 4 | dire_wolf, abyssal_demon | |
+| 5 | zombie (Ensouled), zombie_rat, rotridden_rat, rotsworn_warrior, rotsworn_marauder, rotsworn_zombie, skeleton_hoplite, skeleton_fire, skeleton_shock, dragon_wolf, zombie_cow, dragon_blue (Ensouled) | **skeleton_shock_mage**: 3 kills, but Neal: "doesn't appear correctly", "just a floating ball" (log: Rotsworn skeleton materials, 4 m away). **raven**: no hits or kills, 8-10 s |
+| 7 | kalphite_worker, kalphite_soldier, kalphite_guardian (Ensouled), kothaar_hur, kothaar_ket, kothaar_xil, kothaar_xil_ranged (2 kills), tok_xil (1 kill), dragon_red, dragon_black (both Ensouled) | **vulture**: no hits or kills, died in 10-13 s |
+
+- Bodies: many logged "not marked destroyed after 5 s" (LOOK); screenshots after each group showed none on the ground.
+- Neal died during the first power-7 run (about 40 goblin hits over it); the later results of that run were thrown
+  out. Since then each monster starts with Neal healed, the fight stops below half his health, and the run stops if
+  he is dead. The re-run had 25 goblin hits on him and he lived.
+- Game names seen in the log, now used: Garou Druid (MagicBeast), Dire Wolf (WolfElite), Rotridden Rat
+  (GiantRatWithered), Fire / Shock Skeleton Warrior, KotHaar-Kal (KotHaar_Xil), KotHaar-Xil (KotHaar_Xil_Ranged).
+
+34 of 38 pass. Raven and vulture dropped (Neal, 2026-12-28: "they don't work well"); rows, follower entries and
+assets removed (unreleased). Still open: the shock mage's look and the goblin archer.

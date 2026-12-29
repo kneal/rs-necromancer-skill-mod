@@ -141,10 +141,6 @@ FOLLOWERS = {
         "GYGlUkskvBuEmCT_ELiekQ",
         "/FutureMajorVersion/Gameplay/AI/Cow/ZombieVariant/BP_AI_CowZombie_Character.BP_AI_CowZombie_Character_C",
         5, 180.0),
-    "DA_Necromancy_Follower_Raven": (
-        "EDFGsF2pLBLDkg1X2W5ohw",
-        "/Game/Gameplay/AI/Birds/Raven/BP_AI_Raven_Character.BP_AI_Raven_Character_C",
-        5, 180.0),
     "DA_Necromancy_Follower_KalphiteWorker": (
         "VllzM63Lb7Yqk2954-Cw0Q",
         "/UmbralSands/Gameplay/AI/Kalphite_Faction/Kalphite_Worker/BP_AI_KalphiteWorker_Character.BP_AI_KalphiteWorker_Character_C",
@@ -176,10 +172,6 @@ FOLLOWERS = {
     "DA_Necromancy_Follower_TokXil": (
         "upW5nvaU4bXRxZliAJL6pg",
         "/UmbralSands/Gameplay/AI/KotHaar/Tok_Xil/BP_AI_TokXil_Character.BP_AI_TokXil_Character_C",
-        7, 180.0),
-    "DA_Necromancy_Follower_Vulture": (
-        "nKlJlcr5RlILxWht538IOA",
-        "/UmbralSands/Gameplay/AI/Wildlife/Vulture/BP_AI_Vulture_Character.BP_AI_Vulture_Character_C",
         7, 180.0),
     "DA_Necromancy_Follower_HatchlingBlue": (
         "92cmPFg9Q7yVzjl403j9rg",

@@ -88,7 +88,8 @@ local rows = {
     },
     -- M5 roster batch (2026-12-28): candidates for `selftest roster`, off until they pass and get items. The wild class is
     -- what corpses and drops go by; the follower may be the Ensouled version. Power levels: the most common in the
-    -- game's spawn tables (hatchlings: tune). Names are the game's own where selftest roster logged them (2026-12-28).
+    -- game's spawn tables (hatchlings: tune). Names are the game's own where selftest roster logged them (2026-12-28). Raven and vulture
+    -- dropped (Neal, 2026-12-28: "they don't work well": no hits, died in 10 s).
     {
         id = "goblin_archer", name = "Goblin Archer", powerLevel = 2, role = "ranged", enabled = false, candidate = true,
         class = "/Game/Gameplay/AI/GoblinFaction/RangedGoblin/BP_AI_RangedGoblin_Character.BP_AI_RangedGoblin_Character_C",
@@ -215,11 +216,6 @@ local rows = {
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_ZombieCow.DA_Necromancy_Follower_ZombieCow",
     },
     {
-        id = "raven", name = "Raven", powerLevel = 5, role = "flyer", enabled = false, candidate = true,
-        class = "/Game/Gameplay/AI/Birds/Raven/BP_AI_Raven_Character.BP_AI_Raven_Character_C",
-        follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_Raven.DA_Necromancy_Follower_Raven",
-    },
-    {
         id = "kalphite_worker", name = "Kalphite Worker", powerLevel = 7, role = "melee", enabled = false, candidate = true,
         class = "/UmbralSands/Gameplay/AI/Kalphite_Faction/Kalphite_Worker/BP_AI_KalphiteWorker_Character.BP_AI_KalphiteWorker_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_KalphiteWorker.DA_Necromancy_Follower_KalphiteWorker",
@@ -235,22 +231,22 @@ local rows = {
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_KalphiteGuardian.DA_Necromancy_Follower_KalphiteGuardian",
     },
     {
-        id = "kothaar_hur", name = "Kot-Haar Hur", powerLevel = 7, role = "melee", enabled = false, candidate = true,
+        id = "kothaar_hur", name = "KotHaar-Hur", powerLevel = 7, role = "melee", enabled = false, candidate = true,
         class = "/UmbralSands/Gameplay/AI/KotHaar/KotHaar_Hur/BP_AI_KotHaar_Hur_Character.BP_AI_KotHaar_Hur_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_KotHaarHur.DA_Necromancy_Follower_KotHaarHur",
     },
     {
-        id = "kothaar_ket", name = "Kot-Haar Ket", powerLevel = 7, role = "melee", enabled = false, candidate = true,
+        id = "kothaar_ket", name = "KotHaar-Ket", powerLevel = 7, role = "melee", enabled = false, candidate = true,
         class = "/UmbralSands/Gameplay/AI/KotHaar/KotHaar_Ket/BP_AI_KotHaar_Ket_Character.BP_AI_KotHaar_Ket_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_KotHaarKet.DA_Necromancy_Follower_KotHaarKet",
     },
     {
-        id = "kothaar_xil", name = "Kot-Haar Xil", powerLevel = 7, role = "melee", enabled = false, candidate = true,
+        id = "kothaar_xil", name = "KotHaar-Kal", powerLevel = 7, role = "melee", enabled = false, candidate = true,
         class = "/UmbralSands/Gameplay/AI/KotHaar/KotHaar_Xil/BP_AI_KotHaar_Xil_Character.BP_AI_KotHaar_Xil_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_KotHaarXil.DA_Necromancy_Follower_KotHaarXil",
     },
     {
-        id = "kothaar_xil_ranged", name = "Kot-Haar Xil Archer", powerLevel = 7, role = "ranged", enabled = false, candidate = true,
+        id = "kothaar_xil_ranged", name = "KotHaar-Xil", powerLevel = 7, role = "ranged", enabled = false, candidate = true,
         class = "/UmbralSands/Gameplay/AI/KotHaar/KotHaar_Xil_Ranged/BP_AI_KotHaar_Xil_Ranged_Character.BP_AI_KotHaar_Xil_Ranged_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_KotHaarXilRanged.DA_Necromancy_Follower_KotHaarXilRanged",
     },
@@ -258,11 +254,6 @@ local rows = {
         id = "tok_xil", name = "Tok-Xil", powerLevel = 7, role = "large", enabled = false, candidate = true,
         class = "/UmbralSands/Gameplay/AI/KotHaar/Tok_Xil/BP_AI_TokXil_Character.BP_AI_TokXil_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_TokXil.DA_Necromancy_Follower_TokXil",
-    },
-    {
-        id = "vulture", name = "Vulture", powerLevel = 7, role = "flyer", enabled = false, candidate = true,
-        class = "/UmbralSands/Gameplay/AI/Wildlife/Vulture/BP_AI_Vulture_Character.BP_AI_Vulture_Character_C",
-        follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_Vulture.DA_Necromancy_Follower_Vulture",
     },
     {
         id = "dragon_blue", name = "Blue Dragon Hatchling", powerLevel = 5, role = "large", enabled = false, candidate = true,

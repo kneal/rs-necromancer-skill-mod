@@ -1432,6 +1432,9 @@ local function onDeaths()
             st.minionDeaths = st.minionDeaths + 1
             if killerMinion then st.ownKills = st.ownKills + 1 end
         end
+        -- Hits are read from melee attack records only, so arrows and spells never count (2026-12-28: the goblin
+        -- archer and shock mage showed 0 hits). A kill credited to our minion counts for selftest roster too.
+        if st and killerMinion and not mine then st.oursKills = st.oursKills + 1 end
         say(string.format("death: %s killed by %s (%s)%s", (d.class:match("([^/.]+)$")) or "?",
             d.killer and (d.killer:match("([^.%s]+)$") or d.killer) or "nobody known", tostring(d.killerText),
             killerMinion and " <- your minion" or ""))                                                 -- probe log
@@ -1484,7 +1487,7 @@ local function look(name, detail)
 end
 local function freshStats()
     return { ownHits = 0, ownDamage = 0, oursHitYou = 0, othersHitYou = 0, enemyHits = 0, oursHits = 0, giveBacks = 0,
-        minionDeaths = 0, ownKills = 0, lateRemoved = 0, oursHitBuildings = 0, othersHitBuildings = 0, oursBlockedOnBuildings = 0 }
+        minionDeaths = 0, ownKills = 0, oursKills = 0, lateRemoved = 0, oursHitBuildings = 0, othersHitBuildings = 0, oursBlockedOnBuildings = 0 }
 end
 local function append(list, more) for _, step in ipairs(more) do table.insert(list, step) end return list end
 -- Summons `id` into c[key] = { handle | fail }.
@@ -1910,7 +1913,8 @@ local function rosterSteps(row)
             for _, a in ipairs(lastEnemies) do
                 if game.exists(a) and not game.isDead(a) then left = left + 1; game.hurt(a, 100000, "health") end
             end
-            check(label .. " fights", st.oursHits > 0, string.format("%d hit(s) on enemies in %.0f s", st.oursHits, now - c.fightAt))
+            check(label .. " fights", st.oursHits > 0 or st.oursKills > 0, string.format("%d melee hit(s), %d kill(s) in %.0f s",
+                st.oursHits, st.oursKills, now - c.fightAt))
             check(label .. " never hits you", st.oursHitYou == 0, st.oursHitYou .. " hit(s) from ours")
             say(string.format("selftest: info: %s %s; %d enemy(ies) left were killed by the test", label,
                 alive and "survived the fight" or "died in the fight", left))
