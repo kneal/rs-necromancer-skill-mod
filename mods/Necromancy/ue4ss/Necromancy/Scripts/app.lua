@@ -1864,7 +1864,7 @@ local order = { "guard", "cleanup", "late", "expiry" }
 local function rosterRows(param)
     local out = {}
     for _, row in ipairs(roster.rows) do
-        if row.candidate and (param == nil or row.id == param or tostring(row.powerLevel) == param) then table.insert(out, row) end
+        if row.id == param or (row.candidate and (param == nil or tostring(row.powerLevel) == param)) then table.insert(out, row) end
     end
     return out
 end

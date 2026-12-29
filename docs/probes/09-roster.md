@@ -50,3 +50,10 @@ the Fight Caves Tok-Xil, `BP_AI_FC_TokXil_Character`, and a Scorned Wilderness d
   does safely. Hiding without a small bar leaves no bar at all, so it stays off (`config.hideBossBar = false`).
 - Neal, 2026-12-28: drop the abyssal demon and Tok-Xil; keep the hatchlings, boss bar and all. 33 new minions to
   enable, 35 with the goblin warrior and green hatchling.
+
+## Switched on (2026-12-28 20:47, after install)
+
+RuneSchema summary: assets loaded 52 / errors 0; recipes 35 placed / errors 0. Recipe gate on Tester (level 99, has
+picked up goblin skulls before): goblin_archer, goblin_shield, goblin_runt "UNLOCKED" within the first check; the
+other 31 wait for their family skull ("skull picked up false"). `selftest roster` after the install: dragon_green,
+wolf, garou_druid, zombie, kalphite_guardian all 10 of 10 (bodies: none on screen).
