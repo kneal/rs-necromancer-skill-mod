@@ -134,6 +134,8 @@ return {
     rosterFightSeconds = 40,
     -- ...or once your health falls below this share of your maximum (the enemies left are then killed).
     rosterStopAtHealth = 0.5,
+    -- Hide the boss health bar on minions and give them the small one (game.hideBossBar). Off: it crashed the game.
+    hideBossBar = false,
     hordeSeconds = 180,
     hordeMix = {
         { id = "skeleton_warrior", count = 4 },

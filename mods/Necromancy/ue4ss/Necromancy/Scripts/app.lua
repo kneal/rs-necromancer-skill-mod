@@ -188,6 +188,13 @@ local function takeActive()
         note.glow = game.glow(actor, config.soulEdgeColours[region], 1, config.soulBodyColour)
         say(string.format("glow: region %d: %s", region, note.glow))
     end
+    -- The boss bar across the screen (Neal, 2026-12-28: "more like a boss and less a minion"): off on our minions.
+    -- OFF (2026-12-28 20:36): adding the small bar with AddComponentByClass crashed the game (Fatal Error) right
+    -- after the abyssal demon's summon. Only "bossbar" (test tool) calls it until that is understood.
+    if config.hideBossBar then
+        note.bossBar = game.hideBossBar(actor)
+        say("boss bar: " .. note.bossBar)
+    end
     summonNotes[handle] = note
     if active.onDone then active.onDone(handle) end
     active = nil
@@ -1873,8 +1880,8 @@ local function rosterSteps(row)
             run_.i = #run_.steps
             return
         end
-        game.heal(you, 1000000)
-        say("selftest: --- roster " .. row.id .. " (power " .. row.powerLevel .. ")")
+        local healed = game.heal(you, 1000000)
+        say("selftest: --- roster " .. row.id .. " (power " .. row.powerLevel .. "); you healed to " .. tostring(healed))
     end, dismissStep() }
     append(steps, summonSteps(key, row.id, 90))
     append(steps, {
@@ -1959,6 +1966,16 @@ function commands.selftest(arg)
     say("selftest: running " .. run_.name .. "; stay back from the fight")
 end
 -- Test tool: "guardme" gives you the friendly-fire guard now (it's also given on entering a world).
+-- Probe (M5, 2026-12-28): "hbar" lists the health-bar component and the HUD's boss-bar API for each minion out.
+function commands.hbar()
+    local any = false
+    for _, m in ipairs(minions.all(registry)) do
+        any = true
+        say("hbar: --- " .. m.monsterId)
+        for _, line in ipairs(game.healthBarProbe(actors[m.handle])) do say("hbar: " .. line) end
+    end
+    if not any then say("hbar: no minion out (try big dragon_blue first)") end
+end
 function commands.guardme() say("guard: you: " .. game.guardPlayer()) end
 -- Test tool: "guardbuildings" gives every building piece (and its kind's template) the guard. Not automatic until
 -- "selftest guardedbuilding" shows it works.

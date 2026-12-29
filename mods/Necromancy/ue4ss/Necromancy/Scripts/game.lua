@@ -1824,6 +1824,99 @@ function M.slotNow(inventory, slot)
     return slotContents(inventory, slot)
 end
 
+-- Every function (with its inputs) on obj's class and its parents, stopping after `stopAt` or UObject.
+local function functionsUp(obj, stopAt)
+    local out = {}
+    local cls = safe(function() return obj:GetClass() end, nil)
+    while valid(cls) do
+        local cname, fns = safe(function() return cls:GetFName():ToString() end, "?"), {}
+        safe(function()
+            cls:ForEachFunction(function(fn)
+                local params = {}
+                safe(function() fn:ForEachProperty(function(prop) table.insert(params, safe(function() return prop:GetFName():ToString() end, "?")) end) end)
+                table.insert(fns, safe(function() return fn:GetFName():ToString() end, "?") .. "(" .. table.concat(params, ", ") .. ")")
+            end)
+        end)
+        table.insert(out, string.format("functions on %s (%d): %s", cname, #fns, table.concat(fns, "; ")))
+        if cname == stopAt or cname == "Object" then break end
+        cls = safe(function() return cls:GetSuperStruct() end, nil)
+    end
+    return out
+end
+
+-- Read-only probe (M5, 2026-12-28): the boss health bar. Neal: the abyssal demon and Tok-Xil show the big bar across
+-- the screen, "more like a boss and less a minion". From the game's files: these monsters (and every dragon hatchling)
+-- carry BP_BossAiHealthBarComponent, a child of Dominion's AiHealthBarComponent (usmap: AICharacter, HealthComponent,
+-- TargetableComponent, HUDBarUIAPI) whose graph calls HUDBarsUIAPI RequestBossHealthBar / CancelBossHealthBarRequest
+-- (usmap: HUDBarsUIAPI.BossHealthBarWidget, BossHealthBarWidgetOwner). Lists what each side offers. Changes nothing.
+function M.healthBarProbe(actor)
+    local cls = StaticFindObject("/Script/Dominion.AiHealthBarComponent")
+    if not valid(cls) then return { "AiHealthBarComponent class not found" } end
+    local comp = safe(function() return actor:GetComponentByClass(cls) end, nil)
+    if not valid(comp) then return { "no AiHealthBarComponent on " .. M.shortName(actor) } end
+    local out = { "bar component: " .. (full(comp) or "?") }
+    for _, name in ipairs({ "bShouldRegisterToImmunityDelegates", "DisplayHealthBarDistance", "HideHealthBarDistance", "WidgetInstance" }) do
+        local v = safe(function() local x = comp[name]; return valid(x) and full(x) or tostring(x) end, "unreadable")
+        table.insert(out, "  " .. name .. " = " .. tostring(v))
+    end
+    for _, line in ipairs(functionsUp(comp, "ActorComponent")) do table.insert(out, "  " .. line) end
+    local api = safe(function() return comp.HUDBarUIAPI end, nil)
+    if valid(api) then
+        table.insert(out, "HUDBarUIAPI: " .. (full(api) or "?"))
+        table.insert(out, "  BossHealthBarWidget = " .. tostring(safe(function() local x = api.BossHealthBarWidget; return valid(x) and full(x) or "none" end, "unreadable")))
+        table.insert(out, "  BossHealthBarWidgetOwner = " .. tostring(safe(function() local x = api.BossHealthBarWidgetOwner; return valid(x) and full(x) or "none" end, "unreadable")))
+        for _, line in ipairs(functionsUp(api, "Object")) do table.insert(out, "  " .. line) end
+    else
+        table.insert(out, "HUDBarUIAPI: none on the component")
+    end
+    return out
+end
+
+-- Keeps the boss health bar off the screen for a minion that has one (hbar probe 2026-12-28: the abyssal demon's
+-- BP_BossAiHealthBarComponent_C inherits DominionWidgetComponent:AllowShowWidget(bAllow), and HUDBarsUIAPI has
+-- CancelBossHealthBarRequest(RequestingActor) and BossHealthBarWidgetOwner). Monsters with the normal bar are left
+-- alone. Returns what it did, as text.
+function M.hideBossBar(actor)
+    local cls = StaticFindObject("/Script/Dominion.AiHealthBarComponent")
+    local comp = valid(cls) and safe(function() return actor:GetComponentByClass(cls) end, nil) or nil
+    if not valid(comp) then return "no bar component" end
+    local cname = safe(function() return comp:GetClass():GetFName():ToString() end, "?")
+    if not cname:find("Boss", 1, true) then return "normal bar (" .. cname .. "), left alone" end
+    local allowed = try("AllowShowWidget", function() comp:AllowShowWidget(false); return true end) == true
+    local api = safe(function() return comp.HUDBarUIAPI end, nil)
+    local owner = valid(api) and safe(function() return api.BossHealthBarWidgetOwner end, nil) or nil
+    local cancelled = valid(api) and try("CancelBossHealthBarRequest", function() api:CancelBossHealthBarRequest(actor); return true end) == true
+    local _, small = M.addSmallBar(actor)
+    return string.format("%s: AllowShowWidget(false) %s, CancelBossHealthBarRequest %s, owner before %s; small bar: %s", cname,
+        allowed and "called" or "FAILED", cancelled and "called" or "FAILED", valid(owner) and M.shortName(owner) or "none", tostring(small))
+end
+
+-- Gives a boss-bar minion the small bar every other monster has (Neal, 2026-12-28, option 1: "how will the player
+-- ever know the health of the minion?"). Engine Actor:AddComponentByClass (UE 5.6 Actor.h: Class, bManualAttachment,
+-- RelativeTransform, bDeferredFinish); its inputs are read in the game first and it is only called if they match.
+-- The class is the game's own /Game/Gameplay/AI/Components/BP_AiHealthBarComponent (asset list; loaded whenever a
+-- normal monster is). UNPROBED: whether the new bar finds its owner's health by itself, and where it sits.
+local SMALL_BAR = "/Game/Gameplay/AI/Components/BP_AiHealthBarComponent.BP_AiHealthBarComponent_C"
+function M.addSmallBar(actor)
+    local cls = StaticFindObject(SMALL_BAR)
+    if not valid(cls) then return nil, "small bar class not loaded" end
+    local parts = {}
+    for _, p in ipairs(paramsOf("/Script/Engine.Actor:AddComponentByClass") or {}) do table.insert(parts, p.name .. ": " .. p.kind) end
+    local found = table.concat(parts, ", ")
+    if not (found:find("^Class: ") and found:find("bManualAttachment: Bool") and found:find("RelativeTransform: Struct")
+        and found:find("bDeferredFinish: Bool")) then
+        return nil, "AddComponentByClass takes (" .. found .. ")"
+    end
+    local comp = try("AddComponentByClass", function()
+        return actor:AddComponentByClass(cls, false,
+            { Rotation = { X = 0, Y = 0, Z = 0, W = 1 }, Translation = { X = 0, Y = 0, Z = 0 }, Scale3D = { X = 1, Y = 1, Z = 1 } }, false)
+    end)
+    if not valid(comp) then return nil, "AddComponentByClass gave nothing (" .. found .. ")" end
+    local function read(name) return tostring(safe(function() local x = comp[name]; return valid(x) and M.shortName(x) or tostring(x) end, "unreadable")) end
+    return comp, string.format("added %s; AICharacter %s, HealthComponent %s, showing %s", M.shortName(comp), read("AICharacter"),
+        read("HealthComponent"), tostring(safe(function() return comp:IsShowingWidget() end, "?")))
+end
+
 -- Read-only probe (M5 recipe gate, 2026-12-28): the player's learned recipes. RuneSchema's Unlock adds the recipe to
 -- DominionPlayerController.ProgressComponent.RecipesUnlocked and removes it from RecipesUnlockedThatShouldNotPersist
 -- (RuneSchema source, DragonWildsRecipeModLoader.cpp AddRecipeUnlocks). Reports both sets' sizes, which of our
