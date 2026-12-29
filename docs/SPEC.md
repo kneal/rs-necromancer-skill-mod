@@ -607,6 +607,9 @@ from the [wiki list](https://dragonwilds.runescape.wiki/w/Monsters).
 - **No bosses as minions** (Velgar, Imaru, Fuzan, Kuldra). This replaces "bosses last" and section 4's "Bosses: decide in M5".
 - **Every dragon is its hatchling form** (green, blue, red, black), never the lesser or full-size dragon.
 - **No necromancers** (skeletal or Rotsworn): they raise wild skeletons of their own, which attack you and your horde.
+- **The Ossuary Altar is part of M5, and M5 isn't done without it** (Neal, 2026-12-28: "we need it to call the idea
+  complete"). Route B: our own bench built and cooked in the editor, loaded as an asset (route A, a RuneSchema copy, was
+  lost at the main menu in P26). The soulbearer recipes move to it from the workbench.
 - **Crafting is part of M5:** every monster on the roster needs a craftable soulbearer skull, gated in a way players
   find intuitive.
 - **The recipe gate (decided and built 2026-12-28, Neal: "that worked"):** a soulbearer recipe appears once you've
