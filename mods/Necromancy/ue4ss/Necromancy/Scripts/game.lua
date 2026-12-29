@@ -1876,7 +1876,7 @@ end
 -- BP_BossAiHealthBarComponent_C inherits DominionWidgetComponent:AllowShowWidget(bAllow), and HUDBarsUIAPI has
 -- CancelBossHealthBarRequest(RequestingActor) and BossHealthBarWidgetOwner). Monsters with the normal bar are left
 -- alone. Returns what it did, as text.
-function M.hideBossBar(actor)
+function M.hideBossBar(actor, addSmall)
     local cls = StaticFindObject("/Script/Dominion.AiHealthBarComponent")
     local comp = valid(cls) and safe(function() return actor:GetComponentByClass(cls) end, nil) or nil
     if not valid(comp) then return "no bar component" end
@@ -1886,10 +1886,12 @@ function M.hideBossBar(actor)
     local api = safe(function() return comp.HUDBarUIAPI end, nil)
     local owner = valid(api) and safe(function() return api.BossHealthBarWidgetOwner end, nil) or nil
     local cancelled = valid(api) and try("CancelBossHealthBarRequest", function() api:CancelBossHealthBarRequest(actor); return true end) == true
-    local _, small = M.addSmallBar(actor)
+    local small = "not added"
+    if addSmall ~= false then local _, why = M.addSmallBar(actor); small = tostring(why) end
     return string.format("%s: AllowShowWidget(false) %s, CancelBossHealthBarRequest %s, owner before %s; small bar: %s", cname,
-        allowed and "called" or "FAILED", cancelled and "called" or "FAILED", valid(owner) and M.shortName(owner) or "none", tostring(small))
+        allowed and "called" or "FAILED", cancelled and "called" or "FAILED", valid(owner) and M.shortName(owner) or "none", small)
 end
+function M.hideBossBarOnly(actor) return M.hideBossBar(actor, false) end
 
 -- Gives a boss-bar minion the small bar every other monster has (Neal, 2026-12-28, option 1: "how will the player
 -- ever know the health of the minion?"). Engine Actor:AddComponentByClass (UE 5.6 Actor.h: Class, bManualAttachment,
@@ -1915,6 +1917,43 @@ function M.addSmallBar(actor)
     local function read(name) return tostring(safe(function() local x = comp[name]; return valid(x) and M.shortName(x) or tostring(x) end, "unreadable")) end
     return comp, string.format("added %s; AICharacter %s, HealthComponent %s, showing %s", M.shortName(comp), read("AICharacter"),
         read("HealthComponent"), tostring(safe(function() return comp:IsShowingWidget() end, "?")))
+end
+
+-- Attempt 2 (2026-12-28): the same work as addSmallBar, split into named steps for "bossbar", which runs one per tick
+-- and logs each name before it runs, so a crash shows which step did it. The component is added deferred
+-- (bDeferredFinish true) and finished with Actor:FinishAddComponent (UE 5.6 Actor.h: Component, bManualAttachment,
+-- RelativeTransform), whose inputs are also read first. Each step returns text, or nil and why (the run stops).
+function M.smallBarSteps(actor)
+    local s = {}
+    local IDENTITY = { Rotation = { X = 0, Y = 0, Z = 0, W = 1 }, Translation = { X = 0, Y = 0, Z = 0 }, Scale3D = { X = 1, Y = 1, Z = 1 } }
+    local function inputs(fn)
+        local parts = {}
+        for _, p in ipairs(paramsOf("/Script/Engine.Actor:" .. fn) or {}) do table.insert(parts, p.name .. ": " .. p.kind) end
+        return table.concat(parts, ", ")
+    end
+    return {
+        { "find the small bar class", function()
+            s.cls = StaticFindObject(SMALL_BAR)
+            return valid(s.cls) and full(s.cls) or nil, "not loaded"
+        end },
+        { "read AddComponentByClass and FinishAddComponent inputs", function()
+            local a, f = inputs("AddComponentByClass"), inputs("FinishAddComponent")
+            local ok = a:find("^Class: ") and a:find("bManualAttachment: Bool") and a:find("RelativeTransform: Struct")
+                and a:find("bDeferredFinish: Bool") and f:find("^Component: ") and f:find("RelativeTransform: Struct")
+            return ok and ("add (" .. a .. "); finish (" .. f .. ")") or nil, "add (" .. a .. "); finish (" .. f .. ")"
+        end },
+        { "call AddComponentByClass, deferred", function()
+            s.comp = actor:AddComponentByClass(s.cls, false, IDENTITY, true)
+            return valid(s.comp) and full(s.comp) or nil, "gave nothing"
+        end },
+        { "call FinishAddComponent", function()
+            actor:FinishAddComponent(s.comp, false, IDENTITY)
+            return "returned"
+        end },
+        { "read the new bar's AICharacter", function() return tostring(safe(function() return M.shortName(s.comp.AICharacter) end, "unreadable")) end },
+        { "read the new bar's HealthComponent", function() return tostring(safe(function() return M.shortName(s.comp.HealthComponent) end, "unreadable")) end },
+        { "ask IsShowingWidget", function() return tostring(s.comp:IsShowingWidget()) end },
+    }
 end
 
 -- Read-only probe (M5 recipe gate, 2026-12-28): the player's learned recipes. RuneSchema's Unlock adds the recipe to

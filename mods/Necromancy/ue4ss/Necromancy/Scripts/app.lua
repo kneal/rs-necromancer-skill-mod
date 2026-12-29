@@ -1976,6 +1976,29 @@ function commands.hbar()
     end
     if not any then say("hbar: no minion out (try big dragon_blue first)") end
 end
+-- Attempt 2 at the small bar (2026-12-28; attempt 1 crashed the game): "bossbar" hides the boss bar on the newest
+-- boss-bar minion, then adds the small bar one step per tick, logging each step before it runs.
+local barSteps = nil
+function commands.bossbar()
+    local target
+    for _, m in ipairs(minions.all(registry)) do target = m end
+    if not target then return say("bossbar: no minion out (big abyssal_demon first)") end
+    local actor = actors[target.handle]
+    say("bossbar: " .. target.monsterId .. ": hiding the boss bar")
+    say("bossbar: hide: " .. game.hideBossBarOnly(actor))
+    barSteps = { list = game.smallBarSteps(actor), i = 1 }
+end
+local function runBarSteps()
+    if not barSteps then return end
+    local step = barSteps.list[barSteps.i]
+    if not step then say("bossbar: all steps done"); barSteps = nil; return end
+    say("bossbar: step " .. barSteps.i .. ": " .. step[1] .. " ...")
+    local ok, result, why = pcall(step[2])
+    if not ok then say("bossbar: step " .. barSteps.i .. " ERROR: " .. tostring(result)); barSteps = nil; return end
+    if result == nil then say("bossbar: step " .. barSteps.i .. " stopped: " .. tostring(why)); barSteps = nil; return end
+    say("bossbar: step " .. barSteps.i .. " ok: " .. tostring(result))
+    barSteps.i = barSteps.i + 1
+end
 function commands.guardme() say("guard: you: " .. game.guardPlayer()) end
 -- Test tool: "guardbuildings" gives every building piece (and its kind's template) the guard. Not automatic until
 -- "selftest guardedbuilding" shows it works.
@@ -2042,6 +2065,7 @@ local function tick()
     if not guid and game.isHost() then loadSouls() end
     guardXP()
     try("recipe gate", checkRecipes)
+    runBarSteps()
 
     for _, cast in ipairs(game.takeCasts()) do
         if cast.mine then
