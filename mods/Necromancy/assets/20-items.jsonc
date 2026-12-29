@@ -73,5 +73,563 @@
       "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
       "RowName": "Necromancy_Summon"
     }
+  },
+  // M5 roster (2026-12-28): the new family skulls and each monster's soulbearer skull, made by tools from one table.
+  // Skull: the rat family's (M5, 2026-12-28), dropped by every member. Donor: an undead bone resource.
+  "/Game/RuneSchema/Necromancy/Items/necromancy_rat_skull.necromancy_rat_skull": {
+    "$Clone": "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Bone_Undead.ITEM_Resources_Bone_Undead",
+    "PersistenceID": "1ir3jQ4YFYlIbM0g87JwKQ",
+    "InternalName": "necromancy_rat_skull",
+    "Name": "Rat Skull",
+    "FlavourText": "Cracked and empty, from one of the giant rats. Bound to soul wisps at a workbench, it can hold such a soul again.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Skull.T_Icon_Skull"
+  },
+  // Skull: the wolf family's (M5, 2026-12-28), dropped by every member. Donor: an undead bone resource.
+  "/Game/RuneSchema/Necromancy/Items/necromancy_wolf_skull.necromancy_wolf_skull": {
+    "$Clone": "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Bone_Undead.ITEM_Resources_Bone_Undead",
+    "PersistenceID": "6c6Z50AKEVDrtRMX2IEAow",
+    "InternalName": "necromancy_wolf_skull",
+    "Name": "Wolf Skull",
+    "FlavourText": "Cracked and empty, from one of the wolves. Bound to soul wisps at a workbench, it can hold such a soul again.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Skull.T_Icon_Skull"
+  },
+  // Skull: the garou family's (M5, 2026-12-28), dropped by every member. Donor: an undead bone resource.
+  "/Game/RuneSchema/Necromancy/Items/necromancy_garou_skull.necromancy_garou_skull": {
+    "$Clone": "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Bone_Undead.ITEM_Resources_Bone_Undead",
+    "PersistenceID": "YKtkpwmza9tJbBQw7Rxamw",
+    "InternalName": "necromancy_garou_skull",
+    "Name": "Garou Skull",
+    "FlavourText": "Cracked and empty, from one of the Garou. Bound to soul wisps at a workbench, it can hold such a soul again.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Skull.T_Icon_Skull"
+  },
+  // Skull: the terrorbird family's (M5, 2026-12-28), dropped by every member. Donor: an undead bone resource.
+  "/Game/RuneSchema/Necromancy/Items/necromancy_terrorbird_skull.necromancy_terrorbird_skull": {
+    "$Clone": "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Bone_Undead.ITEM_Resources_Bone_Undead",
+    "PersistenceID": "qj2v0IejpCKqGp3sZe0sYQ",
+    "InternalName": "necromancy_terrorbird_skull",
+    "Name": "Terrorbird Skull",
+    "FlavourText": "Cracked and empty, from a terrorbird. Bound to soul wisps at a workbench, it can hold such a soul again.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Skull.T_Icon_Skull"
+  },
+  // Skull: the zombie family's (M5, 2026-12-28), dropped by every member. Donor: an undead bone resource.
+  "/Game/RuneSchema/Necromancy/Items/necromancy_zombie_skull.necromancy_zombie_skull": {
+    "$Clone": "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Bone_Undead.ITEM_Resources_Bone_Undead",
+    "PersistenceID": "c3hB3uWzatkU0LPJh8_66A",
+    "InternalName": "necromancy_zombie_skull",
+    "Name": "Zombie Skull",
+    "FlavourText": "Cracked and empty, from one of the walking dead. Bound to soul wisps at a workbench, it can hold such a soul again.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Skull.T_Icon_Skull"
+  },
+  // Skull: the skeleton family's (M5, 2026-12-28), dropped by every member. Donor: an undead bone resource.
+  "/Game/RuneSchema/Necromancy/Items/necromancy_skeleton_skull.necromancy_skeleton_skull": {
+    "$Clone": "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Bone_Undead.ITEM_Resources_Bone_Undead",
+    "PersistenceID": "ODg3jizRuWZm8qQC1m-A-A",
+    "InternalName": "necromancy_skeleton_skull",
+    "Name": "Skeleton Skull",
+    "FlavourText": "Cracked and empty, from one of the risen skeletons. Bound to soul wisps at a workbench, it can hold such a soul again.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Skull.T_Icon_Skull"
+  },
+  // Skull: the kalphite family's (M5, 2026-12-28), dropped by every member. Donor: an undead bone resource.
+  "/Game/RuneSchema/Necromancy/Items/necromancy_kalphite_skull.necromancy_kalphite_skull": {
+    "$Clone": "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Bone_Undead.ITEM_Resources_Bone_Undead",
+    "PersistenceID": "o4Y5A0TCfd7vUCi4w1BY7w",
+    "InternalName": "necromancy_kalphite_skull",
+    "Name": "Kalphite Skull",
+    "FlavourText": "Cracked and empty, from one of the Kalphite. Bound to soul wisps at a workbench, it can hold such a soul again.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Skull.T_Icon_Skull"
+  },
+  // Skull: the kothaar family's (M5, 2026-12-28), dropped by every member. Donor: an undead bone resource.
+  "/Game/RuneSchema/Necromancy/Items/necromancy_kothaar_skull.necromancy_kothaar_skull": {
+    "$Clone": "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Bone_Undead.ITEM_Resources_Bone_Undead",
+    "PersistenceID": "jI1C7tJiA6WqaU56F2MY1A",
+    "InternalName": "necromancy_kothaar_skull",
+    "Name": "KotHaar Skull",
+    "FlavourText": "Cracked and empty, from one of the KotHaar. Bound to soul wisps at a workbench, it can hold such a soul again.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Skull.T_Icon_Skull"
+  },
+  // Skull: the dragon family's (M5, 2026-12-28), dropped by every member. Donor: an undead bone resource.
+  "/Game/RuneSchema/Necromancy/Items/necromancy_dragon_skull.necromancy_dragon_skull": {
+    "$Clone": "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Bone_Undead.ITEM_Resources_Bone_Undead",
+    "PersistenceID": "mcia4dOwvagwe09ry510IQ",
+    "InternalName": "necromancy_dragon_skull",
+    "Name": "Dragon Hatchling Skull",
+    "FlavourText": "Cracked and empty, from a dragon hatchling. Bound to soul wisps at a workbench, it can hold such a soul again.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Skull.T_Icon_Skull"
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_archer_soulbound.necromancy_goblin_archer_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "dXuuTnx3CU22wqzP_fDkcQ",
+    "InternalName": "necromancy_goblin_archer_soulbound",
+    "Name": "Soulbearer Goblin Archer Skull",
+    "FlavourText": "A goblin archer's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_shield_soulbound.necromancy_goblin_shield_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "xLtxI-hD1Z3m_MWCYKBH7w",
+    "InternalName": "necromancy_goblin_shield_soulbound",
+    "Name": "Soulbearer Shield Goblin Skull",
+    "FlavourText": "A shield goblin's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_runt_soulbound.necromancy_goblin_runt_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "_-gyCdec74zvqs70Y4i-lQ",
+    "InternalName": "necromancy_goblin_runt_soulbound",
+    "Name": "Soulbearer Goblin Runt Skull",
+    "FlavourText": "A goblin runt's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_giant_rat_soulbound.necromancy_giant_rat_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "MjLlAdNcwjaDq4ePmFvtEg",
+    "InternalName": "necromancy_giant_rat_soulbound",
+    "Name": "Soulbearer Giant Rat Skull",
+    "FlavourText": "A giant rat's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_fungal_rat_soulbound.necromancy_fungal_rat_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "HMwl1ovyT5ue3O-V742f0g",
+    "InternalName": "necromancy_fungal_rat_soulbound",
+    "Name": "Soulbearer Fungal Rat Skull",
+    "FlavourText": "A fungal rat's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_zombie_rat_soulbound.necromancy_zombie_rat_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "rO77NVxh31RQjGSuKxm90A",
+    "InternalName": "necromancy_zombie_rat_soulbound",
+    "Name": "Soulbearer Zombie Rat Skull",
+    "FlavourText": "A zombie rat's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_rotridden_rat_soulbound.necromancy_rotridden_rat_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "NMo_-v_Dc1_JOrdw_zQxrQ",
+    "InternalName": "necromancy_rotridden_rat_soulbound",
+    "Name": "Soulbearer Rotridden Rat Skull",
+    "FlavourText": "A rotridden rat's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_wolf_soulbound.necromancy_wolf_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "XV4ducv0d4HXWeq8j-WoRw",
+    "InternalName": "necromancy_wolf_soulbound",
+    "Name": "Soulbearer Wolf Skull",
+    "FlavourText": "A wolf's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_dire_wolf_soulbound.necromancy_dire_wolf_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "y0GVjXqmCNMocaLwRX2-hA",
+    "InternalName": "necromancy_dire_wolf_soulbound",
+    "Name": "Soulbearer Dire Wolf Skull",
+    "FlavourText": "A dire wolf's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_dragon_wolf_soulbound.necromancy_dragon_wolf_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "QKJX-cmvzR01v_SxRgxa4g",
+    "InternalName": "necromancy_dragon_wolf_soulbound",
+    "Name": "Soulbearer Dragon Wolf Skull",
+    "FlavourText": "A dragon wolf's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_garou_berserker_soulbound.necromancy_garou_berserker_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "VkgegMPP0m_m6X72t4xGzg",
+    "InternalName": "necromancy_garou_berserker_soulbound",
+    "Name": "Soulbearer Garou Berserker Skull",
+    "FlavourText": "A Garou Berserker's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_garou_runt_soulbound.necromancy_garou_runt_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "rsUuVbo_ANqbWriMCeQtRA",
+    "InternalName": "necromancy_garou_runt_soulbound",
+    "Name": "Soulbearer Garou Runt Skull",
+    "FlavourText": "A Garou Runt's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_garou_ranger_soulbound.necromancy_garou_ranger_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "DQ-_4oqv1sa97vQQuGL29g",
+    "InternalName": "necromancy_garou_ranger_soulbound",
+    "Name": "Soulbearer Garou Ranger Skull",
+    "FlavourText": "A Garou Ranger's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_garou_druid_soulbound.necromancy_garou_druid_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "zMZGsRcLXAMWgsB44WRfTw",
+    "InternalName": "necromancy_garou_druid_soulbound",
+    "Name": "Soulbearer Garou Druid Skull",
+    "FlavourText": "A Garou Druid's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_terrorbird_soulbound.necromancy_terrorbird_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "iTE7g4v0MfRbjRKLF4f3Uw",
+    "InternalName": "necromancy_terrorbird_soulbound",
+    "Name": "Soulbearer Terrorbird Skull",
+    "FlavourText": "A terrorbird's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_zombie_soulbound.necromancy_zombie_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "YUrR-HDNt4RcAL5fibP48A",
+    "InternalName": "necromancy_zombie_soulbound",
+    "Name": "Soulbearer Zombie Skull",
+    "FlavourText": "A zombie's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_rotsworn_zombie_soulbound.necromancy_rotsworn_zombie_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "QdBSla7NfEztF2s053kc8Q",
+    "InternalName": "necromancy_rotsworn_zombie_soulbound",
+    "Name": "Soulbearer Rotsworn Zombie Skull",
+    "FlavourText": "A Rotsworn Zombie's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_zombie_cow_soulbound.necromancy_zombie_cow_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "sFLXvDnHeN89mkTJfkJdhQ",
+    "InternalName": "necromancy_zombie_cow_soulbound",
+    "Name": "Soulbearer Zombie Cow Skull",
+    "FlavourText": "A zombie cow's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_rotsworn_warrior_soulbound.necromancy_rotsworn_warrior_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "cis1uKTmoGagqaJgVwh9-g",
+    "InternalName": "necromancy_rotsworn_warrior_soulbound",
+    "Name": "Soulbearer Rotsworn Warrior Skull",
+    "FlavourText": "A Rotsworn Warrior's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_rotsworn_marauder_soulbound.necromancy_rotsworn_marauder_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "RlfbsQxyWjz3X1TDft8vSg",
+    "InternalName": "necromancy_rotsworn_marauder_soulbound",
+    "Name": "Soulbearer Rotsworn Marauder Skull",
+    "FlavourText": "A Rotsworn Marauder's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_skeleton_hoplite_soulbound.necromancy_skeleton_hoplite_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "hSCNkAznMQqA4RQluVdEiQ",
+    "InternalName": "necromancy_skeleton_hoplite_soulbound",
+    "Name": "Soulbearer Skeletal Hoplite Skull",
+    "FlavourText": "A skeletal hoplite's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_skeleton_fire_soulbound.necromancy_skeleton_fire_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "IqRInJwKYqFg_2kjWbKgiA",
+    "InternalName": "necromancy_skeleton_fire_soulbound",
+    "Name": "Soulbearer Fire Skeleton Warrior Skull",
+    "FlavourText": "A fire skeleton warrior's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_skeleton_shock_soulbound.necromancy_skeleton_shock_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "yK948-LqCYKGktLIm0NYtw",
+    "InternalName": "necromancy_skeleton_shock_soulbound",
+    "Name": "Soulbearer Shock Skeleton Warrior Skull",
+    "FlavourText": "A shock skeleton warrior's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_kalphite_worker_soulbound.necromancy_kalphite_worker_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "lmr9x0IF6eJDHzy2R-2Ygw",
+    "InternalName": "necromancy_kalphite_worker_soulbound",
+    "Name": "Soulbearer Kalphite Worker Skull",
+    "FlavourText": "A Kalphite Worker's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_kalphite_soldier_soulbound.necromancy_kalphite_soldier_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "4b691OEXkm4RvINzNyy3gg",
+    "InternalName": "necromancy_kalphite_soldier_soulbound",
+    "Name": "Soulbearer Kalphite Soldier Skull",
+    "FlavourText": "A Kalphite Soldier's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_kalphite_guardian_soulbound.necromancy_kalphite_guardian_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "cIpQ0LS9TXtELGCTTqQ3ag",
+    "InternalName": "necromancy_kalphite_guardian_soulbound",
+    "Name": "Soulbearer Kalphite Guardian Skull",
+    "FlavourText": "A Kalphite Guardian's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_kothaar_hur_soulbound.necromancy_kothaar_hur_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "WjDqgjk1IskxvTaI5KMJ3g",
+    "InternalName": "necromancy_kothaar_hur_soulbound",
+    "Name": "Soulbearer KotHaar-Hur Skull",
+    "FlavourText": "A KotHaar-Hur's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_kothaar_ket_soulbound.necromancy_kothaar_ket_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "2oDZ0CrSzgdwxeu9yCTGMg",
+    "InternalName": "necromancy_kothaar_ket_soulbound",
+    "Name": "Soulbearer KotHaar-Ket Skull",
+    "FlavourText": "A KotHaar-Ket's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_kothaar_xil_soulbound.necromancy_kothaar_xil_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "ALpMKfirKAWKY18CpeOPww",
+    "InternalName": "necromancy_kothaar_xil_soulbound",
+    "Name": "Soulbearer KotHaar-Kal Skull",
+    "FlavourText": "A KotHaar-Kal's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_kothaar_xil_ranged_soulbound.necromancy_kothaar_xil_ranged_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "7p3jWuChQEsu8EfqJbJeGQ",
+    "InternalName": "necromancy_kothaar_xil_ranged_soulbound",
+    "Name": "Soulbearer KotHaar-Xil Skull",
+    "FlavourText": "A KotHaar-Xil's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_dragon_blue_soulbound.necromancy_dragon_blue_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "Da9ik71EghiQLzwkdnwf_g",
+    "InternalName": "necromancy_dragon_blue_soulbound",
+    "Name": "Soulbearer Blue Dragon Hatchling Skull",
+    "FlavourText": "A blue dragon hatchling's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_dragon_red_soulbound.necromancy_dragon_red_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "532t2z3elBfbHEx_o7Bl-Q",
+    "InternalName": "necromancy_dragon_red_soulbound",
+    "Name": "Soulbearer Red Dragon Hatchling Skull",
+    "FlavourText": "A red dragon hatchling's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_dragon_black_soulbound.necromancy_dragon_black_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "xvku9PrnEGtzTZvGSDsmzw",
+    "InternalName": "necromancy_dragon_black_soulbound",
+    "Name": "Soulbearer Black Dragon Hatchling Skull",
+    "FlavourText": "A black dragon hatchling's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_dragon_green_soulbound.necromancy_dragon_green_soulbound": {
+    "$Clone": "/Game/Gameplay/Items/Consumables/Magic/ITEM_Consumable_Potion_T1_Weak_Quarrymaster.ITEM_Consumable_Potion_T1_Weak_Quarrymaster",
+    "PersistenceID": "duAJ6oByzNHXo1zFqwoZzg",
+    "InternalName": "necromancy_dragon_green_soulbound",
+    "Name": "Soulbearer Green Dragon Hatchling Skull",
+    "FlavourText": "A green dragon hatchling's soul, bound and burning. Use it to call it back to fight for you.",
+    "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Soulbound_Skull.T_Icon_Soulbound_Skull",
+    "GameplayEffectsToApply": [],
+    "BuffDatas": [],
+    "SimpleMontageRowHandle": {
+      "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
+      "RowName": "Necromancy_Summon"
+    }
   }
 }

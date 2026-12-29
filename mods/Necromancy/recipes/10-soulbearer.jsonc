@@ -26,5 +26,516 @@
     // reads recipe rules before it creates the skill, and the rejected rule left the recipe at no bench at all
     // (probes/08-recipe-unlocks.md).
     "Unlock": false
+  },
+  // M5 roster (2026-12-28): one per monster, its tier's wisps and its family skull; granted by the recipe gate like the goblin's.
+  "RECIPE_Necromancy_Soulbearer_GoblinArcher": {
+    "PersistenceID": "uINV6tboW8_B9ow0ClnuEA",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_brynmoor.necromancy_wisp_brynmoor", "Count": 3 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_skull.necromancy_goblin_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_archer_soulbound.necromancy_goblin_archer_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_GoblinShield": {
+    "PersistenceID": "5GOtdH0VLWnxzTTx8Wo_nA",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_brynmoor.necromancy_wisp_brynmoor", "Count": 3 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_skull.necromancy_goblin_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_shield_soulbound.necromancy_goblin_shield_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_GoblinRunt": {
+    "PersistenceID": "dOAcc_FXKmdiJo2fSl5azg",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_brynmoor.necromancy_wisp_brynmoor", "Count": 3 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_skull.necromancy_goblin_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_runt_soulbound.necromancy_goblin_runt_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_GiantRat": {
+    "PersistenceID": "i569k6vZcRj2Z0H1LMho4g",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_brynmoor.necromancy_wisp_brynmoor", "Count": 3 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_rat_skull.necromancy_rat_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_giant_rat_soulbound.necromancy_giant_rat_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_FungalRat": {
+    "PersistenceID": "-eoIz613SfreSg8IR2aR_A",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_ghornfell.necromancy_wisp_ghornfell", "Count": 5 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_rat_skull.necromancy_rat_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_fungal_rat_soulbound.necromancy_fungal_rat_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_ZombieRat": {
+    "PersistenceID": "DSrPAx7Qnm7k8qmY_8G9zA",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_fellhollow.necromancy_wisp_fellhollow", "Count": 8 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_rat_skull.necromancy_rat_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_zombie_rat_soulbound.necromancy_zombie_rat_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_RotriddenRat": {
+    "PersistenceID": "K8WghYR0xqm_HXFi66OssQ",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_fellhollow.necromancy_wisp_fellhollow", "Count": 8 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_rat_skull.necromancy_rat_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_rotridden_rat_soulbound.necromancy_rotridden_rat_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_Wolf": {
+    "PersistenceID": "7Ns_CfS6UOBtSP1yYYoVmw",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_brynmoor.necromancy_wisp_brynmoor", "Count": 3 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wolf_skull.necromancy_wolf_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wolf_soulbound.necromancy_wolf_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_DireWolf": {
+    "PersistenceID": "_8n_Y6Cy849FTtHao8PF4A",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_ghornfell.necromancy_wisp_ghornfell", "Count": 5 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wolf_skull.necromancy_wolf_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_dire_wolf_soulbound.necromancy_dire_wolf_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_DragonWolf": {
+    "PersistenceID": "JbbnjgHobszNZA1Tz92Vvw",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_fellhollow.necromancy_wisp_fellhollow", "Count": 8 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wolf_skull.necromancy_wolf_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_dragon_wolf_soulbound.necromancy_dragon_wolf_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_GarouBerserker": {
+    "PersistenceID": "2KM7dU2G-CQu9U7wz7TRug",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_ghornfell.necromancy_wisp_ghornfell", "Count": 5 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_garou_skull.necromancy_garou_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_garou_berserker_soulbound.necromancy_garou_berserker_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_GarouRunt": {
+    "PersistenceID": "EXDqyBq0IzNL5JzaR2wn7g",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_ghornfell.necromancy_wisp_ghornfell", "Count": 5 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_garou_skull.necromancy_garou_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_garou_runt_soulbound.necromancy_garou_runt_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_GarouRanger": {
+    "PersistenceID": "d-XuPL7vIRtfJGlO7gddsQ",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_ghornfell.necromancy_wisp_ghornfell", "Count": 5 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_garou_skull.necromancy_garou_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_garou_ranger_soulbound.necromancy_garou_ranger_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_GarouDruid": {
+    "PersistenceID": "HFvU1oAYY9-zF62QO-xBrw",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_ghornfell.necromancy_wisp_ghornfell", "Count": 5 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_garou_skull.necromancy_garou_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_garou_druid_soulbound.necromancy_garou_druid_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_Terrorbird": {
+    "PersistenceID": "mJmIpepF3yzKb1ZRMC9rcQ",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_ghornfell.necromancy_wisp_ghornfell", "Count": 5 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_terrorbird_skull.necromancy_terrorbird_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_terrorbird_soulbound.necromancy_terrorbird_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_Zombie": {
+    "PersistenceID": "Yp_-mHXr_RzM_IpAG2l20w",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_fellhollow.necromancy_wisp_fellhollow", "Count": 8 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_zombie_skull.necromancy_zombie_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_zombie_soulbound.necromancy_zombie_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_RotswornZombie": {
+    "PersistenceID": "EnC7AKjr_x3vN75kEnezZQ",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_fellhollow.necromancy_wisp_fellhollow", "Count": 8 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_zombie_skull.necromancy_zombie_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_rotsworn_zombie_soulbound.necromancy_rotsworn_zombie_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_ZombieCow": {
+    "PersistenceID": "mvZ4TRevq01-PRnBpSrs8w",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_fellhollow.necromancy_wisp_fellhollow", "Count": 8 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_zombie_skull.necromancy_zombie_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_zombie_cow_soulbound.necromancy_zombie_cow_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_RotswornWarrior": {
+    "PersistenceID": "RGE11yO0SaSwCrqs04Jztg",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_fellhollow.necromancy_wisp_fellhollow", "Count": 8 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_skeleton_skull.necromancy_skeleton_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_rotsworn_warrior_soulbound.necromancy_rotsworn_warrior_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_RotswornMarauder": {
+    "PersistenceID": "tVRZUtgVRwnPj9W3xV3aWw",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_fellhollow.necromancy_wisp_fellhollow", "Count": 8 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_skeleton_skull.necromancy_skeleton_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_rotsworn_marauder_soulbound.necromancy_rotsworn_marauder_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_SkeletonHoplite": {
+    "PersistenceID": "auOPEpQzCicTr0jSUHCsAw",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_fellhollow.necromancy_wisp_fellhollow", "Count": 8 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_skeleton_skull.necromancy_skeleton_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_skeleton_hoplite_soulbound.necromancy_skeleton_hoplite_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_SkeletonFire": {
+    "PersistenceID": "xhAJA-yFAKweKiuqy3ks8g",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_fellhollow.necromancy_wisp_fellhollow", "Count": 8 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_skeleton_skull.necromancy_skeleton_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_skeleton_fire_soulbound.necromancy_skeleton_fire_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_SkeletonShock": {
+    "PersistenceID": "k92TZWU52r27vUl2VMK_aQ",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_fellhollow.necromancy_wisp_fellhollow", "Count": 8 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_skeleton_skull.necromancy_skeleton_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_skeleton_shock_soulbound.necromancy_skeleton_shock_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_KalphiteWorker": {
+    "PersistenceID": "EIRZDBmrMdcNaZ0M9AttNQ",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_umbral.necromancy_wisp_umbral", "Count": 10 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_kalphite_skull.necromancy_kalphite_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_kalphite_worker_soulbound.necromancy_kalphite_worker_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_KalphiteSoldier": {
+    "PersistenceID": "v-y61I3X4zKn6U9QlMcTfQ",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_umbral.necromancy_wisp_umbral", "Count": 10 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_kalphite_skull.necromancy_kalphite_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_kalphite_soldier_soulbound.necromancy_kalphite_soldier_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_KalphiteGuardian": {
+    "PersistenceID": "LzYp6S1zB8WIV40xSyEFrA",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_umbral.necromancy_wisp_umbral", "Count": 10 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_kalphite_skull.necromancy_kalphite_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_kalphite_guardian_soulbound.necromancy_kalphite_guardian_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_KothaarHur": {
+    "PersistenceID": "Y2xmdmLUSvcaWE5VMgLxHg",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_umbral.necromancy_wisp_umbral", "Count": 10 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_kothaar_skull.necromancy_kothaar_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_kothaar_hur_soulbound.necromancy_kothaar_hur_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_KothaarKet": {
+    "PersistenceID": "jf3xeA4DkEJBuGLEg0GExQ",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_umbral.necromancy_wisp_umbral", "Count": 10 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_kothaar_skull.necromancy_kothaar_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_kothaar_ket_soulbound.necromancy_kothaar_ket_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_KothaarXil": {
+    "PersistenceID": "UiSlyrSHKYu5QBhLBqblIQ",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_umbral.necromancy_wisp_umbral", "Count": 10 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_kothaar_skull.necromancy_kothaar_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_kothaar_xil_soulbound.necromancy_kothaar_xil_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_KothaarXilRanged": {
+    "PersistenceID": "jDwMYxAXy1F9-DyQygs4NA",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_umbral.necromancy_wisp_umbral", "Count": 10 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_kothaar_skull.necromancy_kothaar_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_kothaar_xil_ranged_soulbound.necromancy_kothaar_xil_ranged_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_DragonBlue": {
+    "PersistenceID": "OUC4GeFaeIc9eMM7-8RA3Q",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_fellhollow.necromancy_wisp_fellhollow", "Count": 8 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_dragon_skull.necromancy_dragon_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_dragon_blue_soulbound.necromancy_dragon_blue_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_DragonRed": {
+    "PersistenceID": "Qbkq8wT1V9im8RkakIbZwQ",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_umbral.necromancy_wisp_umbral", "Count": 10 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_dragon_skull.necromancy_dragon_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_dragon_red_soulbound.necromancy_dragon_red_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_DragonBlack": {
+    "PersistenceID": "2rVC43C1E6gjm2lqmi27dw",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_umbral.necromancy_wisp_umbral", "Count": 10 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_dragon_skull.necromancy_dragon_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_dragon_black_soulbound.necromancy_dragon_black_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_Soulbearer_DragonGreen": {
+    "PersistenceID": "F_eHPffYdJbixNsL6rZm7w",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "CraftingTable", "Category": "Necromancy" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_fellhollow.necromancy_wisp_fellhollow", "Count": 8 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_dragon_skull.necromancy_dragon_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_dragon_green_soulbound.necromancy_dragon_green_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
   }
 }

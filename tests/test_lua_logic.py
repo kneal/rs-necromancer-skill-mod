@@ -399,6 +399,28 @@ def test_every_recipe_matches_the_tier_table(mods):
     assert checked >= 1
 
 
+def test_every_playable_monsters_items_exist(mods):
+    # M5 (2026-12-28): 34 monsters were switched on at once; each needs its skull and soulbearer in the items file,
+    # every recipe a PersistenceID of its own, and every family member path to be a monster class.
+    import sys
+    sys.path.insert(0, str(SCRIPTS.parents[3].parent / "tools"))
+    import dw
+    items, _ = dw.load_jsonc(SCRIPTS.parents[2] / "assets" / "20-items.jsonc")
+    recipes, _ = dw.load_jsonc(SCRIPTS.parents[2] / "recipes" / "10-soulbearer.jsonc")
+    roster = mods["roster"]
+    playable = [r for r in roster.rows.values() if r["enabled"]]
+    assert len(playable) == 35
+    for row in playable:
+        assert row["items"]["soulbearer"] in items, row["id"]
+        assert roster.families[row["family"]]["skull"] in items, row["id"]
+        assert row["items"]["recipe"] in recipes, row["id"]
+    for family in roster.families.values():
+        for cls in family["members"].keys():
+            assert cls.startswith("/") and cls.endswith("_Character_C"), cls
+    ids = [v["PersistenceID"] for v in list(items.values()) + list(recipes.values())]
+    assert len(ids) == len(set(ids))
+
+
 def test_no_skull_recipe_is_granted_to_everyone(mods):
     # Neal 2026-12-28: a recipe appears once you've picked up its family skull and are good enough. RuneSchema can't
     # check our skill (probes/08-recipe-unlocks.md), so the recipe is placed but not granted, and our code grants it.
