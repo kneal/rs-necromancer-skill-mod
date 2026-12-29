@@ -57,3 +57,7 @@ RuneSchema summary: assets loaded 52 / errors 0; recipes 35 placed / errors 0. R
 picked up goblin skulls before): goblin_archer, goblin_shield, goblin_runt "UNLOCKED" within the first check; the
 other 31 wait for their family skull ("skull picked up false"). `selftest roster` after the install: dragon_green,
 wolf, garou_druid, zombie, kalphite_guardian all 10 of 10 (bodies: none on screen).
+
+## Skill page (2026-12-28, after install)
+
+Six Souls perks (levels 1, 10, 20, 35, 50, 80) in level order among the spells; Neal: "that skill page looks good".
