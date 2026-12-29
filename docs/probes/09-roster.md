@@ -61,3 +61,10 @@ wolf, garou_druid, zombie, kalphite_guardian all 10 of 10 (bodies: none on scree
 ## Skill page (2026-12-28, after install)
 
 Six Souls perks (levels 1, 10, 20, 35, 50, 80) in level order among the spells; Neal: "that skill page looks good".
+
+## Full run on RuneSchema 1.0.7.3 (2026-12-28 22:40)
+
+RuneSchema updated 1.0.2 -> 1.0.7.3 (backup in `C:\Users\nac19\RuneSchema-backups\1.0.2-2026-12-28`). Its load summary
+now goes to `Mods/RuneSchema/RuneSchema.log`, not UE4SS.log: assets 52, recipes 35 placed, skills 1, spells 6, errors 0.
+`selftest roster` (all 33): 3 fails, all accepted by Neal, who watched them ("I'd call this run a success"):
+goblin_archer (no hits, "just bad"), rotsworn_zombie and skeleton_fire (fight stopped after 5 s at 45 of 100 health).
