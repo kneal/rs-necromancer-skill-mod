@@ -283,3 +283,8 @@ shouldn't apply.
 - **Fix:** the cooked piece now links `/Game/Gameplay/BaseBuilding/StabilityProfileDataTable`, row `Prop`, exactly as
   the Rune Altar's does (same import). The editor holds a stand-in table at that path (made by the script, git-excluded,
   not packed: checked in the pack index); the override is gone from the jsonc.
+- **Run 2 (2026-12-29 19:47, Tester): step 1 passes (Neal).** `buildings loaded=1 created=1 errors=0`, no
+  `[BUILDING-ASSET]` errors, save check `unresolved=0`. Neal: the build menu "looks correct" (name, cost), he built it
+  twice, it "does take the right ingredients and outputs them when destroyed", and "the alter still exists" after
+  reloading Tester. As expected for step 1, a placed one says "Rune Altar" and opens the Rune Altar's recipes: the
+  world and interact names live on the actor (RuneSchema `buildings.md`), and it is still the game's actor.

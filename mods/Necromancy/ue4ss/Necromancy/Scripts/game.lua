@@ -2392,6 +2392,11 @@ M.TEST_ITEMS = {
         "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Water.ITEM_Rune_Water",
     },
     logs = { "/Game/Gameplay/Items/Resources/Wood/ITEM_Resources_Wood_Ash.ITEM_Resources_Wood_Ash" },
+    -- What the Ossuary Altar costs (buildings/10-ossuary-altar.jsonc; paths from the game's asset list), P27.
+    altarCost = {
+        "/Game/Gameplay/Items/Resources/Mineral/ITEM_Resources_Stone.ITEM_Resources_Stone",
+        "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Bone_Undead.ITEM_Resources_Bone_Undead",
+    },
     -- Prayer's ensouled remains, one family each (asset list and DT_EnemyLootDropTable, 2026-12-23), for the Dark Altar.
     ensouled = {
         "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Ensouled_Bones_Goblin.ITEM_Resources_Ensouled_Bones_Goblin",

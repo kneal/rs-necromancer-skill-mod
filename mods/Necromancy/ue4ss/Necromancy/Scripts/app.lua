@@ -1238,6 +1238,7 @@ function commands.rows()                -- probe: the pictures on the open Skill
     say("rows: " .. #rows .. " on screen")
     for _, r in ipairs(rows) do say("rows: " .. r) end
 end
+function commands.altarcost() giveTestItems("altarCost", 20) end    -- stone and undead bones for the Ossuary Altar (P27)
 function commands.logs() giveTestItems("logs", 50) end       -- ash logs, to build next to a blast (P21)
 function commands.runes() giveTestItems("runes", 50) end
 -- Test tool (P10): a station's own build cost, read from the game's data, given to you.
