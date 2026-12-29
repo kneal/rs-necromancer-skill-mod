@@ -1,0 +1,29 @@
+// The Ossuary Altar, our own crafting station (P27 step 1, 2026-12-29).
+// A cooked BuildingPieceData from our pak (unreal/Scripts/make_buildings.py), registered with Asset, not $Clone:
+// building $Clones were lost on RuneSchema 1.0.2 and 1.0.7.3 (P26 runs 1-3).
+// Step 1 still places the game's own Rune Altar actor, so it looks and works like one; steps 2 and 3 change that.
+// Cooked: PersistenceID, InternalName, the actor, the Rune Altar's placement data, its icon, the Prop tag.
+// Here: everything that is a name or a balance number, and the hard links our editor can't make.
+{
+  "ossuary_altar": {
+    "Asset": "/Game/Mods/Necromancy/Buildings/BUILDPIECE_Necromancy_OssuaryAltar.BUILDPIECE_Necromancy_OssuaryAltar",
+    "Properties": {
+      "DisplayName": "Ossuary Altar",
+      "Description": "A bone altar for binding souls. Craft soulbearer skulls here.",
+      "ConstructionXPOnBuild": 35,
+      "BuildXpEvent": {
+        "DataTable": "/Game/Gameplay/Progress/XPEventTables/DT_XPEvents_Building.DT_XPEvents_Building",
+        "RowName": "Build_Rune_Altar"
+      }
+    },
+    "Requirements": [
+      { "ItemData": "/Game/Gameplay/Items/Resources/Mineral/ITEM_Resources_Stone.ITEM_Resources_Stone", "Amount": 12 },
+      { "ItemData": "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Bone_Undead.ITEM_Resources_Bone_Undead", "Amount": 5 }
+    ],
+    "Overrides": {
+      "Stability": { "Profile": "Prop" }
+    },
+    "Unlock": true,
+    "AddTo": { "Collection": "Tools, Weapons & Armour", "PageIndex": 1 }
+  }
+}

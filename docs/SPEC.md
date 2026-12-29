@@ -610,6 +610,11 @@ from the [wiki list](https://dragonwilds.runescape.wiki/w/Monsters).
 - **The Ossuary Altar is part of M5, and M5 isn't done without it** (Neal, 2026-12-28: "we need it to call the idea
   complete"). Route B: our own bench built and cooked in the editor, loaded as an asset (route A, a RuneSchema copy, was
   lost at the main menu in P26). The soulbearer recipes move to it from the workbench.
+  **Built in three steps (Neal, 2026-12-29):** (1) our cooked piece placing the game's Rune Altar (P27); (2) the
+  soulbearer recipes on our own altar row; (3) its own look. **Look (Neal, 2026-12-29):** "very gothic and symbolic",
+  something you walk up to and craft at. His two references were a stone altar slab on pillars covered in dripping
+  candles, and a round stone ritual dais with an engraved circle and runes, steps and standing stones. Our own model
+  in that mood; never copy either product's design.
 - **Crafting is part of M5:** every monster on the roster needs a craftable soulbearer skull, gated in a way players
   find intuitive.
 - **The recipe gate (decided and built 2026-12-28, Neal: "that worked"):** a soulbearer recipe appears once you've

@@ -260,3 +260,19 @@ Passed outside the game against a mock altar only.
 - Everything else loaded: assets 52, recipes 35 placed, skills 1, spells 6, 0 errors.
 - Third failed try at a building copy, so per the three-attempt rule we stop route A. The file was removed and the mod
   reinstalled (diff SAME). **Next: route B**, a cooked station registered with `Asset`.
+
+## P27: route B, our own cooked piece (built 2026-12-29, step 1 of 3)
+Sources: RuneSchema `STATIONS-AND-RECIPES.md`, `buildings.md` and `DragonWildsBuildingModLoader.cpp` @ `a53ff04`; the
+usmap; the game's cooked `BUILDPIECE_CraftingStation_Rune_Altar` and `DA_BuildPieceCatalogue_Default`, read with
+retoc. RuneSchema re-finds an `Asset` piece by path for each world (it doesn't keep a copy alive), so the P26 failure
+shouldn't apply.
+- `unreal/Source/Dominion/Public/BuildingPieceData.h` stubs the class (24 fields). `Scripts/make_buildings.py` makes
+  `/Game/Mods/Necromancy/Buildings/BUILDPIECE_Necromancy_OssuaryAltar`: its own PersistenceID, the Rune Altar's actor,
+  placement data and icon, and the Prop tag. The cooked file reads back with the game's layout (nothing left over).
+- `buildings/10-ossuary-altar.jsonc` holds the names, cost (12 Stone, 5 Undead Bones), XP (35, the Rune Altar's
+  event), stability `Prop`, `Unlock`, and the menu slot: "Tools, Weapons & Armour" on page 1, the Rune Altar's section.
+- **Test:** load Tester, open the build menu's Crafting page, find the Ossuary Altar, place one, open it, restart, check
+  it's still there.
+- **Pass when** the log has no `[BUILDING-ASSET][INVALID]` and the buildings summary has `errors=0`, the piece shows
+  with its name, cost and Rune Altar icon, places, opens the Rune Altar's recipes (expected for step 1), and survives
+  a restart.
