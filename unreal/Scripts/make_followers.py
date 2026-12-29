@@ -129,10 +129,6 @@ FOLLOWERS = {
         "tBunxWlb3LDqe4rr15NDow",
         "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/ShockVariant/BP_AI_SkeletonMeleeShock_Character.BP_AI_SkeletonMeleeShock_Character_C",
         5, 180.0),
-    "DA_Necromancy_Follower_SkeletonShockMage": (
-        "dzEe96te2BHe-i_QjHLOvw",
-        "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MagicSkeleton/ShockVariant/BP_AI_SkeletonMagicShock_Character.BP_AI_SkeletonMagicShock_Character_C",
-        5, 180.0),
     "DA_Necromancy_Follower_DragonWolf": (
         "HLbGpzL8KSWfdQASraFnig",
         "/FutureMajorVersion/Gameplay/AI/Wolf/DragonWolf/BP_AI_DragonWolf_Character.BP_AI_DragonWolf_Character_C",

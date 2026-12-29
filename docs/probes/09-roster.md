@@ -27,4 +27,14 @@ commit after 9177304 a kill credited to the minion (death log `<- your minion`) 
   (GiantRatWithered), Fire / Shock Skeleton Warrior, KotHaar-Kal (KotHaar_Xil), KotHaar-Xil (KotHaar_Xil_Ranged).
 
 34 of 38 pass. Raven and vulture dropped (Neal, 2026-12-28: "they don't work well"); rows, follower entries and
-assets removed (unreleased). Still open: the shock mage's look and the goblin archer.
+assets removed (unreleased). Shock skeleton mage dropped too (Neal): `big` put it 4 m away and friendly, but full-size screenshots showed only
+sparkles. Goblin archer kept: "it's just bad" (Neal). 33 to enable.
+
+## The boss health bar (read 2026-12-28 from the game's files)
+
+Neal: the abyssal demon and Tok-Xil show the big health bar across the screen, like the Zogre, which "makes it feel
+more like a boss and less a minion". retoc `to-legacy -f _Character` (213 character blueprints), searched for the
+component names: these carry `BP_BossAiHealthBarComponent` instead of `BP_AiHealthBarComponent`:
+AbyssalDemon, TokXil, Zogre, and **every dragon hatchling** (green, blue, red, black; wild and Ensouled). The
+Kalphite guardian and everything else has the normal bar. No smaller version of the demon or Tok-Xil exists (only
+the Fight Caves Tok-Xil, `BP_AI_FC_TokXil_Character`, and a Scorned Wilderness demon).
