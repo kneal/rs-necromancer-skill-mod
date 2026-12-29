@@ -29,6 +29,9 @@
           { "To": 99, "Amount": 0.005, "Text": "Longer lasting minions" }
         ]
       },
+      // One "Souls" perk per power level (M5, 2026-12-28), worded like Runecrafting's rune perks ("Unlocks recipe for Earth
+      // Runes, craftable at the Rune Altar."; ST_Skills_Perks). The recipe gate (app.lua checkRecipes) does the unlocking; a
+      // test checks each perk sits at rules.levelForPower and names every family of its tier.
       "Perks": [
         {
           "Id": "SecondChance",
@@ -40,6 +43,14 @@
           "PersistenceID": "WxIpOjRWlZwFaKqt97jahw"
         },
         {
+          "Id": "Souls1",
+          "Level": 1,
+          "Name": "Brynmoor Souls",
+          "Description": "Unlocks soulbearer skull recipes for goblin runts and wolves, craftable at the Crafting Table once you find their family's skull.",
+          "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_StrongerSouls.T_Skill_Necromancy_StrongerSouls",
+          "PersistenceID": "lGCl7jxWHWCQYFMN9d-D-w"
+        },
+        {
           "Id": "SoulRecovery",
           "Level": 2,
           "Name": "Soul Recovery",
@@ -48,10 +59,10 @@
           "PersistenceID": "pf5_OJuf8ZZdGRRa-ng7Rg"
         },
         {
-          "Id": "PowerLevel2",
+          "Id": "Souls2",
           "Level": 10,
-          "Name": "Stronger Souls",
-          "Description": "Raise and summon monsters of power level 2, such as goblin warriors.",
+          "Name": "Brynmoor Souls II",
+          "Description": "Unlocks soulbearer skull recipes for goblin warriors, goblin archers, shield goblins and giant rats, craftable at the Crafting Table once you find their family's skull.",
           "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_StrongerSouls.T_Skill_Necromancy_StrongerSouls",
           "PersistenceID": "_FyVJmmZKIwwAKcLsVgCWw"
         },
@@ -65,6 +76,14 @@
           "PersistenceID": "4OGg2cC3JxgubETd9eA8Pw"
         },
         {
+          "Id": "Souls3",
+          "Level": 20,
+          "Name": "Ghornfell Souls",
+          "Description": "Unlocks soulbearer skull recipes for the Garou, fungal rats and terrorbirds, craftable at the Crafting Table once you find their family's skull.",
+          "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_StrongerSouls.T_Skill_Necromancy_StrongerSouls",
+          "PersistenceID": "Eo9E2k2LQ57WFIEFHqhW-Q"
+        },
+        {
           "Id": "LastRites",
           "Level": 30,
           "Name": "Last Rites",
@@ -72,6 +91,14 @@
           "Spell": "/Game/RuneSchema/Necromancy/Spells/USD_LastRites.USD_LastRites",
           "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_LastRites.T_Skill_Necromancy_LastRites",
           "PersistenceID": "U38W1z19YOozBRnPZvmAWg"
+        },
+        {
+          "Id": "Souls4",
+          "Level": 35,
+          "Name": "Ghornfell Souls II",
+          "Description": "Unlocks soulbearer skull recipes for dire wolves, craftable at the Crafting Table once you find their family's skull.",
+          "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_StrongerSouls.T_Skill_Necromancy_StrongerSouls",
+          "PersistenceID": "qvkWpR3amFzHQQJb0023KQ"
         },
         {
           "Id": "TwoMinions",
@@ -91,6 +118,14 @@
           "PersistenceID": "w-wn1zBGjmkVlni3o3_dYg"
         },
         {
+          "Id": "Souls5",
+          "Level": 50,
+          "Name": "Fellhollow Souls",
+          "Description": "Unlocks soulbearer skull recipes for zombies, zombie rats, rotridden rats, zombie cows, Rotsworn skeletons and zombies, skeletal hoplites, fire and shock skeleton warriors, dragon wolves, and green and blue dragon hatchlings, craftable at the Crafting Table once you find their family's skull.",
+          "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_StrongerSouls.T_Skill_Necromancy_StrongerSouls",
+          "PersistenceID": "Ktn-XXQ70FCO5SO6TlmB_g"
+        },
+        {
           "Id": "Rupture",
           "Level": 60,
           "Name": "Soul Rupture",
@@ -106,6 +141,14 @@
           "Description": "Have three minions at once. Copies are not counted.",
           "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_ThirdMinion.T_Skill_Necromancy_ThirdMinion",
           "PersistenceID": "jJhly_fjIPDCMMeQi6Bqwg"
+        },
+        {
+          "Id": "Souls7",
+          "Level": 80,
+          "Name": "Umbral Souls",
+          "Description": "Unlocks soulbearer skull recipes for the Kalphite, the Kot-Haar, and red and black dragon hatchlings, craftable at the Crafting Table once you find their family's skull.",
+          "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_StrongerSouls.T_Skill_Necromancy_StrongerSouls",
+          "PersistenceID": "tAUV2rUCat2Bm_9TKtRvDA"
         },
         {
           "Id": "FourMinions",

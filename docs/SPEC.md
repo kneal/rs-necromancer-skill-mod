@@ -119,8 +119,13 @@ Kept so they aren't lost. None is planned; Neal picks one up by moving it into t
 
 | Level | Unlock |
 | --- | --- |
-| 1 | Second Chance; craft and summon power level 1 monsters |
-| 10 / 20 / 35 / 50 / 65 / 80 | Craft and summon power level 2 / 3 / 4 / 5 / 6 / 7 |
+| 1 | Second Chance; **Brynmoor Souls** (power level 1: goblin runts, wolves) |
+| 10 | **Brynmoor Souls II** (power level 2: goblins, giant rats) |
+| 20 | **Ghornfell Souls** (power level 3: the Garou, fungal rats, terrorbirds) |
+| 35 | **Ghornfell Souls II** (power level 4: dire wolves) |
+| 50 | **Fellhollow Souls** (power level 5: zombies, Rotsworn, skeletons, rats, dragon wolves, zombie cows, green and blue hatchlings) |
+| 65 | Power level 6 (no monster on the roster has it, so no perk) |
+| 80 | **Umbral Souls** (power level 7: the Kalphite, the Kot-Haar, red and black hatchlings) |
 | 40 / 65 / 90 | 2 / 3 / 4 minions at once (1 before that) |
 | 15 | Scout |
 | 30 | Last Rites |
@@ -134,6 +139,10 @@ except during Night of the Living Dead.
 
 Every unlock here should show as a perk in the Skills panel, including monster power levels and
 minion slots. Otherwise players never see most of what they're earning.
+
+The Souls perks (M5, 2026-12-28) are worded like Runecrafting's rune perks ("Unlocks recipe for Earth Runes, craftable
+at the Rune Altar."): "Unlocks soulbearer skull recipes for …, craftable at the Crafting Table once you find their
+family's skull." A test keeps each one at its real level and naming every family it unlocks.
 
 **Every level** *(tune; chosen with Neal 2026-12-17)*. These need no save data, because they follow
 from skill level:

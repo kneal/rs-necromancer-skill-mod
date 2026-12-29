@@ -865,7 +865,27 @@ def test_minion_slots_and_monster_levels_are_listed_at_their_real_level(mods):
     perks = {p["Id"]: p["Level"] for p in skill_file()["Perks"]}
     slots = list(mods["config"].minionCapLevels.values())
     assert [perks["TwoMinions"], perks["ThreeMinions"], perks["FourMinions"]] == slots[1:]
-    assert perks["PowerLevel2"] == mods["rules"].levelForPower(2)
+
+
+def test_each_power_level_has_a_souls_perk_naming_its_families(mods):
+    # M5 (SPEC: "the skill page names what each level gives, Runecrafting style, one perk per region"). The game's own
+    # words: "Earth Runes" / "Unlocks recipe for Earth Runes, craftable at the Rune Altar." (ST_Skills_Perks).
+    roster, rules = mods["roster"], mods["rules"]
+    perks = {p["Id"]: p for p in skill_file()["Perks"]}
+    tiers = {}
+    for row in roster.rows.values():
+        if row["enabled"]:
+            tiers.setdefault(int(row["powerLevel"]), set()).add(row["family"])
+    assert len(tiers) >= 5
+    for pl, families in tiers.items():
+        perk = perks["Souls" + str(pl)]
+        assert perk["Level"] == rules.levelForPower(pl), pl
+        assert perk["Name"].endswith("Souls") or perk["Name"].endswith("Souls II"), perk["Name"]
+        text = perk["Description"].lower()
+        assert text.startswith("unlocks soulbearer skull recipes for ") and "craftable at the crafting table" in text
+        for family in families:
+            word = {"wolf": "wolves"}.get(family, family)        # the plural the page uses
+            assert word in text.replace("-", ""), (pl, family)
 
 
 def test_perks_are_in_level_order_with_their_own_ids():
