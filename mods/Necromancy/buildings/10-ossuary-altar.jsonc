@@ -2,7 +2,8 @@
 // A cooked BuildingPieceData from our pak (unreal/Scripts/make_buildings.py), registered with Asset, not $Clone:
 // building $Clones were lost on RuneSchema 1.0.2 and 1.0.7.3 (P26 runs 1-3).
 // Step 1 still places the game's own Rune Altar actor, so it looks and works like one; steps 2 and 3 change that.
-// Cooked: PersistenceID, InternalName, the actor, the Rune Altar's placement data, its icon, the Prop tag.
+// Cooked: PersistenceID, InternalName, the actor, the Rune Altar's placement data, its icon, the Prop tag, and the
+// Prop stability row (RuneSchema can only edit a stability link the piece already has).
 // Here: everything that is a name or a balance number, and the hard links our editor can't make.
 {
   "ossuary_altar": {
@@ -20,9 +21,6 @@
       { "ItemData": "/Game/Gameplay/Items/Resources/Mineral/ITEM_Resources_Stone.ITEM_Resources_Stone", "Amount": 12 },
       { "ItemData": "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Bone_Undead.ITEM_Resources_Bone_Undead", "Amount": 5 }
     ],
-    "Overrides": {
-      "Stability": { "Profile": "Prop" }
-    },
     "Unlock": true,
     "AddTo": { "Collection": "Tools, Weapons & Armour", "PageIndex": 1 }
   }

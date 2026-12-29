@@ -276,3 +276,10 @@ shouldn't apply.
 - **Pass when** the log has no `[BUILDING-ASSET][INVALID]` and the buildings summary has `errors=0`, the piece shows
   with its name, cost and Rune Altar icon, places, opens the Rune Altar's recipes (expected for step 1), and survives
   a restart.
+- **Run 1 (2026-12-29 19:36, Tester): fail, but the piece itself loaded and was kept.** RuneSchema refused it at the
+  stability check: `[BUILDING-STABILITY][MISSING] 'BUILDPIECE_Necromancy_OssuaryAltar' references row 'None'`, then
+  `override rejected: stability profile table is unavailable` (`buildings loaded=0 errors=2`). `Overrides.Stability`
+  only edits a link the piece already has. The world load then warned `[SAVE-CLEANUP][BUILDINGS][BROKEN-MOD]`.
+- **Fix:** the cooked piece now links `/Game/Gameplay/BaseBuilding/StabilityProfileDataTable`, row `Prop`, exactly as
+  the Rune Altar's does (same import). The editor holds a stand-in table at that path (made by the script, git-excluded,
+  not packed: checked in the pack index); the override is gone from the jsonc.

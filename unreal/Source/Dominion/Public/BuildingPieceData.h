@@ -15,6 +15,14 @@ enum class EBuildingPieceRepresentationCategory : uint8
 	IndividuallyReplicatedAndPersistedActor, Lightweight, ManagedActor, InstancedMesh
 };
 
+// Row type of the game's StabilityProfileDataTable, only so the editor can hold a stand-in of that table (to link to
+// it). Its fields are left out: the stand-in is never cooked into our pak, and the game has the real table.
+USTRUCT(BlueprintType)
+struct FStabilityProfile : public FTableRowBase
+{
+	GENERATED_BODY()
+};
+
 USTRUCT(BlueprintType)
 struct FResourceRequirement
 {

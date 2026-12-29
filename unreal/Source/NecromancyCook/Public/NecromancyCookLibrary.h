@@ -40,6 +40,16 @@ public:
 		Asset->MarkPackageDirty();
 	}
 
+	// The stability row, as on the game's own pieces. Table is the editor's stand-in at the game table's path.
+	UFUNCTION(BlueprintCallable, Category = "Necromancy")
+	static void SetBuildingPieceStability(UBuildingPieceData* Asset, UDataTable* Table, const FName RowName)
+	{
+		if (!Asset) return;
+		Asset->BuildingStabilityProfileRowHandle.DataTable = Table;
+		Asset->BuildingStabilityProfileRowHandle.RowName = RowName;
+		Asset->MarkPackageDirty();
+	}
+
 	// The tag must be in Config/DefaultGameplayTags.ini; returns false if it isn't.
 	UFUNCTION(BlueprintCallable, Category = "Necromancy")
 	static bool SetBuildingPieceTag(UBuildingPieceData* Asset, const FName TagName)
@@ -55,10 +65,12 @@ public:
 	static FString DescribeBuildingPiece(const UBuildingPieceData* Asset)
 	{
 		if (!Asset) return TEXT("none");
-		return FString::Printf(TEXT("id=%s name=%s actor=%s derived=%s icon=%s tag=%s category=%d"), *Asset->PersistenceID,
+		return FString::Printf(TEXT("id=%s name=%s actor=%s derived=%s icon=%s tag=%s stability=%s:%s category=%d"), *Asset->PersistenceID,
 			*Asset->InternalName, *Asset->BuildableActor.ToSoftObjectPath().ToString(),
 			*Asset->DerivedData.ToSoftObjectPath().ToString(), *Asset->DisplayIcon.ToSoftObjectPath().ToString(),
-			*Asset->PieceTag.ToString(), static_cast<int32>(Asset->RepresentationCategory));
+			*Asset->PieceTag.ToString(),
+			Asset->BuildingStabilityProfileRowHandle.DataTable ? *Asset->BuildingStabilityProfileRowHandle.DataTable->GetPathName() : TEXT("none"),
+			*Asset->BuildingStabilityProfileRowHandle.RowName.ToString(), static_cast<int32>(Asset->RepresentationCategory));
 	}
 
 	UFUNCTION(BlueprintCallable, Category = "Necromancy")
