@@ -28,7 +28,7 @@ commit after 9177304 a kill credited to the minion (death log `<- your minion`) 
 
 34 of 38 pass. Raven and vulture dropped (Neal, 2026-12-28: "they don't work well"); rows, follower entries and
 assets removed (unreleased). Shock skeleton mage dropped too (Neal): `big` put it 4 m away and friendly, but full-size screenshots showed only
-sparkles. Goblin archer kept: "it's just bad" (Neal). 33 to enable.
+sparkles. Goblin archer kept: "it's just bad" (Neal).
 
 ## The boss health bar (read 2026-12-28 from the game's files)
 
@@ -38,3 +38,15 @@ component names: these carry `BP_BossAiHealthBarComponent` instead of `BP_AiHeal
 AbyssalDemon, TokXil, Zogre, and **every dragon hatchling** (green, blue, red, black; wild and Ensouled). The
 Kalphite guardian and everything else has the normal bar. No smaller version of the demon or Tok-Xil exists (only
 the Fight Caves Tok-Xil, `BP_AI_FC_TokXil_Character`, and a Scorned Wilderness demon).
+
+## Hiding the boss bar: two crashes, set aside
+
+- `AllowShowWidget(false)` on the boss bar component and `HUDBarsUIAPI:CancelBossHealthBarRequest(actor)` both ran
+  without trouble (20:33, 20:40).
+- Giving the minion the small bar crashed the game twice (Fatal Error; UE4SS dumps crash_2026_12_28_20_36_40 and
+  _20_40_48). The `bossbar` step log shows the second crash in step 2, which only reads the inputs of
+  `Actor:AddComponentByClass` / `FinishAddComponent` through `paramsOf` (it asks each input for GetPropertyClass,
+  never asked of a class or struct input before). Nothing was added. Attempt 3 would read the names only, as `hbar`
+  does safely. Hiding without a small bar leaves no bar at all, so it stays off (`config.hideBossBar = false`).
+- Neal, 2026-12-28: drop the abyssal demon and Tok-Xil; keep the hatchlings, boss bar and all. 33 new minions to
+  enable, 35 with the goblin warrior and green hatchling.

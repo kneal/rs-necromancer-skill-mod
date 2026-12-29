@@ -89,10 +89,6 @@ FOLLOWERS = {
         "mMq1qBsBNbpSXi6DxpJ00A",
         "/Game/Gameplay/AI/Terrorbird/BP_AI_Terrorbird_Character.BP_AI_Terrorbird_Character_C",
         3, 180.0),
-    "DA_Necromancy_Follower_AbyssalDemon": (
-        "u2P9HZqqTH9-KrRxNeB_aQ",
-        "/Game/Gameplay/AI/AbyssalDemon/BP_AI_AbyssalDemon_Character.BP_AI_AbyssalDemon_Character_C",
-        4, 180.0),
     "DA_Necromancy_Follower_Zombie": (
         "9dzVJf1sG7XlzZZ5zcNvbQ",
         "/Game/Gameplay/AI/Ensouled/Zombie/BP_AI_Zombie_Ensouled_Character.BP_AI_Zombie_Ensouled_Character_C",
@@ -164,10 +160,6 @@ FOLLOWERS = {
     "DA_Necromancy_Follower_KotHaarXilRanged": (
         "YGxU8aW8eLS6-ggXtUPAVQ",
         "/UmbralSands/Gameplay/AI/KotHaar/KotHaar_Xil_Ranged/BP_AI_KotHaar_Xil_Ranged_Character.BP_AI_KotHaar_Xil_Ranged_Character_C",
-        7, 180.0),
-    "DA_Necromancy_Follower_TokXil": (
-        "upW5nvaU4bXRxZliAJL6pg",
-        "/UmbralSands/Gameplay/AI/KotHaar/Tok_Xil/BP_AI_TokXil_Character.BP_AI_TokXil_Character_C",
         7, 180.0),
     "DA_Necromancy_Follower_HatchlingBlue": (
         "92cmPFg9Q7yVzjl403j9rg",

@@ -91,6 +91,8 @@ local rows = {
     -- game's spawn tables (hatchlings: tune). Names are the game's own where selftest roster logged them (2026-12-28). Raven and vulture
     -- dropped (Neal, 2026-12-28: "they don't work well": no hits, died in 10 s), and the shock skeleton mage
     -- (its body doesn't draw: status said 4 m away, screenshots showed only sparkles).
+    -- Abyssal demon and Tok-Xil dropped (Neal, 2026-12-28): the boss health bar across the screen. The hatchlings carry it
+    -- too and are kept.
     {
         id = "goblin_archer", name = "Goblin Archer", powerLevel = 2, role = "ranged", enabled = false, candidate = true,
         class = "/Game/Gameplay/AI/GoblinFaction/RangedGoblin/BP_AI_RangedGoblin_Character.BP_AI_RangedGoblin_Character_C",
@@ -150,11 +152,6 @@ local rows = {
         id = "terrorbird", name = "Terrorbird", powerLevel = 3, role = "beast", enabled = false, candidate = true,
         class = "/Game/Gameplay/AI/Terrorbird/BP_AI_Terrorbird_Character.BP_AI_Terrorbird_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_Terrorbird.DA_Necromancy_Follower_Terrorbird",
-    },
-    {
-        id = "abyssal_demon", name = "Abyssal Demon", powerLevel = 4, role = "melee", enabled = false, candidate = true,
-        class = "/Game/Gameplay/AI/AbyssalDemon/BP_AI_AbyssalDemon_Character.BP_AI_AbyssalDemon_Character_C",
-        follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_AbyssalDemon.DA_Necromancy_Follower_AbyssalDemon",
     },
     {
         id = "zombie", name = "Zombie", powerLevel = 5, role = "melee", enabled = false, candidate = true,
@@ -245,11 +242,6 @@ local rows = {
         id = "kothaar_xil_ranged", name = "KotHaar-Xil", powerLevel = 7, role = "ranged", enabled = false, candidate = true,
         class = "/UmbralSands/Gameplay/AI/KotHaar/KotHaar_Xil_Ranged/BP_AI_KotHaar_Xil_Ranged_Character.BP_AI_KotHaar_Xil_Ranged_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_KotHaarXilRanged.DA_Necromancy_Follower_KotHaarXilRanged",
-    },
-    {
-        id = "tok_xil", name = "Tok-Xil", powerLevel = 7, role = "large", enabled = false, candidate = true,
-        class = "/UmbralSands/Gameplay/AI/KotHaar/Tok_Xil/BP_AI_TokXil_Character.BP_AI_TokXil_Character_C",
-        follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_TokXil.DA_Necromancy_Follower_TokXil",
     },
     {
         id = "dragon_blue", name = "Blue Dragon Hatchling", powerLevel = 5, role = "large", enabled = false, candidate = true,
