@@ -14,7 +14,7 @@
     "PersistenceID": "wJwv5YSiDO_cvkqZBEzB3Q",
     "InternalName": "necromancy_wisp_brynmoor",
     "Name": "Brynmoor Soul Wisp",
-    "FlavourText": "A drifting scrap of soul from a creature of Brynmoor. Bind wisps to a family skull at a workbench to call a monster of Brynmoor back.",
+    "FlavourText": "A drifting scrap of soul from a creature of Brynmoor. Bind wisps to a family skull at an Ossuary Altar to call a monster of Brynmoor back.",
     "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Wisp_Gold.T_Icon_Wisp_Gold"
   },
   "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_ghornfell.necromancy_wisp_ghornfell": {
@@ -22,7 +22,7 @@
     "PersistenceID": "8NvpKmOVgYlWqSPUAnb3cw",
     "InternalName": "necromancy_wisp_ghornfell",
     "Name": "Ghornfell Soul Wisp",
-    "FlavourText": "A drifting scrap of soul from a creature of Ghornfell. Bind wisps to a family skull at a workbench to call a monster of Ghornfell back.",
+    "FlavourText": "A drifting scrap of soul from a creature of Ghornfell. Bind wisps to a family skull at an Ossuary Altar to call a monster of Ghornfell back.",
     "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Wisp_Blue.T_Icon_Wisp_Blue"
   },
   "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_fellhollow.necromancy_wisp_fellhollow": {
@@ -30,7 +30,7 @@
     "PersistenceID": "vY9sdLtg6010-GoK4sz9cg",
     "InternalName": "necromancy_wisp_fellhollow",
     "Name": "Fellhollow Soul Wisp",
-    "FlavourText": "A drifting scrap of soul from a creature of Fellhollow. Bind wisps to a family skull at a workbench to call a monster of Fellhollow back.",
+    "FlavourText": "A drifting scrap of soul from a creature of Fellhollow. Bind wisps to a family skull at an Ossuary Altar to call a monster of Fellhollow back.",
     "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Wisp_Orange.T_Icon_Wisp_Orange"
   },
   "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_dowdun.necromancy_wisp_dowdun": {
@@ -38,7 +38,7 @@
     "PersistenceID": "pcpaV4ky09fk3G41Lkrh8A",
     "InternalName": "necromancy_wisp_dowdun",
     "Name": "Dowdun Reach Soul Wisp",
-    "FlavourText": "A drifting scrap of soul from a creature of Dowdun Reach. Bind wisps to a family skull at a workbench to call a monster of Dowdun Reach back.",
+    "FlavourText": "A drifting scrap of soul from a creature of Dowdun Reach. Bind wisps to a family skull at an Ossuary Altar to call a monster of Dowdun Reach back.",
     "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Wisp_Purple.T_Icon_Wisp_Purple"
   },
   "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_umbral.necromancy_wisp_umbral": {
@@ -46,7 +46,7 @@
     "PersistenceID": "XNSpVSmbQqfUStlSUTyoWw",
     "InternalName": "necromancy_wisp_umbral",
     "Name": "Umbral Sands Soul Wisp",
-    "FlavourText": "A drifting scrap of soul from a creature of Umbral Sands. Bind wisps to a family skull at a workbench to call a monster of Umbral Sands back.",
+    "FlavourText": "A drifting scrap of soul from a creature of Umbral Sands. Bind wisps to a family skull at an Ossuary Altar to call a monster of Umbral Sands back.",
     "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Wisp_Red.T_Icon_Wisp_Red"
   },
   // Skull: the goblin family's (SPEC 4), dropped by every goblin. Donor: an undead bone resource.
@@ -55,7 +55,7 @@
     "PersistenceID": "xZ-GWT2FZWsYP38U8wY5lg",
     "InternalName": "necromancy_goblin_skull",
     "Name": "Goblin Skull",
-    "FlavourText": "Cracked and empty, from one of the goblin kind. Bound to soul wisps at a workbench, it can hold a goblin's soul again.",
+    "FlavourText": "Cracked and empty, from one of the goblin kind. Bound to soul wisps at an Ossuary Altar, it can hold a goblin's soul again.",
     "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Skull.T_Icon_Skull"
   },
   // Soulbearer skull (Neal renamed it from soul-bound, 2026-12-17): the crafted consumable that summons. Donor: a weak potion, for its use animation.
@@ -81,7 +81,7 @@
     "PersistenceID": "1ir3jQ4YFYlIbM0g87JwKQ",
     "InternalName": "necromancy_rat_skull",
     "Name": "Rat Skull",
-    "FlavourText": "Cracked and empty, from one of the giant rats. Bound to soul wisps at a workbench, it can hold such a soul again.",
+    "FlavourText": "Cracked and empty, from one of the giant rats. Bound to soul wisps at an Ossuary Altar, it can hold such a soul again.",
     "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Skull.T_Icon_Skull"
   },
   // Skull: the wolf family's (M5, 2026-12-28), dropped by every member. Donor: an undead bone resource.
@@ -90,7 +90,7 @@
     "PersistenceID": "6c6Z50AKEVDrtRMX2IEAow",
     "InternalName": "necromancy_wolf_skull",
     "Name": "Wolf Skull",
-    "FlavourText": "Cracked and empty, from one of the wolves. Bound to soul wisps at a workbench, it can hold such a soul again.",
+    "FlavourText": "Cracked and empty, from one of the wolves. Bound to soul wisps at an Ossuary Altar, it can hold such a soul again.",
     "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Skull.T_Icon_Skull"
   },
   // Skull: the garou family's (M5, 2026-12-28), dropped by every member. Donor: an undead bone resource.
@@ -99,7 +99,7 @@
     "PersistenceID": "YKtkpwmza9tJbBQw7Rxamw",
     "InternalName": "necromancy_garou_skull",
     "Name": "Garou Skull",
-    "FlavourText": "Cracked and empty, from one of the Garou. Bound to soul wisps at a workbench, it can hold such a soul again.",
+    "FlavourText": "Cracked and empty, from one of the Garou. Bound to soul wisps at an Ossuary Altar, it can hold such a soul again.",
     "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Skull.T_Icon_Skull"
   },
   // Skull: the terrorbird family's (M5, 2026-12-28), dropped by every member. Donor: an undead bone resource.
@@ -108,7 +108,7 @@
     "PersistenceID": "qj2v0IejpCKqGp3sZe0sYQ",
     "InternalName": "necromancy_terrorbird_skull",
     "Name": "Terrorbird Skull",
-    "FlavourText": "Cracked and empty, from a terrorbird. Bound to soul wisps at a workbench, it can hold such a soul again.",
+    "FlavourText": "Cracked and empty, from a terrorbird. Bound to soul wisps at an Ossuary Altar, it can hold such a soul again.",
     "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Skull.T_Icon_Skull"
   },
   // Skull: the zombie family's (M5, 2026-12-28), dropped by every member. Donor: an undead bone resource.
@@ -117,7 +117,7 @@
     "PersistenceID": "c3hB3uWzatkU0LPJh8_66A",
     "InternalName": "necromancy_zombie_skull",
     "Name": "Zombie Skull",
-    "FlavourText": "Cracked and empty, from one of the walking dead. Bound to soul wisps at a workbench, it can hold such a soul again.",
+    "FlavourText": "Cracked and empty, from one of the walking dead. Bound to soul wisps at an Ossuary Altar, it can hold such a soul again.",
     "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Skull.T_Icon_Skull"
   },
   // Skull: the skeleton family's (M5, 2026-12-28), dropped by every member. Donor: an undead bone resource.
@@ -126,7 +126,7 @@
     "PersistenceID": "ODg3jizRuWZm8qQC1m-A-A",
     "InternalName": "necromancy_skeleton_skull",
     "Name": "Skeleton Skull",
-    "FlavourText": "Cracked and empty, from one of the risen skeletons. Bound to soul wisps at a workbench, it can hold such a soul again.",
+    "FlavourText": "Cracked and empty, from one of the risen skeletons. Bound to soul wisps at an Ossuary Altar, it can hold such a soul again.",
     "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Skull.T_Icon_Skull"
   },
   // Skull: the kalphite family's (M5, 2026-12-28), dropped by every member. Donor: an undead bone resource.
@@ -135,7 +135,7 @@
     "PersistenceID": "o4Y5A0TCfd7vUCi4w1BY7w",
     "InternalName": "necromancy_kalphite_skull",
     "Name": "Kalphite Skull",
-    "FlavourText": "Cracked and empty, from one of the Kalphite. Bound to soul wisps at a workbench, it can hold such a soul again.",
+    "FlavourText": "Cracked and empty, from one of the Kalphite. Bound to soul wisps at an Ossuary Altar, it can hold such a soul again.",
     "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Skull.T_Icon_Skull"
   },
   // Skull: the kothaar family's (M5, 2026-12-28), dropped by every member. Donor: an undead bone resource.
@@ -144,7 +144,7 @@
     "PersistenceID": "jI1C7tJiA6WqaU56F2MY1A",
     "InternalName": "necromancy_kothaar_skull",
     "Name": "KotHaar Skull",
-    "FlavourText": "Cracked and empty, from one of the KotHaar. Bound to soul wisps at a workbench, it can hold such a soul again.",
+    "FlavourText": "Cracked and empty, from one of the KotHaar. Bound to soul wisps at an Ossuary Altar, it can hold such a soul again.",
     "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Skull.T_Icon_Skull"
   },
   // Skull: the dragon family's (M5, 2026-12-28), dropped by every member. Donor: an undead bone resource.
@@ -153,7 +153,7 @@
     "PersistenceID": "mcia4dOwvagwe09ry510IQ",
     "InternalName": "necromancy_dragon_skull",
     "Name": "Dragon Hatchling Skull",
-    "FlavourText": "Cracked and empty, from a dragon hatchling. Bound to soul wisps at a workbench, it can hold such a soul again.",
+    "FlavourText": "Cracked and empty, from a dragon hatchling. Bound to soul wisps at an Ossuary Altar, it can hold such a soul again.",
     "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Icon_Skull.T_Icon_Skull"
   },
   "/Game/RuneSchema/Necromancy/Items/necromancy_goblin_archer_soulbound.necromancy_goblin_archer_soulbound": {

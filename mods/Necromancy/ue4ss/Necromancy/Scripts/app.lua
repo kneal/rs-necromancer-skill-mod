@@ -1242,10 +1242,10 @@ function commands.altarcost() giveTestItems("altarCost", 20) end    -- stone and
 function commands.logs() giveTestItems("logs", 50) end       -- ash logs, to build next to a blast (P21)
 function commands.runes() giveTestItems("runes", 50) end
 -- Test tool (P10): a station's own build cost, read from the game's data, given to you.
--- station [workbench|altar|crate], default workbench.
+-- station [workbench|altar|ossuary|crate], default workbench.
 function commands.station(arg)
     local path = game.TEST_BUILDINGS[arg or "workbench"]
-    if not path then return say("station: workbench, altar or crate") end
+    if not path then return say("station: workbench, altar, ossuary or crate") end
     local cost, err = game.buildingCost(path)
     if not cost then return say("station: " .. err) end
     for _, c in ipairs(cost) do
@@ -2199,7 +2199,7 @@ game.hookItemUse()
 game.hookAudioItemUse()
 game.hookCrafts()
 game.watchNotifications()
-say("loaded (M4 spells; commands: status, skill, dismiss, enemy, boss, friends, scout, bless, triple, rupture, hurt [health|kill], buffs, trace, xp <amount>, tough, dragon, weapon, staff, axe, logs, rows, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|crate])")
+say("loaded (M4 spells; commands: status, skill, dismiss, enemy, boss, friends, scout, bless, triple, rupture, hurt [health|kill], buffs, trace, xp <amount>, tough, dragon, weapon, staff, axe, logs, rows, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|ossuary|crate])")
 host.loop(config.tickMs, function()
     local ok, err = pcall(tick)
     if not ok then fail("tick", err) end

@@ -1,0 +1,51 @@
+{
+  "_about": "Ossuary Altar look, v1 (2026-12-29). Our own arrangement of game meshes by path plus our own dais mesh. Unreal space: cm, X forward, Y right, Z up, front is -Y. rot is [pitch, yaw, roll] in degrees. Read by the Blender preview and by unreal/Scripts/make_ossuary_altar.py.",
+  "materials": {
+    "stone": "/Game/Art/Env/Architecture/Human/Temple/Materials/MI_Stonefloor_FH_01.MI_Stonefloor_FH_01",
+    "seal": "/Game/Art/Env/Architecture/Fellhollow/Death_Temple/Necromatic_Seal_Podium/Materials/MI_Necromatic_Seal_Podium_01.MI_Necromatic_Seal_Podium_01",
+    "flame": "/Game/Art/VFX/Component/Fire/MI_VFX_Fire_Candle_Green.MI_VFX_Fire_Candle_Green"
+  },
+  "flame_mesh": "/Game/Art/VFX/Component/Mesh/Primitive/SM_VFX_XPlane.SM_VFX_XPlane",
+  "flame_size_cm": 7,
+  "parts": [
+    {"name": "Dais", "mesh": "ours:SM_Necromancy_OssuaryDais", "slots": {"Stone": "stone", "Wall": "stone", "Seal": "seal"},
+     "loc": [0, 0, 0], "rot": [0, 0, 0], "scale": [1, 1, 1], "collision": true},
+
+    {"name": "PillarL", "mesh": "/Game/Art/Env/Props/Gameplay_Props/Heart_Shrine/SM_Health_Shrine_Base.SM_Health_Shrine_Base",
+     "loc": [-50, 10, 28], "rot": [0, 0, 0], "scale": [0.7, 0.7, 0.62]},
+    {"name": "PillarR", "mesh": "/Game/Art/Env/Props/Gameplay_Props/Heart_Shrine/SM_Health_Shrine_Base.SM_Health_Shrine_Base",
+     "loc": [50, 10, 28], "rot": [0, 90, 0], "scale": [0.7, 0.7, 0.62]},
+    {"name": "Slab", "mesh": "/Game/Art/Env/Props/Env_Props/Human_Props/Graves/SM_Human_Gravestone_Stone_01.SM_Human_Gravestone_Stone_01",
+     "loc": [-81.6, 9, 96], "rot": [0, 90, -90], "scale": [0.55, 0.7, 0.87]},
+    {"name": "Podium", "mesh": "/Game/Art/Env/Architecture/Fellhollow/Death_Temple/Necromatic_Seal_Podium/SM_Necromatic_Seal_Podium_01.SM_Necromatic_Seal_Podium_01",
+     "loc": [0, 74, 28], "rot": [0, 0, 0], "scale": [1.1, 1.1, 1.1]},
+
+    {"name": "AltarSkull", "mesh": "/Game/Art/Env/Props/Env_Props/Human_Props/Skeletons/SM_Skull_01.SM_Skull_01",
+     "loc": [0, 14, 108], "rot": [0, 0, 0], "scale": [1.3, 1.3, 1.3]},
+    {"name": "AltarCandlesL", "mesh": "/Game/Art/Env/Props/Env_Props/Human_Props/Candles/SM_Candle_01_v5.SM_Candle_01_v5",
+     "loc": [-58, 22, 108], "rot": [0, 0, 0], "scale": [1, 1, 1], "wicks": [[-3.7, -1.2, 32.1], [1.6, 3.9, 17.5]]},
+    {"name": "AltarCandlesR", "mesh": "/Game/Art/Env/Props/Env_Props/Human_Props/Candles/SM_Candle_01_v6.SM_Candle_01_v6",
+     "loc": [58, 24, 108], "rot": [0, 180, 0], "scale": [1, 1, 1], "wicks": [[-1.6, -8.7, 26.4], [1.6, 3.9, 19.4]]},
+    {"name": "AltarCandleFL", "mesh": "/Game/Art/Env/Props/Env_Props/Human_Props/Candles/SM_Candle_01_v1.SM_Candle_01_v1",
+     "loc": [-34, -6, 108], "rot": [0, 40, 0], "scale": [0.9, 0.9, 0.9], "wicks": [[-1.0, 0.1, 22.3]]},
+    {"name": "AltarCandleFR", "mesh": "/Game/Art/Env/Props/Env_Props/Human_Props/Candles/SM_Candle_01_v3.SM_Candle_01_v3",
+     "loc": [36, -4, 108], "rot": [0, -30, 0], "scale": [0.9, 0.9, 0.9], "wicks": [[-1.0, 0.1, 17.5]]},
+
+    {"name": "BonePile", "mesh": "/Game/Art/Env/Props/Env_Props/Human_Props/Skeletons/SM_BonePile_01.SM_BonePile_01",
+     "loc": [-72, -34, 28], "rot": [0, 30, 0], "scale": [0.55, 0.55, 0.55]},
+    {"name": "FloorSkull", "mesh": "/Game/Art/Env/Props/Env_Props/Human_Props/Skeletons/SM_Skull_02.SM_Skull_02",
+     "loc": [74, -38, 28], "rot": [0, -120, 0], "scale": [1.1, 1.1, 1.1]},
+    {"name": "FloorCandlesBL", "mesh": "/Game/Art/Env/Props/Env_Props/Human_Props/Candles/SM_Candle_01_v5.SM_Candle_01_v5",
+     "loc": [-88, 30, 28], "rot": [0, 70, 0], "scale": [1.1, 1.1, 1.1], "wicks": [[-3.7, -1.2, 32.1], [1.6, 3.9, 17.5]]},
+    {"name": "FloorCandlesBR", "mesh": "/Game/Art/Env/Props/Env_Props/Human_Props/Candles/SM_Candle_01_v6.SM_Candle_01_v6",
+     "loc": [86, 28, 28], "rot": [0, -110, 0], "scale": [1.1, 1.1, 1.1], "wicks": [[-1.6, -8.7, 26.4], [1.6, 3.9, 19.4]]},
+    {"name": "FloorCandleFL", "mesh": "/Game/Art/Env/Props/Env_Props/Human_Props/Candles/SM_Candle_01_v1.SM_Candle_01_v1",
+     "loc": [-52, -88, 28], "rot": [0, 0, 0], "scale": [1, 1, 1], "wicks": [[-1.0, 0.1, 22.3]]},
+    {"name": "FloorCandleFR", "mesh": "/Game/Art/Env/Props/Env_Props/Human_Props/Candles/SM_Candle_01_v3.SM_Candle_01_v3",
+     "loc": [54, -86, 28], "rot": [0, 0, 0], "scale": [1, 1, 1], "wicks": [[-1.0, 0.1, 17.5]]}
+  ],
+  "lights": [
+    {"name": "SealGlow", "loc": [0, -52, 45], "color": [0.35, 1.0, 0.55], "intensity": 900, "radius": 260},
+    {"name": "AltarGlow", "loc": [0, 10, 140], "color": [0.45, 1.0, 0.6], "intensity": 600, "radius": 240}
+  ]
+}

@@ -46,7 +46,7 @@
           "Id": "Souls1",
           "Level": 1,
           "Name": "Brynmoor Souls",
-          "Description": "Unlocks soulbearer skull recipes for goblin runts and wolves, craftable at the Crafting Table once you find their family's skull.",
+          "Description": "Unlocks soulbearer skull recipes for goblin runts and wolves, craftable at the Ossuary Altar once you find their family's skull.",
           "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_StrongerSouls.T_Skill_Necromancy_StrongerSouls",
           "PersistenceID": "lGCl7jxWHWCQYFMN9d-D-w"
         },
@@ -62,7 +62,7 @@
           "Id": "Souls2",
           "Level": 10,
           "Name": "Brynmoor Souls II",
-          "Description": "Unlocks soulbearer skull recipes for goblin warriors, goblin archers, shield goblins and giant rats, craftable at the Crafting Table once you find their family's skull.",
+          "Description": "Unlocks soulbearer skull recipes for goblin warriors, goblin archers, shield goblins and giant rats, craftable at the Ossuary Altar once you find their family's skull.",
           "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_StrongerSouls.T_Skill_Necromancy_StrongerSouls",
           "PersistenceID": "_FyVJmmZKIwwAKcLsVgCWw"
         },
@@ -79,7 +79,7 @@
           "Id": "Souls3",
           "Level": 20,
           "Name": "Ghornfell Souls",
-          "Description": "Unlocks soulbearer skull recipes for the Garou, fungal rats and terrorbirds, craftable at the Crafting Table once you find their family's skull.",
+          "Description": "Unlocks soulbearer skull recipes for the Garou, fungal rats and terrorbirds, craftable at the Ossuary Altar once you find their family's skull.",
           "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_StrongerSouls.T_Skill_Necromancy_StrongerSouls",
           "PersistenceID": "Eo9E2k2LQ57WFIEFHqhW-Q"
         },
@@ -96,7 +96,7 @@
           "Id": "Souls4",
           "Level": 35,
           "Name": "Ghornfell Souls II",
-          "Description": "Unlocks soulbearer skull recipes for dire wolves, craftable at the Crafting Table once you find their family's skull.",
+          "Description": "Unlocks soulbearer skull recipes for dire wolves, craftable at the Ossuary Altar once you find their family's skull.",
           "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_StrongerSouls.T_Skill_Necromancy_StrongerSouls",
           "PersistenceID": "qvkWpR3amFzHQQJb0023KQ"
         },
@@ -121,7 +121,7 @@
           "Id": "Souls5",
           "Level": 50,
           "Name": "Fellhollow Souls",
-          "Description": "Unlocks soulbearer skull recipes for zombies, zombie rats, rotridden rats, zombie cows, Rotsworn skeletons and zombies, skeletal hoplites, fire and shock skeleton warriors, dragon wolves, and green and blue dragon hatchlings, craftable at the Crafting Table once you find their family's skull.",
+          "Description": "Unlocks soulbearer skull recipes for zombies, zombie rats, rotridden rats, zombie cows, Rotsworn skeletons and zombies, skeletal hoplites, fire and shock skeleton warriors, dragon wolves, and green and blue dragon hatchlings, craftable at the Ossuary Altar once you find their family's skull.",
           "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_StrongerSouls.T_Skill_Necromancy_StrongerSouls",
           "PersistenceID": "Ktn-XXQ70FCO5SO6TlmB_g"
         },
@@ -146,7 +146,7 @@
           "Id": "Souls7",
           "Level": 80,
           "Name": "Umbral Souls",
-          "Description": "Unlocks soulbearer skull recipes for the Kalphite, the Kot-Haar, and red and black dragon hatchlings, craftable at the Crafting Table once you find their family's skull.",
+          "Description": "Unlocks soulbearer skull recipes for the Kalphite, the Kot-Haar, and red and black dragon hatchlings, craftable at the Ossuary Altar once you find their family's skull.",
           "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_StrongerSouls.T_Skill_Necromancy_StrongerSouls",
           "PersistenceID": "tAUV2rUCat2Bm_9TKtRvDA"
         },

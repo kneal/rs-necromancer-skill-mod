@@ -1,0 +1,11 @@
+// P27 step 3 (2026-12-29): the name on our cooked altar's crafting part. Our altar is a child of the game's Rune
+// Altar, and its CraftingStation keeps the Rune Altar's DisplayName unless this changes it. RuneSchema's blueprints
+// loader edits the class's own override of an inherited part (CraftingStation_GEN_VARIABLE).
+// Field: CraftingStationComponent.DisplayName (Text), from the usmap.
+{
+  "BP_Necromancy_OssuaryAltar_C": {
+    "CraftingStation": {
+      "DisplayName": "Ossuary Altar"
+    }
+  }
+}

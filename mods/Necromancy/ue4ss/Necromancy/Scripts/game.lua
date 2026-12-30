@@ -2431,6 +2431,8 @@ M.TEST_BUILDINGS = {
     altar = "/Game/Gameplay/BaseBuilding/Data/BuildingPieces/Structures/Crafting/BUILDPIECE_CraftingStation_Rune_Altar.BUILDPIECE_CraftingStation_Rune_Altar",
     -- The basic workbench, taken to be the CraftingTable station by its name (asset list). Unprobed.
     workbench = "/Game/Gameplay/BaseBuilding/Data/BuildingPieces/Structures/Crafting/BUILDPIECE_CraftingStation_Basic.BUILDPIECE_CraftingStation_Basic",
+    -- Our cooked Ossuary Altar piece (P27); RuneSchema sets its Requirements from buildings/10-ossuary-altar.jsonc.
+    ossuary = "/Game/Mods/Necromancy/Buildings/BUILDPIECE_Necromancy_OssuaryAltar.BUILDPIECE_Necromancy_OssuaryAltar",
 }
 function M.buildingCost(path)
     local piece = loadObject(path)

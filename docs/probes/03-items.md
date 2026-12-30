@@ -284,7 +284,42 @@ shouldn't apply.
   the Rune Altar's does (same import). The editor holds a stand-in table at that path (made by the script, git-excluded,
   not packed: checked in the pack index); the override is gone from the jsonc.
 - **Run 2 (2026-12-29 19:47, Tester): step 1 passes (Neal).** `buildings loaded=1 created=1 errors=0`, no
-  `[BUILDING-ASSET]` errors, save check `unresolved=0`. Neal: the build menu "looks correct" (name, cost), he built it
+  `[BUILDING-ASSET]` errors, save check `unresolved=0`. Neal: the build menu "looks correct" (name, cost), they built it
   twice, it "does take the right ingredients and outputs them when destroyed", and "the alter still exists" after
   reloading Tester. As expected for step 1, a placed one says "Rune Altar" and opens the Rune Altar's recipes: the
   world and interact names live on the actor (RuneSchema `buildings.md`), and it is still the game's actor.
+
+## P28: our own altar actor, row and look (built 2026-12-29, P27 steps 2 and 3 together)
+Neal (2026-12-29): go straight to our own altar, using the reference images, with the game's art as the guide so it
+doesn't look out of place. Sources: the usmap; the game's `BP_Crafting_Rune_Altar` read with retoc; UE 5.6 engine
+source (`UnversionedPropertySerialization.cpp`, `SavePackage2.cpp`, `PackageHarvester.cpp`, `ObjectResource.cpp`);
+RuneSchema `blueprints.md`, `buildings.md`, `STATIONS-AND-RECIPES.md` and `DragonWildsBlueprintModLoader.cpp` @ `b225c34`.
+- **The actor.** `unreal/Scripts/make_ossuary_altar.py` builds `BP_Necromancy_OssuaryAltar`, a child of the game's
+  Rune Altar (stand-in at the game's path, not packed). Its base mesh is our own dais (`unreal/Art/OssuaryAltar/
+  make_dais.py`, Blender): two stone tiers with a carved seal, star and runes at the front. On it, by path only, game
+  props laid out in `layout.json`: two Heart Shrine bases as pillars, a gravestone as the altar slab, the Death Temple's
+  necromantic seal podium behind, skulls, a bone pile, eight candles with 12 green candle flames (the game's
+  `SM_VFX_XPlane` and `MI_VFX_Fire_Candle_Green`, placed like `BP_SM_Candle_01_v1_Lit`'s), and two green lights. Its
+  inherited CraftingStation is overridden (matched by the Rune Altar's node guid) to point at our row. Collision box
+  135 x 135 x 78 cm.
+- **Cooked layouts differ from the game's, found and fixed.** Our editor's engine and the game's order some classes
+  differently: of 9,735 classes and structs compared, 115 differ, among them StaticMeshComponent (the game adds
+  `bPLAForceISMGrid`), StaticMesh (`StaticMeshMinLodOverride`) and the light components (`LightFunctionDetailMode`,
+  `CastDynamicShadowsDetailMode`). Cooked data names fields by position, so without a fix every part's materials and
+  transform would be read one slot off. `tools/cooked_layout.py` (run after `dw.py cook`, before `dw.py pack`)
+  renumbers each export's property header to the game's order by class and name, using the editor's own dump
+  (`unreal/Scripts/write_layouts.py`) and the usmap, and stops on a missing field, a change of order, or a value whose
+  struct differs. 24 tests. It changed only the altar (31 exports) and the dais (1); every earlier asset matched.
+- **Two editor bugs, fixed:** a default object's native part is only saved if a field points at it (the stand-in base
+  class now has the game's `Collider` and `StaticMesh` fields), and the stand-in meshes at game paths must be saved, or
+  the cook drops every part's mesh.
+- **Checked outside the game:** decoded with the game's usmap, both from the cooked files and back out of the packed
+  container: the dais, box size, every part's mesh, position, rotation and scale, the flames' material, the lights'
+  radius and brightness, and our row on the CraftingStation. The pak holds only `Mods/Necromancy` (verified by retoc).
+- **Data:** `raw/20-ossuary-altar.jsonc` adds the row `NecromancyOssuaryAltar` ("Ossuary Altar", linked to our piece);
+  all 35 soulbearer recipes move to it from the workbench; `blueprints/10-ossuary-altar.jsonc` names the crafting part;
+  `buildings` adds `Overrides.Names.World`. Perk and item text now say "Ossuary Altar". `station ossuary` gives its cost.
+- **Unknowns for the run:** whether the Rune Altar's crafting screen shows our single Necromancy category (it couldn't
+  switch to a new one on the Rune Altar's own row in P10); whether the look-at prompt reads the actor's or the crafting
+  part's name; light brightness (untuned); and whether the game props collide (they don't, by design: only the dais and
+  box do).

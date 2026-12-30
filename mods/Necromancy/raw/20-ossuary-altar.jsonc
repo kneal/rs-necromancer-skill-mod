@@ -1,0 +1,16 @@
+// P27 step 2 (2026-12-29): the Ossuary Altar's own row in the game's crafting table. Our cooked altar's
+// CraftingStation points at it (unreal/Scripts/make_ossuary_altar.py), and the soulbearer recipes join it through
+// AddTo (recipes/10-soulbearer.jsonc). Fields from the usmap (CraftingStationDataTableRow). The row and recipe
+// placement worked in P26 run 2 ("Placed Recipe ... into DT_CraftingStationsDataTable.NecromancyOssuaryAltar").
+// StationBuildingPieceData links the row back to our cooked piece, as the game's rows do for theirs (unprobed).
+{
+  "/Game/Gameplay/World/Stations/DT_CraftingStationsDataTable.DT_CraftingStationsDataTable": {
+    "NecromancyOssuaryAltar": {
+      "DisplayNameOverride": "Ossuary Altar",
+      "bHaveRepairOption": false,
+      "bHaveMasterworkOption": false,
+      "bIsVendor": false,
+      "StationBuildingPieceData": "/Game/Mods/Necromancy/Buildings/BUILDPIECE_Necromancy_OssuaryAltar.BUILDPIECE_Necromancy_OssuaryAltar"
+    }
+  }
+}

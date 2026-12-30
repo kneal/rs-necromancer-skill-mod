@@ -7,6 +7,8 @@
 #include "FollowerDataAsset.h"
 #include "BuildingPieceData.h"
 #include "Engine/Blueprint.h"
+#include "Engine/StaticMesh.h"
+#include "Materials/MaterialInterface.h"
 #include "NecromancyCookLibrary.generated.h"
 
 UCLASS()
@@ -78,4 +80,55 @@ public:
 	{
 		return Asset ? Asset->FollowerClass.ToSoftObjectPath().ToString() : FString();
 	}
+
+	// --- The Ossuary Altar's own actor (P28, 2026-12-29): see OssuaryAltarBuilder.cpp and make_ossuary_altar.py.
+
+	// A new Blueprint of Parent at PackagePath (the package must not exist yet).
+	UFUNCTION(BlueprintCallable, Category = "Necromancy")
+	static UBlueprint* MakeBlueprint(UClass* Parent, const FString& PackagePath, FString& OutLog);
+
+	// A component of this Blueprint's own, with a fixed id when Guid is given (the stand-in parent must use the game's
+	// ids: a child's override of it is found by owner class and id). NativeParent: a native part to attach to, or none.
+	UFUNCTION(BlueprintCallable, Category = "Necromancy")
+	static UActorComponent* AddComponent(UBlueprint* BP, UClass* ComponentClass, FName VariableName, const FString& Guid,
+		FName NativeParent, FString& OutLog);
+
+	// A static mesh part (see AddComponent). Collision off unless bCollision. bAbsoluteRotation as on the game's
+	// candle flames.
+	UFUNCTION(BlueprintCallable, Category = "Necromancy")
+	static bool AddMeshPart(UBlueprint* BP, FName VariableName, FName NativeParent, UStaticMesh* Mesh, const FTransform& Transform,
+		const TArray<UMaterialInterface*>& Materials, bool bCollision, bool bAbsoluteRotation, FString& OutLog);
+
+	UFUNCTION(BlueprintCallable, Category = "Necromancy")
+	static bool AddPointLightPart(UBlueprint* BP, FName VariableName, FName NativeParent, const FVector& Location,
+		const FLinearColor& Color, float Intensity, float Radius, FString& OutLog);
+
+	// The crafting station row on a crafting component: the Blueprint's own (stand-in), or an override of an
+	// inherited one (bOverrideInherited), which makes this Blueprint's own copy of the parent's component.
+	UFUNCTION(BlueprintCallable, Category = "Necromancy")
+	static bool SetCraftingRow(UBlueprint* BP, FName ComponentVariable, bool bOverrideInherited, UDataTable* Table, FName Row,
+		FString& OutLog);
+
+	UFUNCTION(BlueprintCallable, Category = "Necromancy")
+	static bool CompileBlueprint(UBlueprint* BP, FString& OutLog);
+
+	// Values on the default object's native parts (after the last compile). Mesh: the Mesh part's mesh.
+	UFUNCTION(BlueprintCallable, Category = "Necromancy")
+	static bool SetDefaultMesh(UBlueprint* BP, FName Part, UStaticMesh* Mesh, FString& OutLog);
+
+	UFUNCTION(BlueprintCallable, Category = "Necromancy")
+	static bool SetDefaultBox(UBlueprint* BP, FName Part, const FVector& Extent, const FVector& Location, const FVector& Scale,
+		FString& OutLog);
+
+	// Components, their ids and parents, overrides and the native parts' values, for the log.
+	UFUNCTION(BlueprintCallable, Category = "Necromancy")
+	static FString DescribeBlueprint(UBlueprint* BP);
+
+	/** The cooked (game) property order of a class or struct, one name per line: the order unversioned data indexes. */
+	UFUNCTION(BlueprintCallable, Category = "Necromancy|Cook")
+	static FString DescribeCookedLayout(UStruct* Struct);
+
+	/** Writes every loaded class's and struct's cooked property order to a file, for comparing with the game's usmap. */
+	UFUNCTION(BlueprintCallable, Category = "Necromancy|Cook")
+	static int32 WriteAllCookedLayouts(const FString& Path);
 };

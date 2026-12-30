@@ -1,10 +1,13 @@
-// The Ossuary Altar, our own crafting station (P27 step 1, 2026-12-29).
+// The Ossuary Altar, our own crafting station (P27, 2026-12-29).
 // A cooked BuildingPieceData from our pak (unreal/Scripts/make_buildings.py), registered with Asset, not $Clone:
 // building $Clones were lost on RuneSchema 1.0.2 and 1.0.7.3 (P26 runs 1-3).
-// Step 1 still places the game's own Rune Altar actor, so it looks and works like one; steps 2 and 3 change that.
+// Since step 3 it places our own cooked actor, BP_Necromancy_OssuaryAltar (unreal/Scripts/make_ossuary_altar.py):
+// a child of the game's Rune Altar with our dais and game props, and our own crafting row (raw/20-ossuary-altar).
 // Cooked: PersistenceID, InternalName, the actor, the Rune Altar's placement data, its icon, the Prop tag, and the
 // Prop stability row (RuneSchema can only edit a stability link the piece already has).
 // Here: everything that is a name or a balance number, and the hard links our editor can't make.
+// Names.World writes the name on our own actor (RuneSchema buildings.md: names live on the actor; editing it is safe
+// because the actor is ours). Not Names.Interact: it writes InteractionName, a field our actor's classes don't have.
 {
   "ossuary_altar": {
     "Asset": "/Game/Mods/Necromancy/Buildings/BUILDPIECE_Necromancy_OssuaryAltar.BUILDPIECE_Necromancy_OssuaryAltar",
@@ -22,6 +25,9 @@
       { "ItemData": "/Game/Gameplay/Items/Resources/Animal/ITEM_Resources_Bone_Undead.ITEM_Resources_Bone_Undead", "Amount": 5 }
     ],
     "Unlock": true,
+    "Overrides": {
+      "Names": { "World": "Ossuary Altar" }
+    },
     "AddTo": { "Collection": "Tools, Weapons & Armour", "PageIndex": 1 }
   }
 }

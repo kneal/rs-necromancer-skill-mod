@@ -882,7 +882,7 @@ def test_each_power_level_has_a_souls_perk_naming_its_families(mods):
         assert perk["Level"] == rules.levelForPower(pl), pl
         assert perk["Name"].endswith("Souls") or perk["Name"].endswith("Souls II"), perk["Name"]
         text = perk["Description"].lower()
-        assert text.startswith("unlocks soulbearer skull recipes for ") and "craftable at the crafting table" in text
+        assert text.startswith("unlocks soulbearer skull recipes for ") and "craftable at the ossuary altar" in text
         for family in families:
             word = {"wolf": "wolves"}.get(family, family)        # the plural the page uses
             assert word in text.replace("-", ""), (pl, family)
@@ -947,3 +947,19 @@ def test_every_region_has_an_edge_glow_colour(lua, mods):
         c = cfg.soulEdgeColours[r]
         assert len(c) == 3 and all(0 <= c[i] <= 1 for i in range(1, 4))
     assert len(cfg.soulBodyColour) == 3
+
+
+def test_soulbearer_recipes_are_on_the_ossuary_altar_only():
+    # SPEC (Neal, 2026-12-28): the recipes move to the Ossuary Altar from the workbench. P27 step 2.
+    import sys
+    sys.path.insert(0, str(SCRIPTS.parents[3].parent / "tools"))
+    import dw
+    mod = SCRIPTS.parents[2]
+    recipes, _ = dw.load_jsonc(mod / "recipes" / "10-soulbearer.jsonc")
+    raw, _ = dw.load_jsonc(mod / "raw" / "20-ossuary-altar.jsonc")
+    rows = raw["/Game/Gameplay/World/Stations/DT_CraftingStationsDataTable.DT_CraftingStationsDataTable"]
+    assert rows["NecromancyOssuaryAltar"]["DisplayNameOverride"] == "Ossuary Altar"
+    assert len(recipes) >= 35
+    for key, recipe in recipes.items():
+        assert recipe["AddTo"] == [{"Table": "DT_CraftingStationsDataTable", "Row": "NecromancyOssuaryAltar",
+                                    "Category": "Necromancy"}], key
