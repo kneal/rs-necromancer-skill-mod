@@ -21,7 +21,8 @@ PIECES = {
         "/Game/Gameplay/World/Stations/BP_Crafting_Rune_Altar.BP_Crafting_Rune_Altar_C",
         "/Game/Gameplay/BaseBuilding/Data/BuildingPieces_DerivedData/Structures/Crafting/"
         "BUILDPIECE_CraftingStation_Rune_Altar_DerivedData.BUILDPIECE_CraftingStation_Rune_Altar_DerivedData",
-        "/Game/Art/UI/Icons/Stations_2024/T_Icon_Station_Rune_Altar.T_Icon_Station_Rune_Altar"),
+        # our own picture (import_icons.py), since 2026-12-31; it was the Rune Altar's
+        "/Game/Mods/Necromancy/UI/Icons/T_Icon_Building_OssuaryAltar.T_Icon_Building_OssuaryAltar"),
 }
 
 # Stand-in for the game's stability table, so the piece can link to it the way the Rune Altar does (row Prop).

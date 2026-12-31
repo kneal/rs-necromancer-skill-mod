@@ -36,6 +36,8 @@ ICONS = {
     "art/icons/spells/T_Skill_Necromancy_SecondMinion.png": "T_Skill_Necromancy_SecondMinion",
     "art/icons/spells/T_Skill_Necromancy_ThirdMinion.png": "T_Skill_Necromancy_ThirdMinion",
     "art/icons/spells/T_Skill_Necromancy_FourthMinion.png": "T_Skill_Necromancy_FourthMinion",
+    # the Ossuary Altar's build-menu picture (SpriteCook, Neal chose it 2026-12-31; art/icons/spritecook-assets.json)
+    "art/icons/T_Icon_Building_OssuaryAltar.png": "T_Icon_Building_OssuaryAltar",
 }
 
 tasks = []

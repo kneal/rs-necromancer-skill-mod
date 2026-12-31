@@ -355,5 +355,7 @@ RuneSchema `blueprints.md`, `buildings.md`, `STATIONS-AND-RECIPES.md` and `Drago
   `crafted: RSRecipe_RECIPE_Necromancy_Soulbearer_Goblin_... x1 (result 0) <- goblin_warrior soulbearer skull`.
   Only the Brynmoor tab shows, as expected: Tester has picked up goblin skulls only, so the recipe gate unlocks the
   four goblin recipes and nothing else, and a tab with no unlocked recipe stays hidden. No stove or flames show, the
-  dais blocks the player, and the look-at prompt reads "Ossuary Altar" (Neal). Still open: a second tab (pick up a
-  skull from another region) and whether it persists after a reload.
+  dais blocks the player, and the look-at prompt reads "Ossuary Altar" (Neal). It persists after a reload and still
+  crafts. With every skull given (the `skulls` test command; a given item counts for HasPickedUpItem, and all 31 other
+  recipes logged UNLOCKED), all four region tabs show and "look good" (Neal). **Run 2 passes.** Left: the build-menu
+  icon (still the Rune Altar's).

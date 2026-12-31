@@ -1,0 +1,12 @@
+{
+  "note": "Art made with SpriteCook (Neal chose it, 2026-12-31). asset_id is SpriteCook's; sha12 is of the source PNG as downloaded, and of the file here.",
+  "assets": [
+    {
+      "file": "T_Icon_Building_OssuaryAltar.png",
+      "label": "Ossuary Altar build-menu icon (left of two; gpt-image-2.5-sunburst, 1024 cropped and shrunk to 256)",
+      "asset_id": "d9d31513-9ebe-4262-b02e-cd4b3339cc3e",
+      "source_sha12": "c00bb07ed418",
+      "sha12": "422f1ca92717"
+    }
+  ]
+}
