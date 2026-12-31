@@ -1184,6 +1184,18 @@ function commands.axe() giveTestItems("axe", 1) end
 -- Prayer to that level (default 99) so every reanimation tier is open; "altar" puts the Dark Altar in front of you,
 -- "altar off" takes it away.
 function commands.bones() giveTestItems("ensouled", 5) end
+-- Test tool (P28, 2026-12-31): "skulls" gives one skull of every family, so the recipe gate can open every region's
+-- tab on the Ossuary Altar. Whether a given item counts as picked up (HasPickedUpItem) is what the gate log shows.
+function commands.skulls()
+    local names = {}
+    for name in pairs(roster.families) do names[#names + 1] = name end
+    table.sort(names)
+    for _, name in ipairs(names) do
+        local ok, err = game.giveItem(roster.families[name].skull, 1)
+        say(string.format("skulls: %s %s", name, ok and "given" or ("failed: " .. tostring(err))))
+    end
+    checkRecipes(true)
+end
 local function prayerLevel()
     for _, s in ipairs(game.skills()) do if s.name == "Prayer" then return s end end
 end
