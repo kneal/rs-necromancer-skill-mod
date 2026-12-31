@@ -357,5 +357,7 @@ RuneSchema `blueprints.md`, `buildings.md`, `STATIONS-AND-RECIPES.md` and `Drago
   four goblin recipes and nothing else, and a tab with no unlocked recipe stays hidden. No stove or flames show, the
   dais blocks the player, and the look-at prompt reads "Ossuary Altar" (Neal). It persists after a reload and still
   crafts. With every skull given (the `skulls` test command; a given item counts for HasPickedUpItem, and all 31 other
-  recipes logged UNLOCKED), all four region tabs show and "look good" (Neal). **Run 2 passes.** Left: the build-menu
-  icon (still the Rune Altar's).
+  recipes logged UNLOCKED), all four region tabs show and "look good" (Neal). **Run 2 passes.**
+- **Build-menu icon (2026-12-31, installed 11:56): shows (Neal).** Our own SpriteCook picture
+  (`T_Icon_Building_OssuaryAltar`, art/icons/spritecook-assets.json) replaces the Rune Altar's in the B menu. Neal
+  would like it to look more like the built altar; a second icon is to follow.
