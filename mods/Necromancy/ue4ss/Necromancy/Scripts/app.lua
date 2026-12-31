@@ -148,6 +148,18 @@ local function checkRecipes(force)
             end
         end
     end
+    -- The Necromancy Skillcape (SPEC M5): no skull, only the level, like the game's own skillcape perks.
+    local cape = config.skillcape.recipe
+    local unlocked, why = game.recipeUnlocked(cape)
+    local state = unlocked == nil and ("unreadable: " .. tostring(why))
+        or string.format("level %d of %d, unlocked %s", level, config.skillcape.level, tostring(unlocked))
+    if recipeSeen.skillcape ~= state or force then say("recipe gate: skillcape: " .. state) end
+    recipeSeen.skillcape = state
+    if unlocked ~= nil and rules.skillcapeReady(level, unlocked) then
+        local ok, err = game.unlockRecipe(cape)
+        say("recipe gate: skillcape" .. (ok and ": UNLOCKED" or (": unlock FAILED, " .. tostring(err))))
+        recipeSeen.skillcape = nil
+    end
 end
 
 local function resetWorld()
@@ -1277,6 +1289,16 @@ function commands.probefns(arg)
     for _, l in ipairs(lines) do say("  " .. l) end
 end
 function commands.recipegate() checkRecipes(true) end    -- logs every recipe's state now
+-- Test tools (P29, throwaway characters only): "trimcape" grants the trimmed Skillcape's recipe, which has no rule of
+-- its own yet (step 2); "forgetcape" takes the plain one away again so the gate can grant it anew.
+function commands.trimcape()
+    local ok, err = game.unlockRecipe(config.skillcape.trimmedRecipe)
+    say("trimcape: " .. (ok and "unlocked" or ("FAILED, " .. tostring(err))))
+end
+function commands.forgetcape()
+    local ok, err = game.forgetRecipe(config.skillcape.recipe)
+    say("forgetcape: " .. (ok and "forgotten" or ("FAILED, " .. tostring(err))))
+end
 -- Test tool, throwaway characters only: "forgetrecipe" takes the goblin recipe out of what you've learned.
 function commands.forgetrecipe(arg)
     local row = roster.byId(arg or "goblin_warrior")

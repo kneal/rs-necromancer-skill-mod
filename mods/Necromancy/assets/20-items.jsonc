@@ -631,5 +631,36 @@
       "DataTable": "/Game/Gameplay/Items/Consumables/DT_Consumable_Montages.DT_Consumable_Montages",
       "RowName": "Necromancy_Summon"
     }
+  },
+  // The Necromancy Skillcape (SPEC M5, Neal 2026-12-31), plain and trimmed. Step 1: clones of the game's Runecrafting
+  // capes, keeping their look (mesh data, icon) until our own is made (step 3). Fields read from the game's cooked
+  // ITEM_Cape_Skillcape_Runecrafting (probes/08-recipe-unlocks.md): we clear its worn effect (double runes) and its
+  // wear rule (the Runecrafting 99 perk), and give ours. Our bonus (minions last longer) is our own code (step 4).
+  // $WearableBridge: RuneSchema's enrolment of a cloned wearable (assets.schema.json).
+  "/Game/RuneSchema/Necromancy/Items/necromancy_skillcape.necromancy_skillcape": {
+    "$Clone": "/Game/Gameplay/Character/Player/Equipment/Cape/ITEM_Cape_Skillcape_Runecrafting.ITEM_Cape_Skillcape_Runecrafting",
+    "$WearableBridge": true,
+    "PersistenceID": "uCsZnhG9_8qnpVDKPuRBIQ",
+    "InternalName": "necromancy_skillcape",
+    "Name": "Necromancy Cape",
+    "FlavourText": "Congratulations! Reaching level 99 in Necromancy is an astonishing feat. Wear this cape with pride.",
+    "GrantedEffects": [],
+    "SkillPerkRequiredToEquip": null,
+    "BuffDatas": [
+      { "Title": "Special Effect", "Description": "While worn, your minions last 25% longer." }
+    ]
+  },
+  "/Game/RuneSchema/Necromancy/Items/necromancy_skillcape_trimmed.necromancy_skillcape_trimmed": {
+    "$Clone": "/Game/Gameplay/Character/Player/Equipment/Cape/ITEM_Cape_Trimmed_Skillcape_Runecrafting.ITEM_Cape_Trimmed_Skillcape_Runecrafting",
+    "$WearableBridge": true,
+    "PersistenceID": "_Px8tHdSuoasTYsU_rjw3Q",
+    "InternalName": "necromancy_skillcape_trimmed",
+    "Name": "Necromancy Cape (Trimmed)",
+    "FlavourText": "Congratulations! Reaching level 99 in Necromancy is an astonishing feat. Wear this cape with pride.",
+    "GrantedEffects": [],
+    "SkillPerkRequiredToEquip": null,
+    "BuffDatas": [
+      { "Title": "Special Effect", "Description": "While worn, your minions last 25% longer." }
+    ]
   }
 }

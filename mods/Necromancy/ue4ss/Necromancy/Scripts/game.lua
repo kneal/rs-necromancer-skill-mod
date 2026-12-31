@@ -2558,6 +2558,15 @@ function M.recipeState(key, skullPath)
     end
     return picked, unlocked
 end
+-- Whether a recipe of ours is learned (the Skillcape's, which needs no skull). Returns a boolean, or nil and why.
+function M.recipeUnlocked(key)
+    local prog, recipe = progress(), M.recipeObject(key)
+    if not prog then return nil, "no ProgressComponent" end
+    if not recipe then return nil, "recipe " .. key .. " not found" end
+    local unlocked = safe(function() return prog:IsRecipeUnlocked(recipe) end, nil)
+    if type(unlocked) ~= "boolean" then return nil, "unreadable" end
+    return unlocked
+end
 -- Grants the recipe the game's own way. Returns true once IsRecipeUnlocked says so, or nil and why.
 function M.unlockRecipe(key)
     local prog, recipe = progress(), M.recipeObject(key)

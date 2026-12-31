@@ -449,6 +449,50 @@ def test_a_skull_recipe_is_ready_once_found_and_good_enough(mods, level, picked,
     assert mods["rules"].recipeReady(level, 2, picked, unlocked) is ready
 
 
+# ---------------------------------------------------------------- the Necromancy Skillcape (SPEC M5, Neal 2026-12-31)
+
+@pytest.mark.parametrize("level,unlocked,ready", [
+    (99, False, True),     # level 99: grant it
+    (98, False, False),    # not yet
+    (99, True, False),     # already has it
+])
+def test_the_skillcape_recipe_is_ready_at_the_skillcape_level(mods, level, unlocked, ready):
+    assert mods["config"].skillcape["level"] == 99
+    assert mods["rules"].skillcapeReady(level, unlocked) is ready
+
+
+def test_the_skillcapes_are_free_mystic_forge_recipes_for_our_own_capes():
+    import sys
+    sys.path.insert(0, str(SCRIPTS.parents[3].parent / "tools"))
+    import dw
+    recipes, _ = dw.load_jsonc(SCRIPTS.parents[2] / "recipes" / "20-skillcape.jsonc")
+    items, _ = dw.load_jsonc(SCRIPTS.parents[2] / "assets" / "20-items.jsonc")
+    assert len(recipes) == 2
+    for key, recipe in recipes.items():
+        assert recipe["Unlock"] is False                 # our gate grants the plain one at 99
+        assert recipe["AddTo"] == [{"Table": "DT_CraftingStationsDataTable", "Row": "MysticForge",
+                                    "Category": "Enchanted Capes"}]
+        props = recipe["Properties"]
+        assert props["ItemsConsumed"] == []              # free, like the game's capes
+        (made,) = props["ItemsCreated"]
+        item = items[made["ItemData"]]
+        assert "/Cape/ITEM_Cape_" in item["$Clone"] and "Skillcape" in item["$Clone"]
+        assert item["GrantedEffects"] == []              # not the donor's bonus
+        assert item["SkillPerkRequiredToEquip"] is None  # not the donor skill's 99 perk
+        assert "Necromancy" in item["Name"]
+
+
+def test_the_skillcape_perk_sits_at_the_skillcape_level(mods):
+    import sys
+    sys.path.insert(0, str(SCRIPTS.parents[3].parent / "tools"))
+    import dw
+    skills, _ = dw.load_jsonc(SCRIPTS.parents[2] / "skills" / "10-necromancy.jsonc")
+    skill = skills["NewSkills"]["Necromancy"]
+    perks = [p for p in skill["Perks"] if p.get("Id") == "Skillcape"]
+    assert len(perks) == 1 and perks[0]["Level"] == mods["config"].skillcape["level"]
+    assert "Necromancy Skillcape" in perks[0]["Description"]
+
+
 # ---------------------------------------------------------------- on-screen warnings (M3 P24)
 
 @pytest.mark.parametrize("pl,level", [(1, 1), (2, 10), (3, 20), (7, 80)])

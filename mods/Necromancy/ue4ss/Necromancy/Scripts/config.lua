@@ -129,6 +129,9 @@ return {
     hordeLimit = 10,
     -- The recipe gate (M5): how often to check for skull recipes you've earned, in seconds.
     recipeCheckSeconds = 5,
+    -- The Necromancy Skillcape (SPEC M5, Neal 2026-12-31): the recipe gate grants the plain cape's recipe at this level,
+    -- as the game's level-99 skillcape perks do. Keys are recipes/20-skillcape.jsonc's. The trimmed one is step 2.
+    skillcape = { level = 99, recipe = "RECIPE_Necromancy_Skillcape", trimmedRecipe = "RECIPE_Necromancy_TrimmedSkillcape" },
     -- selftest roster: the 3 goblins appear this far ahead (metres), and the fight is cut off after this long (seconds).
     rosterFightM = 8,
     rosterFightSeconds = 40,

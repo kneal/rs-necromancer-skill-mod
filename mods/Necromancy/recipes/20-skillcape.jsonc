@@ -1,0 +1,33 @@
+// The Necromancy Skillcape (SPEC M5, Neal 2026-12-31): plain and trimmed, at the Mystic Forge with the game's own
+// skillcapes. Read from the game's cooked files (probes/08-recipe-unlocks.md): their recipes cost nothing and sit in
+// DT_CraftingStationsDataTable row MysticForge under the label "Enchanted Capes" (ST_Crafting
+// Category.Enchanted.Capes). Whether our Category joins that tab or makes a second one of the same name is P29's
+// question. Placed but not granted: the recipe gate (app.lua checkRecipes, rules.skillcapeReady) grants the plain cape
+// at config.skillcape.level, as the game's skillcape perk does. The trimmed one waits for step 2.
+// PersistenceIDs from `make new-id`.
+{
+  "RECIPE_Necromancy_Skillcape": {
+    "PersistenceID": "Hs23hUxuITV7Kq3VisEemA",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "MysticForge", "Category": "Enchanted Capes" }],
+    "Properties": {
+      "ItemsConsumed": [],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_skillcape.necromancy_skillcape", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+  "RECIPE_Necromancy_TrimmedSkillcape": {
+    "PersistenceID": "M2HF44EaG2NpKQzZx_tTqg",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "MysticForge", "Category": "Enchanted Capes" }],
+    "Properties": {
+      "ItemsConsumed": [],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_skillcape_trimmed.necromancy_skillcape_trimmed", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  }
+}

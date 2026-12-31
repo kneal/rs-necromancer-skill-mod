@@ -43,6 +43,11 @@ function M.recipeReady(level, powerLevel, pickedUpSkull, alreadyUnlocked)
     return not alreadyUnlocked and pickedUpSkull == true and level >= M.levelForPower(powerLevel)
 end
 
+-- The Skillcape's recipe is granted at the skillcape level, like the game's own skillcape perks.
+function M.skillcapeReady(level, alreadyUnlocked)
+    return not alreadyUnlocked and level >= config.skillcape.level
+end
+
 -- Second Chance: the chance grows evenly from level 1 to 99.
 function M.raiseChance(level)
     local t = (math.max(1, math.min(99, level)) - 1) / 98

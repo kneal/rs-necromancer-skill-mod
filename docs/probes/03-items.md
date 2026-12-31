@@ -365,3 +365,13 @@ RuneSchema `blueprints.md`, `buildings.md`, `STATIONS-AND-RECIPES.md` and `Drago
   the built altar (slab on two carved pillars, rubble between, pointed gravestone with a skull relief, a skull,
   white candles with green flames, round platform, green pentagram seal); only the text went to SpriteCook.
   **P28 passes: the Ossuary Altar is done.**
+
+## P29: the Necromancy Skillcape, step 1 (built 2026-12-31)
+
+Plain and trimmed capes as RuneSchema clones of the game's Runecrafting capes (their look, for now), our names and text,
+the donor's worn effect and its Runecrafting-99 wear rule cleared (`GrantedEffects: []`, `SkillPerkRequiredToEquip:
+null`), `$WearableBridge: true`. Free recipes at the Mystic Forge under "Enchanted Capes", `Unlock: false`; the recipe
+gate grants the plain one at level 99 (`recipe gate: skillcape: ...`), `trimcape` grants the trimmed one for this test.
+A level-99 perk "Necromancy Skillcape" on the skill page. Unknowns: whether `null` clears an object field; whether our
+"Enchanted Capes" joins the game's tab or makes a second; whether the clone equips and shows on the character; whether
+the craft logs our Necromancy XP (it shouldn't matter, the game gives capes 0).
