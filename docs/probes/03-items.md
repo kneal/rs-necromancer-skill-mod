@@ -350,3 +350,10 @@ RuneSchema `blueprints.md`, `buildings.md`, `STATIONS-AND-RECIPES.md` and `Drago
   - **Unknowns:** whether four new tabs all show (P10 showed one new tab on the workbench); whether the hidden stove
     still blocks (its collision is the class default, as the game's sets none); the Cooking Bench's buff event
     (delicious food) on our crafts, expected harmless; the look-at name.
+- **Run 2 result (2026-12-31, Tester): crafting passes (Neal).** Loaded clean (`buildings loaded=1 created=1
+  errors=0`, `recipes placed=35 errors=0`). Opening the altar shows the ordinary crafting screen, and crafting works:
+  `crafted: RSRecipe_RECIPE_Necromancy_Soulbearer_Goblin_... x1 (result 0) <- goblin_warrior soulbearer skull`.
+  Only the Brynmoor tab shows, as expected: Tester has picked up goblin skulls only, so the recipe gate unlocks the
+  four goblin recipes and nothing else, and a tab with no unlocked recipe stays hidden. Still open: a second tab
+  (pick up a skull from another region), whether the stove or flames show, whether it blocks, the look-at name,
+  and whether it persists after a reload.
