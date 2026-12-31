@@ -3,7 +3,14 @@
   "assets": [
     {
       "file": "T_Icon_Building_OssuaryAltar.png",
-      "label": "Ossuary Altar build-menu icon (left of two; gpt-image-2.5-sunburst, 1024 cropped and shrunk to 256)",
+      "label": "Ossuary Altar build-menu icon, v2: described from the built altar (Neal picked the first of two, 2026-12-31; gpt-image-2.5-sunburst, 1024 cropped and shrunk to 256)",
+      "asset_id": "bfc4484c-79e3-450c-a0e4-bd5302bf9679",
+      "source_sha12": "0259a7ed31ea",
+      "sha12": "7b1705bada49"
+    },
+    {
+      "file": null,
+      "label": "v1, replaced: a generic gothic altar (not like the built one)",
       "asset_id": "d9d31513-9ebe-4262-b02e-cd4b3339cc3e",
       "source_sha12": "c00bb07ed418",
       "sha12": "422f1ca92717"
