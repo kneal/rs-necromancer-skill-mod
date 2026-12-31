@@ -481,6 +481,11 @@ def test_the_skillcapes_are_free_mystic_forge_recipes_for_our_own_capes():
         assert item["GrantedEffects"] == []              # not the donor's bonus
         assert item["SkillPerkRequiredToEquip"] is None  # not the donor skill's 99 perk
         assert "Necromancy" in item["Name"]
+        # our own look (P29 step 3): our cooked mesh data, one per body, plain or trimmed to match the cape
+        trim = "_Trim" if "trimmed" in made["ItemData"] else ""
+        for body in ("Male", "Female"):
+            name = f"DA_Necromancy_Skillcape{trim}_MeshData_{body}"
+            assert item[f"{body}MeshData"] == f"/Game/Mods/Necromancy/Capes/{name}.{name}"
 
 
 def test_the_skillcape_perk_sits_at_the_skillcape_level(mods):

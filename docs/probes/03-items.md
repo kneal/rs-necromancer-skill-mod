@@ -390,4 +390,13 @@ the craft logs our Necromancy XP (it shouldn't matter, the game gives capes 0).
   the Mystic Forge, +2 melee, ranged and magic defence each, craft and wear; `trimcape: unlocked`; `assets errors=0`,
   `recipes placed=37 errors=0`. Left for step 3: the look (still Runecrafting's symbol); Neal: black, our symbol, white
   and green trim.
+- **Step 3, our look (built 2026-12-31).** Our textures (art/capes/necromancy_cape.py: black cloth, our skill icon as the
+  symbol with a green glow; plain: bone-white border, thin green line; trimmed: green border with bone-white chevrons;
+  our own normal and ORM maps, since the game's carry the Runecrafting symbol's relief) in the layout measured from the
+  Runecrafting cape's colour map. Cooked MI_Necromancy_Skillcape(_Trim)_01, parent the game's
+  /Game/Materials/Character/Garment/M_Cape_TwoSided by path (texture parameters only, no shaders of its own: 162-byte
+  export), and four WearableEquipmentMeshData (stubbed from the usmap) naming the game's cape models; the items name
+  them. Decoded with the game's usmap; the parent and both models exist in the game's files. Unknowns: whether the
+  parent accepts our parameters at runtime (our ExpressionGUIDs differ from the game's), and how well the measured
+  layout lines up on the model. The bag icon is still Runecrafting's.
 

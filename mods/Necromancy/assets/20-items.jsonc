@@ -632,8 +632,8 @@
       "RowName": "Necromancy_Summon"
     }
   },
-  // The Necromancy Skillcape (SPEC M5, Neal 2026-12-31), plain and trimmed. Step 1: clones of the game's Runecrafting
-  // capes, keeping their look (mesh data, icon) until our own is made (step 3). Fields read from the game's cooked
+  // The Necromancy Skillcape (SPEC M5, Neal 2026-12-31), plain and trimmed: clones of the game's Runecrafting capes,
+  // with our own mesh data since step 3 (the bag icon is still the donor's). Fields read from the game's cooked
   // ITEM_Cape_Skillcape_Runecrafting (probes/08-recipe-unlocks.md): we clear its worn effect (double runes) and its
   // wear rule (the Runecrafting 99 perk), and give ours. Our bonus (minions last longer) is our own code (step 4).
   // $WearableBridge: RuneSchema's enrolment of a cloned wearable (assets.schema.json).
@@ -642,6 +642,9 @@
     "$WearableBridge": true,
     "PersistenceID": "uCsZnhG9_8qnpVDKPuRBIQ",
     "InternalName": "necromancy_skillcape",
+    // Our own look (P29 step 3, unreal/Scripts/make_skillcape.py): the game's cape model, our material and textures.
+    "MaleMeshData": "/Game/Mods/Necromancy/Capes/DA_Necromancy_Skillcape_MeshData_Male.DA_Necromancy_Skillcape_MeshData_Male",
+    "FemaleMeshData": "/Game/Mods/Necromancy/Capes/DA_Necromancy_Skillcape_MeshData_Female.DA_Necromancy_Skillcape_MeshData_Female",
     // P29 run 1: the clone showed +0 defence (Neal); naming the donor's stats row outright gave +2 like the game's (run 2):
     // DT_WearableEquipment Cape_Runecrafting is Defense 2, as Cape_Attack (decoded with the usmap).
     "WearableEquipmentDataTableRowHandle": {
@@ -661,6 +664,9 @@
     "$WearableBridge": true,
     "PersistenceID": "_Px8tHdSuoasTYsU_rjw3Q",
     "InternalName": "necromancy_skillcape_trimmed",
+    // Our own look (P29 step 3, unreal/Scripts/make_skillcape.py): the game's cape model, our material and textures.
+    "MaleMeshData": "/Game/Mods/Necromancy/Capes/DA_Necromancy_Skillcape_Trim_MeshData_Male.DA_Necromancy_Skillcape_Trim_MeshData_Male",
+    "FemaleMeshData": "/Game/Mods/Necromancy/Capes/DA_Necromancy_Skillcape_Trim_MeshData_Female.DA_Necromancy_Skillcape_Trim_MeshData_Female",
     // The trimmed donor names the same stats row (decoded); named outright since P29 run 2 fixed the plain cape's +0.
     "WearableEquipmentDataTableRowHandle": {
       "DataTable": "/Game/Gameplay/Character/Player/Equipment/DT_WearableEquipment.DT_WearableEquipment",

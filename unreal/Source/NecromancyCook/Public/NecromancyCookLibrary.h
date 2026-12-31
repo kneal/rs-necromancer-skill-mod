@@ -6,6 +6,7 @@
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "FollowerDataAsset.h"
 #include "BuildingPieceData.h"
+#include "WearableStubs.h"
 #include "Engine/Blueprint.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInterface.h"
@@ -41,6 +42,25 @@ public:
 		Asset->DerivedData = TSoftObjectPtr<UObject>(FSoftObjectPath(DerivedDataPath));
 		Asset->DisplayIcon = TSoftObjectPtr<UObject>(FSoftObjectPath(IconPath));
 		Asset->MarkPackageDirty();
+	}
+
+	// A cape's mesh data (P29 step 3): the game's cape model and our material, by path (the model can't be loaded here).
+	UFUNCTION(BlueprintCallable, Category = "Necromancy")
+	static void SetWearableMeshData(UWearableEquipmentMeshData* Asset, const FString& MeshPath, const FString& MaterialPath)
+	{
+		if (!Asset) return;
+		Asset->SoftSkeletalMesh = TSoftObjectPtr<UObject>(FSoftObjectPath(MeshPath));
+		Asset->Materials = { TSoftObjectPtr<UObject>(FSoftObjectPath(MaterialPath)) };
+		Asset->MarkPackageDirty();
+	}
+
+	UFUNCTION(BlueprintCallable, Category = "Necromancy")
+	static FString DescribeWearableMeshData(const UWearableEquipmentMeshData* Asset)
+	{
+		if (!Asset) return TEXT("none");
+		FString Mats;
+		for (const TSoftObjectPtr<UObject>& M : Asset->Materials) Mats += M.ToSoftObjectPath().ToString() + TEXT(" ");
+		return FString::Printf(TEXT("mesh=%s materials=%s"), *Asset->SoftSkeletalMesh.ToSoftObjectPath().ToString(), *Mats);
 	}
 
 	// The stability row, as on the game's own pieces. Table is the editor's stand-in at the game table's path.
