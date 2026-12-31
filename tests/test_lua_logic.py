@@ -486,6 +486,8 @@ def test_the_skillcapes_are_free_mystic_forge_recipes_for_our_own_capes():
         for body in ("Male", "Female"):
             name = f"DA_Necromancy_Skillcape{trim}_MeshData_{body}"
             assert item[f"{body}MeshData"] == f"/Game/Mods/Necromancy/Capes/{name}.{name}"
+        icon = f"T_Icon_Necromancy_Skillcape{trim}"                   # our own bag icon (art/capes/cape_icons.py)
+        assert item["Icon"] == f"/Game/Mods/Necromancy/UI/Icons/{icon}.{icon}"
 
 
 def test_the_skillcape_perk_sits_at_the_skillcape_level(mods):

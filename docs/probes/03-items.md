@@ -399,4 +399,8 @@ the craft logs our Necromancy XP (it shouldn't matter, the game gives capes 0).
   them. Decoded with the game's usmap; the parent and both models exist in the game's files. Unknowns: whether the
   parent accepts our parameters at runtime (our ExpressionGUIDs differ from the game's), and how well the measured
   layout lines up on the model. The bag icon is still Runecrafting's.
+- **Step 3 result (2026-12-31, Tester): the capes pass (Neal: "I like the capes, they look good").** Worn, the plain
+  cape shows black cloth, the bone-white border and our skull on the back (screenshot): the game's parent takes our
+  instance's textures. Neal: the bag icons should look like our capes. Since: our own icons, drawn from each cape's
+  colour map onto a cape shape in the game's icon framing (art/capes/cape_icons.py).
 

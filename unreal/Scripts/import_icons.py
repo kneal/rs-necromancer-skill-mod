@@ -38,6 +38,9 @@ ICONS = {
     "art/icons/spells/T_Skill_Necromancy_FourthMinion.png": "T_Skill_Necromancy_FourthMinion",
     # the Ossuary Altar's build-menu picture (SpriteCook, Neal chose it 2026-12-31; art/icons/spritecook-assets.json)
     "art/icons/T_Icon_Building_OssuaryAltar.png": "T_Icon_Building_OssuaryAltar",
+    # the Skillcapes' bag icons, drawn from our own cape textures (art/capes/cape_icons.py; Neal 2026-12-31)
+    "art/capes/T_Icon_Necromancy_Skillcape.png": "T_Icon_Necromancy_Skillcape",
+    "art/capes/T_Icon_Necromancy_Skillcape_Trim.png": "T_Icon_Necromancy_Skillcape_Trim",
 }
 
 tasks = []
