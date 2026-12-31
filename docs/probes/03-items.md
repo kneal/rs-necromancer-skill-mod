@@ -403,4 +403,6 @@ the craft logs our Necromancy XP (it shouldn't matter, the game gives capes 0).
   cape shows black cloth, the bone-white border and our skull on the back (screenshot): the game's parent takes our
   instance's textures. Neal: the bag icons should look like our capes. Since: our own icons, drawn from each cape's
   colour map onto a cape shape in the game's icon framing (art/capes/cape_icons.py).
+- **Bag icons (installed 2026-12-31): pass (Neal: "everything looks great").** Step 3 is done. Left: step 2 (when the
+  trimmed cape unlocks; `trimcape` grants it for now) and step 4 (the worn bonus; the tooltip already promises it).
 
