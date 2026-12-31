@@ -6,9 +6,11 @@
 // at config.skillcape.level, as the game's skillcape perk does. The trimmed one waits for step 2.
 // PersistenceIDs from `make new-id`.
 {
+  // P29 run 1: "Enchanted Capes" made a second tab of the same name (Neal). Run 2 tries the game label's string-table
+  // key on the plain cape only; the trimmed one keeps the display text, to compare.
   "RECIPE_Necromancy_Skillcape": {
     "PersistenceID": "Hs23hUxuITV7Kq3VisEemA",
-    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "MysticForge", "Category": "Enchanted Capes" }],
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "MysticForge", "Category": "Category.Enchanted.Capes" }],
     "Properties": {
       "ItemsConsumed": [],
       "ItemsCreated": [
