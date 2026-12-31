@@ -2290,7 +2290,18 @@ function commands.stopselftest()
     run_.i = #run_.steps + 1
     say("selftest: stopped")
 end
+-- Enemies a selftest spawned must not outlive it (2026-12-31): after a failed rites run (Tester died), its 3 goblins
+-- kept chasing Tester for half an hour, in ruins, and the game crashed during the next run.
+local function removeLeftoverEnemies()
+    local removed = 0
+    for _, a in ipairs(lastEnemies) do
+        if game.exists(a) and not game.isDead(a) and game.remove(a) then removed = removed + 1 end
+    end
+    lastEnemies = {}
+    if removed > 0 then say("selftest: removed " .. removed .. " leftover enemies") end
+end
 local function finishSelftest()
+    removeLeftoverEnemies()
     say(string.format("selftest: done in %.0f s: %d passed, %d failed%s%s", now - run_.started, run_.passes, run_.fails,
         run_.fails > 0 and (" (" .. table.concat(run_.failed, "; ") .. ")") or "",
         (run_.looks or 0) > 0 and (", " .. run_.looks .. " to check on screen") or ""))
