@@ -38,6 +38,9 @@ return {
 
     -- How often app.lua runs its upkeep, and how long a summon may take to appear (P4: under 1.5 s).
     tickMs = 250,
+    -- The test commands in command.txt (selftest, meal, skulls, enemies ...). On in the repo; tools/release.py turns
+    -- this off in the release build (M6, Neal 2026-12-31), where they would be cheats. Keep it on one line like this.
+    debugCommands = true,
     -- Scout (SPEC 2, P19): how far you can send a minion. Keep it well inside leashM.
     scoutRangeM = 40,
     -- Close enough to the spot to count as there.

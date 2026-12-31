@@ -2296,13 +2296,15 @@ end
 local function tick()
     now = now + config.tickMs / 1000
 
-    local stamp, name, arg = readCommand()
-    if lastStamp == nil then
-        lastStamp = stamp or "0"              -- a command left over from last session never runs
-    elseif stamp and stamp ~= lastStamp then
-        lastStamp = stamp
-        run(name, arg ~= "" and arg or nil)
-        if stopped then return end            -- the reload command replaced this copy
+    if config.debugCommands then              -- off in the release build (tools/release.py)
+        local stamp, name, arg = readCommand()
+        if lastStamp == nil then
+            lastStamp = stamp or "0"          -- a command left over from last session never runs
+        elseif stamp and stamp ~= lastStamp then
+            lastStamp = stamp
+            run(name, arg ~= "" and arg or nil)
+            if stopped then return end        -- the reload command replaced this copy
+        end
     end
 
     if not rowsQuiet then rowsQuiet = game.quietRows(messages.levelBonus()) end        -- before the world, so before the character
@@ -2465,7 +2467,11 @@ game.hookItemUse()
 game.hookAudioItemUse()
 game.hookCrafts()
 game.watchNotifications()
-say("loaded (M4 spells; commands: status, skill, dismiss, enemy, boss, friends, scout, bless, triple, rupture, hurt [health|kill], buffs, trace, xp <amount>, tough, dragon, weapon, staff, axe, logs, rows, warn [1-4|fixed], runes, luck, items, probeuse, summondelay <s>, dropall, reload, station [workbench|altar|ossuary|crate])")
+if config.debugCommands then
+    say("loaded (debug build; test commands in command.txt: status, skill, dismiss, selftest <name>, meal, skulls, enemies <n>, reload and more)")
+else
+    say("loaded (release build: test commands off)")
+end
 host.loop(config.tickMs, function()
     local ok, err = pcall(tick)
     if not ok then fail("tick", err) end

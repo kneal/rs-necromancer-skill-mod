@@ -1,0 +1,8 @@
+# ruff settings for our own Python (M6, 2026-12-31). Run through `python tools/lint.py`.
+line-length = 120
+# Copied from ../dungeon-crawler-carl and read-only in this project (CLAUDE.md).
+extend-exclude = ["tools/dw.py", "tests/test_dw.py", "dist", "unreal/Intermediate", "unreal/Saved"]
+
+[lint]
+# pyflakes, pycodestyle errors and warnings, bugbear.
+select = ["E", "F", "W", "B"]
