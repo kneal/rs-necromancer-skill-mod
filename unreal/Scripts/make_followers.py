@@ -69,6 +69,12 @@ FOLLOWERS = {
         "gOjhBhQLS15Xe9zhHOMX-A",
         "/Game/Gameplay/AI/Ensouled/GarouBerserker/BP_AI_MediumBeast_Ensouled_Character.BP_AI_MediumBeast_Ensouled_Character_C",
         3, 180.0),
+    # The Garou thane, a test only (Neal, 2026-12-31: "try and summon one to test what happens"). The world class; the
+    # only Ensouled thane is the Garou King boss. Power 4: the highest its spawn rows use (1 Rare, 4 Legendary).
+    "DA_Necromancy_Follower_GarouThane": (
+        "R-nU7sGV_pQRpxMSsdsakQ",
+        "/Game/Gameplay/AI/BeastFaction/ThaneBeast/BP_AI_ThaneBeast_Character.BP_AI_ThaneBeast_Character_C",
+        4, 180.0),
     "DA_Necromancy_Follower_GarouRunt": (
         "miPqO3uZEIQa-f4h8K0zyw",
         "/Game/Gameplay/AI/BeastFaction/MediumBeast/RuntVariant/BP_AI_MediumBeast_Runt_Character.BP_AI_MediumBeast_Runt_Character_C",

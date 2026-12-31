@@ -177,6 +177,13 @@ local rows = {
         class = "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MagicSkeleton/BP_AI_SkeletalNecromancer_Character.BP_AI_SkeletalNecromancer_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_SkeletonNecromancer.DA_Necromancy_Follower_SkeletonNecromancer",
     },
+    -- The Garou thane, a test only (2026-12-31): Neal decides whether it joins after seeing it. Tests: big garou_thane,
+    -- selftest roster garou_thane. Power 4 from its spawn rows; the world class (no Ensouled thane but the King).
+    {
+        id = "garou_thane", name = "Garou Thane", powerLevel = 4, role = "melee", enabled = false,
+        class = "/Game/Gameplay/AI/BeastFaction/ThaneBeast/BP_AI_ThaneBeast_Character.BP_AI_ThaneBeast_Character_C",
+        follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_GarouThane.DA_Necromancy_Follower_GarouThane",
+    },
     -- M5 roster batch (2026-12-28): candidates for `selftest roster`, off until they pass and get items. The wild class is
     -- what corpses and drops go by; the follower may be the Ensouled version. Power levels: the most common in the
     -- game's spawn tables (hatchlings: tune). Names are the game's own where selftest roster logged them (2026-12-28). Raven and vulture
