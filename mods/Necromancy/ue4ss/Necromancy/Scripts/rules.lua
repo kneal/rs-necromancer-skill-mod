@@ -48,6 +48,20 @@ function M.skillcapeReady(level, alreadyUnlocked)
     return not alreadyUnlocked and level >= config.skillcape.level
 end
 
+-- Is a Necromancy cape among the worn item paths? nil (the loadout couldn't be read) counts as no.
+function M.wearsSkillcape(wornPaths)
+    if type(wornPaths) ~= "table" then return false end
+    for _, worn in pairs(wornPaths) do
+        for _, cape in ipairs(config.skillcape.items) do
+            if worn == cape then return true end
+        end
+    end
+    return false
+end
+
+-- A minion's time with the cape's bonus, when worn. Not for copies.
+function M.withCape(seconds, wearing) return wearing and seconds * (1 + config.skillcape.longer) or seconds end
+
 -- Second Chance: the chance grows evenly from level 1 to 99.
 function M.raiseChance(level)
     local t = (math.max(1, math.min(99, level)) - 1) / 98

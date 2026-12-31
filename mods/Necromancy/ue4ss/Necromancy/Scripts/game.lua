@@ -2564,6 +2564,34 @@ function M.recipeState(key, skullPath)
     return picked, unlocked
 end
 -- Whether a recipe of ours is learned (the Skillcape's, which needs no skull). Returns a boolean, or nil and why.
+-- The worn items' paths (P29 step 4), read as RuneSchema's skill loader reads them (source/raw/src/Loader/
+-- DragonWildsSkillLoader.cpp, "Worn item paths"; helpers in include/SDK/Helper/EquipmentDelivery.h): the controller's
+-- LoadoutComponent, InventoryComponent:GetItemSlots, then Item:BP_GetItemData per slot. Slot i is ELoadoutSlot i
+-- (usmap: 3 = Cape). Returns { [slot] = path } or nil and why.
+function M.wornItems()
+    local pc = M.playerController()
+    local loadout = pc and safe(function() return pc.LoadoutComponent end, nil)
+    if not valid(loadout) then return nil, "no LoadoutComponent" end
+    local slots = safe(function() return loadout:GetItemSlots() end, nil)
+    if not slots then return nil, "GetItemSlots failed" end
+    local out = {}
+    local function read(i, item)    -- i counts from 1
+        if type(item) == "userdata" and item.get then item = safe(function() return item:get() end, item) end
+        if valid(item) then
+            local name = full(safe(function() return item:BP_GetItemData() end, nil)) or ""
+            out[i - 1] = name:match("%s(/.+)$") or name
+        end
+    end
+    -- A UFunction's array return reaches Lua as a plain table here (P29 step 4, 2026-12-31: ForEach was nil on it).
+    local ok, err = pcall(function()
+        if type(slots) == "table" then for i, item in ipairs(slots) do read(i, item) end
+        elseif slots.ForEach then slots:ForEach(read)
+        else error("GetItemSlots returned a " .. type(slots)) end
+    end)
+    if not ok then return nil, "reading the slots failed: " .. tostring(err) end
+    return out
+end
+
 function M.recipeUnlocked(key)
     local prog, recipe = progress(), M.recipeObject(key)
     if not prog then return nil, "no ProgressComponent" end

@@ -332,6 +332,26 @@ end
 
 -- Second Chance (SPEC 2): one try per corpse. A miss uses the corpse up; a minion that never appears doesn't.
 local refundRaise
+-- A new raised or summoned minion's time: its own, the level bonus, then the Skillcape's while worn (P29 step 4).
+-- Read when the minion is made; taking the cape off later doesn't shorten it.
+local function wearingSkillcape()
+    local worn, why = game.wornItems()
+    if not worn then say("skillcape: can't read what you wear (" .. tostring(why) .. "); no bonus") end
+    return rules.wearsSkillcape(worn)
+end
+local function minionSeconds(kind, row, level)
+    local base = kind == "raised" and rules.raiseSeconds(row) or rules.summonSeconds(row)
+    return rules.withCape(rules.withLevel(base, level), wearingSkillcape())
+end
+-- Test tool: "cape" lists what you wear, slot by slot, and whether the Skillcape's bonus is on.
+function commands.cape()
+    local worn, why = game.wornItems()
+    if not worn then return say("cape: can't read what you wear: " .. tostring(why)) end
+    local n = 0
+    for slot, path in pairs(worn) do n = n + 1; say(string.format("cape: slot %d: %s", slot, path)) end
+    say(string.format("cape: %d item(s) worn; Skillcape bonus %s", n, rules.wearsSkillcape(worn) and "ON" or "off"))
+end
+
 local nextRaiseFails = false  -- selftest "refund"
 local nextRaiseSure = false   -- test tool: the "luck" command
 
@@ -383,7 +403,7 @@ local function castRaise()
     end
     local failNow = nextRaiseFails   -- selftest "refund": as if the monster never appeared
     nextRaiseFails = false
-    enqueue({ row = row, kind = "raised", seconds = rules.withLevel(rules.raiseSeconds(row), level), giveUpAtOnce = failNow,
+    enqueue({ row = row, kind = "raised", seconds = minionSeconds("raised", row, level), giveUpAtOnce = failNow,
         onDone = function() giveXP("raise", row.powerLevel) end,
         onFail = function(reason) refundRaise(c, row, reason) end })
 end
@@ -410,7 +430,7 @@ local function useSkull(row)
     if not row.enabled then return refundSkull(row, "this monster can't be summoned in this version") end
     local refused = refusal(row, level)
     if refused then return refundSkull(row, refused) end
-    enqueue({ row = row, kind = "summoned", seconds = rules.withLevel(rules.summonSeconds(row), level),
+    enqueue({ row = row, kind = "summoned", seconds = minionSeconds("summoned", row, level),
         onDone = function() giveXP("summon", row.powerLevel) end,
         onFail = function(reason) game.warn(messages.skullKept(row.name)); refundSkull(row, reason) end })
 end
@@ -1790,6 +1810,33 @@ function scenarios.longlife()
     return steps
 end
 
+-- The Skillcape's bonus (P29 step 4): what you wear is readable, and a summoned goblin's time is its own with the
+-- level bonus, plus a quarter when a Necromancy cape is worn. Run it once with a cape on and once without.
+function scenarios.cape()
+    return {
+        dismissStep(),
+        function(c)
+            local worn, why = game.wornItems()
+            check("what you wear can be read", worn ~= nil, why)
+            c.wearing = rules.wearsSkillcape(worn)
+            say("selftest: info: wearing a Necromancy cape: " .. tostring(c.wearing))
+            local level, row = levelNow() or 1, roster.byId("goblin_warrior")
+            c.want = rules.withLevel(rules.summonSeconds(row), level) * (c.wearing and 1 + config.skillcape.longer or 1)
+            c.g = {}
+            enqueue({ row = row, kind = "skull", seconds = minionSeconds("summoned", row, level),
+                onDone = function(h) c.g.handle = h end, onFail = function(why_) c.g.fail = why_ end })
+        end,
+        { until_ = function(c) return c.g.handle or c.g.fail end, timeout = config.summonTimeoutSeconds + 3 },
+        function(c)
+            check("goblin appears", c.g.handle ~= nil, c.g.fail)
+            local m = c.g.handle and minions.get(registry, c.g.handle)
+            check(string.format("its time is %.1f s (%s)", c.want, c.wearing and "cape on: a quarter longer" or "no cape"),
+                m ~= nil and math.abs(m.seconds - c.want) < 0.01, m and string.format("%.1f s", m.seconds) or "no goblin")
+        end,
+        dismissStep(),
+    }
+end
+
 -- Second Chance's refund (2026-12-27): a goblin is killed in front of you, Second Chance is cast on it from code (the
 -- game hasn't taken runes for this one, so you end up 3 runes richer), and its summon is made to fail.
 function scenarios.refund()
@@ -1997,7 +2044,7 @@ function commands.selftest(arg)
     local names = first ~= "" and { first } or order
     local steps = {}
     for _, n in ipairs(names) do
-        if not scenarios[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry, player, building, guardedbuilding, drain, refund, rites, longlife, roster [id|power])") end
+        if not scenarios[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry, player, building, guardedbuilding, drain, refund, rites, longlife, cape, roster [id|power])") end
         table.insert(steps, function() say("selftest: --- " .. n); st = freshStats() end)
         append(steps, scenarios[n](param ~= "" and param or nil))
     end

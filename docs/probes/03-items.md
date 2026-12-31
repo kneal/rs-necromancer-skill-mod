@@ -405,4 +405,11 @@ the craft logs our Necromancy XP (it shouldn't matter, the game gives capes 0).
   colour map onto a cape shape in the game's icon framing (art/capes/cape_icons.py).
 - **Bag icons (installed 2026-12-31): pass (Neal: "everything looks great").** Step 3 is done. Left: step 2 (when the
   trimmed cape unlocks; `trimcape` grants it for now) and step 4 (the worn bonus; the tooltip already promises it).
+- **Step 4, the worn bonus (2026-12-31, Tester, level 99): passes by selftest.** game.wornItems reads the loadout as
+  RuneSchema's skill loader does (LoadoutComponent, InventoryComponent:GetItemSlots, Item:BP_GetItemData). Found: the
+  array comes back to Lua as a plain table, not a TArray (ForEach was nil). `cape` lists slot 0 head, 1 body, 2 legs,
+  **3 the cape** (`/Game/RuneSchema/Necromancy/Items/necromancy_skillcape_trimmed...`), 6 fire runes: slots are
+  ELoadoutSlot. `selftest cape` with the trimmed cape on: `PASS its time is 223.5 s (cape on: a quarter longer)`,
+  i.e. 178.8 s (goblin, level 99) x 1.25, set through the same minionSeconds as play. An earlier run with the loadout
+  unreadable fell back to 178.8 s and logged why: no bonus, no error. Not run in game: wearing no cape (unit tests).
 

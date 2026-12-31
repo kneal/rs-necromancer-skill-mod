@@ -131,7 +131,12 @@ return {
     recipeCheckSeconds = 5,
     -- The Necromancy Skillcape (SPEC M5, Neal 2026-12-31): the recipe gate grants the plain cape's recipe at this level,
     -- as the game's level-99 skillcape perks do. Keys are recipes/20-skillcape.jsonc's. The trimmed one is step 2.
-    skillcape = { level = 99, recipe = "RECIPE_Necromancy_Skillcape", trimmedRecipe = "RECIPE_Necromancy_TrimmedSkillcape" },
+    -- longer: worn, either cape makes new raised and summoned minions last this share longer (P29 step 4; not copies,
+    -- whose time is Triplicate's own). items: the capes' item paths (assets/20-items.jsonc).
+    skillcape = { level = 99, recipe = "RECIPE_Necromancy_Skillcape", trimmedRecipe = "RECIPE_Necromancy_TrimmedSkillcape",
+        longer = 0.25,
+        items = { "/Game/RuneSchema/Necromancy/Items/necromancy_skillcape.necromancy_skillcape",
+            "/Game/RuneSchema/Necromancy/Items/necromancy_skillcape_trimmed.necromancy_skillcape_trimmed" } },
     -- selftest roster: the 3 goblins appear this far ahead (metres), and the fight is cut off after this long (seconds).
     rosterFightM = 8,
     rosterFightSeconds = 40,

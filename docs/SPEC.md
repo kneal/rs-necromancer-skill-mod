@@ -629,7 +629,8 @@ from the [wiki list](https://dragonwilds.runescape.wiki/w/Monsters).
   by the skill (`SkillData.TrimmedCapeRecipe`, read from the game's SKILL_Runecrafting). The game's cape shape with the
   skill symbol on the back, in our colours: near-black cloth, soul-green trim, a bone-white Necromancy symbol. The
   game's mesh and maps by path only; our own colour texture. **Worn bonus: your minions' timers run 25% longer**
-  (in the game's style: "While worn, ..."). Game cape facts: probes/08-recipe-unlocks.md.
+  (in the game's style: "While worn, ..."), either cape, on top of the level bonus, for raised and summoned minions
+  made while it is worn (not Triplicate's copies, which have their own time). Game cape facts: probes/08-recipe-unlocks.md.
 A monster is enabled only when it spawns, follows, fights, uses its area attacks safely, dies, times
 out and leaves nothing after reload. Some won't work. Leave those `enabled = false` with a reason.
 

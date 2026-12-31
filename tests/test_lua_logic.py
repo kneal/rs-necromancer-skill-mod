@@ -461,6 +461,28 @@ def test_the_skillcape_recipe_is_ready_at_the_skillcape_level(mods, level, unloc
     assert mods["rules"].skillcapeReady(level, unlocked) is ready
 
 
+# The worn bonus (P29 step 4, Neal 2026-12-31): "While worn, your minions last 25% longer", either cape.
+def test_either_necromancy_cape_counts_as_worn(lua, mods):
+    rules, cape = mods["rules"], mods["config"].skillcape
+    assert len(cape["items"]) == 2
+    for path in cape["items"].values():
+        assert rules.wearsSkillcape(lua.table("/Game/Some/Helmet.Helmet", path)) is True
+    assert rules.wearsSkillcape(lua.table("/Game/Gameplay/Character/Player/Equipment/Cape/ITEM_Cape_Skillcape_Runecrafting.ITEM_Cape_Skillcape_Runecrafting")) is False
+    assert rules.wearsSkillcape(lua.table()) is False
+    assert rules.wearsSkillcape(None) is False          # the loadout can't be read: no bonus, never an error
+
+
+@pytest.mark.parametrize("wearing,seconds", [(True, 150), (False, 120)])
+def test_the_cape_makes_minions_last_a_quarter_longer(mods, wearing, seconds):
+    assert mods["config"].skillcape["longer"] == pytest.approx(0.25)
+    assert mods["rules"].withCape(120, wearing) == pytest.approx(seconds)
+
+
+def test_the_cape_and_the_level_bonus_stack(mods):
+    rules = mods["rules"]
+    assert rules.withCape(rules.withLevel(120, 99), True) == pytest.approx(178.8 * 1.25)
+
+
 def test_the_skillcapes_are_free_mystic_forge_recipes_for_our_own_capes():
     import sys
     sys.path.insert(0, str(SCRIPTS.parents[3].parent / "tools"))
