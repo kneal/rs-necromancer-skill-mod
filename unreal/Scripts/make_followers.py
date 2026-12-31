@@ -19,8 +19,8 @@ FOLLOWERS = {
         "/Game/Gameplay/AI/Ensouled/DragonGreen/BP_AI_DragonHatchlingGreen_Ensouled_Character.BP_AI_DragonHatchlingGreen_Ensouled_Character_C",
         5, 90.0),
     # The skeleton warrior, for Night of the Living Dead's horde (Neal, 2026-12-27). The class most of the game's spawn
-    # tables use (BP_AI_SkeletalWarrior_Character_C, 10 tables; asset list). No Ensouled skeleton exists. Lifetime is the
-    # horde's 3 minutes.
+    # tables use (BP_AI_SkeletalWarrior_Character_C, 10 tables; asset list). No Ensouled skeleton exists. Lifetime is
+    # the horde's 3 minutes.
     "DA_Necromancy_Follower_SkeletonWarrior": (
         "jJ0fLUDc5RgS1BwriR0YgQ",
         "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/BP_AI_SkeletalWarrior_Character.BP_AI_SkeletalWarrior_Character_C",
@@ -39,8 +39,9 @@ FOLLOWERS = {
         "uVSDfGaO-eXW3PjLwE-TYQ",
         "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MagicSkeleton/BP_AI_SkeletalNecromancer_Character.BP_AI_SkeletalNecromancer_Character_C",
         3, 180.0),
-    # M5 roster batch (2026-12-28): every allowed monster, tested by `selftest roster` before it gets items. Classes from
-    # the asset list; the Dark Altar's Ensouled class where one exists (not the Kot-Haar Ket's, which is Fuzan's minion).
+    # M5 roster batch (2026-12-28): every allowed monster, tested by `selftest roster` before it gets items. Classes
+    # from the asset list; the Dark Altar's Ensouled class where one exists (not the Kot-Haar Ket's, which is Fuzan's
+    # minion).
     "DA_Necromancy_Follower_GoblinArcher": (
         "8Yz96L7RMdyQKfNeoOd3dg",
         "/Game/Gameplay/AI/GoblinFaction/RangedGoblin/BP_AI_RangedGoblin_Character.BP_AI_RangedGoblin_Character_C",

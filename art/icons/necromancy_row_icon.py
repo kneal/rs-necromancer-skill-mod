@@ -28,7 +28,7 @@ def diamond(half, rough=0.0, seed=1):
     rnd = random.Random(seed)
     corners = [(CX, CY - half), (CX + half, CY), (CX, CY + half), (CX - half, CY)]
     points = []
-    for (x0, y0), (x1, y1) in zip(corners, corners[1:] + corners[:1]):
+    for (x0, y0), (x1, y1) in zip(corners, corners[1:] + corners[:1], strict=True):   # each corner to the next
         for i in range(14):
             u, off = i / 14, 0 if i == 0 else rnd.uniform(-rough, rough)
             x, y = x0 + (x1 - x0) * u, y0 + (y1 - y0) * u
@@ -53,15 +53,18 @@ def symbol():
 
 
 def build():
-    small = lambda m: m.resize((SIZE, SIZE), Image.LANCZOS)
+    def small(m):
+        return m.resize((SIZE, SIZE), Image.LANCZOS)
+
     outer, inner = small(diamond(HALF, 0.25, 1)), small(diamond(HALF - 6, 0.35, 2))
     out = Image.new("RGBA", (SIZE, SIZE), GLOW + (0,))
     for radius, strength in ((10, 0.45), (4, 0.6)):
         layer = Image.new("RGBA", (SIZE, SIZE), GLOW + (0,))
-        layer.putalpha(outer.filter(ImageFilter.GaussianBlur(radius)).point(lambda v: int(v * strength)))
+        layer.putalpha(outer.filter(ImageFilter.GaussianBlur(radius)).point(lambda v, f=strength: int(v * f)))
         out = Image.alpha_composite(out, layer)
-    edge = ImageChops.multiply(inner, ImageChops.invert(inner).filter(ImageFilter.GaussianBlur(4)))   # light off the frame
-    for colour, m in ((FRAME, outer), (FILL, inner), (FRAME, edge.point(lambda v: int(v * 0.6))), (SYMBOL, small(symbol()))):
+    edge = ImageChops.multiply(inner, ImageChops.invert(inner).filter(ImageFilter.GaussianBlur(4)))   # light off frame
+    for colour, m in ((FRAME, outer), (FILL, inner), (FRAME, edge.point(lambda v: int(v * 0.6))),
+                      (SYMBOL, small(symbol()))):
         layer = Image.new("RGBA", (SIZE, SIZE), colour + (0,))
         layer.putalpha(m)
         out = Image.alpha_composite(out, layer)

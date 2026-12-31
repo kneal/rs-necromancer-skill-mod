@@ -2,6 +2,9 @@
 
 These modules must never touch Unreal; only game.lua does. Numbers come from SPEC section 3 and 4.
 """
+import json
+import re
+from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -9,6 +12,12 @@ import pytest
 lupa = pytest.importorskip("lupa.lua54")
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "mods" / "Necromancy" / "ue4ss" / "Necromancy" / "Scripts"
+MOD_ROOT = Path(__file__).resolve().parents[1] / "mods" / "Necromancy"
+
+
+def read_jsonc(rel):
+    """A data file of the mod (path from mods/Necromancy), with its whole-line // comments removed."""
+    return json.loads(re.sub(r"^\s*//.*$", "", (MOD_ROOT / rel).read_text(encoding="utf-8"), flags=re.M))
 
 
 @pytest.fixture
@@ -128,9 +137,7 @@ def test_a_raise_that_never_appears_gives_the_corpse_back(lua, mods):
 # each refund must be that spell's own RuneCost.
 @pytest.mark.parametrize("spell", ["Raise", "Scout", "LastRites", "Rupture", "Triplicate", "Horde"])
 def test_each_spells_refund_is_its_own_rune_cost(mods, spell):
-    import json, re
-    root = Path(__file__).resolve().parents[1] / "mods" / "Necromancy"
-    spells = json.loads(re.sub(r"^\s*//.*$", "", (root / "spells/10-spells.jsonc").read_text(encoding="utf-8"), flags=re.M))
+    spells = read_jsonc("spells/10-spells.jsonc")
     cost = {r["Item"]: r["Count"] for r in spells["NewSpells"][spell]["RuneCost"]}
     refund = mods["config"].spellCosts[spell]
     assert {refund[i].item: refund[i].count for i in range(1, len(refund) + 1)} == cost
@@ -214,7 +221,8 @@ def test_lost_xp_is_the_difference_and_never_negative(mods):
 
 def test_old_stand_in_souls_still_load_and_are_dropped_on_the_next_save(mods):
     so = mods["souls"]
-    state, err = so.decode("schema=1\nsoul=goblin_warrior\nfragment=goblin_warrior=2\nrelease=goblin_warrior=1\nxp=500\n")
+    state, err = so.decode("schema=1\nsoul=goblin_warrior\nfragment=goblin_warrior=2\n"
+                           "release=goblin_warrior=1\nxp=500\n")
     assert err is None and state.xp == 500
     assert so.encode(state) == "schema=1\nxp=500\n"
 
@@ -302,7 +310,7 @@ def test_raise_chance_ends(mods, level, chance):
 
 def test_raise_chance_grows_with_level(mods):
     chances = [mods["rules"].raiseChance(lv) for lv in range(1, 100)]
-    assert all(a < b for a, b in zip(chances, chances[1:]))
+    assert all(a < b for a, b in pairwise(chances))
 
 
 def test_raise_succeeds_below_the_chance(mods):
@@ -390,8 +398,8 @@ def test_a_recipe_costs_the_wisps_of_its_tier(mods, pl, cost):
     assert mods["rules"].wispCost(pl) == cost
 
 
-# The Garou thane (Neal 2026-12-31: "people can use as minion but it should be harder to get for that region"): the Garou
-# family's elite, same skull, more wisps than the rest of its tier.
+# The Garou thane (Neal 2026-12-31: "people can use as minion but it should be harder to get for that region"): the
+# Garou family's elite, same skull, more wisps than the rest of its tier.
 def test_the_garou_thane_is_an_elite_that_costs_more_wisps(mods):
     roster, rules, config = mods["roster"], mods["rules"], mods["config"]
     thane, berserker = roster.byId("garou_thane"), roster.byId("garou_berserker")
@@ -496,7 +504,7 @@ def test_the_skillcape_recipe_is_ready_at_the_skillcape_level(mods, level, unloc
     ([(99, 99, True), (None, 99, False), (99, None, False)], False, False),   # unreadable skills don't count
 ])
 def test_the_trimmed_cape_needs_necromancy_and_another_skill_at_max(lua, mods, skills, unlocked, ready):
-    t = lua.table(*[lua.table(level=l, max=m, mine=mine) for l, m, mine in skills])
+    t = lua.table(*[lua.table(level=lv, max=m, mine=mine) for lv, m, mine in skills])
     assert mods["rules"].trimmedCapeReady(t, unlocked) is ready
 
 
@@ -506,7 +514,9 @@ def test_either_necromancy_cape_counts_as_worn(lua, mods):
     assert len(cape["items"]) == 2
     for path in cape["items"].values():
         assert rules.wearsSkillcape(lua.table("/Game/Some/Helmet.Helmet", path)) is True
-    assert rules.wearsSkillcape(lua.table("/Game/Gameplay/Character/Player/Equipment/Cape/ITEM_Cape_Skillcape_Runecrafting.ITEM_Cape_Skillcape_Runecrafting")) is False
+    runecrafting = ("/Game/Gameplay/Character/Player/Equipment/Cape/ITEM_Cape_Skillcape_Runecrafting"
+                    ".ITEM_Cape_Skillcape_Runecrafting")
+    assert rules.wearsSkillcape(lua.table(runecrafting)) is False
     assert rules.wearsSkillcape(lua.table()) is False
     assert rules.wearsSkillcape(None) is False          # the loadout can't be read: no bonus, never an error
 
@@ -529,7 +539,7 @@ def test_the_skillcapes_are_free_mystic_forge_recipes_for_our_own_capes():
     recipes, _ = dw.load_jsonc(SCRIPTS.parents[2] / "recipes" / "20-skillcape.jsonc")
     items, _ = dw.load_jsonc(SCRIPTS.parents[2] / "assets" / "20-items.jsonc")
     assert len(recipes) == 2
-    for key, recipe in recipes.items():
+    for recipe in recipes.values():
         assert recipe["Unlock"] is False                 # our gate grants the plain one at 99
         # our own tab, never the game's label text: RuneSchema can't join that tab, only duplicate it (P29, Neal)
         assert recipe["AddTo"] == [{"Table": "DT_CraftingStationsDataTable", "Row": "MysticForge",
@@ -562,8 +572,8 @@ def test_the_skillcape_perk_sits_at_the_skillcape_level(mods):
     assert "Necromancy Skillcape" in perks[0]["Description"]
 
 
-# Undying Bond (level 95, Neal 2026-12-31): when one of your minions makes a kill, every minion of yours heals a share of
-# its maximum health.
+# Undying Bond (level 95, Neal 2026-12-31): when one of your minions makes a kill, every minion of yours heals a share
+# of its maximum health.
 @pytest.mark.parametrize("level,most,heal", [(95, 400, 60), (99, 1000, 150), (94, 400, 0), (95, None, 0), (95, 0, 0)])
 def test_undying_bond_heals_a_share_of_max_health_from_level_95(mods, level, most, heal):
     bond = mods["config"].undyingBond
@@ -598,7 +608,7 @@ def test_warnings_say_what_is_needed(mods):
     assert m.minionLimit(2) == "You can only have 2 minions at your level"
 
 
-# ---------------------------------------------------------------- which goblins are the goblin family (Neal, 2026-12-20)
+# --------------------------------------------------------------- which goblins are the goblin family (Neal, 2026-12-20)
 
 GOBLINS = "/Game/Gameplay/AI/GoblinFaction/"
 
@@ -619,7 +629,8 @@ def test_other_monsters_have_no_family_of_ours(mods):
 
 
 def test_the_altars_ensouled_goblin_drops_no_goblin_skull(mods):
-    ensouled = "/Game/Gameplay/AI/Ensouled/Goblin/BP_AI_MeleeGoblin_Ensouled_Character.BP_AI_MeleeGoblin_Ensouled_Character_C"
+    ensouled = ("/Game/Gameplay/AI/Ensouled/Goblin/BP_AI_MeleeGoblin_Ensouled_Character"
+                ".BP_AI_MeleeGoblin_Ensouled_Character_C")
     assert mods["roster"].familyOf(ensouled) is None
 
 
@@ -713,12 +724,10 @@ def test_scout_can_never_send_a_minion_past_the_leash(mods):
 
 
 def test_every_spell_the_scripts_watch_is_defined_and_unlocked():
-    import json, re
-    root = Path(__file__).resolve().parents[1] / "mods" / "Necromancy"
-    load = lambda p: json.loads(re.sub(r"^\s*//.*$", "", (root / p).read_text(encoding="utf-8"), flags=re.M))
-    spells = set(load("spells/10-spells.jsonc")["NewSpells"])
-    perks = {p["Spell"].rsplit("USD_", 1)[1]: p["Level"] for p in load("skills/10-necromancy.jsonc")["NewSkills"]["Necromancy"]["Perks"] if "Spell" in p}
-    lua = (root / "ue4ss/Necromancy/Scripts/game.lua").read_text(encoding="utf-8")
+    spells = set(read_jsonc("spells/10-spells.jsonc")["NewSpells"])
+    perks = {p["Spell"].rsplit("USD_", 1)[1]: p["Level"]
+             for p in read_jsonc("skills/10-necromancy.jsonc")["NewSkills"]["Necromancy"]["Perks"] if "Spell" in p}
+    lua = (MOD_ROOT / "ue4ss/Necromancy/Scripts/game.lua").read_text(encoding="utf-8")
     watched = set(re.findall(r"Necromancy/Spells/USD_\w+\.USD_(\w+)", lua))
     assert spells == set(perks) == watched
     assert perks["Scout"] == 15 and perks["LastRites"] == 30 and perks["Rupture"] == 60
@@ -727,9 +736,7 @@ def test_every_spell_the_scripts_watch_is_defined_and_unlocked():
 
 def test_night_of_the_living_dead_spell_numbers():
     # SPEC 2: the longest cooldown, 15 minutes (Neal 2026-12-17; tune).
-    import json, re
-    root = Path(__file__).resolve().parents[1] / "mods" / "Necromancy"
-    spells = json.loads(re.sub(r"^\s*//.*$", "", (root / "spells/10-spells.jsonc").read_text(encoding="utf-8"), flags=re.M))
+    spells = read_jsonc("spells/10-spells.jsonc")
     horde = spells["NewSpells"]["Horde"]
     assert horde["Name"] == "Night of the Living Dead"
     assert horde["Cooldown"] == 900.0
@@ -825,8 +832,8 @@ def test_every_minion_has_a_countdown_oldest_first(lua, mods):
 
 
 # Telling minions apart (M5, Neal 2026-12-31: "existing icons or images ... natural to the player"): each countdown
-# shows the monster's own journal portrait (the game's, by path), with a badge for its fighting style (the game's Attack,
-# Ranged and Magic skill icons) and our Clockwork Triplicate mark on a copy.
+# shows the monster's own journal portrait (the game's, by path), with a badge for its fighting style (the game's
+# Attack, Ranged and Magic skill icons) and our Clockwork Triplicate mark on a copy.
 def test_a_countdown_says_which_minion_it_is(lua, mods):
     m = mods["minions"]
     r = m.new()
@@ -851,7 +858,8 @@ def test_every_minion_and_horde_kind_has_a_journal_portrait(mods):
 @pytest.mark.parametrize("role,kind,badge", [
     ("melee", "summoned", "T_Notification_Skill_Attack"), ("ranged", "raised", "T_Notification_Skill_Ranged"),
     ("magic", "horde", "T_Notification_Skill_Magic"), ("beast", "summoned", None), ("large", "summoned", None),
-    ("melee", "copy", "T_Skill_Necromancy_ClockworkTriplicate"), ("beast", "copy", "T_Skill_Necromancy_ClockworkTriplicate"),
+    ("melee", "copy", "T_Skill_Necromancy_ClockworkTriplicate"),
+    ("beast", "copy", "T_Skill_Necromancy_ClockworkTriplicate"),
 ])
 def test_a_countdown_badge_shows_fighting_style_or_copy(mods, role, kind, badge):
     got = mods["rules"].countdownBadge(role, kind)
@@ -1013,9 +1021,7 @@ def test_soul_recovery_is_only_for_skull_minions(mods, kind):
 # ---------------------------------------------------------------- what the Skills panel promises (SPEC 3)
 
 def skill_file():
-    import json, re
-    path = Path(__file__).resolve().parents[1] / "mods" / "Necromancy" / "skills" / "10-necromancy.jsonc"
-    return json.loads(re.sub(r"^\s*//.*$", "", path.read_text(encoding="utf-8"), flags=re.M))["NewSkills"]["Necromancy"]
+    return read_jsonc("skills/10-necromancy.jsonc")["NewSkills"]["Necromancy"]
 
 
 def test_the_row_for_every_level_shows_the_real_bonus(mods):

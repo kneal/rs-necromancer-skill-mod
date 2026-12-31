@@ -71,7 +71,8 @@ def holes():
     d = ImageDraw.Draw(m)
     # sockets, inner corners low so the brow frowns
     d.polygon(pts([(56, 92), (66, 84), (86, 84), (98, 96), (97, 113), (84, 123), (67, 121), (58, 110)]), fill=255)
-    d.polygon(pts([(144, 92), (134, 84), (114, 84), (102, 96), (103, 113), (116, 123), (133, 121), (142, 110)]), fill=255)
+    d.polygon(pts([(144, 92), (134, 84), (114, 84), (102, 96), (103, 113), (116, 123), (133, 121), (142, 110)]),
+              fill=255)
     # nose: inverted heart
     d.polygon(pts([(100, 125), (91, 141), (96, 147), (100, 143), (104, 147), (109, 141)]), fill=255)
     # seam between the upper jaw and the teeth
@@ -141,7 +142,7 @@ def build(variant):
     art = grain(two_tone(shape, IVORY_LIGHT, IVORY_DARK))
     if variant == "eyes":
         sockets = ImageChops.subtract(holes(), gap)
-        for glow, colour in zip(eye_glows(), (EYE_LEFT, EYE_RIGHT)):
+        for glow, colour in zip(eye_glows(), (EYE_LEFT, EYE_RIGHT), strict=True):   # one glow per eye
             g = ImageChops.multiply(glow, sockets)
             art = Image.alpha_composite(art, grain(two_tone(g, colour, tuple(int(c * 0.8) for c in colour)), seed=5))
         # the smoke takes the right eye's colour

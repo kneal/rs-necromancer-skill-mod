@@ -7,8 +7,8 @@ LightFunctionDetailMode and CastDynamicShadowsDetailMode. Our stand-ins for game
 assets never set. Without renumbering, the game reads every mesh part's materials and transform one slot off.
 
 The editor's order comes from unreal/Saved/Necromancy/editor_layouts.txt (written by unreal/Scripts/write_layouts.py
-through UNecromancyCookLibrary::WriteAllCookedLayouts); the game's from the usmap UE4SS dumped. Values themselves are not
-touched: only each export's property header is rebuilt, and export offsets shift to fit. Fields are matched by
+through UNecromancyCookLibrary::WriteAllCookedLayouts); the game's from the usmap UE4SS dumped. Values themselves are
+not touched: only each export's property header is rebuilt, and export offsets shift to fit. Fields are matched by
 class and name; a field the game lacks, a change of order, or a value whose struct type differs stops the run.
 
 Usage: python tools/cooked_layout.py [--cooked DIR] [--usmap FILE] [--layouts FILE]
@@ -20,6 +20,7 @@ import hashlib
 import json
 import struct
 import sys
+from itertools import pairwise
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -128,18 +129,27 @@ def build_header(values: list[tuple[int, bool]]) -> bytes:
         del mask[len(mask) - len(frag_bits[-1]):]
     while len(frags) > 1 and frags[-1][2] == 0:
         frags.pop()
-    out = b"".join(struct.pack("<H", skip | (ZERO_FLAG if zeroes else 0) | (count << VALUE_SHIFT)
-                               | (LAST_FLAG if i == len(frags) - 1 else 0))
-                   for i, (skip, zeroes, count) in enumerate(frags))
-    if mask:
-        word = sum(1 << i for i, z in enumerate(mask) if z)
-        if len(mask) <= 8:
-            out += struct.pack("<B", word)
-        elif len(mask) <= 16:
-            out += struct.pack("<H", word)
-        else:
-            out += b"".join(struct.pack("<I", word >> (32 * w) & 0xFFFFFFFF) for w in range((len(mask) + 31) // 32))
-    return out
+    return _pack_fragments(frags) + _pack_zero_mask(mask)
+
+
+def _pack_fragments(frags: list[list]) -> bytes:
+    """Each fragment as one uint16: skip, has-zeroes flag, value count, and the last-fragment flag on the last."""
+    last = len(frags) - 1
+    return b"".join(struct.pack("<H", skip | (ZERO_FLAG if zeroes else 0) | (count << VALUE_SHIFT)
+                                | (LAST_FLAG if i == last else 0))
+                    for i, (skip, zeroes, count) in enumerate(frags))
+
+
+def _pack_zero_mask(mask: list[bool]) -> bytes:
+    """The zero mask in the smallest word that holds it: a byte, a uint16, or uint32s; nothing when empty."""
+    if not mask:
+        return b""
+    word = sum(1 << i for i, z in enumerate(mask) if z)
+    if len(mask) <= 8:
+        return struct.pack("<B", word)
+    if len(mask) <= 16:
+        return struct.pack("<H", word)
+    return b"".join(struct.pack("<I", word >> (32 * w) & 0xFFFFFFFF) for w in range((len(mask) + 31) // 32))
 
 
 def remap_header(data: bytes, mapping: list[int]) -> bytes:
@@ -172,7 +182,7 @@ def index_map(editor: list[tuple[str, str]], game: list[tuple[str, str]]) -> lis
         if k >= len(hits) or (key not in by_owner and len(hits) > 1):
             raise LayoutError(f"{owner}.{name}: the game has no such field (or more than one)")
         out.append(hits[k])
-    for a, b in zip(out, out[1:]):
+    for a, b in pairwise(out):
         if b <= a:
             raise LayoutError(f"the game's field order differs at {game[b][0]}.{game[b][1]}")
     return out
@@ -287,36 +297,10 @@ class Package:
     def __init__(self, uasset: bytes, uexp: bytes):
         self.ua = bytearray(uasset)
         self.ue = uexp
-        tag, legacy = struct.unpack_from("<Ii", uasset, 0)
-        if tag != PACKAGE_TAG or legacy > -8:
-            raise LayoutError("not a UE5 package summary")
-        ue3, ue4, ue5, lic = struct.unpack_from("<iiii", uasset, 8)
-        if ue4 or ue5 or lic:
-            raise LayoutError("a versioned package: only cooked unversioned packages are fixed")
-        p = 24 + 20 + 4                                   # SavedHash, TotalHeaderSize
-        if struct.unpack_from("<i", uasset, p)[0]:
-            raise LayoutError("custom versions present")
-        p += 4
-        n = struct.unpack_from("<i", uasset, p)[0]
-        p += 4 + (n if n >= 0 else -2 * n)
-        flags = struct.unpack_from("<I", uasset, p)[0]
-        if not flags & PKG_FILTER_EDITOR_ONLY or not flags & PKG_UNVERSIONED_PROPERTIES:
-            raise LayoutError("not a cooked package with unversioned properties")
-        p += 4
+        p = self._check_summary(uasset)
         (self.name_count, self.name_offset, _, _, _, _, self.export_count, self.export_offset, self.import_count,
          self.import_offset) = struct.unpack_from("<10i", uasset, p)
-        self.names = []
-        q = self.name_offset
-        for _ in range(self.name_count):
-            n = struct.unpack_from("<i", uasset, q)[0]
-            q += 4
-            if n >= 0:
-                self.names.append(uasset[q:q + n - 1].decode("latin-1"))
-                q += n
-            else:
-                self.names.append(uasset[q:q - 2 * n - 2].decode("utf-16-le"))
-                q += -2 * n
-            q += 4
+        self.names = self._read_names(uasset)
         if self.import_offset + self.import_count * IMPORT_SIZE > self.export_offset:
             raise LayoutError("unexpected import table size")
         self.imports = [self._name(self.import_offset + k * IMPORT_SIZE + 20) for k in range(self.import_count)]
@@ -332,6 +316,42 @@ class Package:
         if len(hits) != 1:
             raise LayoutError("could not find BulkDataStartOffset in the summary")
         self.bulk_at = hits[0]
+
+    @staticmethod
+    def _check_summary(uasset: bytes) -> int:
+        """Stop unless this is a cooked, unversioned UE5 package; returns the offset of its name count."""
+        tag, legacy = struct.unpack_from("<Ii", uasset, 0)
+        if tag != PACKAGE_TAG or legacy > -8:
+            raise LayoutError("not a UE5 package summary")
+        ue3, ue4, ue5, lic = struct.unpack_from("<iiii", uasset, 8)
+        if ue4 or ue5 or lic:
+            raise LayoutError("a versioned package: only cooked unversioned packages are fixed")
+        p = 24 + 20 + 4                                   # SavedHash, TotalHeaderSize
+        if struct.unpack_from("<i", uasset, p)[0]:
+            raise LayoutError("custom versions present")
+        p += 4
+        n = struct.unpack_from("<i", uasset, p)[0]
+        p += 4 + (n if n >= 0 else -2 * n)
+        flags = struct.unpack_from("<I", uasset, p)[0]
+        if not flags & PKG_FILTER_EDITOR_ONLY or not flags & PKG_UNVERSIONED_PROPERTIES:
+            raise LayoutError("not a cooked package with unversioned properties")
+        return p + 4
+
+    def _read_names(self, uasset: bytes) -> list[str]:
+        """The name table: each a signed length (negative for UTF-16), the text with its null, and a hash."""
+        names = []
+        q = self.name_offset
+        for _ in range(self.name_count):
+            n = struct.unpack_from("<i", uasset, q)[0]
+            q += 4
+            if n >= 0:
+                names.append(uasset[q:q + n - 1].decode("latin-1"))
+                q += n
+            else:
+                names.append(uasset[q:q - 2 * n - 2].decode("utf-16-le"))
+                q += -2 * n
+            q += 4
+        return names
 
     def _name(self, at: int) -> str:
         index, number = struct.unpack_from("<ii", self.ua, at)
@@ -419,7 +439,8 @@ def fix_package(pkg: Package, editor: dict, supers: dict, game: Usmap) -> tuple[
             new = remap_header(data, mapping)
             if new != data[:read_header(data)[1]]:
                 headers[k] = new
-                notes.append(f"{e['name']} ({cls}): fields {[i for i, _ in values]} -> {[mapping[i] for i, _ in values]}")
+                before, after = [i for i, _ in values], [mapping[i] for i, _ in values]
+                notes.append(f"{e['name']} ({cls}): fields {before} -> {after}")
     return headers, notes
 
 

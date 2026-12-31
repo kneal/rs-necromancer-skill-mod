@@ -47,7 +47,8 @@ def test_copies_changed_scripts_and_sends_the_command(game):
     assert command.endswith(" reload") and int(command.split()[0]) > 1_700_000_000_000
 
 
-@pytest.mark.parametrize("rel", ["assets/10.jsonc", "assets/new.jsonc", f"{SCRIPT_DIR}/main.lua", f"{SCRIPT_DIR}/host.lua"])
+@pytest.mark.parametrize("rel", ["assets/10.jsonc", "assets/new.jsonc",
+                                 f"{SCRIPT_DIR}/main.lua", f"{SCRIPT_DIR}/host.lua"])
 def test_refuses_changes_that_need_a_restart(game, rel):
     src, dest = game
     (src / SCRIPT_DIR / "app.lua").write_text("-- app 2", encoding="utf-8")

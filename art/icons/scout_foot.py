@@ -98,19 +98,22 @@ def render(size):
             break
     p = o[hit] + ray * t[hit, None]
     e = 0.006
-    n = np.stack([chunked(scene, p + np.eye(3, dtype=np.float32)[i] * e) - chunked(scene, p - np.eye(3, dtype=np.float32)[i] * e)
-                  for i in range(3)], 1)
+    axes = np.eye(3, dtype=np.float32)
+    n = np.stack([chunked(scene, p + axes[i] * e) - chunked(scene, p - axes[i] * e) for i in range(3)], 1)
     n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-6)
     ao = np.ones(len(p), np.float32)
     for h, w in ((0.03, 5.0), (0.08, 2.6), (0.18, 1.5)):
         ao -= w * np.maximum(h - chunked(scene, p + n * h), 0) * 0.55
     ao = np.clip(ao, 0, 1)
-    key = np.array([-0.50, 0.72, 0.62]); key /= np.linalg.norm(key)
+    key = np.array([-0.50, 0.72, 0.62])
+    key /= np.linalg.norm(key)
     shadow = np.ones(len(p), np.float32)
     for h in (0.06, 0.12, 0.20, 0.32, 0.48):
-        shadow = np.minimum(shadow, np.clip(chunked(scene, p + n * 0.02 + key.astype(np.float32) * h) / (h * 0.30), 0, 1))
+        reach = chunked(scene, p + n * 0.02 + key.astype(np.float32) * h)
+        shadow = np.minimum(shadow, np.clip(reach / (h * 0.30), 0, 1))
     diff = np.clip(n @ key, 0, 1) * (0.25 + 0.75 * shadow)
-    half = key + [0, 0, 1]; half /= np.linalg.norm(half)
+    half = key + [0, 0, 1]
+    half /= np.linalg.norm(half)
     spec = np.clip(n @ half, 0, 1) ** 38 * shadow
     rim = np.clip(n @ np.array([0.75, -0.1, 0.25]), 0, 1) ** 2
     stain = np.clip((noise(p, 3.2) * 0.6 + noise(p, 9) * 0.4 - 0.40) * 2.6, 0, 1)
@@ -146,7 +149,8 @@ def streaks(size, rgb):
     m = Image.new("L", (size, size), 0)
     d = ImageDraw.Draw(m)
     for x1, x2, y, w in ((0, 36, 44, 9), (4, 42, 82, 10), (10, 52, 124, 8), (30, 76, 164, 7)):
-        d.polygon([(x1 * k, y * k), (x2 * k, (y - w / 2) * k), ((x2 + w * 0.4) * k, y * k), (x2 * k, (y + w / 2) * k)], fill=255)
+        d.polygon([(x1 * k, y * k), (x2 * k, (y - w / 2) * k), ((x2 + w * 0.4) * k, y * k), (x2 * k, (y + w / 2) * k)],
+                  fill=255)
     a = np.asarray(m, float) / 255
     out = np.zeros((size, size, 4))
     out[..., :3] = rgb
@@ -169,7 +173,8 @@ def finish_icon(img, size):
     big = Image.fromarray((np.clip(img, 0, 1) * 255).round().astype(np.uint8), "RGBA")
     big = big.crop(big.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox())
     k = SIZE * FILL / max(big.size)
-    small = big.convert("RGBa").resize((max(1, round(big.width * k)), max(1, round(big.height * k))), Image.LANCZOS).convert("RGBA")
+    fit = (max(1, round(big.width * k)), max(1, round(big.height * k)))
+    small = big.convert("RGBa").resize(fit, Image.LANCZOS).convert("RGBA")
     im = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
     im.alpha_composite(small, ((SIZE - small.width) // 2, (SIZE - small.height) // 2))
     shadow = Image.new("L", (SIZE, SIZE), 0)

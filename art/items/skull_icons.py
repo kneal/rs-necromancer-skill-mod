@@ -11,6 +11,7 @@ Writes T_Icon_Skull.png and T_Icon_Soulbound_Skull.png.
 """
 import os
 import sys
+from itertools import pairwise
 
 import numpy as np
 from PIL import Image, ImageFilter
@@ -100,7 +101,7 @@ def cracks(p):
     q[:, 2] = 0
     d = np.full(len(p), 9.0, np.float32)
     for line in CRACKS:
-        for i, (a, b) in enumerate(zip(line, line[1:])):
+        for i, (a, b) in enumerate(pairwise(line)):
             w0, w1 = 0.013 * (1 - i / len(line)), 0.013 * (1 - (i + 1) / len(line))
             d = np.minimum(d, capsule(q, (*a, 0), (*b, 0), w0, w1))
     return np.where(p[:, 2] > 0.0, d, 9.0)
@@ -116,7 +117,7 @@ def skull(w):
     d = join(d, capsule(m, (0.45, -0.18, 0.22), (0.56, -0.08, -0.20), 0.055), 0.05)           # arch
     d = join(d, ellipsoid(p, (0, -0.42, 0.34), (0.25, 0.20, 0.23)), 0.10)                      # upper jaw
     d = join(d, capsule(p, (0, 0.02, 0.60), (0, -0.12, 0.66), 0.05, 0.04), 0.05)               # nose bridge
-    d = cut(d, cavity(p), 0.03)                                                               # hollow, with sockets and nose
+    d = cut(d, cavity(p), 0.03)                                                          # hollow, with sockets and nose
     d = cut(d, ellipsoid(m, (0.70, 0.02, 0.20), (0.11, 0.20, 0.22)), 0.06)                     # temples
     d = cut(d, ellipsoid(m, (0.34, -0.42, 0.44), (0.10, 0.13, 0.14)), 0.07)                    # below the cheeks
     # teeth: the second on one side and the third on the other are missing, one is snapped
@@ -138,7 +139,7 @@ BONES = (((-0.86, -0.02, -0.42), (0.80, -0.84, -0.22)), ((0.86, -0.02, -0.50), (
 
 def crossbones(p):
     out = None
-    for n, (a, b) in enumerate(BONES):
+    for a, b in BONES:
         a, b = np.array(a, np.float32), np.array(b, np.float32)
         ax = (b - a) / np.linalg.norm(b - a)
         side = np.array([-ax[1], ax[0], 0], np.float32)
@@ -146,7 +147,8 @@ def crossbones(p):
         d = join(capsule(p, a, mid, 0.125, 0.085), capsule(p, mid, b, 0.085, 0.125), 0.05)
         for end, s in ((a, -1), (b, 1)):
             for k, r in ((1, 0.135), (-1, 0.118)):
-                d = join(d, ellipsoid(p, end + side * k * 0.105 + ax * s * 0.05 + np.array([0, 0, 0.03 * k]), (r, r, r)), 0.06)
+                knob = end + side * k * 0.105 + ax * s * 0.05 + np.array([0, 0, 0.03 * k])
+                d = join(d, ellipsoid(p, knob, (r, r, r)), 0.06)
         q = p + 0.10 * (np.stack([noise(p + 5, 6), noise(p + 15, 6), noise(p + 25, 6)], 1) - 0.5)
         for t in (0.17, 0.86):      # splits in the shaft
             c = a + (b - a) * t
@@ -185,19 +187,22 @@ def render(size, span=1.22, up=0.06):
             break
     p = o[hit] + ray * t[hit, None]
     e = 0.006
-    n = np.stack([chunked(scene, p + np.eye(3, dtype=np.float32)[i] * e) - chunked(scene, p - np.eye(3, dtype=np.float32)[i] * e)
-                  for i in range(3)], 1)
+    axes = np.eye(3, dtype=np.float32)
+    n = np.stack([chunked(scene, p + axes[i] * e) - chunked(scene, p - axes[i] * e) for i in range(3)], 1)
     n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-6)
     ao = np.ones(len(p), np.float32)
     for h, w in ((0.03, 5.0), (0.08, 2.6), (0.18, 1.5)):
         ao -= w * np.maximum(h - chunked(scene, p + n * h), 0) * 0.55
     ao = np.clip(ao, 0, 1)
-    key = np.array([-0.50, 0.72, 0.62]); key /= np.linalg.norm(key)
+    key = np.array([-0.50, 0.72, 0.62])
+    key /= np.linalg.norm(key)
     shadow = np.ones(len(p), np.float32)
     for h in (0.06, 0.12, 0.20, 0.32, 0.48):
-        shadow = np.minimum(shadow, np.clip(chunked(scene, p + n * 0.02 + key.astype(np.float32) * h) / (h * 0.30), 0, 1))
+        reach = chunked(scene, p + n * 0.02 + key.astype(np.float32) * h)
+        shadow = np.minimum(shadow, np.clip(reach / (h * 0.30), 0, 1))
     diff = np.clip(n @ key, 0, 1) * (0.25 + 0.75 * shadow)
-    half = key + [0, 0, 1]; half /= np.linalg.norm(half)
+    half = key + [0, 0, 1]
+    half /= np.linalg.norm(half)
     spec = np.clip(n @ half, 0, 1) ** 38 * shadow
     rim = np.clip(n @ np.array([0.75, -0.1, 0.25]), 0, 1) ** 2
 
@@ -215,14 +220,19 @@ def render(size, span=1.22, up=0.06):
     split = np.clip(1 - cracks((p - SKULL_AT) @ SKULL_ROT) / 0.014, 0, 1)
     col *= (1 - 0.80 * split)[:, None]
     col += (spec * 0.62 * (1 - inside) * glint)[:, None] * np.array([1.0, 0.94, 0.86])
-    img = np.zeros((size * size, 3)); img[hit] = np.clip(col, 0, 1)
-    pos = np.full((size * size, 3), np.nan); pos[hit] = p
-    insidemap = np.zeros(size * size); insidemap[hit] = inside
-    return img.reshape(size, size, 3), hit.reshape(size, size), insidemap.reshape(size, size), pos.reshape(size, size, 3)
+    img = np.zeros((size * size, 3))
+    img[hit] = np.clip(col, 0, 1)
+    pos = np.full((size * size, 3), np.nan)
+    pos[hit] = p
+    insidemap = np.zeros(size * size)
+    insidemap[hit] = inside
+    return (img.reshape(size, size, 3), hit.reshape(size, size), insidemap.reshape(size, size),
+            pos.reshape(size, size, 3))
 
 
 def blur(a, r):
-    return np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r)), float) / 255
+    im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r))
+    return np.asarray(im, float) / 255
 
 
 def over(base, rgb, a):
@@ -265,7 +275,8 @@ def main():
     nose = 0.62 * np.exp(-((m - 0.03) ** 2 + (y + 0.24) ** 2) / 0.07 ** 2) * (z > 0.3)
     crown = 0.80 * np.exp(-((local[:, 0] - 0.33) ** 2 + (y - 0.50) ** 2) / 0.30 ** 2)
     split = 0.70 * np.clip(1 - chunked(cracks, local.astype(np.float32)) / 0.022, 0, 1) * (z > 0.05)
-    inner = np.maximum(np.maximum(np.maximum(eye, crown), nose).reshape(size, size) * np.clip(inside * 1.4, 0, 1), split.reshape(size, size) * cover)
+    inner = np.maximum(np.maximum(np.maximum(eye, crown), nose).reshape(size, size) * np.clip(inside * 1.4, 0, 1),
+                       split.reshape(size, size) * cover)
     spill = np.clip(blur(inner, 8 * k) * 1.5, 0, 1) * cover * (1 - inner)
     fire, fire_a = flame_layer(size, cx=0.50, base=0.74, height=0.76, width=0.80)
     img = np.zeros((size, size, 4))

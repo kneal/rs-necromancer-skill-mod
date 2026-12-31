@@ -57,7 +57,7 @@ def icon(texture_path):
         sd.line((x, 0, x, h), fill=v)
     folds = Image.new("L", (w, h), 255)
     fd = ImageDraw.Draw(folds)
-    for k, fx in enumerate((0.3, 0.52, 0.74)):
+    for fx in (0.3, 0.52, 0.74):
         fd.line((w * fx * 0.9 + w * 0.05, h * 0.25, w * fx, h), fill=200, width=int(w * 0.05))
     folds = folds.filter(ImageFilter.GaussianBlur(w * 0.03))
     light = ImageChops.multiply(shade, folds)

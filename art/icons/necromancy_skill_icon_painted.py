@@ -4,7 +4,8 @@ A jawless skull, front on, with mismatched glowing eyes: the left violet, the ri
 teal smoke curling up out of the right socket. One upper tooth is missing.
 
 Usage: python art/icons/necromancy_skill_icon.py [out_dir]
-Superseded by necromancy_skill_icon.py (the game's flat style). Writes painted_v2.png and painted_v2_preview.png (256 and 64 px on dark and light).
+Superseded by necromancy_skill_icon.py (the game's flat style). Writes painted_v2.png and painted_v2_preview.png
+(256 and 64 px on dark and light).
 Drawn at 4x and scaled down for smooth edges.
 """
 import math
@@ -61,7 +62,7 @@ def gradient(top, mid, bottom, y0, y1):
     for y in range(W):
         t = min(1.0, max(0.0, (y / SS - y0) / (y1 - y0)))
         a, b, u = (top, mid, t * 2) if t < 0.5 else (mid, bottom, (t - 0.5) * 2)
-        d.line([(0, y), (W, y)], fill=tuple(int(p + (q - p) * u) for p, q in zip(a, b)))
+        d.line([(0, y), (W, y)], fill=tuple(int(p + (q - p) * u) for p, q in zip(a, b, strict=True)))
     return img
 
 
@@ -79,7 +80,8 @@ def sockets():
     m = mask()
     d = ImageDraw.Draw(m)
     d.polygon(pts([(70, 106), (82, 96), (106, 96), (122, 110), (120, 132), (104, 144), (84, 142), (72, 128)]), fill=255)
-    d.polygon(pts([(186, 106), (174, 96), (150, 96), (134, 110), (136, 132), (152, 144), (172, 142), (184, 128)]), fill=255)
+    d.polygon(pts([(186, 106), (174, 96), (150, 96), (134, 110), (136, 132), (152, 144), (172, 142), (184, 128)]),
+              fill=255)
     return m
 
 

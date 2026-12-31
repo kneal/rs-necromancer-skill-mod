@@ -1,12 +1,12 @@
 """Make the Necromancy Skillcape's look under /Game/Mods/Necromancy/Capes (P29 step 3, 2026-12-31).
 
 Read from the game's cooked capes (probes/08-recipe-unlocks.md): every skillcape's mesh data names the shared model
-SK_<M|F>_MED_CAPE_CapeOfAccomplishment_01 and one material instance of /Game/Materials/Character/Garment/M_Cape_TwoSided,
-whose texture parameters are BaseColor, Normal and ORM. Ours does the same with our own textures
-(art/capes/necromancy_cape.py). The parent and the models are the game's, linked by path only. The editor's stand-in
-parent at the game's path exists only so the instance can name its parameters; it is never packed (the pack takes only
-Content/Mods/Necromancy) nor committed (.git/info/exclude). The instance changes textures only, no static switches or
-base property overrides, so the game's own shaders for the parent serve it.
+SK_<M|F>_MED_CAPE_CapeOfAccomplishment_01 and one material instance of
+/Game/Materials/Character/Garment/M_Cape_TwoSided, whose texture parameters are BaseColor, Normal and ORM. Ours does the
+same with our own textures (art/capes/necromancy_cape.py). The parent and the models are the game's, linked by path
+only. The editor's stand-in parent at the game's path exists only so the instance can name its parameters; it is never
+packed (the pack takes only Content/Mods/Necromancy) nor committed (.git/info/exclude). The instance changes textures
+only, no static switches or base property overrides, so the game's own shaders for the parent serve it.
 
 Run headless:  UnrealEditor-Cmd.exe unreal/RSDragonwilds.uproject -run=pythonscript -script=<this file> -unattended
 Then write_layouts.py, `python tools/dw.py cook`, tools/cooked_layout.py and `pack`.
@@ -31,7 +31,8 @@ KINDS = {
     "D": ("BaseColor", unreal.TextureCompressionSettings.TC_DEFAULT, True, unreal.TextureGroup.TEXTUREGROUP_CHARACTER),
     "N": ("Normal", unreal.TextureCompressionSettings.TC_NORMALMAP, False,
           unreal.TextureGroup.TEXTUREGROUP_CHARACTER_NORMAL_MAP),
-    "ORM": ("ORM", unreal.TextureCompressionSettings.TC_MASKS, False, unreal.TextureGroup.TEXTUREGROUP_CHARACTER_SPECULAR),
+    "ORM": ("ORM", unreal.TextureCompressionSettings.TC_MASKS, False,
+            unreal.TextureGroup.TEXTUREGROUP_CHARACTER_SPECULAR),
 }
 
 eal = unreal.EditorAssetLibrary
@@ -81,9 +82,10 @@ def stand_in_parent(textures):
     m = tools.create_asset(name, folder, unreal.Material, unreal.MaterialFactoryNew())
     m.set_editor_property("two_sided", True)
     m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
-    slots = (("BaseColor", "D", unreal.MaterialSamplerType.SAMPLERTYPE_COLOR, unreal.MaterialProperty.MP_BASE_COLOR, "RGB"),
-             ("Normal", "N", unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL, unreal.MaterialProperty.MP_NORMAL, "RGB"),
-             ("ORM", "ORM", unreal.MaterialSamplerType.SAMPLERTYPE_MASKS, unreal.MaterialProperty.MP_ROUGHNESS, "G"))
+    sampler_type, prop = unreal.MaterialSamplerType, unreal.MaterialProperty
+    slots = (("BaseColor", "D", sampler_type.SAMPLERTYPE_COLOR, prop.MP_BASE_COLOR, "RGB"),
+             ("Normal", "N", sampler_type.SAMPLERTYPE_NORMAL, prop.MP_NORMAL, "RGB"),
+             ("ORM", "ORM", sampler_type.SAMPLERTYPE_MASKS, prop.MP_ROUGHNESS, "G"))
     for i, (param, kind, sampler, pin, out) in enumerate(slots):
         e = mel.create_material_expression(m, unreal.MaterialExpressionTextureSampleParameter2D, -400, i * 250)
         e.set_editor_property("parameter_name", param)

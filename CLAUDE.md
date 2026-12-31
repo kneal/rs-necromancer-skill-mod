@@ -17,6 +17,9 @@ Everything also runs as `python tools/dw.py <command>`.
 - `make find-asset Q=MeleeGoblin` finds object paths in the game files
 - `python tools/reload.py` copies Lua changes into the running game and reloads them (not `main.lua` or `host.lua`)
 - `make install` (game closed; backs up saves first), `make play`, `make logs`, `make rollback`
+- `python tools/lint.py` runs luacheck, ruff and a complexity check (also run by `make test`, through
+  tests/test_lint.py). Needs luacheck.exe on PATH and `pip install ruff lizard`; see the tool's header
+- `python tools/release.py` builds the release zip with the test commands off (`--stage` to install it for play)
 - `config.ini` is git-ignored, so Orca worktrees don't have it. Set
   `DW_CONFIG=C:\Users\nac19\github\kneal\rs-necromancer-skill-mod\config.ini`
 
@@ -32,6 +35,8 @@ Everything also runs as `python tools/dw.py <command>`.
 
 ## Conventions
 - Red, green, refactor for anything testable outside the game. Never weaken a test to pass it.
+- Lint stays clean. Fix a finding rather than silence it; when silencing is the only way, say why on that line.
+  A function over complexity 15 needs a `complexity:` comment just above it: why, and what the risk is.
 - Generate PersistenceIDs with `make new-id`. Never change one after release.
 - Work on `feat/` branches. Never push to main, force-push, merge, tag or publish.
 - game-factory's plugins are for Unity and Rust. Don't run their `/factory` flow here.

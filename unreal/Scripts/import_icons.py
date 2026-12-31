@@ -1,4 +1,5 @@
-"""Import the Necromancy skill and spell icons (art/icons/) and item icons (art/items/) as UI textures under /Game/Mods/Necromancy/UI/Icons.
+"""Import the Necromancy skill and spell icons (art/icons/) and item icons (art/items/) as UI textures under
+/Game/Mods/Necromancy/UI/Icons.
 
 Run headless:  UnrealEditor-Cmd.exe unreal/RSDragonwilds.uproject -run=pythonscript -script=<this file>
 (or `python tools/dw.py level import_icons.py` in the full editor).
@@ -36,7 +37,7 @@ ICONS = {
     "art/icons/spells/T_Skill_Necromancy_SecondMinion.png": "T_Skill_Necromancy_SecondMinion",
     "art/icons/spells/T_Skill_Necromancy_ThirdMinion.png": "T_Skill_Necromancy_ThirdMinion",
     "art/icons/spells/T_Skill_Necromancy_FourthMinion.png": "T_Skill_Necromancy_FourthMinion",
-    "art/icons/spells/T_Skill_Necromancy_UndyingBond.png": "T_Skill_Necromancy_UndyingBond",       # level 95 (2026-12-31)
+    "art/icons/spells/T_Skill_Necromancy_UndyingBond.png": "T_Skill_Necromancy_UndyingBond",   # level 95 (2026-12-31)
     # the Ossuary Altar's build-menu picture (SpriteCook, Neal chose it 2026-12-31; art/icons/spritecook-assets.json)
     "art/icons/T_Icon_Building_OssuaryAltar.png": "T_Icon_Building_OssuaryAltar",
     # the Skillcapes' bag icons, drawn from our own cape textures (art/capes/cape_icons.py; Neal 2026-12-31)

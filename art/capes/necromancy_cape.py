@@ -131,7 +131,8 @@ def normal_map(height, size=1024, strength=3.0):
             dx = (px[min(x + 1, size - 1), y] - px[max(x - 1, 0), y]) / 255.0 * strength
             dy = (px[x, min(y + 1, size - 1)] - px[x, max(y - 1, 0)]) / 255.0 * strength
             n = math.sqrt(dx * dx + dy * dy + 1.0)
-            o[x, y] = (int((-dx / n * 0.5 + 0.5) * 255), int((-dy / n * 0.5 + 0.5) * 255), int((1.0 / n * 0.5 + 0.5) * 255))
+            o[x, y] = (int((-dx / n * 0.5 + 0.5) * 255), int((-dy / n * 0.5 + 0.5) * 255),
+                       int((1.0 / n * 0.5 + 0.5) * 255))
     return out
 
 

@@ -28,7 +28,8 @@ def test_the_release_copy_switches_them_off_and_changes_nothing_else(tmp_path):
     assert load_config(staged).debugCommands is False
     ours = (MOD / SCRIPTS / "config.lua").read_text(encoding="utf-8").splitlines()
     theirs = (staged / SCRIPTS / "config.lua").read_text(encoding="utf-8").splitlines()
-    assert [(a, b) for a, b in zip(ours, theirs) if a != b] == [
+    # strict: the release copy must have the same lines, so one added or dropped fails here too
+    assert [(a, b) for a, b in zip(ours, theirs, strict=True) if a != b] == [
         ("    debugCommands = true,", "    debugCommands = false,")]
     for p in MOD.rglob("*"):
         rel = p.relative_to(MOD)

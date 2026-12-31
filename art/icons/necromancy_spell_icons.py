@@ -90,9 +90,10 @@ def shard(cx, cy, angle, length, width):
     a = math.radians(angle)
     ux, uy, px, py = math.cos(a), math.sin(a), -math.sin(a), math.cos(a)
     m = mask()
-    ImageDraw.Draw(m).polygon(pts([(cx - ux * length * 0.15 + px * width / 2, cy - uy * length * 0.15 + py * width / 2),
-                                   (cx + ux * length, cy + uy * length),
-                                   (cx - ux * length * 0.15 - px * width / 2, cy - uy * length * 0.15 - py * width / 2)]), fill=255)
+    ImageDraw.Draw(m).polygon(pts([
+        (cx - ux * length * 0.15 + px * width / 2, cy - uy * length * 0.15 + py * width / 2),
+        (cx + ux * length, cy + uy * length),
+        (cx - ux * length * 0.15 - px * width / 2, cy - uy * length * 0.15 - py * width / 2)]), fill=255)
     return m
 
 
@@ -103,7 +104,8 @@ def hand(cx, base_y, k=1.0, tilt=0.0):
     def at(x, y):          # hand space (origin at the wrist's top centre, up is negative y) -> design units
         a = math.radians(tilt)
         return (cx + (x * math.cos(a) - y * math.sin(a)) * k, base_y + (x * math.sin(a) + y * math.cos(a)) * k)
-    d.polygon(pts([at(-9, 14), at(-15, -14), at(-9, -24), at(9, -24), at(15, -14), at(9, 14)]), fill=255)   # palm + wrist
+    d.polygon(pts([at(-9, 14), at(-15, -14), at(-9, -24), at(9, -24), at(15, -14), at(9, 14)]),
+              fill=255)                                                                         # palm + wrist
     fingers = [(-11, -22, -30, -62), (-4, -24, -11, -76), (4, -24, 9, -76), (11, -22, 28, -64)]
     for x0, y0, x1, y1 in fingers:
         d.line(pts([at(x0, y0), at(x1, y1)]), fill=255, width=s(5.5 * k))
@@ -115,7 +117,8 @@ def hand(cx, base_y, k=1.0, tilt=0.0):
             jx, jy = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
             nx, ny = -(y1 - y0), (x1 - x0)
             n = math.hypot(nx, ny) or 1
-            d.line(pts([at(jx - nx / n * 5, jy - ny / n * 5), at(jx + nx / n * 5, jy + ny / n * 5)]), fill=0, width=s(1.8 * k))
+            d.line(pts([at(jx - nx / n * 5, jy - ny / n * 5), at(jx + nx / n * 5, jy + ny / n * 5)]),
+                   fill=0, width=s(1.8 * k))
     d.line(pts([at(-29, -23), at(-25, -13)]), fill=0, width=s(1.8 * k))
     return m
 
@@ -145,7 +148,7 @@ def zombie_hand(cx, base_y, k=1.0, tilt=0.0, mirror=False):
     def claw(x, y, angle, lengths, widths, bend):
         a = math.radians(angle)
         px, py = x, y
-        for i, (ln, w) in enumerate(zip(lengths, widths)):
+        for ln, w in zip(lengths, widths, strict=True):            # a width for every bone
             nx, ny = px + math.sin(a) * ln, py - math.cos(a) * ln
             d.line(pts([at(px, py), at(nx, ny)]), fill=255, width=s(w * k))
             ex, ey = at(nx, ny)
@@ -181,7 +184,8 @@ def burst_earth(cx, top, w, h, seed=1, cracks=True):
     if cracks:
         for x0 in (-0.32, -0.1, 0.16, 0.34):
             x = cx + w * x0
-            d.line(pts([(x, top + h + 6), (x + rnd.uniform(-5, 5), top + h - 2), (x + rnd.uniform(-6, 6), top + h * 0.35)]),
+            d.line(pts([(x, top + h + 6), (x + rnd.uniform(-5, 5), top + h - 2),
+                        (x + rnd.uniform(-6, 6), top + h * 0.35)]),
                    fill=0, width=s(2), joint="curve")
     return m
 
@@ -201,7 +205,8 @@ def debris(spots, seed=0):
     for i, (cx, cy, r, ang) in enumerate(spots):
         out = ImageChops.lighter(out, rock(cx, cy, r, seed + i))
         a = math.radians(ang)
-        out = ImageChops.lighter(out, shard(cx - math.cos(a) * (r + 9), cy - math.sin(a) * (r + 9), ang + 180, r + 6, r * 0.7))
+        out = ImageChops.lighter(out, shard(cx - math.cos(a) * (r + 9), cy - math.sin(a) * (r + 9), ang + 180,
+                                            r + 6, r * 0.7))
     return out
 
 
@@ -218,7 +223,8 @@ def gravestone(x0, y0, x1, y1, text="RIP"):
     except OSError:
         font = ImageFont.load_default()
     d.text((s((x0 + x1) / 2), s(y0 + r * 1.05)), text, fill=0, font=font, anchor="mm")
-    d.line(pts([(x1 - r * 0.4, y0 + r * 0.25), (x1 - r * 0.6, y0 + r * 0.6), (x1 - r * 0.35, y0 + r * 0.85)]), fill=0, width=s(2))
+    d.line(pts([(x1 - r * 0.4, y0 + r * 0.25), (x1 - r * 0.6, y0 + r * 0.6), (x1 - r * 0.35, y0 + r * 0.85)]),
+           fill=0, width=s(2))
     return m
 
 
@@ -234,7 +240,7 @@ def angry_skull(k, cx, cy, horns=False, solid=False):
             d.rectangle(pts([tf(x, 150), tf(x + 9, 162)]), fill=255)
         d.rectangle(pts([tf(70, 162), tf(130, 165)]), fill=0)
     if horns:
-        for sx in (1, -1):                                                            # curved horns, sweeping out and up
+        for sx in (1, -1):                                                       # curved horns, sweeping out and up
             h = [(62, 44), (44, 34), (30, 18), (22, -4), (24, -28), (32, -8), (42, 12), (56, 24), (70, 32)]
             d.polygon(pts([tf(100 + (x - 100) * sx, y) for x, y in h]), fill=255)
     head = skull(k, cx, cy, solid=solid)
@@ -287,7 +293,8 @@ def bat_wing(root_x, root_y, span, rise, mirror=False):
     d = ImageDraw.Draw(m)
     d.polygon(pts(poly), fill=255)
     for fx, fy in fingers:
-        d.line(pts([at(span * 0.45, -rise * 0.8), at(fx * 0.9 + span * 0.045, fy * 0.9 - rise * 0.08)]), fill=0, width=s(2.2))
+        d.line(pts([at(span * 0.45, -rise * 0.8), at(fx * 0.9 + span * 0.045, fy * 0.9 - rise * 0.08)]),
+               fill=0, width=s(2.2))
     return m
 
 
@@ -364,8 +371,7 @@ def last_rites():
     d.rectangle([s(89), s(10), s(111), s(190)], fill=255)                         # upright
     d.rectangle([s(40), s(58), s(160), s(80)], fill=255)                          # arms
     for x, y in ((100, 10), (40, 69), (160, 69), (100, 190)):                     # ornate ends
-        for dx, dy in ((0, 0),):
-            d.ellipse([s(x - 13), s(y - 13), s(x + 13), s(y + 13)], fill=255)
+        d.ellipse([s(x - 13), s(y - 13), s(x + 13), s(y + 13)], fill=255)
     for x, y in ((100, 10), (40, 69), (160, 69), (100, 190)):
         d.ellipse([s(x - 5), s(y - 5), s(x + 5), s(y + 5)], fill=0)
     d.ellipse([s(68), s(37), s(132), s(101)], fill=255)                           # the medal
@@ -403,7 +409,6 @@ def cog(cx, cy, r_out, r_in, hole, teeth=10):
 def clockwork_triplicate():
     # Three screaming skulls, the horned one in front: two copies of your newest minion (Neal dropped the cog).
     left, right = angry_skull(0.46, 48, 122), angry_skull(0.46, 152, 122)
-    sides = union(angry_skull(0.46, 48, 122, solid=True), angry_skull(0.46, 152, 122, solid=True))
     art = over(union(left, right), angry_skull(0.6, 100, 108, horns=True),
                solid=angry_skull(0.6, 100, 108, horns=True, solid=True))
     return art
@@ -472,7 +477,8 @@ def preview(out, made, ref_dir):
         for i, t in enumerate(row):
             t = t.copy()
             t.thumbnail((cell - 14, cell - 14), Image.LANCZOS)
-            sheet.alpha_composite(t, (10 + i * cell + (cell - 14 - t.width) // 2, 10 + r * cell + (cell - 14 - t.height) // 2))
+            sheet.alpha_composite(t, (10 + i * cell + (cell - 14 - t.width) // 2,
+                                      10 + r * cell + (cell - 14 - t.height) // 2))
     sheet.save(os.path.join(out, "spell_preview.png"))
 
 

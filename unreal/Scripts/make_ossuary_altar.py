@@ -16,8 +16,9 @@ The names shown in game come from data files (buildings/ and blueprints/ jsonc),
 The game's assets can't be loaded in this editor, so stand-ins are made at the game's paths: Weapon Bench and Cooking
 Bench Blueprints whose parts have the game's own ids (from the game's cooked BP_Crafting_WeaponBench and
 BP_Crafting_CookingBench, read with retoc), the station table, and cube meshes and plain materials for the game parts.
-The cook writes only what differs from the parent, so the stand-ins copy the real benches' values we change. They're never packed (the pack takes only
-Content/Mods/Necromancy) or committed (.git/info/exclude); in game the paths resolve to the real assets.
+The cook writes only what differs from the parent, so the stand-ins copy the real benches' values we change. They're
+never packed (the pack takes only Content/Mods/Necromancy) or committed (.git/info/exclude); in game the paths resolve
+to the real assets.
 
 Run headless after make_buildings.py:
   UnrealEditor-Cmd.exe unreal/RSDragonwilds.uproject -run=pythonscript -script=<this file> -unattended
@@ -43,7 +44,8 @@ STATION_TABLE = f"{STATIONS}/DT_CraftingStationsDataTable"
 # four little-endian words; the Rune Altar's CraftingStation checks out against run 1's BB36DA35...).
 # BP_Crafting_WeaponBench: CraftingStation; InteractionBox on Mesh, extent (22,52,45) at (0,0,45); collider (30,60,45)
 # at (0,0,45); its Mesh sets no CollisionEnabled (the Rune Altar's and workbench's set QueryAndPhysics).
-WEAPON_PARTS = {"CraftingStation": "3794F40A4F1FBC5CCA24A78E8414D269", "InteractionBox": "438B8B0F45DF13A096CEA2BB14101815"}
+WEAPON_PARTS = {"CraftingStation": "3794F40A4F1FBC5CCA24A78E8414D269",
+                "InteractionBox": "438B8B0F45DF13A096CEA2BB14101815"}
 WEAPON_USE_BOX = ((22, 52, 45), (0, 0, 45), (1, 1, 1))
 WEAPON_BOX = ((30, 60, 45), (0, 0, 45), (1, 1, 1))
 # BP_Crafting_CookingBench: its own parts on Root; overrides InteractionBox to (112,32,110) at (0,-86.3,110) and
@@ -107,8 +109,10 @@ def stand_in_material(path):
     pkg = package_of(path)
     if not eal.does_asset_exist(pkg):
         folder, name = pkg.rsplit("/", 1)
-        mi = tools.create_asset(name, folder, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
-        unreal.MaterialEditingLibrary.set_material_instance_parent(mi, unreal.load_asset("/Engine/BasicShapes/BasicShapeMaterial"))
+        mi = tools.create_asset(name, folder, unreal.MaterialInstanceConstant,
+                                unreal.MaterialInstanceConstantFactoryNew())
+        unreal.MaterialEditingLibrary.set_material_instance_parent(
+            mi, unreal.load_asset("/Engine/BasicShapes/BasicShapeMaterial"))
         eal.save_loaded_asset(mi, only_if_is_dirty=False)
     return unreal.load_asset(pkg)
 
@@ -151,7 +155,8 @@ def make_weapon_bench_stand_in():
     comp, out = lib.add_component(bp, unreal.CraftingStationComponent.static_class(), "CraftingStation",
                                   WEAPON_PARTS["CraftingStation"], "None")
     check(comp is not None, out, "stand-in CraftingStation")
-    box, out = lib.add_component(bp, unreal.BoxComponent.static_class(), "InteractionBox", WEAPON_PARTS["InteractionBox"], "Mesh")
+    box, out = lib.add_component(bp, unreal.BoxComponent.static_class(), "InteractionBox",
+                                 WEAPON_PARTS["InteractionBox"], "Mesh")
     check(box is not None, out, "stand-in InteractionBox")
     ok, out = ran(lib.set_box(box, *vectors(WEAPON_USE_BOX)))
     check(ok, out, "stand-in use box")
@@ -229,7 +234,8 @@ def import_dais(layout, mats):
 
 def transform(part):
     p, y, r = part["rot"]
-    return unreal.Transform(unreal.Vector(*part["loc"]), unreal.Rotator(roll=r, pitch=p, yaw=y), unreal.Vector(*part["scale"]))
+    return unreal.Transform(unreal.Vector(*part["loc"]), unreal.Rotator(roll=r, pitch=p, yaw=y),
+                            unreal.Vector(*part["scale"]))
 
 
 def make_actor(parent_bp, table, layout, mats, dais):
@@ -247,12 +253,14 @@ def make_actor(parent_bp, table, layout, mats, dais):
         for i, w in enumerate(part.get("wicks", [])):
             at = t.transform_location(unreal.Vector(w[0], w[1], w[2] + FLAME_OFFSET_Z))
             ft = unreal.Transform(at, unreal.Rotator(), unreal.Vector(*FLAME_SCALE))
-            ok, out = ran(lib.add_mesh_part(bp, f"{part['name']}Flame{i}", "Mesh", flame_mesh, ft, [mats["flame"]], False, True))
+            ok, out = ran(lib.add_mesh_part(bp, f"{part['name']}Flame{i}", "Mesh", flame_mesh, ft, [mats["flame"]],
+                                            False, True))
             check(ok, out, f"flame {part['name']}{i}")
             n_flames += 1
     for light in layout.get("lights", []):
         ok, out = ran(lib.add_point_light_part(bp, light["name"], "Mesh", unreal.Vector(*light["loc"]),
-                                           unreal.LinearColor(*light["color"], 1.0), light["intensity"], light["radius"]))
+                                           unreal.LinearColor(*light["color"], 1.0), light["intensity"],
+                                           light["radius"]))
         check(ok, out, f"light {light['name']}")
     ok, out = ran(lib.set_crafting_row(bp, "CraftingStation", True, table, OUR_ROW))
     check(ok, out, "crafting override")
