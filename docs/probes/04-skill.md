@@ -61,5 +61,6 @@ death scan as kill XP and Last Rites), each of our minions heals config.undyingB
 health, through game.heal (HealthComponent:SetHealth, as the friendly-fire give-back). `selftest bond` on Tester
 (level 99): a summoned goblin hurt to 90 of 180, then the bond: `Undying Bond: goblin_warrior made a kill; healed
 goblin_warrior 90->117 of 180`, 3 passed. Found on the way: `local a, b = x and f()` keeps only f's first value.
-Not yet seen in game: a real kill setting it off, and the perk row with its icon (needs an install).
-
+In play after install (Neal: "looks like it worked"): real kills by our goblin among `enemies 3`: `healed
+goblin_warrior 112->139 of 180`, then `139->166 of 180` (27 = 15% each); unhurt, it logs `no minion was hurt`; kills by
+the player don't count. **Passes.**
