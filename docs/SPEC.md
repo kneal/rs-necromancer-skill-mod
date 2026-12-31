@@ -6,7 +6,7 @@ point: harder monsters drop less, cost more to craft and repay it when you summo
 
 Inspired by how Princess Donut fights in *Dungeon Crawler Carl*: summon a monster, then multiply it.
 
-Status: M0 to M4 done (M4 on 2026-12-28); M5 next. **Redesigned with Neal 2026-12-17** around items and
+Status: M0 to M5 done (M5 on 2026-12-31); M6 next. **Redesigned with Neal 2026-12-17** around items and
 crafting instead of hidden fragment counts and soul slots. Numbers marked *(tune)* are first guesses and
 live in data files, never in code.
 
@@ -697,7 +697,7 @@ Not legal advice.
 1. ~~Can other players trade souls?~~ **Decided 2026-12-17: yes.** They're items, like food and potions.
 2. Should a raised monster look undead (ghostly tint)? Assumed yes, if it's cheap to do. **2026-12-23:** Neal liked how
    the game's reanimated monsters glow; the idea is a glow in the colour of the minion's wisp (section 4).
-3. What do boss skulls cost and how do they drop? Decide in M5 after trying one.
+3. ~~What do boss skulls cost and how do they drop?~~ **Decided 2026-12-28: no bosses as minions** (section 4).
 4. Mastery and feeding (section 4): keep either of them? Decide after M3.
 5. ~~Which spells come next?~~ **Decided 2026-12-17:** Scout, Last Rites and Night of the Living Dead
    (section 2).
