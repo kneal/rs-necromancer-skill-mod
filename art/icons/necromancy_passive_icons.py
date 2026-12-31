@@ -102,6 +102,24 @@ def four_minions():
     return skulls([(0.4, 62, 70), (0.4, 138, 70), (0.46, 46, 130), (0.46, 154, 130)])
 
 
+def heart(cx, cy, w):
+    """A heart w wide, centred on (cx, cy): two round lobes and a point."""
+    m = mask()
+    d = ImageDraw.Draw(m)
+    r = w / 4
+    for lx in (cx - r, cx + r):
+        d.ellipse([s(lx - r), s(cy - r * 1.3), s(lx + r), s(cy + r * 0.7)], fill=255)
+    d.polygon(pts([(cx - 2 * r + 0.4, cy - r * 0.15), (cx + 2 * r - 0.4, cy - r * 0.15), (cx, cy + r * 1.9)]), fill=255)
+    return m
+
+
+def undying_bond():
+    # Level 95 (Neal, 2026-12-31): two minions joined by a heart, for the kill that heals them all.
+    art = skulls([(0.5, 56, 128), (0.5, 144, 128)])
+    h = heart(100, 50, 64)
+    return sp.over(art, h, gap=3, solid=h)
+
+
 EMBER = "silver"     # Neal, 2026-12-21: silver, like every other icon on the page (he first tried green)
 
 PASSIVES = {
@@ -110,6 +128,7 @@ PASSIVES = {
     "SecondMinion": two_minions,
     "ThirdMinion": three_minions,
     "FourthMinion": four_minions,
+    "UndyingBond": undying_bond,
 }
 
 

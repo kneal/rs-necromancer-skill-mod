@@ -158,6 +158,15 @@
           "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_FourthMinion.T_Skill_Necromancy_FourthMinion",
           "PersistenceID": "R50kolYJzQ8xi1EGLOmHrw"
         },
+        // Level 95 (Neal 2026-12-31; replaces the dropped boss skulls). The 15% is config.undyingBond.healShare.
+        {
+          "Id": "UndyingBond",
+          "Level": 95,
+          "Name": "Undying Bond",
+          "Description": "When one of your minions makes a kill, all your minions heal 15% of their health.",
+          "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_UndyingBond.T_Skill_Necromancy_UndyingBond",
+          "PersistenceID": "q7ITUkwdgD1pb8DsdNO2zw"
+        },
         {
           "Id": "Horde",
           "Level": 99,

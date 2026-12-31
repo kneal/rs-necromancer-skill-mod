@@ -538,6 +538,22 @@ def test_the_skillcape_perk_sits_at_the_skillcape_level(mods):
     assert "Necromancy Skillcape" in perks[0]["Description"]
 
 
+# Undying Bond (level 95, Neal 2026-12-31): when one of your minions makes a kill, every minion of yours heals a share of
+# its maximum health.
+@pytest.mark.parametrize("level,most,heal", [(95, 400, 60), (99, 1000, 150), (94, 400, 0), (95, None, 0), (95, 0, 0)])
+def test_undying_bond_heals_a_share_of_max_health_from_level_95(mods, level, most, heal):
+    bond = mods["config"].undyingBond
+    assert bond["level"] == 95 and bond["healShare"] == pytest.approx(0.15)
+    assert mods["rules"].undyingBondHeal(level, most) == pytest.approx(heal)
+
+
+def test_the_undying_bond_perk_sits_at_its_level(mods):
+    perks = [p for p in skill_file()["Perks"] if p.get("Id") == "UndyingBond"]
+    assert len(perks) == 1 and perks[0]["Level"] == mods["config"].undyingBond["level"]
+    assert perks[0]["Name"] == "Undying Bond"
+    assert "15%" in perks[0]["Description"]
+
+
 # ---------------------------------------------------------------- on-screen warnings (M3 P24)
 
 @pytest.mark.parametrize("pl,level", [(1, 1), (2, 10), (3, 20), (7, 80)])

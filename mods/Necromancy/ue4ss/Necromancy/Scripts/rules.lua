@@ -48,6 +48,12 @@ function M.skillcapeReady(level, alreadyUnlocked)
     return not alreadyUnlocked and level >= config.skillcape.level
 end
 
+-- Undying Bond: how much a minion with `maxHealth` heals when one of yours makes a kill (0 below its level).
+function M.undyingBondHeal(level, maxHealth)
+    if level < config.undyingBond.level or type(maxHealth) ~= "number" or maxHealth <= 0 then return 0 end
+    return maxHealth * config.undyingBond.healShare
+end
+
 -- The trimmed cape (P29 step 2), the game's rule (USkillPerkComponent, read from its code): two or more skills at
 -- their max level. skills: { { level, max, mine = true for Necromancy } }; unreadable ones don't count.
 function M.trimmedCapeReady(skills, alreadyUnlocked)

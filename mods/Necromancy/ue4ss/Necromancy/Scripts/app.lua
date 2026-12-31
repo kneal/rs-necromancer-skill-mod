@@ -1508,6 +1508,29 @@ local function rollNewDrops()
     end
 end
 
+-- Undying Bond (level 95, Neal 2026-12-31): one of your minions made a kill, so each of yours heals a share of its
+-- maximum health. Returns how many were healed.
+local function undyingBond(killer)
+    local level = levelNow()
+    if not level or level < config.undyingBond.level then return 0 end
+    local healed = {}
+    for _, m in ipairs(minions.all(registry)) do
+        local a = actors[m.handle]
+        local before, most
+        if a then before, most = game.healthOf(a) end      -- both values: "a and f()" would keep only the first
+        local amount = rules.undyingBondHeal(level, most)
+        if amount > 0 and type(before) == "number" and before < most then
+            local after = game.heal(a, amount)
+            if type(after) == "number" and after > before then
+                table.insert(healed, string.format("%s %.0f->%.0f of %.0f", m.monsterId, before, after, most))
+            end
+        end
+    end
+    say(string.format("Undying Bond: %s made a kill; %s", killer and (minions.get(registry, killer) or {}).monsterId or "a minion",
+        #healed > 0 and ("healed " .. table.concat(healed, ", ")) or "no minion was hurt"))
+    return #healed
+end
+
 local function onDeaths()
     for _, d in ipairs(game.scanDeaths(DEATH_RADIUS_M)) do
         local mine = minions.get(registry, d.key)
@@ -1543,6 +1566,7 @@ local function onDeaths()
                 say(string.format("Last Rites: +%d s, your minion now has %d s left%s", added,
                     math.floor(minions.get(registry, blessed).expiresAt - now), added == 0 and " (at its longest)" or ""))
             end
+            undyingBond(d.killer)
         end
         local row = roster.byClass(d.class)
         local added = corpses.add(corpseState, { key = d.key, monsterId = row and row.enabled and row.id or nil,
@@ -1882,6 +1906,29 @@ function scenarios.trimcape()
     end }
 end
 
+-- Undying Bond (level 95): a summoned goblin is hurt to half its health, then a kill by it is reported to the bond as
+-- the death scan would. It should heal 15% of its maximum health. Needs level 95 or more.
+function scenarios.bond()
+    return append(append({ dismissStep() }, summonSteps("g", "goblin_warrior")), {
+        function(c)
+            check("goblin appears", c.g.handle ~= nil, c.g.fail)
+            local a = c.g.handle and actors[c.g.handle]
+            if not a then c.skip = true; return end
+            local health, most = game.healthOf(a)
+            game.hurt(a, health - most / 2, "health")
+            c.before, c.most = game.healthOf(a)
+            check("the goblin is hurt to half", type(c.before) == "number" and math.abs(c.before - c.most / 2) < 1,
+                string.format("%s of %s", tostring(c.before), tostring(c.most)))
+            undyingBond(c.g.handle)
+            local after = game.healthOf(a)
+            local want = math.min(c.most, c.before + rules.undyingBondHeal(levelNow() or 1, c.most))
+            check(string.format("Undying Bond heals it to %.0f", want), type(after) == "number" and math.abs(after - want) < 1,
+                string.format("%s of %s", tostring(after), tostring(c.most)))
+        end,
+        dismissStep(),
+    })
+end
+
 -- Second Chance's refund (2026-12-27): a goblin is killed in front of you, Second Chance is cast on it from code (the
 -- game hasn't taken runes for this one, so you end up 3 runes richer), and its summon is made to fail.
 function scenarios.refund()
@@ -2089,7 +2136,7 @@ function commands.selftest(arg)
     local names = first ~= "" and { first } or order
     local steps = {}
     for _, n in ipairs(names) do
-        if not scenarios[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry, player, building, guardedbuilding, drain, refund, rites, longlife, cape, trimcape, roster [id|power])") end
+        if not scenarios[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry, player, building, guardedbuilding, drain, refund, rites, longlife, cape, trimcape, bond, roster [id|power])") end
         table.insert(steps, function() say("selftest: --- " .. n); st = freshStats() end)
         append(steps, scenarios[n](param ~= "" and param or nil))
     end

@@ -131,6 +131,9 @@ return {
     recipeCheckSeconds = 5,
     -- The Necromancy Skillcape (SPEC M5, Neal 2026-12-31): the recipe gate grants the plain cape's recipe at this level,
     -- as the game's level-99 skillcape perks do. Keys are recipes/20-skillcape.jsonc's. The trimmed one is step 2.
+    -- Undying Bond (level 95, Neal 2026-12-31): when one of your minions makes a kill, each of your minions heals
+    -- this share of its maximum health.
+    undyingBond = { level = 95, healShare = 0.15 },
     -- longer: worn, either cape makes new raised and summoned minions last this share longer (P29 step 4; not copies,
     -- whose time is Triplicate's own). items: the capes' item paths (assets/20-items.jsonc).
     skillcape = { level = 99, recipe = "RECIPE_Necromancy_Skillcape", trimmedRecipe = "RECIPE_Necromancy_TrimmedSkillcape",

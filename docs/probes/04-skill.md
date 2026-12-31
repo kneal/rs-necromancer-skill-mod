@@ -53,3 +53,13 @@ even when there's no body or minion.
 | P18 Icon | **Pass** | Our cooked `/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy` and `T_Icon_Tag_Skill_Necromancy` (the `unreal/` project, then `dw.py cook` and `pack`). Neal sees the skull on the Skills page, in the Spellbook, and on the main menu's character select. The first tag filled 91% x 97% of its square and looked too big in the Spellbook; with the game's margins (74% x 78%) Neal: "skills and spell book look good now" |
 
 All M2 probes (P15 to P18) pass.
+
+## Undying Bond, level 95 (2026-12-31)
+
+Neal picked it for level 95 (boss skulls were dropped 2026-12-28). On a kill credited to one of our minions (the same
+death scan as kill XP and Last Rites), each of our minions heals config.undyingBond.healShare (15%) of its maximum
+health, through game.heal (HealthComponent:SetHealth, as the friendly-fire give-back). `selftest bond` on Tester
+(level 99): a summoned goblin hurt to 90 of 180, then the bond: `Undying Bond: goblin_warrior made a kill; healed
+goblin_warrior 90->117 of 180`, 3 passed. Found on the way: `local a, b = x and f()` keeps only f's first value.
+Not yet seen in game: a real kill setting it off, and the perk row with its icon (needs an install).
+

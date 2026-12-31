@@ -131,7 +131,7 @@ Kept so they aren't lost. None is planned; Neal picks one up by moving it into t
 | 30 | Last Rites |
 | 45 | Clockwork Triplicate |
 | 60 | Soul Rupture |
-| 95 | ~~Boss skulls~~ (no bosses as minions, Neal 2026-12-28; what level 95 gives instead is open) |
+| 95 | **Undying Bond** (Neal 2026-12-31, replacing boss skulls): when one of your minions makes a kill, all your minions heal 15% of their maximum health |
 | 99 | Night of the Living Dead |
 
 Copies don't count against the minion cap, so the most one player can have is 4 minions + 2 copies,
