@@ -57,6 +57,8 @@ local families = {
             ["/Game/Gameplay/AI/BeastFaction/MediumBeast/RuntVariant/BP_AI_MediumBeast_Runt_Character.BP_AI_MediumBeast_Runt_Character_C"] = 0.5,
             ["/Game/Gameplay/AI/BeastFaction/RangedBeast/BP_AI_RangedBeast_Character.BP_AI_RangedBeast_Character_C"] = 1,
             ["/Game/Gameplay/AI/BeastFaction/MagicBeast/BP_AI_MagicBeast_Character.BP_AI_MagicBeast_Character_C"] = 1,
+            -- the thane (2026-12-31): the normal Garou skull chance; it is harder to get by its recipe's wisps instead
+            ["/Game/Gameplay/AI/BeastFaction/ThaneBeast/BP_AI_ThaneBeast_Character.BP_AI_ThaneBeast_Character_C"] = 1,
         },
     },
     terrorbird = {
@@ -177,10 +179,13 @@ local rows = {
         class = "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MagicSkeleton/BP_AI_SkeletalNecromancer_Character.BP_AI_SkeletalNecromancer_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_SkeletonNecromancer.DA_Necromancy_Follower_SkeletonNecromancer",
     },
-    -- The Garou thane, a test only (2026-12-31): Neal decides whether it joins after seeing it. Tests: big garou_thane,
-    -- selftest roster garou_thane. Power 4 from its spawn rows; the world class (no Ensouled thane but the King).
+    -- The Garou thane, Ghornfell's elite (Neal 2026-12-31, after `selftest roster garou_thane` passed 10 of 10: "people
+    -- can use as minion but it should be harder to get for that region"). The Garou skull, but more wisps (elite).
+    -- Power 4 from its spawn rows (1 Rare, 4 Legendary); the world class (the only Ensouled thane is the King, a boss).
     {
-        id = "garou_thane", name = "Garou Thane", powerLevel = 4, role = "melee", enabled = false,
+        id = "garou_thane", name = "Garou Thane", powerLevel = 4, role = "melee", enabled = true, candidate = true,
+        family = "garou", elite = true,
+        items = { soulbearer = item("necromancy_garou_thane_soulbound"), recipe = "RECIPE_Necromancy_Soulbearer_GarouThane" },
         class = "/Game/Gameplay/AI/BeastFaction/ThaneBeast/BP_AI_ThaneBeast_Character.BP_AI_ThaneBeast_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_GarouThane.DA_Necromancy_Follower_GarouThane",
     },

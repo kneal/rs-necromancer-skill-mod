@@ -390,6 +390,18 @@ def test_a_recipe_costs_the_wisps_of_its_tier(mods, pl, cost):
     assert mods["rules"].wispCost(pl) == cost
 
 
+# The Garou thane (Neal 2026-12-31: "people can use as minion but it should be harder to get for that region"): the Garou
+# family's elite, same skull, more wisps than the rest of its tier.
+def test_the_garou_thane_is_an_elite_that_costs_more_wisps(mods):
+    roster, rules, config = mods["roster"], mods["rules"], mods["config"]
+    thane, berserker = roster.byId("garou_thane"), roster.byId("garou_berserker")
+    assert thane.enabled and thane.items and thane.elite and thane.family == "garou"
+    assert rules.soulRegion(thane.powerLevel) == rules.soulRegion(berserker.powerLevel)      # Ghornfell's wisps
+    assert config.eliteWispFactor == 2
+    assert rules.recipeWisps(thane) == 2 * rules.recipeWisps(berserker) == 10
+    assert rules.recipeWisps(berserker) == rules.wispCost(berserker.powerLevel)
+
+
 def test_every_recipe_matches_the_tier_table(mods):
     # The recipe file is data the game reads; it must agree with roster.lua and rules.wispCost.
     import sys
@@ -405,7 +417,7 @@ def test_every_recipe_matches_the_tier_table(mods):
         used = {i["ItemData"]: i["Count"] for i in props["ItemsConsumed"]}
         wisp = roster.wisps[rules.soulRegion(row["powerLevel"])]
         skull = roster.families[row["family"]]["skull"]
-        assert used == {wisp: rules.wispCost(row["powerLevel"]), skull: 1}
+        assert used == {wisp: rules.recipeWisps(row), skull: 1}
         assert props["ItemsCreated"][0]["ItemData"] == row["items"]["soulbearer"]
         checked += 1
     assert checked >= 1
@@ -421,7 +433,7 @@ def test_every_playable_monsters_items_exist(mods):
     recipes, _ = dw.load_jsonc(SCRIPTS.parents[2] / "recipes" / "10-soulbearer.jsonc")
     roster = mods["roster"]
     playable = [r for r in roster.rows.values() if r["enabled"]]
-    assert len(playable) == 35
+    assert len(playable) == 36      # + the Garou thane (2026-12-31)
     for row in playable:
         assert row["items"]["soulbearer"] in items, row["id"]
         assert roster.families[row["family"]]["skull"] in items, row["id"]

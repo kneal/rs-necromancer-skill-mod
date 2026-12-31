@@ -159,6 +159,23 @@
     "Unlock": false
   },
 
+  // The Garou thane, Ghornfell's elite: twice its tier's wisps (config.eliteWispFactor; Neal 2026-12-31).
+  "RECIPE_Necromancy_Soulbearer_GarouThane": {
+    "PersistenceID": "5Yns-dp1V9y18Q4iCP_p1Q",
+    "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "NecromancyOssuaryAltar", "Category": "Ghornfell" }],
+    "Properties": {
+      "ItemsConsumed": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_wisp_ghornfell.necromancy_wisp_ghornfell", "Count": 10 },
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_garou_skull.necromancy_garou_skull", "Count": 1 }
+      ],
+      "ItemsCreated": [
+        { "ItemData": "/Game/RuneSchema/Necromancy/Items/necromancy_garou_thane_soulbound.necromancy_garou_thane_soulbound", "Count": 1 }
+      ],
+      "ExtraItemsCreated": []
+    },
+    "Unlock": false
+  },
+
   "RECIPE_Necromancy_Soulbearer_GarouRunt": {
     "PersistenceID": "EXDqyBq0IzNL5JzaR2wn7g",
     "AddTo": [{ "Table": "DT_CraftingStationsDataTable", "Row": "NecromancyOssuaryAltar", "Category": "Ghornfell" }],

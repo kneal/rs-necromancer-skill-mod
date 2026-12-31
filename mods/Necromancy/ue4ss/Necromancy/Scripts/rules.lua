@@ -119,6 +119,8 @@ end
 
 -- Wisps a soulbearer recipe takes for a monster of this power level (SPEC 4 recipe table), by its region.
 function M.wispCost(powerLevel) return config.wispCost[M.soulRegion(powerLevel)] end
+-- A roster row's recipe wisps: its tier's, times eliteWispFactor for an elite.
+function M.recipeWisps(row) return M.wispCost(row.powerLevel) * (row.elite and config.eliteWispFactor or 1) end
 
 -- Health to return to a minion that lost `lost` when `strayed` of it came from another minion's swing (SPEC 5 rule 1).
 function M.giveBack(lost, strayed) return math.max(0, math.min(lost, strayed)) end

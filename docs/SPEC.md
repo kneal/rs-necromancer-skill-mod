@@ -203,9 +203,11 @@ mod never has to work out where you are:
 
 **Skulls: one per family, dropped often.** Families follow the game's own loot packs and ensouled remains: goblins,
 Garou, skeletons (with Rotsworn), zombies, Kalphites, KotHaar, Zamorakians, demons and rats. Grunts drop their family
-skull about 30% of the time *(tune)*. **Elites and big monsters have their own skull, dropped on every kill**: the
-Garou thane and each colour of dragon (the dragon skull summons that colour's hatchling). No Zogre skull: Zogres
-aren't minions. A dragon is rare, so killing one should always pay. No boss skulls: bosses are never minions (Neal, 2026-12-28).
+skull about 30% of the time *(tune)*. **Big monsters have their own skull, dropped on every kill**:
+each colour of dragon (the dragon skull summons that colour's hatchling). No Zogre skull: Zogres
+aren't minions. A dragon is rare, so killing one should always pay. No boss skulls: bosses are never minions (Neal, 2026-12-28). **The Garou thane** (Neal, 2026-12-31, after it passed `selftest roster`) is
+Ghornfell's elite: the Garou skull at the normal chance, but its recipe takes twice its tier's wisps
+(`config.eliteWispFactor`), and it unlocks with Ghornfell Souls II (power level 4, level 35). The Garou King stays out.
 
 **The recipe:** wisps + one family skull, then **pick the monster at the bench**. Each monster in a family is its own
 recipe using the same skull (Neal: "You want to pick what you're crafting, not just a random enemy").

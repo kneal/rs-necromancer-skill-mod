@@ -302,3 +302,12 @@ and **100 s (12 m)**, past the follower asset's FollowerLifetime 90 s (longest s
 (starving, and a giant rat), and the goblin was dismissed as it should be ("you died"). 150, 200 and 235 s not reached.
 - **Run 2 (2026-12-27): PASS, 6 of 6.** Friendly and 4 m away at 60, 100, 150, 200 and **235 s**, then dismissed by
   the test. A minion lasts the 240 s Last Rites can give it, well past FollowerLifetime 90 s. Loose end closed.
+
+## The Garou thane (2026-12-31)
+
+`selftest roster garou_thane` (world class BP_AI_ThaneBeast_Character, follower power 4, the highest of its spawn rows:
+1 Rare, 4 Legendary): appears, friendly, glows, carries the guard, template clean, stays 3 m away, 4 hits and 3 kills
+in 40 s, never hits you, leaves the list on time: 10 passed; no body left (screenshot). It has 810 health (a goblin
+warrior 180). Neal: "garou worked fine people can use as minion but it should be harder to get for that region": on,
+as an elite at twice the Ghornfell wisps (10), the Garou skull.
+

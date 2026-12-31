@@ -96,7 +96,7 @@
           "Id": "Souls4",
           "Level": 35,
           "Name": "Ghornfell Souls II",
-          "Description": "Unlocks soulbearer skull recipes for dire wolves, craftable at the Ossuary Altar once you find their family's skull.",
+          "Description": "Unlocks soulbearer skull recipes for dire wolves and Garou thanes, craftable at the Ossuary Altar once you find their family's skull.",
           "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_StrongerSouls.T_Skill_Necromancy_StrongerSouls",
           "PersistenceID": "qvkWpR3amFzHQQJb0023KQ"
         },

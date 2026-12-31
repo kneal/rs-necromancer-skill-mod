@@ -179,6 +179,8 @@ return {
     -- Wisps a soulbearer recipe takes, by region (SPEC 4: power level 1-2 3, 3-4 5, 5 8, 6-7 10) (tune).
     -- recipes/10-soulbearer.jsonc must agree; a test checks it.
     wispCost = { 3, 5, 8, 10, 10 },
+    -- An elite's recipe takes this many times its tier's wisps (the Garou thane; Neal 2026-12-31).
+    eliteWispFactor = 2,
     -- Seconds after a monster is first seen before its drops are rolled (lets our own minions register).
     dropRollDelaySeconds = 2,
 
