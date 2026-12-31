@@ -2419,6 +2419,11 @@ M.TEST_ITEMS = {
         "/Game/Gameplay/Items/Resources/Magic/ITEM_Rune_Water.ITEM_Rune_Water",
     },
     logs = { "/Game/Gameplay/Items/Resources/Wood/ITEM_Resources_Wood_Ash.ITEM_Resources_Wood_Ash" },
+    -- What the Mystic Forge costs, beside ash logs (the game's cooked BUILDPIECE_CraftingStation_MysticForge: 6 bronze
+    -- bars, 20 ash logs, 8 coarse thread, 1 vault core), for the Skillcape test (P29). Counts are in app.lua's "forge".
+    forgeBronze = { "/Game/Gameplay/Items/Resources/Metal/ITEM_Resources_BronzeBar.ITEM_Resources_BronzeBar" },
+    forgeThread = { "/Game/Gameplay/Items/Resources/Textiles/ITEM_Resources_Thread_Coarse.ITEM_Resources_Thread_Coarse" },
+    forgeCore = { "/Game/Gameplay/Items/Resources/Magic/ITEM_Resources_VaultCore.ITEM_Resources_VaultCore" },
     -- What the Ossuary Altar costs (buildings/10-ossuary-altar.jsonc; paths from the game's asset list), P27.
     altarCost = {
         "/Game/Gameplay/Items/Resources/Mineral/ITEM_Resources_Stone.ITEM_Resources_Stone",

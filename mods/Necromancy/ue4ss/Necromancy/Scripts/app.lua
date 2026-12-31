@@ -1264,6 +1264,8 @@ function commands.rows()                -- probe: the pictures on the open Skill
 end
 function commands.altarcost() giveTestItems("altarCost", 20) end    -- stone and undead bones for the Ossuary Altar (P27)
 function commands.logs() giveTestItems("logs", 50) end       -- ash logs, to build next to a blast (P21)
+-- Test tool (P29): everything to build a Mystic Forge, where the Skillcapes are crafted.
+function commands.forge() giveTestItems("forgeBronze", 6); giveTestItems("logs", 20); giveTestItems("forgeThread", 8); giveTestItems("forgeCore", 1) end
 function commands.runes() giveTestItems("runes", 50) end
 -- Test tool (P10): a station's own build cost, read from the game's data, given to you.
 -- station [workbench|altar|ossuary|crate], default workbench.
