@@ -1979,6 +1979,36 @@ function scenarios.refusals()
     return steps
 end
 
+-- The countdown icons (M5, 2026-12-31): one minion of each style (sword goblin, goblin archer, Garou druid) and a green
+-- hatchling with Triplicate's two copies, held 15 s for a screenshot. Each icon should show its monster's journal
+-- portrait; a badge for Attack, Ranged or Magic; none on the hatchling; the cog mark on both copies.
+function scenarios.icons()
+    local steps = { dismissStep() }
+    for _, id in ipairs({ "goblin_warrior", "goblin_archer", "garou_druid", "dragon_green" }) do
+        append(steps, summonSteps("m_" .. id, id))
+    end
+    append(steps, {
+        function(c) if c.m_dragon_green.handle then castTriplicate() end end,
+        { until_ = function(c) return not c.m_dragon_green.handle or #copiesOf(c.m_dragon_green.handle) >= config.copies end,
+          timeout = 2 * (config.summonTimeoutSeconds + 1) },
+        function(c)
+            local n = 0
+            for _, t in ipairs(minions.countdowns(registry, now)) do
+                local row = roster.byId(t.monsterId)
+                n = n + 1
+                say(string.format("selftest: info: icon %d: %s %s, portrait %s, badge %s", n, t.kind, t.monsterId,
+                    tostring(row and row.portrait and row.portrait:match("([^.]+)$")),
+                    tostring(row and (rules.countdownBadge(row.role, t.kind) or "none"):match("([^./]+)$"))))
+            end
+            check("six countdown icons", n == 6, n .. " minions out")
+            look("each icon shows its own monster and badge", "screenshot now")
+            return 15
+        end,
+        dismissStep(),
+    })
+    return steps
+end
+
 -- Second Chance's refund (2026-12-27): a goblin is killed in front of you, Second Chance is cast on it from code (the
 -- game hasn't taken runes for this one, so you end up 3 runes richer), and its summon is made to fail.
 function scenarios.refund()
@@ -2186,7 +2216,7 @@ function commands.selftest(arg)
     local names = first ~= "" and { first } or order
     local steps = {}
     for _, n in ipairs(names) do
-        if not scenarios[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry, player, building, guardedbuilding, drain, refund, rites, longlife, cape, trimcape, bond, refusals, roster [id|power])") end
+        if not scenarios[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry, player, building, guardedbuilding, drain, refund, rites, longlife, cape, trimcape, bond, refusals, icons, roster [id|power])") end
         table.insert(steps, function() say("selftest: --- " .. n); st = freshStats() end)
         append(steps, scenarios[n](param ~= "" and param or nil))
     end
@@ -2408,7 +2438,13 @@ local function tick()
             say(string.format("your %s %s is gone", m.kind, m.monsterId))
         end
     end
-    game.showCountdowns(minions.countdowns(registry, now), ticks % 2 == 0)
+    local timers = minions.countdowns(registry, now)
+    for _, t in ipairs(timers) do              -- which minion each icon is (M5): its portrait and badge
+        local row = roster.byId(t.monsterId)
+        t.picture = row and row.portrait
+        t.badge = row and rules.countdownBadge(row.role, t.kind)
+    end
+    game.showCountdowns(timers, ticks % 2 == 0)
     if minions.count(registry) > 0 and game.isDead(game.playerPawn()) then
         dismissAll("you died")                                  -- SPEC 5 rule 6
     end

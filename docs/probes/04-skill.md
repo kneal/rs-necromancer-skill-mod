@@ -64,3 +64,14 @@ goblin_warrior 90->117 of 180`, 3 passed. Found on the way: `local a, b = x and 
 In play after install (Neal: "looks like it worked"): real kills by our goblin among `enemies 3`: `healed
 goblin_warrior 112->139 of 180`, then `139->166 of 180` (27 = 15% each); unhurt, it logs `no minion was hurt`; kills by
 the player don't count. **Passes.**
+
+## Telling minions apart on the countdown icons (M5, 2026-12-31): passes
+
+Neal: use images "natural to the player". Each icon now shows that monster's own journal portrait (the game's
+T_Icon_Journal_<Monster>, by path; roster.lua PORTRAITS) and a badge: the game's Attack, Ranged or Magic skill icon
+(T_Notification_Skill_*) for its role, none for beasts and large ones, our Clockwork Triplicate icon on a copy.
+`selftest icons` (sword goblin, goblin archer, Garou druid, green hatchling and Triplicate's 2 copies): 6 icons, each
+logged with its portrait and badge, all textures loaded; screenshot: sword, bow and magic badges, none on the
+hatchling, the Triplicate mark on both copies. The full-body portraits are small at 34 x 48. Neal: "I can see
+different pictures and what they do. I'd call it good." Possible later: crop the portraits to head and shoulders.
+

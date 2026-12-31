@@ -824,6 +824,40 @@ def test_every_minion_has_a_countdown_oldest_first(lua, mods):
     assert [(x.left, x.percent) for x in rows] == [(90, pytest.approx(0.75)), (10, pytest.approx(1 / 3))]
 
 
+# Telling minions apart (M5, Neal 2026-12-31: "existing icons or images ... natural to the player"): each countdown
+# shows the monster's own journal portrait (the game's, by path), with a badge for its fighting style (the game's Attack,
+# Ranged and Magic skill icons) and our Clockwork Triplicate mark on a copy.
+def test_a_countdown_says_which_minion_it_is(lua, mods):
+    m = mods["minions"]
+    r = m.new()
+    m.add(r, minion(lua, "g", expires=120.0, startedAt=0.0, seconds=120.0))
+    m.add(r, minion(lua, "c", kind="copy", expires=40.0, startedAt=10.0, seconds=30.0, parent="g"))
+    rows = list(m.countdowns(r, 30.0).values())
+    assert [(x.monsterId, x.kind) for x in rows] == [("goblin_warrior", "summoned"), ("goblin_warrior", "copy")]
+
+
+def test_every_minion_and_horde_kind_has_a_journal_portrait(mods):
+    roster, config = mods["roster"], mods["config"]
+    ids = [r["id"] for r in roster.rows.values() if r["enabled"]] + [h["id"] for h in config.hordeMix.values()]
+    assert len(ids) >= 39
+    for rid in ids:
+        path = roster.byId(rid).portrait
+        assert path, rid
+        name = path.rsplit("/", 1)[1].split(".")[0]
+        assert name.startswith("T_Icon_Journal_") and path.endswith("." + name), (rid, path)
+        assert path.startswith(("/ScornedWilderness/UI/Icons/Journal/", "/Game/Art/UI/Icons/Journal/")), (rid, path)
+
+
+@pytest.mark.parametrize("role,kind,badge", [
+    ("melee", "summoned", "T_Notification_Skill_Attack"), ("ranged", "raised", "T_Notification_Skill_Ranged"),
+    ("magic", "horde", "T_Notification_Skill_Magic"), ("beast", "summoned", None), ("large", "summoned", None),
+    ("melee", "copy", "T_Skill_Necromancy_ClockworkTriplicate"), ("beast", "copy", "T_Skill_Necromancy_ClockworkTriplicate"),
+])
+def test_a_countdown_badge_shows_fighting_style_or_copy(mods, role, kind, badge):
+    got = mods["rules"].countdownBadge(role, kind)
+    assert (got and got.rsplit(".", 1)[1]) == badge
+
+
 def test_a_countdown_rounds_up_and_never_goes_below_zero(lua, mods):
     m = mods["minions"]
     r = blessed(lua, m)

@@ -637,7 +637,9 @@ from the [wiki list](https://dragonwilds.runescape.wiki/w/Monsters).
 A monster is enabled only when it spawns, follows, fights, uses its area attacks safely, dies, times
 out and leaves nothing after reload. Some won't work. Leave those `enabled = false` with a reason.
 
-**Telling minions apart on their countdown icons** (Neal, 2026-12-21; decide with the roster, once M4's icons work). A rat
+**Telling minions apart on their countdown icons: built 2026-12-31** (Neal: "I'd call it good"): the game's journal
+portrait of each monster, by path, with the game's Attack, Ranged or Magic skill icon as a badge and our Clockwork
+Triplicate icon on a copy (probes/04-skill.md). The earlier idea, kept for reference (Neal, 2026-12-21). A rat
 and a goblin must look different, and so must a sword goblin and a bow goblin, without drawing a picture for every
 monster. Suggested, not decided: the icon is already built in layers, so draw one small picture per **family** (goblin,
 rat, skeleton) and one small **badge** per fighting style (sword, bow, shield, staff), and let the mod stack them. Ten

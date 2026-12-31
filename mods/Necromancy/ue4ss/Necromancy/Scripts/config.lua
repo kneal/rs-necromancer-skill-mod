@@ -152,6 +152,14 @@ return {
     -- Hide the boss health bar on minions and give them the small one (game.hideBossBar). Off: it crashed the game.
     hideBossBar = false,
     hordeSeconds = 180,
+    -- The badge on a countdown icon (M5, 2026-12-31): the game's own skill icons for a fighter's style, our Clockwork
+    -- Triplicate icon on a copy; beasts and large monsters get none.
+    countdownBadges = {
+        melee = "/Game/Art/UI/Skills/Icons/T_Notification_Skill_Attack.T_Notification_Skill_Attack",
+        ranged = "/Game/Art/UI/Skills/Icons/T_Notification_Skill_Ranged.T_Notification_Skill_Ranged",
+        magic = "/Game/Art/UI/Skills/Icons/T_Notification_Skill_Magic.T_Notification_Skill_Magic",
+        copy = "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy_ClockworkTriplicate.T_Skill_Necromancy_ClockworkTriplicate",
+    },
     hordeMix = {
         { id = "skeleton_warrior", count = 4 },
         { id = "skeleton_marauder", count = 3 },

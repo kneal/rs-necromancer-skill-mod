@@ -746,6 +746,8 @@ local RING = "/Game/Materials/UI/ProgressBars/MI_CurvedProgressBar_BuffIcons.MI_
 local MINION_PICTURE = "/Game/Mods/Necromancy/UI/Icons/T_Icon_Tag_Skill_Necromancy.T_Icon_Tag_Skill_Necromancy"
 local RING_COLOUR = { R = 0.10, G = 0.85, B = 0.25, A = 1 }          -- necromancy green
 local CIRCLE, PICTURE, DROP = 64, 44, 1                              -- measured against the game's icons (2026-12-21)
+-- M5 (2026-12-31): a journal portrait is 967 x 1338, so its slot keeps that shape; the badge sits bottom right.
+local PORTRAIT_W, PORTRAIT_H, BADGE = 34, 48, 26
 local HIDDEN, SHOWN = 1, 3                                           -- ESlateVisibility: Collapsed, HitTestInvisible
 local CENTRE = 2                                                     -- EHorizontalAlignment / EVerticalAlignment
 local upkeep, cells, countdownBroken = nil, {}, false
@@ -765,13 +767,13 @@ local function buildCell(home)
     local tree, row = home.WidgetTree, home.PotionBuffListView:GetParent()
     if not (full(row) or ""):find("^HorizontalBox ") then error("the icon row is not a HorizontalBox: " .. tostring(full(row))) end
     local function make(class) return StaticConstructObject(StaticFindObject("/Script/UMG." .. class), tree) end
-    local function layer(overlay, size)
+    local function layer(overlay, size, corner)
         local box, image = make("SizeBox"), make("Image")
         box:SetWidthOverride(size); box:SetHeightOverride(size)
         box:AddChild(image)
         local slot = overlay:AddChildToOverlay(box)
-        slot:SetHorizontalAlignment(CENTRE); slot:SetVerticalAlignment(CENTRE)
-        return image
+        slot:SetHorizontalAlignment(corner and 3 or CENTRE); slot:SetVerticalAlignment(corner and 3 or CENTRE)   -- 3 = Right/Bottom
+        return image, box
     end
     local cell = { root = make("VerticalBox") }
     local overlay = make("Overlay")
@@ -782,9 +784,9 @@ local function buildCell(home)
     ring:SetBrushFromMaterial(loadObject(RING))
     cell.ring = ring:GetDynamicMaterial()
     cell.ring:SetVectorParameterValue(FName("Color"), RING_COLOUR)
-    local picture, skull = layer(overlay, PICTURE), safe(function() return loadModAsset(MINION_PICTURE) end, nil)
-    if valid(skull) then picture:SetBrushFromTexture(skull, false)
-    else picture:SetVisibility(HIDDEN); fail("countdown icons", "picture not loadable: " .. MINION_PICTURE) end
+    cell.picture, cell.pictureBox = layer(overlay, PICTURE)
+    cell.badge = layer(overlay, BADGE, true)
+    cell.badge:SetVisibility(HIDDEN)
     cell.text = StaticConstructObject(loadObject("/Game/UI/Common/WBP_DomTextBlock.WBP_DomTextBlock_C"), tree)
     cell.text:SetStyle(loadObject("/Game/UI/Styles/Texts/CUIS_Upkeep_CurrentValue.CUIS_Upkeep_CurrentValue_C"))
     cell.root:AddChildToVerticalBox(cell.text):SetHorizontalAlignment(CENTRE)
@@ -795,7 +797,40 @@ local function buildCell(home)
     return cell
 end
 
--- rows = minions.countdowns(); dim = the off half of a blink. An error turns the icons off until the next reload.
+-- A texture for the icons: the game's by path, else one in our pak. Cached; false when it can't be loaded.
+local iconTextures = {}
+local function iconTexture(path)
+    if iconTextures[path] == nil then
+        local t = safe(function() return loadObject(path) end, nil)
+        if not valid(t) then t = safe(function() return loadModAsset(path) end, nil) end
+        iconTextures[path] = valid(t) and t or false
+        if not iconTextures[path] then log("countdown: picture not loadable: " .. path) end
+    end
+    return iconTextures[path] or nil
+end
+
+-- The cell's picture (a journal portrait, else our skill skull) and badge, only when they change.
+local function dress(cell, picture, badge)
+    if cell.picturePath ~= picture then
+        cell.picturePath = picture
+        local tex = picture and iconTexture(picture)
+        local portrait = tex ~= nil
+        tex = tex or iconTexture(MINION_PICTURE)
+        cell.pictureBox:SetWidthOverride(portrait and PORTRAIT_W or PICTURE)
+        cell.pictureBox:SetHeightOverride(portrait and PORTRAIT_H or PICTURE)
+        if tex then cell.picture:SetBrushFromTexture(tex, false); cell.picture:SetVisibility(SHOWN)
+        else cell.picture:SetVisibility(HIDDEN) end
+    end
+    if cell.badgePath ~= badge then
+        cell.badgePath = badge
+        local tex = badge and iconTexture(badge)
+        if tex then cell.badge:SetBrushFromTexture(tex, false); cell.badge:SetVisibility(SHOWN)
+        else cell.badge:SetVisibility(HIDDEN) end
+    end
+end
+
+-- rows = minions.countdowns(), each with picture and badge paths; dim = the off half of a blink. An error turns the
+-- icons off until the next reload.
 function M.showCountdowns(rows, dim)
     if countdownBroken or (#rows == 0 and #cells == 0) then return end
     local ok, err = pcall(function()
@@ -806,6 +841,7 @@ function M.showCountdowns(rows, dim)
             if row and not (cell and valid(cell.root)) then cell = buildCell(home); cells[i] = cell end
             if row then
                 if cell.shown ~= true then cell.root:SetVisibility(SHOWN); cell.shown = true end
+                dress(cell, row.picture, row.badge)
                 if cell.left ~= row.left then
                     cell.text:SetText(FText(tostring(row.left))); cell.left = row.left
                     cell.ring:SetScalarParameterValue(FName("Percent"), row.percent)

@@ -48,6 +48,12 @@ function M.skillcapeReady(level, alreadyUnlocked)
     return not alreadyUnlocked and level >= config.skillcape.level
 end
 
+-- The badge on a minion's countdown icon: a copy's mark, else its fighting style's (nil for beasts and large ones).
+function M.countdownBadge(role, kind)
+    if kind == "copy" then return config.countdownBadges.copy end
+    return config.countdownBadges[role]
+end
+
 -- Undying Bond: how much a minion with `maxHealth` heals when one of yours makes a kill (0 below its level).
 function M.undyingBondHeal(level, maxHealth)
     if level < config.undyingBond.level or type(maxHealth) ~= "number" or maxHealth <= 0 then return 0 end

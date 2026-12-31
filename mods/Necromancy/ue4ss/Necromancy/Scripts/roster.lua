@@ -429,11 +429,41 @@ local rows = {
     },
 }
 
+-- Each minion's picture on its countdown icon (M5, Neal 2026-12-31: "existing icons ... natural to the player"): the
+-- game's own journal portrait of that monster, by path only (the asset list; decoded locally once to match uncertain
+-- ones, never copied). No portrait of their own: the Garou runt shows the berserker, the fire and shock skeletons the
+-- skeletal warrior. Garou ranger = the journal's Garou Hunter (crossbow), shield goblin = Goblin Bruiser, fungal rat =
+-- Putrid Rat.
+local SW, BASE = "/ScornedWilderness/UI/Icons/Journal/", "/Game/Art/UI/Icons/Journal/"
+local PORTRAITS = {
+    goblin_warrior = SW .. "Goblin_Warrior", goblin_archer = SW .. "Goblin_Archer", goblin_shield = SW .. "Goblin_Bruiser",
+    goblin_runt = SW .. "Goblin_Runt", giant_rat = SW .. "Gaint_Rat", wolf = SW .. "Wolf", dire_wolf = SW .. "Dire_Wolf",
+    garou_berserker = SW .. "Garou_Berserker", garou_runt = SW .. "Garou_Berserker", garou_ranger = SW .. "Garou_Hunter",
+    garou_druid = SW .. "Garou_Druid", garou_thane = SW .. "Garou_Thane", fungal_rat = SW .. "Putrid_Rat",
+    terrorbird = SW .. "Terrorbird", zombie = SW .. "Zombie", zombie_rat = SW .. "Zombie_Rat",
+    rotridden_rat = SW .. "Rotridden_Rat", rotsworn_warrior = SW .. "Rotsword_Warrior",
+    rotsworn_marauder = SW .. "Rotsword_Marauder", rotsworn_zombie = SW .. "Rotsword_Zombie",
+    skeleton_hoplite = SW .. "Skeletal_Hoplite", skeleton_fire = SW .. "Skeletal_Warrior",
+    skeleton_shock = SW .. "Skeletal_Warrior", skeleton_warrior = SW .. "Skeletal_Warrior",
+    skeleton_marauder = SW .. "Skeletal_Marauder", skeleton_archer = SW .. "Skeletal_Archer",
+    dragon_wolf = SW .. "Dragon_Wolf", zombie_cow = SW .. "Zombie_Cow",
+    dragon_green = SW .. "Green_Dragon_Hatchling", dragon_blue = SW .. "Blue_Dragon_Hatchling",
+    dragon_red = SW .. "Red_Dragon_Hatchling", dragon_black = SW .. "Black_Dragon_Hatchling",
+    kalphite_worker = BASE .. "Kalphite_Worker", kalphite_soldier = BASE .. "Kalphite_Soldier",
+    kalphite_guardian = BASE .. "Kalphite_Guardian", kothaar_hur = BASE .. "Kothaar_Hurr", kothaar_ket = BASE .. "Kothaar_Ket",
+    kothaar_xil = BASE .. "Kothaar_Kal", kothaar_xil_ranged = BASE .. "Kothaar_Xil",
+}
+
 local M = { rows = rows, wisps = wisps, families = families }
 local byId, byClass, familyOf = {}, {}, {}
 for _, row in ipairs(rows) do
     byId[row.id] = row
     byClass[row.class] = row
+    local p = PORTRAITS[row.id]
+    if p then
+        local name = "T_Icon_Journal_" .. p:match("([^/]+)$")
+        row.portrait = p:gsub("[^/]+$", name) .. "." .. name
+    end
 end
 for _, family in pairs(families) do
     for class, factor in pairs(family.members) do familyOf[class] = { family = family, factor = factor } end
