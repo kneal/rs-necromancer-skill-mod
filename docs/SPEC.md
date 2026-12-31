@@ -6,7 +6,7 @@ point: harder monsters drop less, cost more to craft and repay it when you summo
 
 Inspired by how Princess Donut fights in *Dungeon Crawler Carl*: summon a monster, then multiply it.
 
-Status: M0 to M5 done (M5 on 2026-12-31); M6 next. **Redesigned with Neal 2026-12-17** around items and
+Status: M0 to M5 done (M5 on 2026-12-31); M6 (release prep) next; milestones reordered 2026-12-31. **Redesigned with Neal 2026-12-17** around items and
 crafting instead of hidden fragment counts and soul slots. Numbers marked *(tune)* are first guesses and
 live in data files, never in code.
 
@@ -87,7 +87,7 @@ boss, summon it, scout it in, triple it, then rupture all three before they run 
   probes/05-spells.md). Runes: 3 astral, 3 law, 3 nature *(tune)*. A second cast while the horde is out only tops it up to 10.
 - **Rethink all the timings (open, Neal 2026-12-27):** "the balance seems wrong". Compare each minion's life with how
   long a real fight takes: Second Chance's half-length minions, skull minions' 120 s, Triplicate's copies, the horde.
-  A balance pass of its own, before M8.
+  A balance pass of its own, in M6 (release prep), from real play.
 - **Big minions (Neal, 2026-12-23, after the Zogre and dragon tests):** **no Zogre minions**, and never a full-size
   dragon. Full-size big monsters come with the boss health bar across the screen and fight like wild monsters (the
   adult green dragon went after animals and its attacks hurt Neal). **Dragon hatchlings are fine as minions**: the
@@ -314,7 +314,7 @@ mods/Necromancy/
   skills/10-necromancy.jsonc      the skill, its perks and unlock levels
   spells/10-spells.jsonc          the spells: names, icons, costs, cooldowns
   items/, recipes/, raw/          wisps, skulls, soulbearer skulls, the altar, loot drops
-  quests/, npc/, dialogue/        the intro quest (M6)
+  quests/, npc/, dialogue/        the intro quest (roadmap)
   ue4ss/Necromancy/Scripts/
     main.lua                      starts host.lua, nothing else
     host.lua                      owns the hooks and timers, so the rest can be reloaded in the running game
@@ -512,7 +512,7 @@ toolbar, and XP arrives for the craft, the summon and the minion's kills.
 - **Drops (P9, done).** A `raw/` `$Append` to the goblin's loot table failed at load. Instead `app.lua` rolls each monster's
   drops once and adds them with the game's `LootDropComponent:BP_AddAdditionalLootDrop`, so its other loot stays. **Keep:**
   wisps and skulls fly to the player, even from a minion's kill, because we name the player in that call
-  (`PlayerToMagnetizeTo`). Neal, 2026-12-21: "Really cool". M7 must decide which player that is in a party. The
+  (`PlayerToMagnetizeTo`). Neal, 2026-12-21: "Really cool". The multiplayer work (roadmap) must decide which player that is in a party. The
   game's own goblin row already drops `ITEM_Resources_Ensouled_Bones_Goblin` (a Prayer item; we don't reuse it).
 - **Recipe (P10, done).** `recipes/` adds the recipe to the **workbench** with `AddTo` (`STATIONS-AND-RECIPES.md`). The Rune
   Altar was tried first, but its screen can't switch to a new category. A real **Ossuary Altar** needs a cooked station
@@ -646,22 +646,45 @@ rat, skeleton) and one small **badge** per fighting style (sword, bow, shield, s
 families and four badges make 40 icons from 14 drawings. The same pieces could serve the skull items and the bench's
 family skulls and the pick-the-monster recipes at the bench (section 4). Also decide then how a copy looks different from its original.
 
-### M6: the quest
+### M6: release prep (single player)
 
-An original NPC teaches the skill: a vain talking cat who expects an audience, with a new ritual every
-10–20 levels. Her name and lines are ours, not from the books. Neal approves the script first.
+**Reordered with Neal 2026-12-31:** release what works first, so Neal can play it on a real character in a real
+world. Multiplayer and the quest move to the roadmap after release (below).
 
-### M7: multiplayer and release
+- **A release build without the test commands.** `meal`, `skulls`, `forge`, `enemies`, `selftest` and the other
+  debug commands would be cheats in other players' games. They stay in a separate debug build.
+- **Balance from real play:** the timings pass in section 2 ("the balance seems wrong", 2026-12-27) is done here,
+  from Neal's play on a real character. Claude's own tests stay on throwaway characters and worlds.
+- **Safe-removal steps, written and tested.** Warn players that removing the mod loses its items, even if they
+  reinstall (P14); Necromancy levels come back (P25).
+- **The README says it's tested in single player only.** Then `make dist`.
 
-Test with a second player and a dedicated server: corpse claims, kill credit, disconnects and
-performance. Add a host setting for the party's minion limit, starting at 8, and a separate one for
-Night of the Living Dead hordes. Write safe-removal steps
-and test them, then run `make dist`. Warn players that removing the mod loses its items even if they
-reinstall (P14). Necromancy levels come back (P25).
+**Done when** Neal has played the release build on a real character and is happy with it. Publishing outside our
+git repo (Runeforge) waits for later and needs Neal's go-ahead.
+
+### M7: the wiki
+
+A GitHub wiki for the skill, laid out like the Dragonwilds wiki's skill pages (for example its Attack page) as if
+Necromancy came with the game, and a little more detailed. **Our own words:** that wiki is CC BY-NC-SA, so we follow
+its layout, never its text.
+
+- **The skill page:** a header (released, description, icon); Equipment (the Skillcape, soulbearer skulls); Spells
+  (Spell | Level | Runes | Description, with a note on each); Boosts and Perks (Perk | Description); Experience
+  calculation; Levelling (Level | Ability | Type | Description, 1 to 99); Journal (in-world text of our own); and a
+  navigation box (`_Sidebar.md`, `_Footer.md`).
+- **More pages:** each spell, the Ossuary Altar, skull recipes (Item | Materials | Station | Level), minions
+  (Monster | Power level | Region | Style | Skull), the Skillcape, and a training guide.
+- **Tables built from the data files** (roster.lua, config.lua, the jsonc files) by a script, with a test that fails
+  when a page is out of date.
+- **Drafted in `docs/wiki/`.** The GitHub wiki is its own repo, and pushing to it publishes it: Neal pushes it, or
+  tells Claude to. Later, a GitHub Action could copy `docs/wiki/` to the wiki on each push (Neal's idea).
+- **No screenshots yet** (Neal is thinking about it). Our own icons and cape art are fine. They'll be wanted for
+  Runeforge, but nothing is published outside our git repo for now.
 
 ### M8: look back, and a game-mod plugin
 
-Added by Neal, 2026-12-20. The last milestone, after release.
+Added by Neal, 2026-12-20. Moved before the multiplayer test and the quest (Neal, 2026-12-31): the review is done
+while the history is fresh, with a short section added after the release has been played.
 
 1. **Review the whole project:** git history, `docs/probes/`, this spec, `tools/dw.py`, the tests, and Claude's
    notes and past sessions. List what sped us up, what wasted time and what broke, each with evidence (a
@@ -676,6 +699,22 @@ Added by Neal, 2026-12-20. The last milestone, after release.
 
 **Done when** Neal has approved the review, the plugin passes that repo's checks and installs, and it has set
 up one small new mod project from scratch.
+
+## Roadmap after release
+
+Agreed with Neal 2026-12-31. In no fixed order yet.
+
+- **Multiplayer and dedicated servers** (was M7): test with a second player and a dedicated server: corpse claims,
+  kill credit, disconnects and performance, and which player wisps and skulls fly to (section 4). Add a host setting
+  for the party's minion limit, starting at 8, and a separate one for Night of the Living Dead hordes.
+- **The quest** (was M6): an original NPC teaches the skill: a vain talking cat who expects an audience. Her name
+  and lines are ours, not from the books, and Neal approves the script first. Sketched 2026-12-31: an opening
+  quest, then a ritual at the Ossuary Altar for each spell (15, 30, 45, 60, 99). Still open: whether a ritual
+  teaches its spell, or the level does and the ritual is a bonus (that one needs a probe of RuneSchema's NPC and
+  quest support).
+- **More custom items.**
+- **Polish:** crop the countdown portraits to head and shoulders.
+- **Screenshots** for the wiki and a Runeforge page.
 
 ## 9. Names and permissions
 
