@@ -114,6 +114,8 @@ local circleLookAt = 0
 -- scale give the circle you see; radiusM is nil if the sphere can't be read. UNPROBED.
 -- Cabbage Rain's dome is 0.9 m across from its middle (15:24), too small to aim with in a fight, so ours is drawn at
 -- radiusM (SceneComponent:SetWorldScale3D; the mesh is 100 units across, so scale = diameter in metres). UNPROBED.
+-- complexity: each Unreal read (hidden, sphere, scale, position) is guarded with its own fallback. Risk: a wrong
+-- fallback hides or misplaces the Rupture circle. No selftest scenario aims Rupture; only play shows it.
 local function usable(c, radiusM)
     if not valid(c) or safe(function() return c.bHidden end, true) then return nil end
     local sphere = safe(function() return c.BodySphere end, nil)
@@ -150,18 +152,18 @@ end
 -- Puts the game's green "valid target" outline on a creature, or takes it off: MeshComponent's SetOverlayMaterial
 -- (UE 5.6 engine; usmap MeshComponent.OverlayMaterial). Putting it on works (2026-12-21 15:17). Taking it off with nil
 -- did nothing (UE4SS drops nil, as with class fields), so the outline it had before is kept and put back.
-local before = {}            -- actor name -> its overlay before ours (an empty object)
+local overlayBefore = {}     -- actor name -> its overlay before ours (an empty object)
 function M.outline(actor, on)
     if not valid(actor) then return false end
     local key = full(actor)
     if on then
         local material = loadObject(OUTLINE)
         if not valid(material) then return fail("outline", "material not found: " .. OUTLINE) end
-        if before[key] == nil then before[key] = actor.Mesh.OverlayMaterial end
+        if overlayBefore[key] == nil then overlayBefore[key] = actor.Mesh.OverlayMaterial end
         return try("outline", function() actor.Mesh:SetOverlayMaterial(material) return true end) == true
     end
-    local old = before[key]
-    before[key] = nil
+    local old = overlayBefore[key]
+    overlayBefore[key] = nil
     if old == nil then return false end
     local ok = try("outline off", function() actor.Mesh:SetOverlayMaterial(old) return true end) == true
     local still = safe(function() return M.shortName(actor.Mesh.OverlayMaterial) end, "?")
@@ -206,6 +208,8 @@ function M.soulOverlayParams()
     return "overlay settings: " .. vectorParams(mi)
 end
 -- rgb colours the edge (the overlay); bodyRgb, if given, the soul body (else rgb too).
+-- complexity: paints the edge overlay, then walks every material slot and five colour settings, each guarded. Risk:
+-- wrong or missing colours. selftest summon (and others via checkSummoned) checks only "overlay put true".
 function M.glow(actor, rgb, brightness, bodyRgb)
     brightness = brightness or 1
     if not valid(actor) then return "gone" end
@@ -260,7 +264,7 @@ function M.glow(actor, rgb, brightness, bodyRgb)
             if valid(original) then mat, name = original, M.shortName(original) end
         end
         if name:find("Soul") then
-            local params, colours, nums = materialParams(mat)
+            local params = materialParams(mat)
             local okCopy, copy = pcall(function() return actor.Mesh:CreateDynamicMaterialInstance(i, mat, FName("None")) end)
             local set = {}
             if okCopy and valid(copy) then
@@ -323,6 +327,8 @@ function M.forgetDeaths() aliveSeen, deadSeen, newlyAlive = {}, {}, {} end
 -- Monsters first seen alive by scanDeaths since the last call: { actor, key, class }.
 function M.takeNewlyAlive() local out = newlyAlive; newlyAlive = {}; return out end
 
+-- complexity: one pass sorts each nearby creature into newly alive, newly dead (with its killer) or neither. Risk: a
+-- missed death means no soul or Last Rites time. selftest guard and rites rely on it through onDeaths' counts.
 function M.scanDeaths(radiusM)
     local here = M.playerPosition()
     if not here then return {} end
@@ -620,11 +626,11 @@ function M.riseStart(actor, depthCm)
     return r
 end
 -- frac 0..1 of the way up. Returns the mesh's relative height read back.
-function M.riseStep(actor, r, depthCm, frac)
+function M.riseStep(_actor, r, depthCm, frac)
     setMeshZ(r.mesh, r.base, r.base.Z - depthCm * (1 - frac))
     return safe(function() return r.mesh.RelativeLocation.Z end, nil)
 end
-function M.riseEnd(actor, r)
+function M.riseEnd(_actor, r)
     setMeshZ(r.mesh, r.base, r.base.Z)
     return safe(function() return r.mesh.RelativeLocation.Z end, nil)
 end
@@ -1029,7 +1035,8 @@ function M.targetInfo(actor)
     local ctrl = valid(actor) and safe(function() return actor:GetController() end, nil) or nil
     if not valid(ctrl) then return "no controller" end
     local threat = safe(function() return ctrl.ThreatSystem end, nil)
-    local focus = safe(function() return ctrl:GetFocusActor() end, nil)
+    -- The focus actor is read (as the probe always did) but not logged; the call is kept so the probe is unchanged.
+    safe(function() return ctrl:GetFocusActor() end, nil)
     local hurtBy = {}
     if valid(threat) then
         safe(function() threat.DamageInstigators:ForEach(function(_, e) table.insert(hurtBy, M.shortName(e:get())) end) end)
@@ -1444,10 +1451,9 @@ function M.quietSpells()
     local changed = 0
     for id, path in pairs(M.SPELLS) do
         local spell = StaticFindObject(path)
-        if quieted[id] then
-        elseif not valid(spell) then
+        if not quieted[id] and not valid(spell) then
             fail("quiet spells", id .. ": spell not built yet: " .. path)
-        else
+        elseif not quieted[id] then
             local spellName = full(spell) or ""
             try("quiet " .. id, function()
                 spell.Modules.Modules:ForEach(function(_, elem)
@@ -1779,7 +1785,9 @@ function M.hostilesNear(radiusM, from, isFoe)
     for _, ai in ipairs(here and safe(function() return FindAllOf("DominionAICharacter") end, nil) or {}) do
         local metres = safe(function() return distanceM(location(ai), here) end, nil)
         if metres and metres <= radiusM and safe(function() return ai.HealthComponent:IsDead() end, nil) == false
-            and (isFoe and isFoe(M.attitudeToPlayer(ai), full(ai)) or (not isFoe and M.attitudeToPlayer(ai) == "2")) then table.insert(out, { actor = ai, key = full(ai), metres = metres }) end
+            and (isFoe and isFoe(M.attitudeToPlayer(ai), full(ai)) or (not isFoe and M.attitudeToPlayer(ai) == "2")) then
+            table.insert(out, { actor = ai, key = full(ai), metres = metres })
+        end
     end
     table.sort(out, function(a, b) return a.metres < b.metres end)
     return out
@@ -1842,6 +1850,8 @@ local function lootComponent(actor)
 end
 
 -- Adds one item to a living monster's loot. Returns true, or nil and why.
+-- complexity: matches BP_AddAdditionalLootDrop's parameters by type at run time, since their order isn't known.
+-- Risk: a game update reorders them and drops fail (logged as FAILED). Runs in fights but no selftest checks drops.
 function M.addLootDrop(actor, itemPath)
     if not valid(actor) then return nil, "monster gone" end
     lootParams = lootParams or paramsOf(LOOT_ADD_FN)
@@ -1915,8 +1925,10 @@ function M.healthBarProbe(actor)
     local api = safe(function() return comp.HUDBarUIAPI end, nil)
     if valid(api) then
         table.insert(out, "HUDBarUIAPI: " .. (full(api) or "?"))
-        table.insert(out, "  BossHealthBarWidget = " .. tostring(safe(function() local x = api.BossHealthBarWidget; return valid(x) and full(x) or "none" end, "unreadable")))
-        table.insert(out, "  BossHealthBarWidgetOwner = " .. tostring(safe(function() local x = api.BossHealthBarWidgetOwner; return valid(x) and full(x) or "none" end, "unreadable")))
+        table.insert(out, "  BossHealthBarWidget = " .. tostring(safe(function()
+            local x = api.BossHealthBarWidget; return valid(x) and full(x) or "none" end, "unreadable")))
+        table.insert(out, "  BossHealthBarWidgetOwner = " .. tostring(safe(function()
+            local x = api.BossHealthBarWidgetOwner; return valid(x) and full(x) or "none" end, "unreadable")))
         for _, line in ipairs(functionsUp(api, "Object")) do table.insert(out, "  " .. line) end
     else
         table.insert(out, "HUDBarUIAPI: none on the component")
@@ -2039,6 +2051,8 @@ function M.stationProbe()
     return out
 end
 
+-- complexity: a read-only probe that lists sets, methods, recipe objects and class functions, each guarded.
+-- Risk: only a wrong or partial log; it changes nothing. Run by the "recipes" command only; no selftest.
 function M.recipeProbe(word)
     local pc = FindFirstOf("DominionPlayerController")
     if not valid(pc) then return { "no DominionPlayerController" } end
@@ -2293,6 +2307,8 @@ end
 -- Our modifier only zeroes a hit whose attacker is a DominionAICharacter carrying it, so enemies still hurt the player
 -- and the player's own hits are unchanged. Added to the live component (a creature's ignores a late add, 14:40) and to
 -- the template, which the next spawn copies. UNPROBED. Returns a status for the log.
+-- complexity: adds the guard to the live component and to a template found by trying two names up the class chain.
+-- Risk: the guard is missing and splash hurts you. Only the "guardme" command calls it; no selftest runs it.
 function M.guardPlayer()
     local mod, pawn = guardModifier(), M.playerPawn()
     if not valid(mod) then return "guard asset not loadable" end
@@ -2344,11 +2360,13 @@ end
 -- world's pieces ("3 added, 0 already" on entering), and the game crashed twice after it (21:43:40, 21:48:44; none
 -- before in dozens of runs). Editing a native class default's array is the suspect. Don't touch native class defaults.
 local buildingClassesDone = {}
+-- complexity: per building piece, adds the guard to its live component, then once per class to its template.
+-- Risk: an unguarded piece takes our splash. selftest guardedbuilding calls it and building checks the damage.
 function M.guardBuildings()
     local mod = guardModifier()
     if not valid(mod) then return "guard asset not loadable" end
     local counts = { added = 0, already = 0, failed = 0, none = 0 }
-    local templates = { added = 0, already = 0, failed = 0, none = 0 }
+    local tplCounts = { added = 0, already = 0, failed = 0, none = 0 }
     local bornWith = {}
     for _, b in ipairs(safe(function() return FindAllOf("BaseBuildingActor") end, nil) or {}) do
         local comp = safe(function() return b.BaseBuildingDamageComponent end, nil)
@@ -2371,11 +2389,11 @@ function M.guardBuildings()
                 c = safe(function() return c:GetSuperStruct() end, nil)
             end
             local tr = addTo(tpl, mod)
-            templates[tr] = templates[tr] + 1
+            tplCounts[tr] = tplCounts[tr] + 1
         end
     end
     return string.format("pieces: %d added, %d already, %d failed, %d without a damage component; templates: %d added, %d already, %d failed, %d not found",
-        counts.added, counts.already, counts.failed, counts.none, templates.added, templates.already, templates.failed, templates.none)
+        counts.added, counts.already, counts.failed, counts.none, tplCounts.added, tplCounts.already, tplCounts.failed, tplCounts.none)
         .. "; already had it: " .. (#bornWith > 0 and table.concat(bornWith, ", ") or "none")
 end
 

@@ -81,13 +81,19 @@ local families = {
         id = "skeleton",
         skull = item("necromancy_skeleton_skull"),
         members = {
-            ["/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/WitheredVariant/BP_AI_RotswornWarrior_Character.BP_AI_RotswornWarrior_Character_C"] = 1,
-            ["/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/TwoHandSwordVariant/WitheredVariant/BP_AI_RotswornMarauder_Character.BP_AI_RotswornMarauder_Character_C"] = 1,
+            ["/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/WitheredVariant/"
+                .. "BP_AI_RotswornWarrior_Character.BP_AI_RotswornWarrior_Character_C"] = 1,
+            ["/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/TwoHandSwordVariant/WitheredVariant/"
+                .. "BP_AI_RotswornMarauder_Character.BP_AI_RotswornMarauder_Character_C"] = 1,
             ["/FutureMajorVersion/Gameplay/AI/SkeletonFaction/ShieldSkeleton/BP_AI_SkeletalHoplite_Character.BP_AI_SkeletalHoplite_Character_C"] = 1,
-            ["/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/FireVariant/BP_AI_SkeletonMeleeFire_Character.BP_AI_SkeletonMeleeFire_Character_C"] = 1,
-            ["/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/ShockVariant/BP_AI_SkeletonMeleeShock_Character.BP_AI_SkeletonMeleeShock_Character_C"] = 1,
-            ["/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/BP_AI_SkeletalWarrior_Character.BP_AI_SkeletalWarrior_Character_C"] = 1,
-            ["/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/TwoHandSwordVariant/BP_AI_SkeletalMarauder_Character.BP_AI_SkeletalMarauder_Character_C"] = 1,
+            ["/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/FireVariant/"
+                .. "BP_AI_SkeletonMeleeFire_Character.BP_AI_SkeletonMeleeFire_Character_C"] = 1,
+            ["/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/ShockVariant/"
+                .. "BP_AI_SkeletonMeleeShock_Character.BP_AI_SkeletonMeleeShock_Character_C"] = 1,
+            ["/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/"
+                .. "BP_AI_SkeletalWarrior_Character.BP_AI_SkeletalWarrior_Character_C"] = 1,
+            ["/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/TwoHandSwordVariant/"
+                .. "BP_AI_SkeletalMarauder_Character.BP_AI_SkeletalMarauder_Character_C"] = 1,
             ["/FutureMajorVersion/Gameplay/AI/SkeletonFaction/RangedSkeleton/BP_AI_SkeletalArcher_Character.BP_AI_SkeletalArcher_Character_C"] = 1,
         },
     },
@@ -114,10 +120,13 @@ local families = {
         id = "dragon",
         skull = item("necromancy_dragon_skull"),
         members = {
-            ["/ScornedWilderness/Gameplay/AI/DragonHatchlings/GreenDragonHatchling/BP_AI_DragonHatchlingGreen_Character.BP_AI_DragonHatchlingGreen_Character_C"] = 1,
-            ["/ScornedWilderness/Gameplay/AI/DragonHatchlings/BlueDragonHatchling/BP_AI_DragonHatchlingBlue_Character.BP_AI_DragonHatchlingBlue_Character_C"] = 1,
+            ["/ScornedWilderness/Gameplay/AI/DragonHatchlings/GreenDragonHatchling/"
+                .. "BP_AI_DragonHatchlingGreen_Character.BP_AI_DragonHatchlingGreen_Character_C"] = 1,
+            ["/ScornedWilderness/Gameplay/AI/DragonHatchlings/BlueDragonHatchling/"
+                .. "BP_AI_DragonHatchlingBlue_Character.BP_AI_DragonHatchlingBlue_Character_C"] = 1,
             ["/ScornedWilderness/Gameplay/AI/DragonHatchlings/RedDragonHatchling/BP_AI_DragonHatchlingRed_Character.BP_AI_DragonHatchlingRed_Character_C"] = 1,
-            ["/ScornedWilderness/Gameplay/AI/DragonHatchlings/BlackDragonHatchling/BP_AI_DragonHatchlingBlack_Character.BP_AI_DragonHatchlingBlack_Character_C"] = 1,
+            ["/ScornedWilderness/Gameplay/AI/DragonHatchlings/BlackDragonHatchling/"
+                .. "BP_AI_DragonHatchlingBlack_Character.BP_AI_DragonHatchlingBlack_Character_C"] = 1,
         },
     },
 }
@@ -149,7 +158,8 @@ local rows = {
         id = "dragon_green", name = "Green Dragon Hatchling", powerLevel = 5, role = "large", enabled = true,
         family = "dragon",
         items = { soulbearer = item("necromancy_dragon_green_soulbound"), recipe = "RECIPE_Necromancy_Soulbearer_DragonGreen" },
-        class = "/ScornedWilderness/Gameplay/AI/DragonHatchlings/GreenDragonHatchling/BP_AI_DragonHatchlingGreen_Character.BP_AI_DragonHatchlingGreen_Character_C",
+        class = "/ScornedWilderness/Gameplay/AI/DragonHatchlings/GreenDragonHatchling/"
+            .. "BP_AI_DragonHatchlingGreen_Character.BP_AI_DragonHatchlingGreen_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_HatchlingGreen.DA_Necromancy_Follower_HatchlingGreen",
     },
     -- Night of the Living Dead's horde (Neal, 2026-12-27): the skeleton warrior, not summonable from a skull. Its own
@@ -158,13 +168,15 @@ local rows = {
     -- damage (260 and 70 at 3, 560 and 108 at 6). The follower asset holds the same number.
     {
         id = "skeleton_warrior", name = "Skeleton Warrior", powerLevel = 6, role = "melee", enabled = false,
-        class = "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/BP_AI_SkeletalWarrior_Character.BP_AI_SkeletalWarrior_Character_C",
+        class = "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/"
+            .. "BP_AI_SkeletalWarrior_Character.BP_AI_SkeletalWarrior_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_SkeletonWarrior.DA_Necromancy_Follower_SkeletonWarrior",
     },
     -- The rest of the horde's mix (Neal, 2026-12-27). Tests: big skeleton_marauder / skeleton_archer / skeleton_necromancer.
     {
         id = "skeleton_marauder", name = "Skeleton Marauder", powerLevel = 6, role = "melee", enabled = false,
-        class = "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/TwoHandSwordVariant/BP_AI_SkeletalMarauder_Character.BP_AI_SkeletalMarauder_Character_C",
+        class = "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/TwoHandSwordVariant/"
+            .. "BP_AI_SkeletalMarauder_Character.BP_AI_SkeletalMarauder_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_SkeletonMarauder.DA_Necromancy_Follower_SkeletonMarauder",
     },
     {
@@ -305,14 +317,16 @@ local rows = {
         id = "rotsworn_warrior", name = "Rotsworn Warrior", powerLevel = 5, role = "melee", enabled = true, candidate = true,
         family = "skeleton",
         items = { soulbearer = item("necromancy_rotsworn_warrior_soulbound"), recipe = "RECIPE_Necromancy_Soulbearer_RotswornWarrior" },
-        class = "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/WitheredVariant/BP_AI_RotswornWarrior_Character.BP_AI_RotswornWarrior_Character_C",
+        class = "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/WitheredVariant/"
+            .. "BP_AI_RotswornWarrior_Character.BP_AI_RotswornWarrior_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_RotswornWarrior.DA_Necromancy_Follower_RotswornWarrior",
     },
     {
         id = "rotsworn_marauder", name = "Rotsworn Marauder", powerLevel = 5, role = "melee", enabled = true, candidate = true,
         family = "skeleton",
         items = { soulbearer = item("necromancy_rotsworn_marauder_soulbound"), recipe = "RECIPE_Necromancy_Soulbearer_RotswornMarauder" },
-        class = "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/TwoHandSwordVariant/WitheredVariant/BP_AI_RotswornMarauder_Character.BP_AI_RotswornMarauder_Character_C",
+        class = "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/TwoHandSwordVariant/WitheredVariant/"
+            .. "BP_AI_RotswornMarauder_Character.BP_AI_RotswornMarauder_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_RotswornMarauder.DA_Necromancy_Follower_RotswornMarauder",
     },
     {
@@ -333,14 +347,16 @@ local rows = {
         id = "skeleton_fire", name = "Fire Skeleton Warrior", powerLevel = 5, role = "melee", enabled = true, candidate = true,
         family = "skeleton",
         items = { soulbearer = item("necromancy_skeleton_fire_soulbound"), recipe = "RECIPE_Necromancy_Soulbearer_SkeletonFire" },
-        class = "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/FireVariant/BP_AI_SkeletonMeleeFire_Character.BP_AI_SkeletonMeleeFire_Character_C",
+        class = "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/FireVariant/"
+            .. "BP_AI_SkeletonMeleeFire_Character.BP_AI_SkeletonMeleeFire_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_SkeletonFire.DA_Necromancy_Follower_SkeletonFire",
     },
     {
         id = "skeleton_shock", name = "Shock Skeleton Warrior", powerLevel = 5, role = "melee", enabled = true, candidate = true,
         family = "skeleton",
         items = { soulbearer = item("necromancy_skeleton_shock_soulbound"), recipe = "RECIPE_Necromancy_Soulbearer_SkeletonShock" },
-        class = "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/ShockVariant/BP_AI_SkeletonMeleeShock_Character.BP_AI_SkeletonMeleeShock_Character_C",
+        class = "/FutureMajorVersion/Gameplay/AI/SkeletonFaction/MeleeSkeleton/OneHandSwordVariant/ShockVariant/"
+            .. "BP_AI_SkeletonMeleeShock_Character.BP_AI_SkeletonMeleeShock_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_SkeletonShock.DA_Necromancy_Follower_SkeletonShock",
     },
     {
@@ -424,7 +440,8 @@ local rows = {
         id = "dragon_black", name = "Black Dragon Hatchling", powerLevel = 7, role = "large", enabled = true, candidate = true,
         family = "dragon",
         items = { soulbearer = item("necromancy_dragon_black_soulbound"), recipe = "RECIPE_Necromancy_Soulbearer_DragonBlack" },
-        class = "/ScornedWilderness/Gameplay/AI/DragonHatchlings/BlackDragonHatchling/BP_AI_DragonHatchlingBlack_Character.BP_AI_DragonHatchlingBlack_Character_C",
+        class = "/ScornedWilderness/Gameplay/AI/DragonHatchlings/BlackDragonHatchling/"
+            .. "BP_AI_DragonHatchlingBlack_Character.BP_AI_DragonHatchlingBlack_Character_C",
         follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_HatchlingBlack.DA_Necromancy_Follower_HatchlingBlack",
     },
 }

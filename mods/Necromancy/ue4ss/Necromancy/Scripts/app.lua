@@ -127,6 +127,8 @@ end
 -- The recipe gate (M5, Neal 2026-12-28): a soulbearer recipe is granted once you've picked up its family's skull and
 -- your Necromancy level allows the monster's power (rules.recipeReady). Checked every few seconds; logs each change.
 local recipeCheckAt, recipeSeen = 0, {}
+-- complexity: three gates in one pass (soulbearer recipes, skillcape, trimmed cape), each read, logged and unlocked.
+-- Risk: a recipe unlocked early or never. The rules are unit tested; this wiring only by selftest trimcape (trim gate).
 local function checkRecipes(force)
     if not force and now < recipeCheckAt then return end
     recipeCheckAt = now + config.recipeCheckSeconds
@@ -625,6 +627,8 @@ local aimLogged = false
 local lastSpot = nil         -- probe: where the circle was last logged
 local glowedAt = {}          -- handle -> game.clock() when it last glowed; the cast takes what glowed just before it
 local circleSeenAt = -1      -- game.clock() when the circle was last seen
+-- complexity: finds the aimed circle, logs it, then turns each minion's outline on or off to match what's inside.
+-- Risk: a stale or missing glow, so Rupture takes other minions than shown. inCircle is unit tested; no selftest.
 local function updateOutline()
     local spot = minions.count(registry) > 0 and game.aimCircle(now, config.ruptureCircleM) or nil
     local want = spot and minions.inCircle(registry, function(h) return game.metresTo(actors[h], spot) end,
@@ -767,6 +771,8 @@ function commands.trace()
     tracing = { ends = now + TRACE_SECONDS, seen = {}, liveAt = now, next = now, lines = 0 }
     say(string.format("trace: watching timed effects for %d s", TRACE_SECONDS))
 end
+-- complexity: a probe that diffs the game's timed effects each half second (new, changed, gone, live) with a line cap.
+-- Risk: log noise only, and only after the debug 'trace' command. Not covered by any test.
 local function runTrace()
     local t = tracing
     if not t or now < t.next then return end
@@ -858,6 +864,8 @@ local peacefulSeen = {}      -- creature -> true once seen neutral to you
 local attackedUsAt = {}      -- creature -> when it last hit you or a minion
 local calledOffAt = {}       -- minion -> when it was last called off
 local stoppedAt = {}         -- minion -> when its AI was stopped to call it off
+-- complexity: wakes minions stopped earlier, then calls off any minion chasing a creature that was peaceful to you.
+-- Risk: a minion left frozen or one attacking animals. leaveAlone and wakeBrain are unit tested; no selftest.
 local function keepPeace()
     for handle, at in pairs(stoppedAt) do
         local actor = actors[handle]
@@ -976,8 +984,9 @@ function commands.tough()
         end
     end
     for _, s in ipairs(game.skills()) do say(string.format("tough: skill %s level %s, %s XP", s.name, tostring(s.level), tostring(s.xp))) end
-    local now, max, before = game.boostHealth(config.test.maxHealth)
-    say(now and string.format("tough: health %.0f of %.0f (maximum was %.0f)", now, max, before) or ("tough: health unchanged: " .. tostring(max)))
+    local health, max, before = game.boostHealth(config.test.maxHealth)
+    say(health and string.format("tough: health %.0f of %.0f (maximum was %.0f)", health, max, before)
+        or ("tough: health unchanged: " .. tostring(max)))
 end
 
 function commands.dismiss() dismissAll("dismissed") end
@@ -1178,6 +1187,8 @@ local strays = {}            -- victim -> { amount, until_ }: the loss can show 
 local function whose(key)
     return (minions.get(registry, key) and "OURS " or "") .. (key:match("BP_AI_(.-)_Character") or key) .. " " .. (key:match("(%d+)$") or "")
 end
+-- complexity: sorts each new hit by who hit whom for the selftest counts, fight times and peace, then gives back
+-- stray-hit health. Risk: a missed give-back or a wrong count; covered by selftests guard, player, building, roster.
 local function watchHits()
     if minions.count(registry) > 0 then
         for _, h in ipairs(game.newHits(config.leashM)) do
@@ -1425,6 +1436,8 @@ end
 -- runs a modifier added this late, that minion takes nothing from any creature (enemies too), so it's only a test.
 -- "probemods cdo" puts it on the goblin class's default object instead, so goblins spawned after start with it.
 local modWatch = nil
+-- complexity: a debug probe with three modes (list, add, cdo) and a temporary hook on the game's ModifyDamage.
+-- Risk: debug command only (not in the release build); a test minion that takes no damage. Not covered by any test.
 function commands.probemods(arg)
     local function show(name, actor)
         local list, info = game.damageModifiers(actor)
@@ -1505,6 +1518,8 @@ local stopped = false            -- set when a reload has replaced this copy
 -- M3 P9: roll each enemy's drops once, a moment after it is first seen, so a minion of ours
 -- (which appears as an ordinary monster) is registered first and never rolls (SPEC 4: no farming loops).
 -- SPEC 4 (2026-12-23): a hostile creature drops a wisp of its region, a family member its family's skull.
+-- complexity: queues newly seen creatures, then after a delay rolls and adds their wisp and skull drops.
+-- Risk: drops on our own minions or none at all. rollSoulDrops is unit tested; no selftest (dropall, by hand).
 local function rollNewDrops()
     for _, a in ipairs(game.takeNewlyAlive()) do toRoll[a.key] = { actor = a.actor, class = a.class, at = now } end
     for key, a in pairs(toRoll) do
@@ -1550,6 +1565,8 @@ local function undyingBond(killer)
     return #healed
 end
 
+-- complexity: each death updates minions, selftest counts, kill XP, Last Rites time, Undying Bond and raisable corpses.
+-- Risk: lost XP, time or corpses. Selftests guard, rites, roster, refund; corpses.add, killed unit tested.
 local function onDeaths()
     for _, d in ipairs(game.scanDeaths(DEATH_RADIUS_M)) do
         local mine = minions.get(registry, d.key)
@@ -1637,8 +1654,8 @@ local function summonSteps(key, id, seconds, extra)
         { until_ = function(c) return c[key].handle or c[key].fail end, timeout = config.summonTimeoutSeconds + 3 },
     }
 end
-local function checkSummoned(label, handle, fail)
-    check(label .. " appears", handle ~= nil, fail or (handle and game.shortName(actors[handle])) or "nothing happened")
+local function checkSummoned(label, handle, failure)
+    check(label .. " appears", handle ~= nil, failure or (handle and game.shortName(actors[handle])) or "nothing happened")
     if not handle then return end
     local n = summonNotes[handle] or {}
     check(label .. " is friendly", n.friendly == true)
@@ -1838,7 +1855,8 @@ function scenarios.rites()
             local kills, added = st.blessKills or 0, st.blessAdded or 0
             check("its kills add time", kills > 0 and added > 0, string.format("%d kill(s) while blessed, +%d s", kills, added))
             check("never past double its time", not st.blessOverCap and (not m or m.expiresAt <= m.startedAt + m.seconds * config.blessMaxFactor + 0.01),
-                m and string.format("ends at %d s of its life, cap %d s", math.floor(m.expiresAt - m.startedAt), math.floor(m.seconds * config.blessMaxFactor)) or "it's gone")
+                m and string.format("ends at %d s of its life, cap %d s", math.floor(m.expiresAt - m.startedAt),
+                    math.floor(m.seconds * config.blessMaxFactor)) or "it's gone")
         end,
         dismissStep(),
     }))
@@ -1868,8 +1886,10 @@ function scenarios.longlife()
             local a = actors[c.g.handle]
             local friendly = m and game.attitudeToPlayer(a) == "0"
             local metres = m and game.distanceToPlayer(a)
-            check(string.format("at %d s it is still yours, friendly and near", at), m ~= nil and friendly and type(metres) == "number" and metres < config.leashM,
-                m and string.format("friendly=%s, %s m away", tostring(friendly), type(metres) == "number" and string.format("%.0f", metres) or "?") or "it's gone")
+            check(string.format("at %d s it is still yours, friendly and near", at),
+                m ~= nil and friendly and type(metres) == "number" and metres < config.leashM,
+                m and string.format("friendly=%s, %s m away", tostring(friendly),
+                    type(metres) == "number" and string.format("%.0f", metres) or "?") or "it's gone")
         end)
     end
     table.insert(steps, dismissStep())
@@ -1906,7 +1926,7 @@ end
 -- The trimmed cape's rule (P29 step 2): takes the recipe away, runs the real recipe gate, and checks it unlocks again
 -- exactly when Necromancy and at least one other skill are at max level (maxskill / xp raise other skills).
 function scenarios.trimcape()
-    return { function(c)
+    return { function()
         local skills, why = game.skillLevels()
         check("every skill's level can be read", skills ~= nil, why)
         if not skills then return end
@@ -1991,7 +2011,7 @@ function scenarios.icons()
         function(c) if c.m_dragon_green.handle then castTriplicate() end end,
         { until_ = function(c) return not c.m_dragon_green.handle or #copiesOf(c.m_dragon_green.handle) >= config.copies end,
           timeout = 2 * (config.summonTimeoutSeconds + 1) },
-        function(c)
+        function()
             local n = 0
             for _, t in ipairs(minions.countdowns(registry, now)) do
                 local row = roster.byId(t.monsterId)
@@ -2216,7 +2236,10 @@ function commands.selftest(arg)
     local names = first ~= "" and { first } or order
     local steps = {}
     for _, n in ipairs(names) do
-        if not scenarios[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry, player, building, guardedbuilding, drain, refund, rites, longlife, cape, trimcape, bond, refusals, icons, roster [id|power])") end
+        if not scenarios[n] then
+            return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry, player, building,"
+                .. " guardedbuilding, drain, refund, rites, longlife, cape, trimcape, bond, refusals, icons, roster [id|power])")
+        end
         table.insert(steps, function() say("selftest: --- " .. n); st = freshStats() end)
         append(steps, scenarios[n](param ~= "" and param or nil))
     end
@@ -2293,6 +2316,8 @@ local function runSelftest()
     finishSelftest()
 end
 
+-- complexity: the mod's main loop: commands, world changes, casts, item uses, crafts, skulls, every watcher and expiry.
+-- Risk: an error here stops everything for that tick. Each part runs in every selftest; the order is not unit tested.
 local function tick()
     now = now + config.tickMs / 1000
 
@@ -2340,7 +2365,9 @@ local function tick()
             else
                 local here, s = game.playerPosition(), cast.spot
                 say("cast seen: " .. cast.spell .. (s and string.format(" aimed at %.0f, %.0f, %.0f (scale %s, %s m from you)", s.x or 0, s.y or 0,
-                    s.z or 0, tostring(s.scale), here and string.format("%.1f", math.sqrt(((s.x or 0) - here.X) ^ 2 + ((s.y or 0) - here.Y) ^ 2) / 100) or "?") or " (no aim spot)"))
+                    s.z or 0, tostring(s.scale),
+                    here and string.format("%.1f", math.sqrt(((s.x or 0) - here.X) ^ 2 + ((s.y or 0) - here.Y) ^ 2) / 100) or "?")
+                    or " (no aim spot)"))
             end
             castingSpell = nil
         end
@@ -2387,8 +2414,8 @@ local function tick()
     for _, c in ipairs(game.takeCrafts()) do
         local row = nil
         for _, r in ipairs(roster.rows) do
-            local key = r.enabled and r.items and r.items.recipe
-            if key and c.recipe:sub(1, #("RSRecipe_" .. key .. "_")) == "RSRecipe_" .. key .. "_" then row = r end
+            local recipeKey = r.enabled and r.items and r.items.recipe
+            if recipeKey and c.recipe:sub(1, #("RSRecipe_" .. recipeKey .. "_")) == "RSRecipe_" .. recipeKey .. "_" then row = r end
         end
         say(string.format("crafted: %s x%d (result %s)%s", c.recipe, c.count, c.result,
             row and (" <- " .. row.id .. " soulbearer skull") or ""))                                  -- probe log
