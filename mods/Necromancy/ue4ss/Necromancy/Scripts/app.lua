@@ -388,29 +388,48 @@ end
 -- The refund (Neal 2026-12-23): Second Chance's minion never appeared, so the spell's runes come back, and the corpse
 -- is usable again if its body is still there (the game removes it after AiDeathComponent.DespawnTime, 3 s for a
 -- goblin). A failed roll is different: that spends the corpse by design (SPEC 2).
-function refundRaise(c, row, reason)
+-- Gives a spell's runes back (config.spellCosts). Returns one log text, e.g. "Earth x2 back, Nature x1 back".
+local function giveRunesBack(spell)
     local back = {}
-    for _, r in ipairs(config.raiseRefund) do
+    for _, r in ipairs(config.spellCosts[spell]) do
         local ok, err = game.giveItem(r.item, r.count)
         table.insert(back, string.format("%s x%d %s", r.item:match("ITEM_Rune_(%w+)$") or r.item, r.count,
             ok and "back" or ("NOT given back: " .. tostring(err))))
     end
+    if st then st.refunds = (st.refunds or 0) + 1 end
+    return table.concat(back, ", ")
+end
+
+-- A spell that can't act (Neal 2026-12-31: Triplicate with no minion took his runes). The game has already taken the
+-- runes and started the cooldown, and we know no way to stop a cast before that, so the runes come back with the
+-- warning. Only for a real cast (castingSpell, set where casts arrive): the test commands cast nothing, so give nothing.
+local castingSpell = nil
+local SPELL_KEYS = {}             -- spell asset path -> its key in config.spellCosts
+for key, path in pairs({ Raise = game.SPELLS.raise, Scout = game.SPELLS.scout, LastRites = game.SPELLS.lastRites,
+    Rupture = game.SPELLS.rupture, Triplicate = game.SPELLS.triplicate, Horde = game.SPELLS.horde }) do SPELL_KEYS[path] = key end
+local function refuse(spell, name, warnText, why)
+    local refund = castingSpell == spell
+    if warnText or refund then game.warn(refund and messages.runesBack(warnText) or warnText) end
+    say(string.format("%s: %s%s", name, why, refund and ("; refund: " .. giveRunesBack(spell)) or ""))
+end
+
+function refundRaise(c, row, reason)
+    local back = { giveRunesBack("Raise") }
     local bodyThere = game.exists(corpseActors[c.key])
     local freed = bodyThere and corpses.release(corpseState, c.key)
     game.warn(messages.raiseRefunded(row.name))
     say(string.format("Second Chance: no %s (%s); refund: %s; corpse %s", c.monsterId, reason,
         table.concat(back, ", "), freed and "usable again" or "gone"))
-    if st then st.refunds = (st.refunds or 0) + 1 end
 end
 
 local function castRaise()
     local level = levelNow()
     if not level then return say("Second Chance: the Necromancy skill isn't registered") end
     local c, why = nearestCorpse()
-    if not c then return say("Second Chance: " .. why) end
+    if not c then return refuse("Raise", "Second Chance", messages.noCorpse(), why) end
     local row = roster.byId(c.monsterId)
-    local refused = refusal(row, level)
-    if refused then return say("Second Chance: " .. refused) end
+    local refused = refusal(row, level)          -- warns by itself (too strong, minion limit)
+    if refused then return refuse("Raise", "Second Chance", nil, refused) end
     corpses.claim(corpseState, c.key, "raise")
     local roll = math.random()
     if nextRaiseSure then roll, nextRaiseSure = 0, false; say("luck: this Second Chance always works") end
@@ -458,7 +477,7 @@ local function castTriplicate()
     local level = levelNow()
     if not level then return say("Clockwork Triplicate: the Necromancy skill isn't registered") end
     local target, why = minions.tripleTarget(registry)
-    if not target then return say("Clockwork Triplicate: " .. why) end
+    if not target then return refuse("Triplicate", "Clockwork Triplicate", messages.noMinionToCopy(), why) end
     local row = roster.byId(target.monsterId)
     for i = 1, config.copies do
         enqueue({ row = row, kind = "copy", seconds = rules.triplicateSeconds(level), parent = target.handle,
@@ -473,9 +492,9 @@ function commands.triple() castTriplicate() end    -- test tool: the same thing 
 local scouting = {}          -- list of { handle, spot, started, nextLog, arrivedAt }, for the log only
 local SCOUT_LOG_SECONDS = 40
 local function castScout()
-    if #minions.all(registry) == 0 then game.warn(messages.noMinion()); return say("Scout: no minion out") end
+    if #minions.all(registry) == 0 then return refuse("Scout", "Scout", messages.noMinion(), "no minion out") end
     local spot, noSpot = game.lookSpot(config.scoutRangeM)
-    if not spot then game.warn(messages.cantReach()); return say("Scout: " .. noSpot) end
+    if not spot then return refuse("Scout", "Scout", messages.cantReach(), noSpot) end
     local sent = minions.sendAll(registry, function(handle)
         if not game.exists(actors[handle]) then return false end
         local result, err = game.walkTo(actors[handle], spot)
@@ -483,7 +502,7 @@ local function castScout()
         say("Scout: order refused: " .. (result and "no way there" or tostring(err)))
         return false
     end)
-    if #sent == 0 then return game.warn(messages.cantReach()) end
+    if #sent == 0 then return refuse("Scout", "Scout", messages.cantReach(), "no minion could go") end
     game.markSpot(spot)
     scouting = {}
     for _, m in ipairs(sent) do
@@ -519,7 +538,7 @@ end
 -- Last Rites (SPEC 2): for 30 s, each kill your newest minion makes adds to its life. onDeaths does the adding.
 local function castLastRites()
     local target, why = minions.newest(registry)
-    if not target then game.warn(messages.noMinionToBless()); return say("Last Rites: " .. why) end
+    if not target then return refuse("LastRites", "Last Rites", messages.noMinionToBless(), why) end
     minions.bless(registry, target.handle, now)
     local fx = game.blessEffect(actors[target.handle])
     say(string.format("Last Rites: blessed your %s %s for %d s; it has %d s left (effect sent: %s)", target.kind, target.monsterId,
@@ -533,7 +552,7 @@ function commands.bless() castLastRites() end    -- test tool: the same thing wi
 local hordeCount
 local function castHorde()
     local room = config.hordeLimit - hordeCount()
-    if room <= 0 then game.warn(messages.hordeAlreadyOut()); return say("Night of the Living Dead: the horde is already out") end
+    if room <= 0 then return refuse("Horde", "Night of the Living Dead", messages.hordeAlreadyOut(), "the horde is already out") end
     local picks = rules.hordePicks(config.hordeMix, room)
     local risen, failed = 0, 0
     for i, id in ipairs(picks) do
@@ -674,8 +693,8 @@ local function castRupture(spot)
     else say("Soul Rupture: no aim spot; taking every minion") end
     local group, why = minions.ruptureGroup(registry, inside)
     if not group then
-        game.warn(why == "no minion in the circle" and messages.noMinionInCircle() or messages.noMinionToRupture())
-        return say("Soul Rupture: " .. why)
+        return refuse("Rupture", "Soul Rupture", why == "no minion in the circle" and messages.noMinionInCircle()
+            or messages.noMinionToRupture(), why)
     end
     -- Chosen at the click, set off when the cast animation hits, as Splinter's logs pop (Neal, 15:33: "not right
     -- when you click that feels awkward").
@@ -1929,6 +1948,37 @@ function scenarios.bond()
     })
 end
 
+-- Refusals give runes back (Neal 2026-12-31): with no minion out, each spell that needs one is cast as if from the
+-- spellbook and must give back exactly its own runes, with its warning.
+function scenarios.refusals()
+    local casts = {
+        { "Triplicate", "Clockwork Triplicate", function() castTriplicate() end },
+        { "LastRites", "Last Rites", function() castLastRites() end },
+        { "Scout", "Scout", function() castScout() end },
+        { "Rupture", "Soul Rupture", function() castRupture(nil) end },
+    }
+    local steps = { dismissStep() }
+    for _, k in ipairs(casts) do
+        table.insert(steps, function()
+            local before = {}
+            for i, r in ipairs(config.spellCosts[k[1]]) do before[i] = game.countItem(r.item) end
+            castingSpell = k[1]
+            local ok, err = pcall(k[3])
+            castingSpell = nil
+            local got = {}
+            local right = ok
+            for i, r in ipairs(config.spellCosts[k[1]]) do
+                local after = game.countItem(r.item)
+                local name = r.item:match("ITEM_Rune_(%w+)$") or "?"
+                table.insert(got, string.format("%s %s->%s", name, tostring(before[i]), tostring(after)))
+                if type(before[i]) ~= "number" or after ~= before[i] + r.count then right = false end
+            end
+            check(k[2] .. " with no minion gives its runes back", right, ok and table.concat(got, ", ") or tostring(err))
+        end)
+    end
+    return steps
+end
+
 -- Second Chance's refund (2026-12-27): a goblin is killed in front of you, Second Chance is cast on it from code (the
 -- game hasn't taken runes for this one, so you end up 3 runes richer), and its summon is made to fail.
 function scenarios.refund()
@@ -2136,7 +2186,7 @@ function commands.selftest(arg)
     local names = first ~= "" and { first } or order
     local steps = {}
     for _, n in ipairs(names) do
-        if not scenarios[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry, player, building, guardedbuilding, drain, refund, rites, longlife, cape, trimcape, bond, roster [id|power])") end
+        if not scenarios[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry, player, building, guardedbuilding, drain, refund, rites, longlife, cape, trimcape, bond, refusals, roster [id|power])") end
         table.insert(steps, function() say("selftest: --- " .. n); st = freshStats() end)
         append(steps, scenarios[n](param ~= "" and param or nil))
     end
@@ -2248,6 +2298,7 @@ local function tick()
 
     for _, cast in ipairs(game.takeCasts()) do
         if cast.mine then
+            castingSpell = SPELL_KEYS[cast.spell]     -- a real cast: refusals give its runes back
             if cast.spell == game.SPELLS.raise then try("Second Chance", castRaise)
             elseif cast.spell == game.SPELLS.scout then try("Scout", castScout)
             elseif cast.spell == game.SPELLS.lastRites then try("Last Rites", castLastRites)
@@ -2259,6 +2310,7 @@ local function tick()
                 say("cast seen: " .. cast.spell .. (s and string.format(" aimed at %.0f, %.0f, %.0f (scale %s, %s m from you)", s.x or 0, s.y or 0,
                     s.z or 0, tostring(s.scale), here and string.format("%.1f", math.sqrt(((s.x or 0) - here.X) ^ 2 + ((s.y or 0) - here.Y) ^ 2) / 100) or "?") or " (no aim spot)"))
             end
+            castingSpell = nil
         end
     end
 

@@ -526,3 +526,16 @@ leftover. The icons' last open item is closed.
   "the cast worked".
   Neal: the second cast is blocked by the cooldown, and "everything looks good on spell pages and rune info" (the level
   99 perk's icon and text, the rune cost).
+
+## Refusals give the runes back (2026-12-31)
+
+Neal cast Clockwork Triplicate with no minion: the game took its runes and cooldown and nothing happened. We know no way
+to stop one of our casts before the game takes its runes, so (Neal's pick) every spell that can't act gives its own
+RuneCost back (config.spellCosts, a test keeps it equal to spells/10-spells.jsonc) with its warning plus "Your runes
+were given back". The cooldown still runs. Covers Second Chance (no fresh corpse; too strong or minion limit), Scout
+(no minion; can't get there), Last Rites, Soul Rupture, Clockwork Triplicate and Night of the Living Dead (horde already
+out); only real casts refund, not the test commands. `selftest refusals` with no minion out, counting the bag
+(game.countItem: InventoryComponent:GetItemSlots, Item.Count): Triplicate Law 344->346, Astral 312->314; Last Rites
+Nature 380->382, Law 346->347; Scout Air 493->495, Nature 382->383; Rupture Fire 462->465, Astral 314->315: 4 passed.
+Not yet seen: the pop-up text on screen.
+

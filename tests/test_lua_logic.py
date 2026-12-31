@@ -124,13 +124,25 @@ def test_a_raise_that_never_appears_gives_the_corpse_back(lua, mods):
     assert c.release(s, "nobody") is False
 
 
-def test_raise_refund_is_the_spells_own_rune_cost(mods):
+# Every spell gives its runes back when it can't act (Neal 2026-12-31, after Triplicate with no minion took his):
+# each refund must be that spell's own RuneCost.
+@pytest.mark.parametrize("spell", ["Raise", "Scout", "LastRites", "Rupture", "Triplicate", "Horde"])
+def test_each_spells_refund_is_its_own_rune_cost(mods, spell):
     import json, re
     root = Path(__file__).resolve().parents[1] / "mods" / "Necromancy"
     spells = json.loads(re.sub(r"^\s*//.*$", "", (root / "spells/10-spells.jsonc").read_text(encoding="utf-8"), flags=re.M))
-    cost = {r["Item"]: r["Count"] for r in spells["NewSpells"]["Raise"]["RuneCost"]}
-    refund = mods["config"].raiseRefund
+    cost = {r["Item"]: r["Count"] for r in spells["NewSpells"][spell]["RuneCost"]}
+    refund = mods["config"].spellCosts[spell]
     assert {refund[i].item: refund[i].count for i in range(1, len(refund) + 1)} == cost
+
+
+def test_a_refused_cast_says_the_runes_came_back(mods):
+    m = mods["messages"]
+    assert "copy" in m.noMinionToCopy()
+    assert "corpse" in m.noCorpse()
+    text = m.runesBack(m.noMinionToCopy())
+    assert text.startswith(m.noMinionToCopy()) and "runes" in text.lower()
+    assert "runes" in m.runesBack(None).lower()
 
 
 def test_refund_messages_name_what_came_back(mods):

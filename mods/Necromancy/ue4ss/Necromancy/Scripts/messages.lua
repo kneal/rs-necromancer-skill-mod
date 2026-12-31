@@ -32,6 +32,10 @@ function M.raiseRefunded(monsterName) return monsterName .. " couldn't rise here
 -- The Skills panel puts the percent in front of it. Same words as MinorPerks in skills/10-necromancy.jsonc (tested).
 function M.levelBonus() return "Longer lasting minions" end
 
+function M.noMinionToCopy() return "You have no minion to copy" end
+function M.noCorpse() return "There's no fresh corpse nearby" end
+-- A spell that couldn't act gave its runes back: its own warning, then the refund (or the refund alone).
+function M.runesBack(text) return (text and (text .. ". ") or "") .. "Your runes were given back" end
 function M.cantReach() return "Your minion can't get there" end
 function M.hordeAlreadyOut() return "Your horde is already out" end
 

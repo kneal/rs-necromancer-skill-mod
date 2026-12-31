@@ -2608,6 +2608,26 @@ function M.wornItems()
     return out
 end
 
+-- How many of an item the player carries in the bag (refund checks, 2026-12-31): the controller's InventoryComponent
+-- the same way as the loadout above (RuneSchema EquipmentDelivery::Capture reads it so), each slot's Item.Count
+-- (as slotContents). Returns the count or nil and why.
+function M.countItem(path)
+    local pc = M.playerController()
+    local bag = pc and safe(function() return pc.InventoryComponent end, nil)
+    if not valid(bag) then return nil, "no InventoryComponent" end
+    local slots = safe(function() return bag:GetItemSlots() end, nil)
+    if type(slots) ~= "table" then return nil, "GetItemSlots gave " .. type(slots) end
+    local n = 0
+    for _, item in ipairs(slots) do
+        if type(item) == "userdata" and item.get then item = safe(function() return item:get() end, item) end
+        if valid(item) then
+            local name = full(safe(function() return item:BP_GetItemData() end, nil)) or ""
+            if (name:match("%s(/.+)$") or name) == path then n = n + (tonumber(safe(function() return item.Count end, 0)) or 0) end
+        end
+    end
+    return n
+end
+
 function M.recipeUnlocked(key)
     local prog, recipe = progress(), M.recipeObject(key)
     if not prog then return nil, "no ProgressComponent" end
