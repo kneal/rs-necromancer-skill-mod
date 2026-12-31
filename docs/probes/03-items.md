@@ -386,4 +386,8 @@ the craft logs our Necromancy XP (it shouldn't matter, the game gives capes 0).
   the game's capes, so a clone loses its stats row until it is named. The key made a third tab labelled
   "CATEGORY.ENCHANTED.CAPES": RuneSchema's Category never matches the game's own label, by text or by key, and AddTo has
   no other way to name one (recipes.schema.json: Category or Array only). The trimmed cape now names its row too.
+- **Run 3 (2026-12-31, Tester): step 1 passes (Neal: "all that works").** Both capes in one "Necromancy Capes" tab at
+  the Mystic Forge, +2 melee, ranged and magic defence each, craft and wear; `trimcape: unlocked`; `assets errors=0`,
+  `recipes placed=37 errors=0`. Left for step 3: the look (still Runecrafting's symbol); Neal: black, our symbol, white
+  and green trim.
 
