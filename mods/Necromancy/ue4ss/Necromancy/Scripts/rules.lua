@@ -48,6 +48,20 @@ function M.skillcapeReady(level, alreadyUnlocked)
     return not alreadyUnlocked and level >= config.skillcape.level
 end
 
+-- The trimmed cape (P29 step 2), the game's rule (USkillPerkComponent, read from its code): two or more skills at
+-- their max level. skills: { { level, max, mine = true for Necromancy } }; unreadable ones don't count.
+function M.trimmedCapeReady(skills, alreadyUnlocked)
+    if alreadyUnlocked then return false end
+    local maxed, mineMaxed = 0, false
+    for _, s in ipairs(skills) do
+        if type(s.level) == "number" and type(s.max) == "number" and s.max > 0 and s.level >= s.max then
+            maxed = maxed + 1
+            if s.mine then mineMaxed = true end
+        end
+    end
+    return mineMaxed and maxed >= 2
+end
+
 -- Is a Necromancy cape among the worn item paths? nil (the loadout couldn't be read) counts as no.
 function M.wearsSkillcape(wornPaths)
     if type(wornPaths) ~= "table" then return false end

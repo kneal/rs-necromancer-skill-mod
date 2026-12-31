@@ -160,6 +160,24 @@ local function checkRecipes(force)
         say("recipe gate: skillcape" .. (ok and ": UNLOCKED" or (": unlock FAILED, " .. tostring(err))))
         recipeSeen.skillcape = nil
     end
+    -- The trimmed cape (P29 step 2): the game's own rule, Necromancy and at least one more skill at max level.
+    local trim = config.skillcape.trimmedRecipe
+    local trimUnlocked, trimWhy = game.recipeUnlocked(trim)
+    local skills, skillsWhy = game.skillLevels()
+    local maxed = {}
+    for _, sk in ipairs(skills or {}) do
+        if sk.level and sk.max and sk.level >= sk.max then table.insert(maxed, sk.name) end
+    end
+    local trimState = (trimUnlocked == nil and ("unreadable: " .. tostring(trimWhy)))
+        or (not skills and ("skills unreadable: " .. tostring(skillsWhy)))
+        or string.format("%d skill(s) at max (%s), unlocked %s", #maxed, table.concat(maxed, ", "), tostring(trimUnlocked))
+    if recipeSeen.trimmedcape ~= trimState or force then say("recipe gate: trimmed cape: " .. trimState) end
+    recipeSeen.trimmedcape = trimState
+    if trimUnlocked ~= nil and skills and rules.trimmedCapeReady(skills, trimUnlocked) then
+        local ok, err = game.unlockRecipe(trim)
+        say("recipe gate: trimmed cape" .. (ok and ": UNLOCKED" or (": unlock FAILED, " .. tostring(err))))
+        recipeSeen.trimmedcape = nil
+    end
 end
 
 local function resetWorld()
@@ -1321,6 +1339,11 @@ function commands.forgetcape()
     local ok, err = game.forgetRecipe(config.skillcape.recipe)
     say("forgetcape: " .. (ok and "forgotten" or ("FAILED, " .. tostring(err))))
 end
+-- Test tool: "forgettrim" takes the trimmed cape's recipe away again, to retest its rule (P29 step 2).
+function commands.forgettrim()
+    local ok, err = game.forgetRecipe(config.skillcape.trimmedRecipe)
+    say("forgettrim: " .. (ok and "forgotten" or ("FAILED, " .. tostring(err))))
+end
 -- Test tool, throwaway characters only: "forgetrecipe" takes the goblin recipe out of what you've learned.
 function commands.forgetrecipe(arg)
     local row = roster.byId(arg or "goblin_warrior")
@@ -1837,6 +1860,28 @@ function scenarios.cape()
     }
 end
 
+-- The trimmed cape's rule (P29 step 2): takes the recipe away, runs the real recipe gate, and checks it unlocks again
+-- exactly when Necromancy and at least one other skill are at max level (maxskill / xp raise other skills).
+function scenarios.trimcape()
+    return { function(c)
+        local skills, why = game.skillLevels()
+        check("every skill's level can be read", skills ~= nil, why)
+        if not skills then return end
+        local maxed = {}
+        for _, sk in ipairs(skills) do
+            if sk.level and sk.max and sk.level >= sk.max then table.insert(maxed, sk.name) end
+        end
+        local expect = rules.trimmedCapeReady(skills, false)
+        say(string.format("selftest: info: %d skill(s) at max (%s); the trimmed cape should be %s", #maxed,
+            table.concat(maxed, ", "), expect and "unlocked" or "locked"))
+        local forgot, ferr = game.forgetRecipe(config.skillcape.trimmedRecipe)
+        check("the trimmed recipe can be taken away", forgot ~= nil and game.recipeUnlocked(config.skillcape.trimmedRecipe) == false, ferr)
+        checkRecipes(true)
+        local now_ = game.recipeUnlocked(config.skillcape.trimmedRecipe)
+        check("the gate " .. (expect and "unlocks" or "leaves locked") .. " the trimmed cape", now_ == expect, "unlocked " .. tostring(now_))
+    end }
+end
+
 -- Second Chance's refund (2026-12-27): a goblin is killed in front of you, Second Chance is cast on it from code (the
 -- game hasn't taken runes for this one, so you end up 3 runes richer), and its summon is made to fail.
 function scenarios.refund()
@@ -2044,7 +2089,7 @@ function commands.selftest(arg)
     local names = first ~= "" and { first } or order
     local steps = {}
     for _, n in ipairs(names) do
-        if not scenarios[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry, player, building, guardedbuilding, drain, refund, rites, longlife, cape, roster [id|power])") end
+        if not scenarios[n] then return say("selftest: no scenario " .. n .. " (summon, triple, guard, cleanup, late, expiry, player, building, guardedbuilding, drain, refund, rites, longlife, cape, trimcape, roster [id|power])") end
         table.insert(steps, function() say("selftest: --- " .. n); st = freshStats() end)
         append(steps, scenarios[n](param ~= "" and param or nil))
     end

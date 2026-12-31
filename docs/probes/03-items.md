@@ -412,4 +412,14 @@ the craft logs our Necromancy XP (it shouldn't matter, the game gives capes 0).
   ELoadoutSlot. `selftest cape` with the trimmed cape on: `PASS its time is 223.5 s (cape on: a quarter longer)`,
   i.e. 178.8 s (goblin, level 99) x 1.25, set through the same minionSeconds as play. An earlier run with the loadout
   unreadable fell back to 178.8 s and logged why: no bonus, no error. Not run in game: wearing no cape (unit tests).
+- **Step 4 in play (2026-12-31): passes (Neal: summoning "gave me the longer timer with my cape equipped", and
+  without it "worked as expected too").**
+- **Step 2, the trimmed cape's rule (2026-12-31).** Read from the game's code (exe build 271820, disassembled; a research
+  pass, not run): USkillPerkComponent, on a skill reaching its MaxLevel and on every spawn/load, counts the skills at
+  SkillData.MaxLevel; with 2 or more it calls ProgressComponent.UnlockRecipes on each maxed skill's
+  SkillData.TrimmedCapeRecipe. RuneSchema clears that field on our skill, so ours follows the rule in Lua:
+  rules.trimmedCapeReady (Necromancy at max and 2+ skills at max), checked in the recipe gate with game.skillLevels
+  (GetSkillLevel and SkillData.MaxLevel). `selftest trimcape` on Tester: `6 skill(s) at max (SKILL_Woodcutting,
+  SKILL_Ranged, SKILL_Attack, SKILL_Magic, SKILL_Prayer, SKILL_Necromancy)`, recipe taken away, then
+  `recipe gate: trimmed cape: UNLOCKED`, 3 passed. Not run in game: the locked case (only Necromancy at max; unit tests).
 

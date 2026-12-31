@@ -626,7 +626,8 @@ from the [wiki list](https://dragonwilds.runescape.wiki/w/Monsters).
   family's skull"), replacing "Craft and summon power level N". Later: a Necromancy Skillcape at 99, like every skill.
 - **The Necromancy Skillcape (decided 2026-12-31, Neal):** built like the game's skillcapes: a plain and a trimmed
   cape, each with its own recipe (free, like theirs), the plain one unlocked by a level-99 perk, the trimmed one named
-  by the skill (`SkillData.TrimmedCapeRecipe`, read from the game's SKILL_Runecrafting). The game's cape shape with the
+  by the skill (`SkillData.TrimmedCapeRecipe`, read from the game's SKILL_Runecrafting) and unlocked, like the
+  game's, once Necromancy and at least one other skill are at max level (probes/03-items.md, P29 step 2). The game's cape shape with the
   skill symbol on the back, in our colours: near-black cloth, soul-green trim, a bone-white Necromancy symbol. The
   game's mesh and maps by path only; our own colour texture. **Worn bonus: your minions' timers run 25% longer**
   (in the game's style: "While worn, ..."), either cape, on top of the level bonus, for raised and summoned minions

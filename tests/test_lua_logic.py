@@ -461,6 +461,21 @@ def test_the_skillcape_recipe_is_ready_at_the_skillcape_level(mods, level, unloc
     assert mods["rules"].skillcapeReady(level, unlocked) is ready
 
 
+# The trimmed cape (P29 step 2): the game's own rule, read from its code (USkillPerkComponent, build 271820): with two
+# or more skills at their max level, every maxed skill's trimmed cape unlocks. Ours follows it for Necromancy.
+@pytest.mark.parametrize("skills,unlocked,ready", [
+    ([(99, 99, True), (99, 99, False)], False, True),            # Necromancy and Mining at max
+    ([(99, 99, True), (98, 99, False)], False, False),           # only Necromancy at max
+    ([(98, 99, True), (99, 99, False), (99, 99, False)], False, False),   # two others at max, Necromancy not
+    ([(99, 99, True), (99, 99, False)], True, False),            # already has it
+    ([(99, 99, True), (50, 50, False)], False, True),            # a skill whose max is lower counts at its own max
+    ([(99, 99, True), (None, 99, False), (99, None, False)], False, False),   # unreadable skills don't count
+])
+def test_the_trimmed_cape_needs_necromancy_and_another_skill_at_max(lua, mods, skills, unlocked, ready):
+    t = lua.table(*[lua.table(level=l, max=m, mine=mine) for l, m, mine in skills])
+    assert mods["rules"].trimmedCapeReady(t, unlocked) is ready
+
+
 # The worn bonus (P29 step 4, Neal 2026-12-31): "While worn, your minions last 25% longer", either cape.
 def test_either_necromancy_cape_counts_as_worn(lua, mods):
     rules, cape = mods["rules"], mods["config"].skillcape

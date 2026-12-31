@@ -1194,6 +1194,22 @@ function M.necromancy()
     return nil, "no record for " .. M.SKILL_PATH, names
 end
 
+-- Every skill's level and max (P29 step 2, for the trimmed cape): SkillComponent:GetSkillLevel(SkillData) as above and
+-- SkillData.MaxLevel (usmap: SkillData [1] MaxLevel Int). Returns { { name, level, max, mine } } or nil and why.
+function M.skillLevels()
+    local comp = skillComponent()
+    if not comp then return nil, "no SkillComponent" end
+    local list = safe(function() return skillRecords(comp) end, nil)
+    if not list then return nil, "can't read Skills" end
+    local out = {}
+    for _, s in ipairs(list) do
+        table.insert(out, { name = (s.path:match("([^/.]+)$")) or "?", mine = s.path:find(M.SKILL_PATH, 1, true) ~= nil,
+            level = tonumber(safe(function() return comp:GetSkillLevel(s.data) end, nil)),
+            max = tonumber(safe(function() return s.data.MaxLevel end, nil)) })
+    end
+    return out
+end
+
 -- P5b: raise CurrentXP on our record, then OnRep_Skills with the array as it was before.
 -- Host only (the caller checks). Returns the new XP or nil plus a reason.
 function M.awardXP(amount) return M.awardSkillXP(M.SKILL_PATH, amount) end
