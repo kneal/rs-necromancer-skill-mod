@@ -1,5 +1,6 @@
-// The Ossuary Altar's actor (P28, 2026-12-29): a Blueprint child of the game's BP_Crafting_Rune_Altar, so it keeps the
-// altar's crafting screen and interaction, with its own mesh, collider, parts and crafting row. Python can't reach SCS
+// The Ossuary Altar's actor (P28, 2026-12-29): a Blueprint child of a game station (since run 2, the Cooking Bench), so
+// it keeps that station's crafting screen and interaction, with its own mesh, collider, parts and crafting row, and the
+// station's own parts hidden. Python can't reach SCS
 // nodes' ids or a child's overrides of inherited components, so it's done here. Engine source: an override is matched
 // by the owner class and the SCS node's VariableGuid (InheritableComponentHandler.cpp, FComponentKey::Match).
 #include "NecromancyCookLibrary.h"
@@ -122,13 +123,7 @@ bool UNecromancyCookLibrary::SetCraftingRow(UBlueprint* BP, FName ComponentVaria
 	UCraftingStationComponent* C = nullptr;
 	if (bOverrideInherited)
 	{
-		USCS_Node* Inherited = FindInheritedNode(BP, ComponentVariable);
-		if (!Inherited) { OutLog += FString::Printf(TEXT("no inherited %s\n"), *ComponentVariable.ToString()); return false; }
-		UInheritableComponentHandler* ICH = BP->GetInheritableComponentHandler(true);
-		const FComponentKey Key(Inherited);
-		C = Cast<UCraftingStationComponent>(ICH->CreateOverridenComponentTemplate(Key));
-		OutLog += FString::Printf(TEXT("override of %s from %s guid=%s -> %s\n"), *ComponentVariable.ToString(),
-			*GetNameSafe(Key.GetComponentOwner()), *Key.GetAssociatedGuid().ToString(), *GetPathNameSafe(C));
+		C = Cast<UCraftingStationComponent>(OverrideInherited(BP, ComponentVariable, OutLog));
 	}
 	else if (USCS_Node* Own = BP->SimpleConstructionScript ? BP->SimpleConstructionScript->FindSCSNode(ComponentVariable) : nullptr)
 	{
@@ -138,6 +133,93 @@ bool UNecromancyCookLibrary::SetCraftingRow(UBlueprint* BP, FName ComponentVaria
 	C->CraftingDataRowHandle.DataTable = Table;
 	C->CraftingDataRowHandle.RowName = Row;
 	OutLog += FString::Printf(TEXT("row %s:%s\n"), *GetNameSafe(Table), *Row.ToString());
+	return true;
+}
+
+UActorComponent* UNecromancyCookLibrary::OverrideInherited(UBlueprint* BP, FName Variable, FString& OutLog)
+{
+	if (!BP) return nullptr;
+	USCS_Node* Inherited = FindInheritedNode(BP, Variable);
+	if (!Inherited) { OutLog += FString::Printf(TEXT("no inherited %s\n"), *Variable.ToString()); return nullptr; }
+	UInheritableComponentHandler* ICH = BP->GetInheritableComponentHandler(true);
+	const FComponentKey Key(Inherited);
+	UActorComponent* C = ICH->GetOverridenComponentTemplate(Key);
+	if (!C) C = ICH->CreateOverridenComponentTemplate(Key);
+	OutLog += FString::Printf(TEXT("override of %s from %s guid=%s -> %s (archetype %s)\n"), *Variable.ToString(),
+		*GetNameSafe(Key.GetComponentOwner()), *Key.GetAssociatedGuid().ToString(), *GetPathNameSafe(C),
+		C ? *GetPathNameSafe(C->GetArchetype()) : TEXT("none"));
+	return C;
+}
+
+bool UNecromancyCookLibrary::RenameTemplate(UBlueprint* BP, FName Variable, const FString& TemplateName, FString& OutLog)
+{
+	USCS_Node* Node = BP && BP->SimpleConstructionScript ? BP->SimpleConstructionScript->FindSCSNode(Variable) : nullptr;
+	UActorComponent* T = Node ? Node->ComponentTemplate.Get() : nullptr;
+	if (!T) { OutLog += FString::Printf(TEXT("RenameTemplate: no own %s\n"), *Variable.ToString()); return false; }
+	if (!T->Rename(*TemplateName, nullptr, REN_Test))
+	{
+		OutLog += FString::Printf(TEXT("RenameTemplate: %s is taken\n"), *TemplateName);
+		return false;
+	}
+	T->Rename(*TemplateName, nullptr, REN_DontCreateRedirectors | REN_NonTransactional);
+	OutLog += FString::Printf(TEXT("template of %s -> %s\n"), *Variable.ToString(), *T->GetPathName());
+	return T->GetName() == TemplateName;
+}
+
+bool UNecromancyCookLibrary::HidePart(UActorComponent* Part, FString& OutLog)
+{
+	if (!Part) { OutLog += TEXT("HidePart: no part\n"); return false; }
+	Part->Modify();
+	Part->bAutoActivate = false;
+	if (USceneComponent* S = Cast<USceneComponent>(Part))
+	{
+		S->SetVisibleFlag(false);   // on a template: the flag only, no render-state calls
+		S->bHiddenInGame = true;
+	}
+	if (UPrimitiveComponent* P = Cast<UPrimitiveComponent>(Part))
+	{
+		P->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+		P->SetGenerateOverlapEvents(false);
+		P->CastShadow = false;
+	}
+	OutLog += FString::Printf(TEXT("hidden %s (%s)\n"), *Part->GetName(), *Part->GetClass()->GetName());
+	return true;
+}
+
+bool UNecromancyCookLibrary::SetBox(UBoxComponent* Box, const FVector& Extent, const FVector& Location, const FVector& Scale,
+	FString& OutLog)
+{
+	if (!Box) { OutLog += TEXT("SetBox: no box\n"); return false; }
+	Box->Modify();
+	Box->SetBoxExtent(Extent, false);
+	Box->SetRelativeLocation_Direct(Location);
+	Box->SetRelativeScale3D_Direct(Scale);
+	OutLog += FString::Printf(TEXT("%s extent=%s at=%s scale=%s\n"), *Box->GetName(), *Extent.ToString(), *Location.ToString(),
+		*Scale.ToString());
+	return true;
+}
+
+bool UNecromancyCookLibrary::SetDefaultPlacement(UBlueprint* BP, FName Part, const FVector& Location, bool bVisible, FString& OutLog)
+{
+	USceneComponent* C = NativePart(BP, Part);
+	if (!C) { OutLog += FString::Printf(TEXT("no part %s\n"), *Part.ToString()); return false; }
+	C->Modify();
+	C->SetRelativeLocation_Direct(Location);
+	C->SetVisibleFlag(bVisible);
+	BP->MarkPackageDirty();
+	OutLog += FString::Printf(TEXT("%s at=%s visible=%d\n"), *Part.ToString(), *Location.ToString(), bVisible ? 1 : 0);
+	return true;
+}
+
+bool UNecromancyCookLibrary::SetDefaultCollision(UBlueprint* BP, FName Part, int32 CollisionEnabled, FString& OutLog)
+{
+	UPrimitiveComponent* C = Cast<UPrimitiveComponent>(NativePart(BP, Part));
+	if (!C || CollisionEnabled < 0 || CollisionEnabled > 3) { OutLog += TEXT("SetDefaultCollision: bad input\n"); return false; }
+	C->Modify();
+	C->BodyInstance.SetCollisionEnabled(static_cast<ECollisionEnabled::Type>(CollisionEnabled), false);
+	BP->MarkPackageDirty();
+	OutLog += FString::Printf(TEXT("%s collision=%d profile=%s\n"), *Part.ToString(), CollisionEnabled,
+		*C->BodyInstance.GetCollisionProfileName().ToString());
 	return true;
 }
 
@@ -167,14 +249,8 @@ bool UNecromancyCookLibrary::SetDefaultBox(UBlueprint* BP, FName Part, const FVe
 {
 	UBoxComponent* C = Cast<UBoxComponent>(NativePart(BP, Part));
 	if (!C) { OutLog += FString::Printf(TEXT("no box part %s\n"), *Part.ToString()); return false; }
-	C->Modify();
-	C->SetBoxExtent(Extent, false);
-	C->SetRelativeLocation_Direct(Location);
-	C->SetRelativeScale3D_Direct(Scale);
 	BP->MarkPackageDirty();
-	OutLog += FString::Printf(TEXT("%s extent=%s at=%s scale=%s\n"), *Part.ToString(), *Extent.ToString(), *Location.ToString(),
-		*Scale.ToString());
-	return true;
+	return SetBox(C, Extent, Location, Scale, OutLog);
 }
 
 FString UNecromancyCookLibrary::DescribeBlueprint(UBlueprint* BP)

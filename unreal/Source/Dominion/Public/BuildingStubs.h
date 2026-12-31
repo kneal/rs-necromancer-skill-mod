@@ -10,6 +10,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "Components/ActorComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Engine/DataTable.h"
 #include "BuildingStubs.generated.h"
 
@@ -59,4 +60,12 @@ public:
 
 	UPROPERTY(VisibleAnywhere) TObjectPtr<class UBoxComponent> Collider;            // game [13] Object
 	UPROPERTY(VisibleAnywhere) TObjectPtr<class UStaticMeshComponent> StaticMesh;   // game [14] Object
+};
+
+// usmap: BuildingSkeletalMeshComponent : SkeletalMeshComponent, propcount 0. The Cooking Bench's stove
+// (SK_Cooking_Range_01) is one; the stand-in Cooking Bench needs the class so our altar can hide that part (P28 run 2).
+UCLASS(Blueprintable, BlueprintType, meta = (BlueprintSpawnableComponent))
+class DOMINION_API UBuildingSkeletalMeshComponent : public USkeletalMeshComponent
+{
+	GENERATED_BODY()
 };

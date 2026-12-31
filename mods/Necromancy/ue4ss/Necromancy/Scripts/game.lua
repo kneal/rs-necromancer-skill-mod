@@ -1960,6 +1960,33 @@ end
 -- DominionPlayerController.ProgressComponent.RecipesUnlocked and removes it from RecipesUnlockedThatShouldNotPersist
 -- (RuneSchema source, DragonWildsRecipeModLoader.cpp AddRecipeUnlocks). Reports both sets' sizes, which of our
 -- recipes (names matching `word`) are in each, and which methods Lua sees on the set. Changes nothing.
+-- Probe (P28 run 1, 2026-12-30): what each live crafting station reads. CraftingStationComponent fields from the
+-- usmap: [2] CraftingDataRowHandle (DataTableRowHandle), [4] CachedLabeledRecipes (Array<LabeledCraftableCategory>:
+-- Label Text, Collection Array<SoftObject>), [5] DisplayName (Text), [13] ValidRecipes (Array<Object>). Reading only.
+function M.stationProbe()
+    local out = {}
+    for _, c in ipairs(safe(function() return FindAllOf("CraftingStationComponent") end, nil) or {}) do
+        local owner = safe(function() return c:GetOwner() end, nil)
+        local row = safe(function() return c.CraftingDataRowHandle.RowName:ToString() end, "?")
+        local tbl = safe(function() return M.shortName(c.CraftingDataRowHandle.DataTable) end, "?")
+        local name = safe(function() return c.DisplayName:ToString() end, "?")
+        local cats = {}
+        safe(function()
+            c.CachedLabeledRecipes:ForEach(function(_, e)
+                local v = e:get()
+                local n = safe(function() return v.Collection:GetArrayNum() end, "?")
+                table.insert(cats, safe(function() return v.Label:ToString() end, "?") .. "(" .. tostring(n) .. ")")
+            end)
+        end)
+        local recipeCount = safe(function() return c.ValidRecipes:GetArrayNum() end, "?")
+        table.insert(out, string.format("%s [%s]: row %s in %s, name '%s', categories %s, valid recipes %s",
+            valid(owner) and M.shortName(owner) or "?", valid(owner) and safe(function() return owner:GetClass():GetFName():ToString() end, "?") or "?",
+            row, tbl, name, #cats > 0 and table.concat(cats, ", ") or "none", tostring(recipeCount)))
+    end
+    if #out == 0 then out[1] = "no CraftingStationComponent found" end
+    return out
+end
+
 function M.recipeProbe(word)
     local pc = FindFirstOf("DominionPlayerController")
     if not valid(pc) then return { "no DominionPlayerController" } end

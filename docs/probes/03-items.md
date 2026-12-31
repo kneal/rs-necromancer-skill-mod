@@ -323,3 +323,30 @@ RuneSchema `blueprints.md`, `buildings.md`, `STATIONS-AND-RECIPES.md` and `Drago
   switch to a new one on the Rune Altar's own row in P10); whether the look-at prompt reads the actor's or the crafting
   part's name; light brightness (untuned); and whether the game props collide (they don't, by design: only the dais and
   box do).
+- **Run 1 (2026-12-30 20:51, Tester): fails (Neal).** Loaded clean: `buildings loaded=1 created=1 errors=0`,
+  `recipes placed=35 errors=0`, `raw updated=2`, no errors. Built from the build menu and named "Ossuary Altar", but
+  opening it shows the **Runecrafting** screen (a rune slot, "Rune type x99"; screenshot). The build-menu icon is
+  still the Rune Altar's (expected: ours isn't made yet). Cause, from the game's cooked stations (retoc): every
+  station opens its screen through `HUDUISubsystem:GetCraftingAPI` and `ToggleCraftingUIVisibility`, and the screen
+  type is the station script's choice (RuneSchema `DragonWildsNpcLoader.cpp` reads `ShowCraftingUI`'s `Type`,
+  `EWidgetType`). The Rune Altar's script picks Runecrafting whatever its row; our child inherits that script. Its
+  InteractionComponent and CraftingStation hold nothing else that differs from the workbench's.
+- **Run 2 (built 2026-12-30): the Cooking Bench as the base, a tab per region (Neal).** Stations compared:
+  Workbench, Armour, Jewelry, Mystic Forge, Tools and Fletching V2 fire the first-workbench tutorial hooks; the Weapon
+  Bench and the old Fletching Bench delete themselves as retired (only for that exact class); the Cauldron and Stone
+  Range are timed processing stations. The Cooking Bench and the Pottery Wheel are children of the Weapon Bench, with
+  the ordinary crafting screen and neither problem. Neal picked the Cooking Bench.
+  - Our actor is now its child: its stove (`SK_Cooking_Range_01`) and three effects hidden (not visible, hidden in
+    game, not started); its Mesh, which the Cooking Bench hides 100 cm aside, shown at the centre with our dais and
+    QueryAndPhysics collision (as the Rune Altar and the workbench set it; the Weapon Bench's line leaves it at the
+    base's); InteractionBox (the aim box, on the Weapon Bench) and the collider sized to the dais; our row on the
+    CraftingStation override. Part ids from the cooked Weapon Bench and Cooking Bench; the stove's template keeps an
+    old name in the game (`BuildingSkeletalMeshComponent_0`), so the stand-in's does too. Parts are added in reverse
+    of the game's field order (the editor lists the newest first), or `cooked_layout.py` stops.
+  - Checked outside the game: decoded with the game's usmap after the layout fix (all of the above), and all 19
+    imports from game packages name real exports of the extracted game packages (the station table not extracted).
+  - Recipes: one tab per region, named as its wisp, in region order: Brynmoor 6, Ghornfell 7, Fellhollow 13,
+    Umbral Sands 9 (no Dowdun Reach monster is in the roster yet). A test checks both.
+  - **Unknowns:** whether four new tabs all show (P10 showed one new tab on the workbench); whether the hidden stove
+    still blocks (its collision is the class default, as the game's sets none); the Cooking Bench's buff event
+    (delicious food) on our crafts, expected harmless; the look-at name.

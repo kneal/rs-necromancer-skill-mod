@@ -1275,6 +1275,9 @@ end
 function commands.recipes(arg)
     for _, l in ipairs(game.recipeProbe(arg or "Necromancy")) do say("recipes: " .. l) end
 end
+function commands.stations()
+    for _, l in ipairs(game.stationProbe()) do say("stations: " .. l) end
+end
 function commands.probeuse()
     local lines = game.probeFunctions({ "UseItem", "ItemUse", "OnItemUsed", "StartItemUseAnimation", "ConsumeSuccess" })
     say(string.format("probeuse: %d function(s)", #lines))

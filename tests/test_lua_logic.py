@@ -961,5 +961,31 @@ def test_soulbearer_recipes_are_on_the_ossuary_altar_only():
     assert rows["NecromancyOssuaryAltar"]["DisplayNameOverride"] == "Ossuary Altar"
     assert len(recipes) >= 35
     for key, recipe in recipes.items():
-        assert recipe["AddTo"] == [{"Table": "DT_CraftingStationsDataTable", "Row": "NecromancyOssuaryAltar",
-                                    "Category": "Necromancy"}], key
+        assert len(recipe["AddTo"]) == 1, key
+        assert {k: v for k, v in recipe["AddTo"][0].items() if k != "Category"} == {
+            "Table": "DT_CraftingStationsDataTable", "Row": "NecromancyOssuaryAltar"}, key
+
+
+def test_soulbearer_recipes_sit_under_their_regions_tab():
+    # Neal, 2026-12-30 (P28 run 1): the altar's screen groups the recipes by region, one tab each. The tab is the
+    # region of the wisps the recipe takes, named as that wisp is ("Brynmoor Soul Wisp" -> "Brynmoor").
+    import sys
+    sys.path.insert(0, str(SCRIPTS.parents[3].parent / "tools"))
+    import dw
+    mod = SCRIPTS.parents[2]
+    recipes, _ = dw.load_jsonc(mod / "recipes" / "10-soulbearer.jsonc")
+    items, _ = dw.load_jsonc(mod / "assets" / "20-items.jsonc")
+    wisps = {path: item["Name"].removesuffix(" Soul Wisp") for path, item in items.items()
+             if item.get("InternalName", "").startswith("necromancy_wisp_")}
+    assert len(wisps) == 5
+    seen = []
+    for key, recipe in recipes.items():
+        used = [i["ItemData"] for i in recipe["Properties"]["ItemsConsumed"] if i["ItemData"] in wisps]
+        assert len(used) == 1, key
+        tab = wisps[used[0]]
+        assert recipe["AddTo"][0]["Category"] == tab, key
+        if tab not in seen:
+            seen.append(tab)
+    # The tabs appear in the order the recipes are placed: keep the file in region order, Brynmoor first.
+    order = [wisps[p] for p in items if p in wisps]
+    assert seen == [t for t in order if t in seen]

@@ -9,6 +9,7 @@
 #include "Engine/Blueprint.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInterface.h"
+#include "Components/BoxComponent.h"
 #include "NecromancyCookLibrary.generated.h"
 
 UCLASS()
@@ -109,8 +110,34 @@ public:
 	static bool SetCraftingRow(UBlueprint* BP, FName ComponentVariable, bool bOverrideInherited, UDataTable* Table, FName Row,
 		FString& OutLog);
 
+	// This Blueprint's own copy of a component an ancestor Blueprint added (its InheritableComponentHandler override,
+	// keyed by the owner class and the SCS node's id). Made on the first call; later calls return the same template.
+	UFUNCTION(BlueprintCallable, Category = "Necromancy")
+	static UActorComponent* OverrideInherited(UBlueprint* BP, FName Variable, FString& OutLog);
+
+	// Renames this Blueprint's own SCS component's template object (stand-ins only): the game's template may keep an
+	// older name than <Variable>_GEN_VARIABLE, and a child's override imports the template by name.
+	UFUNCTION(BlueprintCallable, Category = "Necromancy")
+	static bool RenameTemplate(UBlueprint* BP, FName Variable, const FString& TemplateName, FString& OutLog);
+
+	// Hides a part for good: not visible, hidden in game, no collision or overlaps, not started on spawn.
+	UFUNCTION(BlueprintCallable, Category = "Necromancy")
+	static bool HidePart(UActorComponent* Part, FString& OutLog);
+
+	// A box's extent and place: a template of its own or an override (see OverrideInherited).
+	UFUNCTION(BlueprintCallable, Category = "Necromancy")
+	static bool SetBox(UBoxComponent* Box, const FVector& Extent, const FVector& Location, const FVector& Scale, FString& OutLog);
+
 	UFUNCTION(BlueprintCallable, Category = "Necromancy")
 	static bool CompileBlueprint(UBlueprint* BP, FString& OutLog);
+
+	// A native part's place and visibility on the default object (after the last compile).
+	UFUNCTION(BlueprintCallable, Category = "Necromancy")
+	static bool SetDefaultPlacement(UBlueprint* BP, FName Part, const FVector& Location, bool bVisible, FString& OutLog);
+
+	// A native part's collision on the default object: 0 none, 1 query only, 3 query and physics (ECollisionEnabled).
+	UFUNCTION(BlueprintCallable, Category = "Necromancy")
+	static bool SetDefaultCollision(UBlueprint* BP, FName Part, int32 CollisionEnabled, FString& OutLog);
 
 	// Values on the default object's native parts (after the last compile). Mesh: the Mesh part's mesh.
 	UFUNCTION(BlueprintCallable, Category = "Necromancy")
