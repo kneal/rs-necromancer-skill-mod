@@ -66,3 +66,21 @@ Still to see: a character with no skull or too low a level doesn't get it, and d
 - `enemies 3`, three goblins killed, a goblin skull picked up: `skull picked up true, level 1 of 10, unlocked false`. The
   game's own first-kill unlocks and milestone pop-up appeared; not the goblin recipe (Neal).
 - `xp 1200` (level 16, the game's own XP curve): `unlocked false`, then `UNLOCKED`, then `unlocked true`.
+
+## The game's skillcapes (read 2026-12-31, build 271820, retoc `to-legacy --filter Skillcape`, decoded with the usmap)
+
+- Per skill: `ITEM_Cape_Skillcape_<Skill>` and `ITEM_Cape_Trimmed_Skillcape_<Skill>` (WearableEquipmentData), each with
+  `_MeshData_Male` and `_MeshData_Female` (WearableEquipmentMeshData), recipes `RECIPE_Armour_T0_Cape_Skillcape_<Skill>`
+  and `..._TrimmedSkillcape_<Skill>`, a perk `PerkV2_<Skill>_Skillcape` (SkillPerkModule_Recipes, 1 recipe: the plain
+  cape), a worn effect `GE_Skillcape_<Skill>`, and journal entries.
+- Mesh data: every cape shares `/Game/Art/Skeleton/Armour/M_MED/CapeOfAccomplishment_01/SK_M_MED_CAPE_CapeOfAccomplishment_01`
+  (and a female twin); only the material differs (`MI_SkillCape_<Skill>_01`, its own D/N/ORM textures; trimmed adds a Trim
+  material).
+- Recipes: no ingredients, `SkillUsedToCraft` SKILL_Artisan, `SkillXPAwardedOnCraft` 0, `AchievementUnlockedOnCraft`
+  `<Skill>Mastery`, AudioTag Audio.Cloth.
+- The trimmed recipe is named on the skill: `SkillData.TrimmedCapeRecipe` (SKILL_Runecrafting). The rule that grants it is
+  native and not read yet. RuneSchema's skill schema has no field for it.
+- Worn bonuses (ST_ItemBuffs): "small chance" effects (Attack, Ranged, Magic: no stamina cost; Woodcutting, Mining,
+  Fishing: instant finish), Artisan "10% chance to not use resources", Runecrafting double runes from Anima Vents,
+  Construction free repairs, Farming infinite plant cure, Prayer faster Prayer Point recharge. Description
+  (ST_ItemDescriptions): "Congratulations! Reaching level 99 in <Skill> is an astonishing feat. Wear this cape with pride."

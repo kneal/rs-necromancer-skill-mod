@@ -624,6 +624,12 @@ from the [wiki list](https://dragonwilds.runescape.wiki/w/Monsters).
   game's own new-recipe pop-up. Proven on the goblin with a fresh character. **Next:** the skill page names what each
   level gives, Runecrafting style, one perk per region ("Ghornfell Souls: …craftable at the Workbench once you find their
   family's skull"), replacing "Craft and summon power level N". Later: a Necromancy Skillcape at 99, like every skill.
+- **The Necromancy Skillcape (decided 2026-12-31, Neal):** built like the game's skillcapes: a plain and a trimmed
+  cape, each with its own recipe (free, like theirs), the plain one unlocked by a level-99 perk, the trimmed one named
+  by the skill (`SkillData.TrimmedCapeRecipe`, read from the game's SKILL_Runecrafting). The game's cape shape with the
+  skill symbol on the back, in our colours: near-black cloth, soul-green trim, a bone-white Necromancy symbol. The
+  game's mesh and maps by path only; our own colour texture. **Worn bonus: your minions' timers run 25% longer**
+  (in the game's style: "While worn, ..."). Game cape facts: probes/08-recipe-unlocks.md.
 A monster is enabled only when it spawns, follows, fights, uses its area attacks safely, dies, times
 out and leaves nothing after reload. Some won't work. Leave those `enabled = false` with a reason.
 
