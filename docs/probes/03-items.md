@@ -382,4 +382,8 @@ the craft logs our Necromancy XP (it shouldn't matter, the game gives capes 0).
   DT_WearableEquipment). The 99 perk's icon should be the shared T_Icon_Skills_Capes_Global (Neal).
 - **Run 2 (installed 2026-12-31): plain cape only,** Category "Category.Enchanted.Capes" (the label's key) and its stats
   row named outright; the trimmed one unchanged, to compare. The perk takes the shared cape icon.
+- **Run 2 result (Neal, screenshot): stats pass, tab fails.** The plain cape shows +2 melee, ranged and magic defence like
+  the game's capes, so a clone loses its stats row until it is named. The key made a third tab labelled
+  "CATEGORY.ENCHANTED.CAPES": RuneSchema's Category never matches the game's own label, by text or by key, and AddTo has
+  no other way to name one (recipes.schema.json: Category or Array only). The trimmed cape now names its row too.
 

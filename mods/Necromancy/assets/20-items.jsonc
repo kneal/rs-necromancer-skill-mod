@@ -642,7 +642,7 @@
     "$WearableBridge": true,
     "PersistenceID": "uCsZnhG9_8qnpVDKPuRBIQ",
     "InternalName": "necromancy_skillcape",
-    // P29 run 1: the clone showed +0 defence (Neal). The donor's stats row, named outright (plain cape only, to compare):
+    // P29 run 1: the clone showed +0 defence (Neal); naming the donor's stats row outright gave +2 like the game's (run 2):
     // DT_WearableEquipment Cape_Runecrafting is Defense 2, as Cape_Attack (decoded with the usmap).
     "WearableEquipmentDataTableRowHandle": {
       "DataTable": "/Game/Gameplay/Character/Player/Equipment/DT_WearableEquipment.DT_WearableEquipment",
@@ -661,6 +661,11 @@
     "$WearableBridge": true,
     "PersistenceID": "_Px8tHdSuoasTYsU_rjw3Q",
     "InternalName": "necromancy_skillcape_trimmed",
+    // The trimmed donor names the same stats row (decoded); named outright since P29 run 2 fixed the plain cape's +0.
+    "WearableEquipmentDataTableRowHandle": {
+      "DataTable": "/Game/Gameplay/Character/Player/Equipment/DT_WearableEquipment.DT_WearableEquipment",
+      "RowName": "Cape_Runecrafting"
+    },
     "Name": "Necromancy Cape (Trimmed)",
     "FlavourText": "Congratulations! Reaching level 99 in Necromancy is an astonishing feat. Wear this cape with pride.",
     "GrantedEffects": [],
