@@ -539,3 +539,11 @@ out); only real casts refund, not the test commands. `selftest refusals` with no
 Nature 380->382, Law 346->347; Scout Air 493->495, Nature 382->383; Rupture Fire 462->465, Astral 314->315: 4 passed.
 In play after install: **passes** (Neal: "this all looks good").
 
+## Horde retest after the M5 roster (2026-12-31): passes
+
+Cast from the spell bar: `10 of 10 risen (10 horde out)`. `enemies 5`: all five goblins killed, each `<- your minion`
+(marauders and warriors). Undying Bond on the horde: `healed skeleton_marauder 806->840 of 840`, `skeleton_archer
+526->560 of 560`. Marauder swings caught horde members 5 times, all `for 0 <- OUR OWN`. No hit on Tester. After
+3 minutes all 10 `dismissed horde ...: time is up`; screenshot: no skeleton bodies left (goblin loot packs only).
+Seen again: an archer shot a kebbit (minions see animals as hostile; SPEC 2, the known limit).
+
