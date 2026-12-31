@@ -168,13 +168,14 @@
           "PersistenceID": "ZovWUFHOaT0j1KET9fbyng"
         },
         // The game's skillcape perk text, word for word but our skill (ST_Skills_Perks; probes/08-recipe-unlocks.md).
-        // The recipe gate grants the recipe (config.skillcape). Stand-in icon until the cape's own (step 3).
+        // The recipe gate grants the recipe (config.skillcape). Every skill's cape perk shows the same game icon
+        // (PerkV2_*_Skillcape -> T_Icon_Skills_Capes_Global; Neal 2026-12-31), by path.
         {
           "Id": "Skillcape",
           "Level": 99,
           "Name": "Necromancy Skillcape",
           "Description": "A true showcase of Skill Mastery. Unlocks the ability to craft and wear the Necromancy Skillcape, at the Mystic Forge.",
-          "Icon": "/Game/Mods/Necromancy/UI/Icons/T_Skill_Necromancy.T_Skill_Necromancy",
+          "Icon": "/Game/Art/UI/Skills/Icons/Unlock/T_Icon_Skills_Capes_Global.T_Icon_Skills_Capes_Global",
           "PersistenceID": "BBpLWJDaBosav_jcf_V6gQ"
         }
       ]
