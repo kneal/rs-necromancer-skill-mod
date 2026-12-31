@@ -309,5 +309,5 @@ and **100 s (12 m)**, past the follower asset's FollowerLifetime 90 s (longest s
 1 Rare, 4 Legendary): appears, friendly, glows, carries the guard, template clean, stays 3 m away, 4 hits and 3 kills
 in 40 s, never hits you, leaves the list on time: 10 passed; no body left (screenshot). It has 810 health (a goblin
 warrior 180). Neal: "garou worked fine people can use as minion but it should be harder to get for that region": on,
-as an elite at twice the Ghornfell wisps (10), the Garou skull.
+as an elite at twice the Ghornfell wisps (10), the Garou skull. After install, the altar recipe and summon: **pass** (Neal: "this all looks good").
 

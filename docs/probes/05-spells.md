@@ -537,5 +537,5 @@ were given back". The cooldown still runs. Covers Second Chance (no fresh corpse
 out); only real casts refund, not the test commands. `selftest refusals` with no minion out, counting the bag
 (game.countItem: InventoryComponent:GetItemSlots, Item.Count): Triplicate Law 344->346, Astral 312->314; Last Rites
 Nature 380->382, Law 346->347; Scout Air 493->495, Nature 382->383; Rupture Fire 462->465, Astral 314->315: 4 passed.
-Not yet seen: the pop-up text on screen.
+In play after install: **passes** (Neal: "this all looks good").
 
