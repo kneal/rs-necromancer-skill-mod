@@ -470,10 +470,9 @@ def test_the_skillcapes_are_free_mystic_forge_recipes_for_our_own_capes():
     assert len(recipes) == 2
     for key, recipe in recipes.items():
         assert recipe["Unlock"] is False                 # our gate grants the plain one at 99
-        # the game's cape tab: its display text, or its string-table key (P29 run 2 compares the two)
-        (place,) = recipe["AddTo"]
-        assert (place["Table"], place["Row"]) == ("DT_CraftingStationsDataTable", "MysticForge")
-        assert place["Category"] in ("Enchanted Capes", "Category.Enchanted.Capes")
+        # our own tab, never the game's label text: RuneSchema can't join that tab, only duplicate it (P29, Neal)
+        assert recipe["AddTo"] == [{"Table": "DT_CraftingStationsDataTable", "Row": "MysticForge",
+                                    "Category": "Necromancy Capes"}]
         props = recipe["Properties"]
         assert props["ItemsConsumed"] == []              # free, like the game's capes
         (made,) = props["ItemsCreated"]
