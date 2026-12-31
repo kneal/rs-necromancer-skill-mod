@@ -375,3 +375,11 @@ gate grants the plain one at level 99 (`recipe gate: skillcape: ...`), `trimcape
 A level-99 perk "Necromancy Skillcape" on the skill page. Unknowns: whether `null` clears an object field; whether our
 "Enchanted Capes" joins the game's tab or makes a second; whether the clone equips and shows on the character; whether
 the craft logs our Necromancy XP (it shouldn't matter, the game gives capes 0).
+- **Run 1 (2026-12-31, Tester): crafts and wears (Neal).** `recipe gate: skillcape: UNLOCKED` at entry; `assets errors=0`,
+  `recipes placed=37 errors=0`. The forge built from `forge`'s materials and was in the B menu. The cape crafts, can be
+  worn and looks like a cape, so `SkillPerkRequiredToEquip: null` cleared the Runecrafting wear rule. Two faults: it sits
+  in a second "Enchanted Capes" tab, and it shows +0 melee, ranged and magic defence (the game's capes have Defense 2 in
+  DT_WearableEquipment). The 99 perk's icon should be the shared T_Icon_Skills_Capes_Global (Neal).
+- **Run 2 (installed 2026-12-31): plain cape only,** Category "Category.Enchanted.Capes" (the label's key) and its stats
+  row named outright; the trimmed one unchanged, to compare. The perk takes the shared cape icon.
+
