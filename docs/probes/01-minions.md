@@ -328,3 +328,10 @@ addresses): no UE4SS, Lua or RuneSchema frames, so the crash was not inside a ca
 symbols, so the function isn't known. It came with about 10,000 `ProjectPointOnNavmesh() : invalid call` errors
 from goblins a failed selftest left behind; the cause is still unproven. Since the cleanup fix, `selftest guard`
 (29 passed) and `selftest rites` (5 passed, 2027-01-01 09:22-09:24) ran without a crash.
+
+## The goblin's own follower asset (M6, 2027-01-01 09:50, Tester, Mod Testing): passes
+
+`DA_Necromancy_Follower_Goblin` (commit 5f380be) replaces the M0 probe patch that re-pointed the game's
+`DA_Kalphite_Friend` (the Pharaoh's Sceptre's) at the goblin. `selftest summon`: **11 passed, 0 failed**: the goblin
+appears as `BP_AI_MeleeGoblin_Ensouled_Character_C`, friendly, glowing, carrying the guard, out together with a
+hatchling. Still to see on screen: the Sceptre summons its Kalphite again.
