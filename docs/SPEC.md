@@ -385,7 +385,7 @@ despawns and a reload shows nothing left behind.
 once, with no fragment count and no vessel. With no skill yet, M1 plays as if the player were level
 99 (all slots, minion cap and the 60 s Triplicate). Copies at 40% strength wait until M3, when we
 know how to scale a monster's health and damage. The `assets/90-probe-goblin-follower.jsonc` patch
-supplies the goblin follower asset until per-monster assets exist.
+supplied the goblin follower asset until per-monster assets existed; since M6 (2027-01-01) the goblin has its own.
 
 **After the 2026-12-17 redesign** M1 stays as it is: its `harvest` and `release` commands stand in
 for "get a soulbearer skull" and "use it", and everything else (summon, triple, timers, leash,

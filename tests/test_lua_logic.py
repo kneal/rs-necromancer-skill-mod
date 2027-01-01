@@ -1158,3 +1158,26 @@ def test_soulbearer_recipes_sit_under_their_regions_tab():
     # The tabs appear in the order the recipes are placed: keep the file in region order, Brynmoor first.
     order = [wisps[p] for p in items if p in wisps]
     assert seen == [t for t in order if t in seen]
+
+
+# M6 (2027-01-01): the release must not change the game's own things. The goblin used to be summoned through the
+# Pharaoh's Sceptre's follower asset, re-pointed at it (M0 probe P3d), so the Sceptre summoned a goblin too.
+FOLLOWERS_PY = MOD_ROOT.parents[1] / "unreal" / "Scripts" / "make_followers.py"
+
+
+def test_every_minion_is_summoned_through_one_of_our_own_follower_assets(lua, mods):
+    ours = set(re.findall(r'^\s*"(DA_Necromancy_Follower_\w+)": \(', FOLLOWERS_PY.read_text(encoding="utf-8"), re.M))
+    rows = [r for r in mods["roster"].rows.values() if r.follower]
+    assert rows
+    for r in rows:
+        m = re.fullmatch(r"/Game/Mods/Necromancy/Followers/(\w+)\.(\w+)", r.follower)
+        assert m and m[1] == m[2] and m[1] in ours, r.follower
+
+
+# assets/ sets an asset's fields, so each key must be a new asset of ours. raw/ only adds new rows to the game's
+# tables (a montage row, the altar's crafting station row), which changes nothing the game already has.
+def test_no_asset_file_rewrites_one_of_the_games_own_assets():
+    ours = ("/Game/RuneSchema/Necromancy/", "/Game/Mods/Necromancy/")
+    for path in sorted((MOD_ROOT / "assets").glob("*.jsonc")):
+        for key in read_jsonc(path.relative_to(MOD_ROOT).as_posix()):
+            assert key.startswith(ours), f"{path.name} rewrites the game's {key}"

@@ -13,6 +13,13 @@ DEST = "/Game/Mods/Necromancy/Followers"
 
 # asset name -> (PersistenceID, monster class path from the game's asset list, power level, lifetime s)
 FOLLOWERS = {
+    # The goblin warrior, the Dark Altar's Ensouled class (2026-12-23). Until M6 (2027-01-01) the goblin went through
+    # the game's own Pharaoh's Sceptre asset, re-pointed at it (M0 probe P3d), so the Sceptre summoned goblins too.
+    # Power 2 and 90 s, the values that asset was given.
+    "DA_Necromancy_Follower_Goblin": (
+        "7VTkL9iKZ6FIe_w2E_T85A",
+        "/Game/Gameplay/AI/Ensouled/Goblin/BP_AI_MeleeGoblin_Ensouled_Character.BP_AI_MeleeGoblin_Ensouled_Character_C",
+        2, 90.0),
     # The green dragon hatchling, the Dark Altar's Ensouled class (docs/probes/07-world-spawns.md).
     "DA_Necromancy_Follower_HatchlingGreen": (
         "QSWK90qAGCb-_cO-c1HpIw",

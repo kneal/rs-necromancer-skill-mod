@@ -140,10 +140,10 @@ local rows = {
         role = "melee",
         enabled = true,
         family = "goblin",
-        -- M1: summoned through the game's follower data asset, re-pointed by assets/90-probe-goblin-follower.jsonc
-        -- (probe P3d). The minion is the goblin's Ensouled version (2026-12-23); `class` stays the wild goblin, which
-        -- corpses and the test enemies go by.
-        follower = "/UmbralSands/Gameplay/AI/Kalphite_Faction/Kalphite_Friend/DA_Kalphite_Friend.DA_Kalphite_Friend",
+        -- Our own follower asset since M6 (2027-01-01; before, the game's Pharaoh's Sceptre asset, re-pointed). The
+        -- minion is the goblin's Ensouled version (2026-12-23); `class` stays the wild goblin, which corpses and the
+        -- test enemies go by.
+        follower = "/Game/Mods/Necromancy/Followers/DA_Necromancy_Follower_Goblin.DA_Necromancy_Follower_Goblin",
         -- Its soulbearer skull (assets/20-items.jsonc) and recipe (key in recipes/10-soulbearer.jsonc). The recipe
         -- takes its tier's wisps and its family's skull (rules.wispCost; a test checks the file agrees).
         items = {
