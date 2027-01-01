@@ -21,7 +21,7 @@ Everything also runs as `python tools/dw.py <command>`.
   tests/test_lint.py). Needs luacheck.exe on PATH and `pip install ruff lizard`; see the tool's header
 - `python tools/release.py` builds the release zip with the test commands off (`--stage` to install it for play)
 - `config.ini` is git-ignored, so Orca worktrees don't have it. Set
-  `DW_CONFIG=C:\Users\nac19\github\kneal\rs-necromancer-skill-mod\config.ini`
+  `DW_CONFIG=%USERPROFILE%\github\kneal\rs-necromancer-skill-mod\config.ini`
 
 ## Rules
 - Never guess an Unreal function, property or asset path. Find it in RuneSchema's source, the game's
