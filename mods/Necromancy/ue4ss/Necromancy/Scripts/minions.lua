@@ -100,7 +100,7 @@ function M.ruptureGroup(reg, inside)
     if #reg.list == 0 then return nil, "no minion out" end
     local out = {}
     for _, m in ipairs(reg.list) do if not inside or inside(m.handle) then
-        local share = m.kind == "copy" and shareOf(m.parentKind) * config.copyFactor or shareOf(m.kind)
+        local share = shareOf(m.kind == "copy" and m.parentKind or m.kind)
         table.insert(out, { handle = m.handle, monsterId = m.monsterId, share = share })
     end end
     if #out == 0 then return nil, "no minion in the circle" end

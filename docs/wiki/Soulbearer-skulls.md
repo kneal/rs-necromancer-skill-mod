@@ -11,7 +11,7 @@ Every recipe takes two things:
 
 - **Soul wisps** of the monster's region. Any hostile kill there can drop one. See [Soul wisps](Soul-wisps).
 - **One family skull**, such as a Goblin Skull or a Garou Skull. Monsters of that family drop it, though not on every
-  kill. Runts drop theirs less often.
+  kill. Runts drop theirs less often. Dragon hatchlings always drop theirs.
 
 The families are goblins, rats, wolves, Garou, terrorbirds, zombies, skeletons, Kalphite, KotHaar and dragon hatchlings.
 One family skull serves every monster of that family: a Goblin Skull can become a goblin warrior, archer, shield goblin

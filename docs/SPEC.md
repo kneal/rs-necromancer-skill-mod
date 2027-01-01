@@ -84,7 +84,7 @@ boss, summon it, scout it in, triple it, then rupture all three before they run 
   and one killed Neal. The mix: warriors, marauders and archers *(proportions tune)*.
 - **Built (2026-12-28):** 4 warriors, 3 marauders, 3 archers, mixed as they rise (`config.hordeMix`), for 180 s, at
   **power level 6** (Neal: "a lvl 99 skill earned wiping out anything"; the follower's power level sets health and damage,
-  probes/05-spells.md). Runes: 3 astral, 3 law, 3 nature *(tune)*. A second cast while the horde is out only tops it up to 10.
+  probes/05-spells.md). Runes: 3 astral, 3 law, 3 nature *(tune)*. No second cast while the horde is out: the 15-minute cooldown outlasts its 3 minutes (Neal, 2027-01-01).
 - **Rethink all the timings (open, Neal 2026-12-27):** "the balance seems wrong". Compare each minion's life with how
   long a real fight takes: Second Chance's half-length minions, skull minions' 120 s, Triplicate's copies, the horde.
   A balance pass of its own, in M6 (release prep), from real play.
@@ -97,7 +97,8 @@ boss, summon it, scout it in, triple it, then rupture all three before they run 
   needs its own follower data asset; today there is one, pointed at the goblin.
 - Spells cost runes and have cooldowns *(tune)*. Night of the Living Dead has the longest, 15 minutes
   to start, then Triplicate at 5 minutes.
-- Copies have 40% of the original's health and damage *(tune)*. A copy can't be copied or raised.
+- Copies are as strong as their original, in health, damage and Soul Rupture's blast (Neal, 2027-01-01: "triplicates
+  should not be weaker"). A copy can't be copied or raised.
 - **No spell ranks or spell upgrades** (Neal, 2026-12-17). The small per-level bonuses in section 3 are
   enough to keep early spells useful, Second Chance included.
 - Display names come from `spells/*.jsonc` only, so any name can be changed in one place. Code and
@@ -161,7 +162,7 @@ from skill level:
 
 **Levels never raise a minion's health or damage** (Neal, 2026-12-17). A stronger minion comes from
 farming a stronger monster. Otherwise players are paid twice, and late-game minions become
-unkillable. Triplicate's copies stay at 40% at every level.
+unkillable. Triplicate's copies match their original at every level.
 
 **XP** *(tune)*, where PL is the monster's power level. Like other skills, there's more than one way
 to earn it, and fighting pays best:
@@ -205,7 +206,7 @@ mod never has to work out where you are:
 Garou, skeletons (with Rotsworn), zombies, Kalphites, KotHaar, Zamorakians, demons and rats. Grunts drop their family
 skull about 30% of the time *(tune)*. **Big monsters have their own skull, dropped on every kill**:
 each colour of dragon (the dragon skull summons that colour's hatchling). No Zogre skull: Zogres
-aren't minions. A dragon is rare, so killing one should always pay. No boss skulls: bosses are never minions (Neal, 2026-12-28). **The Garou thane** (Neal, 2026-12-31, after it passed `selftest roster`) is
+aren't minions. A dragon is rare, so killing one should always pay (in the code since 2027-01-01, `alwaysSkull`; Neal: "for now"). No boss skulls: bosses are never minions (Neal, 2026-12-28). **The Garou thane** (Neal, 2026-12-31, after it passed `selftest roster`) is
 Ghornfell's elite: the Garou skull at the normal chance, but its recipe takes twice its tier's wisps
 (`config.eliteWispFactor`), and it unlocks with Ghornfell Souls II (power level 4, level 35). The Garou King stays out.
 
@@ -383,7 +384,7 @@ despawns and a reload shows nothing left behind.
 
 **Scope decided with Neal, 2026-12-16:** M1 skips the soul economy. One harvest binds one soul at
 once, with no fragment count and no vessel. With no skill yet, M1 plays as if the player were level
-99 (all slots, minion cap and the 60 s Triplicate). Copies at 40% strength wait until M3, when we
+99 (all slots, minion cap and the 60 s Triplicate). Copies at 40% strength were to wait until M3 (dropped 2027-01-01), when we
 know how to scale a monster's health and damage. The `assets/90-probe-goblin-follower.jsonc` patch
 supplied the goblin follower asset until per-monster assets existed; since M6 (2027-01-01) the goblin has its own.
 

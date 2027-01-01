@@ -374,6 +374,11 @@ def test_a_family_member_drops_its_family_skull(lua, mods):
     assert roll(lua, mods, 0.99, cfg.skullDropChance, powerLevel=2, hostile=True, family=goblins, factor=1) == {}
 
 
+def test_dragons_always_drop_their_skull(mods):
+    # Neal, 2027-01-01: "dragons always drop for now" (SPEC 4: a big monster pays on every kill).
+    assert mods["roster"].families.dragon.alwaysSkull is True
+
+
 def test_a_runt_drops_the_skull_half_as_often(lua, mods):
     cfg, goblins = mods["config"], mods["roster"].families["goblin"]
     half = cfg.skullDropChance * 0.5
@@ -896,7 +901,7 @@ def test_rupture_takes_every_minion_and_copy(lua, mods):
     m.add(r, minion(lua, "c2", kind="copy", parent="old"))
     group = list(m.ruptureGroup(r).values())
     assert [(g.handle, g.share) for g in group] == [
-        ("old", 1), ("new", 1), ("c1", pytest.approx(0.4)), ("c2", pytest.approx(0.4))]
+        ("old", 1), ("new", 1), ("c1", 1), ("c2", 1)]   # copies are as strong as their original (Neal, 2027-01-01)
 
 
 def test_an_aimed_rupture_takes_only_the_minions_in_the_circle(lua, mods):
@@ -936,7 +941,7 @@ def test_a_raised_minion_and_its_copies_hit_softer(lua, mods):
     r = m.new()
     m.add(r, minion(lua, "g", kind="raised"))
     m.add(r, minion(lua, "c", kind="copy", parent="g"))
-    assert [g.share for g in m.ruptureGroup(r).values()] == [0.5, pytest.approx(0.2)]
+    assert [g.share for g in m.ruptureGroup(r).values()] == [0.5, 0.5]   # a copy blasts like its original
 
 
 def test_rupture_without_a_minion_does_nothing(lua, mods):
@@ -954,9 +959,9 @@ def test_rupture_takes_copies_whose_original_has_died(lua, mods):
     m.add(r, minion(lua, "c", kind="copy", parent="raised"))
     m.remove(r, "raised")
     # The copy keeps the strength of what it was copied from.
-    assert [(g.handle, g.share) for g in m.ruptureGroup(r).values()] == [("other", 1), ("c", pytest.approx(0.2))]
+    assert [(g.handle, g.share) for g in m.ruptureGroup(r).values()] == [("other", 1), ("c", 0.5)]
     m.remove(r, "other")
-    assert [(g.handle, g.share) for g in m.ruptureGroup(r).values()] == [("c", pytest.approx(0.2))]
+    assert [(g.handle, g.share) for g in m.ruptureGroup(r).values()] == [("c", 0.5)]
 
 
 def test_rupture_hits_whatever_is_fighting_your_minions(mods):

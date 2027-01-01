@@ -53,10 +53,10 @@ return {
     -- How long a minion's countdown icon blinks when Last Rites adds time.
     countdownFlashSeconds = 2,
     -- SPEC 2: Soul Rupture. Damage is per power level for a minion from a skull; a raised corpse does half, and a
-    -- copy 40% of its original. Each blast reaches this far from its minion. All (tune).
+    -- copy the same as its original (Neal, 2027-01-01: copies are not weaker). Each blast reaches this far from its
+    -- minion. All (tune).
     ruptureDamagePerPowerLevel = 50,
     ruptureRaisedFactor = 0.5,
-    copyFactor = 0.4,
     ruptureRadiusM = 6,
     -- Soul Rupture is aimed like Splinter: the dome is drawn this far from its middle, and a minion counts as inside
     -- within that plus ruptureBodyM for its body, since the game puts a goblin standing on the dome's edge further out

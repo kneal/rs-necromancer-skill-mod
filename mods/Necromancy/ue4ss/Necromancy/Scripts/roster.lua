@@ -119,6 +119,7 @@ local families = {
     dragon = {
         id = "dragon",
         skull = item("necromancy_dragon_skull"),
+        alwaysSkull = true,   -- Neal, 2027-01-01: "dragons always drop for now"
         members = {
             ["/ScornedWilderness/Gameplay/AI/DragonHatchlings/GreenDragonHatchling/"
                 .. "BP_AI_DragonHatchlingGreen_Character.BP_AI_DragonHatchlingGreen_Character_C"] = 1,

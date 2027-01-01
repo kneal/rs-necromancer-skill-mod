@@ -96,8 +96,8 @@ Your minions inside a circle you aim explode, hurting the enemies around each of
 - Every minion inside goes off, copies too. Exploded minions are gone.
 - A blast hits creatures that are hostile to you or have been fighting your minions. It never hurts players or your
   other minions.
-- A stronger monster makes a bigger blast. A minion from a skull hits harder than a raised one, and a copy hits for less
-  than its original.
+- A stronger monster makes a bigger blast. A minion from a skull hits harder than a raised one, and a copy hits as hard
+  as its original.
 - Monsters killed by the blast give you kill XP.
 - If no minion is inside the circle, nothing explodes and your runes come back.
 
