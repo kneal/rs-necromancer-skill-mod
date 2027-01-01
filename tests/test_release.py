@@ -59,3 +59,57 @@ def test_app_reads_the_command_file_only_in_a_debug_build():
     assert gate != -1 and calls
     block_end = app.find("\n    end\n", gate)
     assert all(gate < c < block_end for c in calls), "readCommand() called outside the debugCommands switch"
+
+
+# --- the check before publishing a GitHub release (M6, Neal 2027-01-01): tag, version, zip and source must agree.
+def make_zip(staged: Path, path: Path, change=None) -> Path:
+    import zipfile
+    with zipfile.ZipFile(path, "w") as z:
+        for p in staged.rglob("*"):
+            if p.is_file():
+                rel = p.relative_to(staged).as_posix()
+                data = p.read_bytes()
+                if change and rel == change[0]:
+                    data = change[1](data)
+                z.writestr(f"RuneSchema/mods/{staged.name}/{rel}", data)
+    return path
+
+
+def version_of(mod_dir: Path) -> str:
+    import json
+    return json.loads((mod_dir / "mod.json").read_text(encoding="utf-8"))["version"]
+
+
+def test_a_matching_tag_and_zip_pass(tmp_path):
+    staged = release.stage(MOD, tmp_path / "stage")
+    v = version_of(MOD)
+    z = make_zip(staged, tmp_path / f"Necromancy-{v}.zip")
+    assert release.check_release(f"v{v}", MOD, z) == []
+
+
+def test_a_tag_that_isnt_the_mod_version_fails(tmp_path):
+    staged = release.stage(MOD, tmp_path / "stage")
+    v = version_of(MOD)
+    z = make_zip(staged, tmp_path / f"Necromancy-{v}.zip")
+    problems = release.check_release("v9.9.9", MOD, z)
+    assert any("9.9.9" in p for p in problems)
+
+
+def test_a_missing_zip_fails(tmp_path):
+    assert any("not found" in p for p in release.check_release(f"v{version_of(MOD)}", MOD, tmp_path / "none.zip"))
+
+
+def test_a_zip_with_the_test_commands_on_fails(tmp_path):
+    staged = release.stage(MOD, tmp_path / "stage")
+    v = version_of(MOD)
+    on = (SCRIPTS / "config.lua").as_posix(), lambda b: b.replace(b"debugCommands = false", b"debugCommands = true")
+    z = make_zip(staged, tmp_path / f"Necromancy-{v}.zip", change=on)
+    assert any("config.lua" in p for p in release.check_release(f"v{v}", MOD, z))
+
+
+def test_a_zip_built_from_older_source_fails(tmp_path):
+    staged = release.stage(MOD, tmp_path / "stage")
+    v = version_of(MOD)
+    old = (SCRIPTS / "app.lua").as_posix(), lambda b: b + b"\n-- older\n"
+    z = make_zip(staged, tmp_path / f"Necromancy-{v}.zip", change=old)
+    assert any("app.lua" in p for p in release.check_release(f"v{v}", MOD, z))
