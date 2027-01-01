@@ -334,4 +334,5 @@ from goblins a failed selftest left behind; the cause is still unproven. Since t
 `DA_Necromancy_Follower_Goblin` (commit 5f380be) replaces the M0 probe patch that re-pointed the game's
 `DA_Kalphite_Friend` (the Pharaoh's Sceptre's) at the goblin. `selftest summon`: **11 passed, 0 failed**: the goblin
 appears as `BP_AI_MeleeGoblin_Ensouled_Character_C`, friendly, glowing, carrying the guard, out together with a
-hatchling. Still to see on screen: the Sceptre summons its Kalphite again.
+hatchling. Not seen on screen: the Sceptre summoning its Kalphite again (no character has it). The patch is gone from the
+install, and a test now fails if any asset file rewrites one of the game's assets.
