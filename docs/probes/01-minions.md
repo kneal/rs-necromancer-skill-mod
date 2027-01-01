@@ -318,3 +318,13 @@ for each goblin still counted alive read, on the wrappers `spawnHostile` returne
 destroyed false` (two goblins), while the death scan's `FindAllOf` wrappers had read `IsDead` true. Why the two
 reads differ is not known. `game.isDead` now also counts health 0 as dead. The next run: **29 passed, 0 failed**,
 all 3 dead in 10 s, nothing left to remove. On 2026-12-23 the same check passed with `IsDead` alone.
+
+## The crash during selftest guard (2026-12-31 17:37:31): the game's own code
+
+UE4SS wrote `ue4ss/crash_2026_12_31_17_37_31.0499310.dmp`; read with the Python `minidump` package (2027-01-01).
+An access violation **reading 0x1fffe** (a near-null pointer) at `RSDragonwilds-Win64-Shipping.exe+0x14f064c`, on
+the game thread. A scan of that thread's stack below the crash finds only the game's own code (120 return
+addresses): no UE4SS, Lua or RuneSchema frames, so the crash was not inside a call our Lua made. There are no
+symbols, so the function isn't known. It came with about 10,000 `ProjectPointOnNavmesh() : invalid call` errors
+from goblins a failed selftest left behind; the cause is still unproven. Since the cleanup fix, `selftest guard`
+(29 passed) and `selftest rites` (5 passed, 2027-01-01 09:22-09:24) ran without a crash.
