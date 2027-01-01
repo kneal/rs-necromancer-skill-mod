@@ -75,3 +75,10 @@ logged with its portrait and badge, all textures loaded; screenshot: sword, bow 
 hatchling, the Triplicate mark on both copies. The full-body portraits are small at 34 x 48. Neal: "I can see
 different pictures and what they do. I'd call it good." Possible later: crop the portraits to head and shoulders.
 
+## The release build ignores test commands (M6, 2027-01-01 09:28-09:31): passes
+
+`python tools/release.py --stage`, then `dw.py install Necromancy --src dist/release/Necromancy` (game closed;
+the installed copy matched the staged one). Tester in Mod Testing.
+- The log said `loaded (release build: test commands off)`.
+- `status` was written to command.txt at the menu and again in the world. The mod's tick was running (recipe gate
+  lines at 09:30:50), and nothing answered: no `status` line in UE4SS.log.
