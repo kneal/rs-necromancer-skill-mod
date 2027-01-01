@@ -658,6 +658,12 @@ world. Multiplayer and the quest move to the roadmap after release (below).
 - **Safe-removal steps, written and tested.** Warn players that removing the mod loses its items, even if they
   reinstall (P14); Necromancy levels come back (P25).
 - **The README says it's tested in single player only.** Then `make dist`.
+- **Nothing of the game's own changed** (2027-01-01): the goblin has its own follower asset, so the Pharaoh's
+  Sceptre summons its Kalphite again (the M0 probe had re-pointed the game's asset).
+- **A player install guide (README) and CONTRIBUTING.md** (2027-01-01).
+- **The GitHub repo** (private, 2027-01-01) and an Action that runs lint and every test on each push.
+  Releases are built on Neal's PC (the pak needs the editor and the game's files): `release.py`, then
+  `release.py --check v<version>`, then Neal runs `gh release create`.
 
 **Done when** Neal has played the release build on a real character and is happy with it. Publishing outside our
 git repo (Runeforge) waits for later and needs Neal's go-ahead.

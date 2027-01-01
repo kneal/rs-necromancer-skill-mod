@@ -8,9 +8,32 @@ An unofficial fan mod, not affiliated with or endorsed by Jagex.
 shared world.
 
 - **Design and plan:** [docs/SPEC.md](docs/SPEC.md)
-- **Start here with Claude Code:** [docs/KICKOFF.md](docs/KICKOFF.md)
+- **Working on the mod:** [CONTRIBUTING.md](CONTRIBUTING.md)
 
-## Setup (Windows)
+## Installing (players)
+
+You need the game on Windows (Steam), with:
+- **UE4SS** 4.0.0 or newer
+- **RuneSchema** 1.0.2 or newer, from [RuneSchema](https://github.com/gh0sted5456-us/RuneSchema). It includes RSSaves,
+  which keeps your Necromancy level if the mod is ever removed and reinstalled.
+
+Follow RuneSchema's own guide to install both, and start the game once with them before adding this mod.
+
+1. Close the game and back up your saves: `%LOCALAPPDATA%\RSDragonwilds\Saved\SaveGames` and
+   `%LOCALAPPDATA%\RSDragonwilds\Saved\SaveCharacters`.
+2. Download `Necromancy-<version>.zip` from this repo's Releases page.
+3. Unzip it into the game's `RSDragonwilds\Binaries\Win64\ue4ss\Mods` folder. It holds `RuneSchema\mods\Necromancy`,
+   so the mod lands next to RuneSchema's other mods.
+4. Make sure `RSDragonwilds\Binaries\Win64\ue4ss\Mods\RuneSchema\mods\runeschema.txt` has the line
+   `Necromancy : 1`. Add it if it's missing.
+5. Start the game. The UE4SS log (`ue4ss\UE4SS.log`) says `[Necromancy] loaded (release build: test commands off)`.
+
+These steps haven't been tried on a clean PC yet; tell us in an issue if one doesn't match what you see.
+
+To update, close the game, delete the old `RuneSchema\mods\Necromancy` folder, and unzip the new release the same
+way. Your level and items stay: they're in your character's save.
+
+## Setup for development (Windows)
 
 1. Install Python 3.10+, then run `python -m pip install -r requirements.txt`.
 2. Install UE4SS 4.0.0 or newer and RuneSchema 1.0.2 or newer. Skills and spells need RuneSchema 1.0.
