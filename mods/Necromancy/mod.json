@@ -2,13 +2,17 @@
   "format": 1,
   "id": "Necromancy",
   "name": "Necromancy",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "Neal",
-  "description": "Fan mod: a Necromancy skill. Raise what you kill, or harvest its soul for a bigger fight. Early feasibility build.",
+  "description": "Fan mod: a 1-99 Necromancy skill. Raise what you kill, or harvest its soul for a bigger fight. Single player only.",
   "history": [
     {
       "version": "0.1.0",
       "notes": "Project setup; no gameplay yet."
+    },
+    {
+      "version": "0.2.0",
+      "notes": "First playable release: skill, spells, soulbearer skulls, Ossuary Altar, capes; tested in single player."
     }
   ]
 }
