@@ -60,7 +60,7 @@ layer under them. `<game>` is the Steam folder `steamapps/common/RSDragonwilds`;
 - `python tools/lint.py` (luacheck, ruff, complexity; under a second).
 - Tests in three parallel groups, about 3 s in all:
   `tests/test_dw.py tests/test_reload.py tests/test_release.py tests/test_lint.py`, `tests/test_lua_logic.py`, and
-  `tests/test_lua_host.py tests/test_cooked_layout.py` (plus `tests/test_wiki.py` once it exists).
+  `tests/test_lua_host.py tests/test_cooked_layout.py` (add `tests/test_wiki.py` to the first group). Wiki tables: `python tools/wiki.py` fills them from the data.
 - The GitHub Action runs the same on each push and fails on any skipped test. `make schemas` first, locally, or two
   validation tests skip.
 - Release: `python tools/release.py`, then `python tools/release.py --check v<version>`.
