@@ -670,6 +670,10 @@ git repo (Runeforge) waits for later and needs Neal's go-ahead.
 
 ### M7: the wiki
 
+**Pulled forward into M6 (Neal, 2027-01-01):** the repo is public and Neal needs the wiki to play by. The GitHub
+wiki is on (its first page made by Neal), so the "drafted, later pushed" step below is now: built in `docs/wiki/`,
+then pushed to the wiki with Neal's go-ahead.
+
 A GitHub wiki for the skill, laid out like the Dragonwilds wiki's skill pages (for example its Attack page) as if
 Necromancy came with the game, and a little more detailed. **Our own words:** that wiki is CC BY-NC-SA, so we follow
 its layout, never its text.
