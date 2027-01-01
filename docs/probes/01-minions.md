@@ -311,3 +311,10 @@ in 40 s, never hits you, leaves the list on time: 10 passed; no body left (scree
 warrior 180). Neal: "garou worked fine people can use as minion but it should be harder to get for that region": on,
 as an elite at twice the Ghornfell wisps (10), the Garou skull. After install, the altar recipe and summon: **pass** (Neal: "this all looks good").
 
+## Spawned goblins read IsDead false when dead (2027-01-01 09:19-09:22, Tester, Mod Testing)
+
+`selftest guard` failed "some still alive after 45 s" twice while the log showed the goblins' deaths. A log line
+for each goblin still counted alive read, on the wrappers `spawnHostile` returned: `IsDead false, health 0.0, being
+destroyed false` (two goblins), while the death scan's `FindAllOf` wrappers had read `IsDead` true. Why the two
+reads differ is not known. `game.isDead` now also counts health 0 as dead. The next run: **29 passed, 0 failed**,
+all 3 dead in 10 s, nothing left to remove. On 2026-12-23 the same check passed with `IsDead` alone.

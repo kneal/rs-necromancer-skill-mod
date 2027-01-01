@@ -900,9 +900,24 @@ function M.gone(actor)
     return safe(function() return actor:IsActorBeingDestroyed() end, nil)
 end
 
--- True only when the game says so; an unreadable state is never treated as dead.
+-- True only when the game says so; an unreadable state is never treated as dead. Health 0 counts as dead too:
+-- selftest guard (2027-01-01 09:22, Tester) read IsDead false on two spawned goblins with health 0.0 whose deaths
+-- the death scan had logged (FindAllOf wrappers read IsDead true). Why the two reads differ is not known.
 function M.isDead(actor)
-    return valid(actor) and safe(function() return actor.HealthComponent:IsDead() end, nil) == true
+    if not valid(actor) then return false end
+    if safe(function() return actor.HealthComponent:IsDead() end, nil) == true then return true end
+    local health = safe(function() return actor.HealthComponent:GetAuthoritativeHealth() end, nil)
+    return type(health) == "number" and health <= 0
+end
+
+-- For the log: what the game says about an actor's death, raw (selftest guard, 2027-01-01: all 3 goblins logged a
+-- death, but the test still found them alive).
+function M.deathInfo(actor)
+    if not valid(actor) then return "not valid" end
+    local raw = safe(function() return actor.HealthComponent:IsDead() end, "unreadable")
+    local health = M.healthOf(actor)
+    return string.format("%s: IsDead %s, health %s, being destroyed %s", tostring(full(actor)), tostring(raw),
+        tostring(health), tostring(M.gone(actor)))
 end
 
 -- P3: 0 friendly, 1 neutral, 2 hostile.

@@ -2295,7 +2295,10 @@ end
 local function removeLeftoverEnemies()
     local removed = 0
     for _, a in ipairs(lastEnemies) do
-        if game.exists(a) and not game.isDead(a) and game.remove(a) then removed = removed + 1 end
+        if game.exists(a) and not game.isDead(a) then
+            say("selftest: leftover " .. game.deathInfo(a))
+            if game.remove(a) then removed = removed + 1 end
+        end
     end
     lastEnemies = {}
     if removed > 0 then say("selftest: removed " .. removed .. " leftover enemies") end
