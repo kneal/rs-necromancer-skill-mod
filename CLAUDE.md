@@ -2,6 +2,7 @@
 
 Adds a 1–99 Necromancy skill: raise what you kill, or harvest and store its soul for a bigger fight.
 **Read `docs/SPEC.md` before any work.** It holds the design, known game functions and milestones.
+**Then `docs/TIPS.md`:** where the logs and dumps are, the game loop, the editor, and what surprised us.
 
 **Current phase: M6 (release prep; then M7 the wiki, M8 the review and plugin; milestones reordered 2026-12-31). M5 confirmed by Neal 2026-12-31; M4 on 2026-12-28; M3 on 2026-12-21; M2 and M1 on 2026-12-17; M0 on 2026-12-16.** Update this line when Neal confirms a milestone.
 
